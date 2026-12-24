@@ -1,0 +1,112 @@
+package nl.sozpublishing.api.content;
+
+import jakarta.servlet.http.HttpServletRequest;
+import nl.sozpublishing.api.catalogue.AuthorRepository;
+import nl.sozpublishing.api.catalogue.BookRepository;
+import nl.sozpublishing.api.catalogue.CatalogueService;
+import nl.sozpublishing.api.catalogue.PublicAuthorDto;
+import nl.sozpublishing.api.catalogue.PublicBookDto;
+import nl.sozpublishing.api.catalogue.PublicPostDto;
+import nl.sozpublishing.api.common.config.SozProperties;
+import nl.sozpublishing.api.common.storage.FileUrls;
+import nl.sozpublishing.api.common.text.RequestLanguage;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.math.BigDecimal;
+import java.util.List;
+
+/**
+ * What every page needs before it can show anything: the settings of the site, and the home
+ * page itself (R4.1) in one request.
+ */
+@RestController
+@RequestMapping("/api/v1/public")
+public class PublicSiteController {
+
+    private static final int HOME_BOOKS = 6;
+
+    private final SozProperties properties;
+    private final RequestLanguage requestLanguage;
+    private final BookRepository books;
+    private final AuthorRepository authors;
+    private final PostRepository posts;
+    private final CatalogueService catalogue;
+
+    public PublicSiteController(SozProperties properties, RequestLanguage requestLanguage,
+                                BookRepository books, AuthorRepository authors, PostRepository posts,
+                                CatalogueService catalogue) {
+        this.properties = properties;
+        this.requestLanguage = requestLanguage;
+        this.books = books;
+        this.authors = authors;
+        this.posts = posts;
+        this.catalogue = catalogue;
+    }
+
+    @GetMapping("/config")
+    public ConfigResponse config() {
+        return new ConfigResponse(
+                properties.site().languages(),
+                properties.site().defaultLanguage(),
+                properties.payments().methods(),
+                properties.shop().freeShippingFrom(),
+                properties.shop().quoteValidDays(),
+                properties.analytics().gaId(),
+                properties.demoData(),
+                new ContactDetails("info@sozpublishing.nl", "+31 6 18255346",
+                        "https://wa.me/31618255346",
+                        "https://www.facebook.com/share/1K9tsdnD3W/",
+                        "https://www.instagram.com/sozpublishing"));
+    }
+
+    @GetMapping("/home")
+    public HomeResponse home(@RequestParam(required = false) String lang, HttpServletRequest request) {
+        String language = requestLanguage.of(lang, request);
+        List<PublicAuthorDto.Summary> authorSummaries = authors.findPublished(null, 4, 0).stream()
+                .map(row -> new PublicAuthorDto.Summary(row.slug(), row.name(),
+                        FileUrls.publicFile(row.photoFileId()), shorten(row.bio().in(language)), 0))
+                .toList();
+        return new HomeResponse(
+                catalogue.toSummaries(books.featured(HOME_BOOKS), language),
+                catalogue.toSummaries(books.newest(HOME_BOOKS), language),
+                authorSummaries,
+                posts.upcomingEvents(3).stream().map(post -> catalogue.toPostSummary(post, language)).toList(),
+                posts.latestNews(3).stream().map(post -> catalogue.toPostSummary(post, language)).toList());
+    }
+
+    private String shorten(String text) {
+        if (text == null) {
+            return "";
+        }
+        String clean = text.strip();
+        return clean.length() <= 180 ? clean : clean.substring(0, 180).strip() + "…";
+    }
+
+    /** The settings the browser needs: languages, payment methods and how to reach Soz. */
+    public record ConfigResponse(
+            List<String> languages,
+            String defaultLanguage,
+            List<String> paymentMethods,
+            BigDecimal freeShippingFrom,
+            int quoteValidDays,
+            String analyticsId,
+            boolean demoData,
+            ContactDetails contact) {
+    }
+
+    public record ContactDetails(String email, String phone, String whatsapp,
+                                 String facebook, String instagram) {
+    }
+
+    /** Everything the home page shows (R4.1), in one request. */
+    public record HomeResponse(
+            List<PublicBookDto.Summary> featured,
+            List<PublicBookDto.Summary> newest,
+            List<PublicAuthorDto.Summary> authors,
+            List<PublicPostDto.Summary> events,
+            List<PublicPostDto.Summary> news) {
+    }
+}

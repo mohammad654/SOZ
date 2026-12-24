@@ -1,0 +1,173 @@
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { switchMap } from 'rxjs';
+import { PublicApiService } from '../core/api/public-api.service';
+import { formatDate, formatDateTime } from '../core/i18n/format';
+import { LanguageService } from '../core/i18n/language.service';
+import { load } from '../core/load';
+import { SeoService } from '../core/seo.service';
+import { PagerComponent } from '../ui/pager';
+import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../ui/states';
+
+/**
+ * News and events (R4.7). What is still to come stands first; a presentation nobody can attend
+ * any more drops to the archive by date, not by hand.
+ */
+@Component({
+  selector: 'soz-news-page',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    RouterLink,
+    TranslocoPipe,
+    PagerComponent,
+    LoadingComponent,
+    EmptyStateComponent,
+    ErrorStateComponent,
+  ],
+  template: `
+    <div class="shell py-12">
+      <h1>{{ 'news.title' | transloco }}</h1>
+      <p class="mt-3 measure opacity-80">{{ 'news.intro' | transloco }}</p>
+
+      <nav class="mt-8 flex flex-wrap gap-3 border-y border-line py-4" [attr.aria-label]="'news.filter' | transloco">
+        @for (type of types; track type) {
+          <a
+            [routerLink]="[]"
+            [queryParams]="{ type: type === 'all' ? null : type, page: null }"
+            queryParamsHandling="merge"
+            class="min-h-[40px] border px-4 py-2"
+            [class.border-ink]="active() === type"
+            [class.border-line]="active() !== type"
+            [attr.aria-current]="active() === type ? 'page' : null"
+          >{{ 'news.type.' + type | transloco }}</a>
+        }
+      </nav>
+
+      @if (result.loading()) {
+        <soz-loading [label]="'state.loading' | transloco" />
+      } @else if (result.error()) {
+        <soz-error-state
+          [title]="'state.error.title' | transloco"
+          [description]="'state.error.description' | transloco"
+          [retryLabel]="'action.retry' | transloco"
+          (retry)="result.reload()"
+        />
+      } @else if (result.data(); as page) {
+        @if (page.items.length === 0) {
+          <soz-empty-state
+            [title]="'news.empty.title' | transloco"
+            [description]="'news.empty.description' | transloco"
+          />
+        } @else {
+          <ul class="mt-10 flex flex-col gap-10">
+            @for (post of page.items; track post.slug) {
+              <li class="grid gap-6 border-b border-line pb-10 md:grid-cols-[200px_1fr]">
+                @if (post.imageUrl) {
+                  <img
+                    [src]="post.imageUrl"
+                    alt=""
+                    width="200"
+                    height="140"
+                    loading="lazy"
+                    decoding="async"
+                    class="h-[140px] w-full object-cover"
+                  />
+                } @else {
+                  <p class="on-cloth flex h-[140px] items-center justify-center text-sm">
+                    {{ 'news.type.' + post.type | transloco }}
+                  </p>
+                }
+                <div>
+                  <p class="text-sm opacity-70">
+                    @if (post.eventAt) {
+                      {{ dateTime(post.eventAt) }}
+                      @if (post.place) {
+                        · {{ post.place }}
+                      }
+                      @if (post.upcoming) {
+                        · <span class="font-medium">{{ 'news.upcoming' | transloco }}</span>
+                      }
+                    } @else {
+                      {{ date(post.publishedAt) }}
+                    }
+                  </p>
+                  <h2 class="mt-1 text-2xl" [attr.lang]="post.titleLanguage" dir="auto">
+                    <a
+                      [routerLink]="['/', language.code(), 'news', post.slug]"
+                      class="underline-offset-4 hover:underline"
+                    >{{ post.title }}</a>
+                  </h2>
+                  <p class="mt-2 measure opacity-85" dir="auto">{{ post.intro }}</p>
+                </div>
+              </li>
+            }
+          </ul>
+
+          @if (page.totalPages > 1) {
+            <soz-pager
+              class="mt-10 block"
+              [page]="page.page"
+              [totalPages]="page.totalPages"
+              [label]="'state.pager' | transloco"
+              [previousLabel]="'action.previous' | transloco"
+              [nextLabel]="'action.next' | transloco"
+              [positionLabel]="
+                'state.pagePosition' | transloco: { page: page.page + 1, total: page.totalPages }
+              "
+              (goTo)="goTo($event)"
+            />
+          }
+        }
+      }
+    </div>
+  `,
+})
+export class NewsPageComponent {
+  protected readonly language = inject(LanguageService);
+  private readonly transloco = inject(TranslocoService);
+  private readonly api = inject(PublicApiService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+
+  protected readonly types = ['all', 'NEWS', 'PRESENTATION', 'SIGNING', 'CULTURE', 'FAIR', 'INTERVIEW'];
+
+  protected readonly result = load(() =>
+    this.route.queryParamMap.pipe(
+      switchMap((params) =>
+        this.api.posts(Number(params.get('page') ?? 0) || 0, params.get('type') ?? undefined),
+      ),
+    ),
+  );
+
+  constructor() {
+    inject(SeoService).set(
+      {
+        title: this.transloco.translate('news.seo.title'),
+        description: this.transloco.translate('news.seo.description'),
+        path: '/news',
+      },
+      this.language.code(),
+    );
+  }
+
+  protected active(): string {
+    return this.route.snapshot.queryParamMap.get('type') ?? 'all';
+  }
+
+  protected goTo(page: number): void {
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { page: page || null },
+      queryParamsHandling: 'merge',
+    });
+  }
+
+  protected date(value: string | null): string {
+    return formatDate(value, this.language.locale());
+  }
+
+  protected dateTime(value: string | null): string {
+    return formatDateTime(value, this.language.locale());
+  }
+}

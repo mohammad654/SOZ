@@ -1,0 +1,250 @@
+package nl.sozpublishing.api.catalogue;
+
+import nl.sozpublishing.api.common.db.Json;
+import nl.sozpublishing.api.common.db.SortColumns;
+import nl.sozpublishing.api.common.page.PageQuery;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Repository;
+
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+/** Every query about books. Plain SQL, named parameters, sort columns from a fixed list. */
+@Repository
+public class BookRepository {
+
+    static final SortColumns SORT = new SortColumns(Map.of(
+            "newest", "b.published_on",
+            "title", "b.search_text",
+            "price", "b.price",
+            "oldest", "b.published_on"),
+            "newest");
+
+    private static final String COLUMNS = """
+            b.id, b.slug, b.language, b.title::text AS title, b.subtitle::text AS subtitle,
+            b.summary_short::text AS summary_short, b.summary_long::text AS summary_long,
+            b.meta_description::text AS meta_description, b.pages, b.format, b.binding, b.isbn,
+            b.published_on, b.price, b.sale_price, b.vat_rate, b.fixed_price, b.stock,
+            b.weight_grams, b.status, b.featured, b.cover_file_id, b.preview_pdf_file_id
+            """;
+
+    private final JdbcClient db;
+    private final Json json;
+
+    public BookRepository(JdbcClient db, Json json) {
+        this.db = db;
+        this.json = json;
+    }
+
+    public Optional<BookRow> findBySlug(String slug, boolean publishedOnly) {
+        return db.sql("SELECT " + COLUMNS + " FROM books b WHERE b.slug = :slug"
+                        + (publishedOnly ? " AND b.status IN ('PUBLISHED', 'COMING_SOON')" : ""))
+                .param("slug", slug)
+                .query(this::map)
+                .optional();
+    }
+
+    public Optional<BookRow> findById(long id) {
+        return db.sql("SELECT " + COLUMNS + " FROM books b WHERE b.id = :id")
+                .param("id", id)
+                .query(this::map)
+                .optional();
+    }
+
+    public List<BookRow> findAllByIds(List<Long> ids) {
+        if (ids.isEmpty()) {
+            return List.of();
+        }
+        return db.sql("SELECT " + COLUMNS + " FROM books b WHERE b.id = ANY (:ids)")
+                .param("ids", ids.toArray(Long[]::new))
+                .query(this::map)
+                .list();
+    }
+
+    /**
+     * The catalogue with its filters (R4.2). {@code orderableOnly} is what the online store
+     * shows; the books page shows everything, sold out and coming soon included.
+     */
+    public List<BookRow> search(BookQuery query, PageQuery paging) {
+        return db.sql("SELECT " + COLUMNS + " FROM books b " + where(query)
+                        + " ORDER BY " + SORT.orderBy(paging.sort()) + " NULLS LAST, b.id DESC"
+                        + " LIMIT :limit OFFSET :offset")
+                .params(parameters(query, paging))
+                .query(this::map)
+                .list();
+    }
+
+    public long count(BookQuery query) {
+        Long total = db.sql("SELECT count(*) FROM books b " + where(query))
+                .params(parameters(query, null))
+                .query(Long.class)
+                .single();
+        return total == null ? 0 : total;
+    }
+
+    public List<BookRow> featured(int limit) {
+        return db.sql("SELECT " + COLUMNS + """
+                         FROM books b
+                         WHERE b.status = 'PUBLISHED' AND b.featured
+                         ORDER BY b.published_on DESC NULLS LAST
+                         LIMIT :limit
+                        """)
+                .param("limit", limit)
+                .query(this::map)
+                .list();
+    }
+
+    public List<BookRow> newest(int limit) {
+        return db.sql("SELECT " + COLUMNS + """
+                         FROM books b
+                         WHERE b.status IN ('PUBLISHED', 'COMING_SOON')
+                         ORDER BY b.published_on DESC NULLS LAST, b.id DESC
+                         LIMIT :limit
+                        """)
+                .param("limit", limit)
+                .query(this::map)
+                .list();
+    }
+
+    public List<BookRow> byAuthor(long authorId, boolean publishedOnly) {
+        return db.sql("SELECT " + COLUMNS + """
+                         FROM books b
+                         JOIN book_authors ba ON ba.book_id = b.id
+                         WHERE ba.author_id = :authorId
+                        """ + (publishedOnly ? " AND b.status IN ('PUBLISHED', 'COMING_SOON')" : "")
+                        + " ORDER BY b.published_on DESC NULLS LAST")
+                .param("authorId", authorId)
+                .query(this::map)
+                .list();
+    }
+
+    /** The authors of a set of books, in one query, so a list never asks per book. */
+    public Map<Long, List<PublicBookDto.AuthorRef>> authorsOf(List<Long> bookIds) {
+        Map<Long, List<PublicBookDto.AuthorRef>> result = new LinkedHashMap<>();
+        if (bookIds.isEmpty()) {
+            return result;
+        }
+        db.sql("""
+                        SELECT ba.book_id, a.slug, a.name
+                        FROM book_authors ba
+                        JOIN authors a ON a.id = ba.author_id
+                        WHERE ba.book_id = ANY (:ids)
+                        ORDER BY ba.sort_order, a.name
+                        """)
+                .param("ids", bookIds.toArray(Long[]::new))
+                .query((rs, rowNum) -> Map.entry(rs.getLong("book_id"),
+                        new PublicBookDto.AuthorRef(rs.getString("slug"), rs.getString("name"))))
+                .list()
+                .forEach(entry -> result.computeIfAbsent(entry.getKey(), key -> new ArrayList<>())
+                        .add(entry.getValue()));
+        return result;
+    }
+
+    public List<PublicBookDto.GenreRef> genresOf(long bookId, String language) {
+        return db.sql("""
+                        SELECT g.slug, g.name::text AS name
+                        FROM book_genres bg
+                        JOIN genres g ON g.id = bg.genre_id
+                        WHERE bg.book_id = :bookId
+                        ORDER BY g.sort_order
+                        """)
+                .param("bookId", bookId)
+                .query((rs, rowNum) -> new PublicBookDto.GenreRef(rs.getString("slug"),
+                        json.readText(rs.getString("name")).in(language)))
+                .list();
+    }
+
+    public List<Integer> previewPagesOf(long bookId) {
+        return db.sql("SELECT page_number FROM book_preview_pages WHERE book_id = :bookId ORDER BY page_number")
+                .param("bookId", bookId)
+                .query(Integer.class)
+                .list();
+    }
+
+    private String where(BookQuery query) {
+        StringBuilder sql = new StringBuilder(" WHERE 1 = 1");
+        if (query.publishedOnly()) {
+            sql.append(" AND b.status IN ('PUBLISHED', 'COMING_SOON')");
+        }
+        if (query.orderableOnly()) {
+            sql.append(" AND b.status = 'PUBLISHED' AND b.stock > 0");
+        }
+        if (query.status() != null) {
+            sql.append(" AND b.status = :status");
+        }
+        if (query.language() != null) {
+            // "other" means: not one of the three languages Soz publishes in.
+            sql.append("other".equals(query.language())
+                    ? " AND b.language NOT IN ('ku', 'ar', 'nl')"
+                    : " AND b.language = :language");
+        }
+        if (query.genreSlug() != null) {
+            sql.append(" AND EXISTS (SELECT 1 FROM book_genres bg JOIN genres g ON g.id = bg.genre_id"
+                    + " WHERE bg.book_id = b.id AND g.slug = :genre)");
+        }
+        if (query.authorSlug() != null) {
+            sql.append(" AND EXISTS (SELECT 1 FROM book_authors ba JOIN authors a ON a.id = ba.author_id"
+                    + " WHERE ba.book_id = b.id AND a.slug = :author)");
+        }
+        if (query.normalisedSearch() != null && !query.normalisedSearch().isBlank()) {
+            sql.append(" AND b.search_text LIKE :search");
+        }
+        return sql.toString();
+    }
+
+    private Map<String, Object> parameters(BookQuery query, PageQuery paging) {
+        Map<String, Object> parameters = new LinkedHashMap<>();
+        if (query.status() != null) {
+            parameters.put("status", query.status());
+        }
+        if (query.language() != null && !"other".equals(query.language())) {
+            parameters.put("language", query.language());
+        }
+        if (query.genreSlug() != null) {
+            parameters.put("genre", query.genreSlug());
+        }
+        if (query.authorSlug() != null) {
+            parameters.put("author", query.authorSlug());
+        }
+        if (query.normalisedSearch() != null && !query.normalisedSearch().isBlank()) {
+            parameters.put("search", "%" + query.normalisedSearch() + "%");
+        }
+        if (paging != null) {
+            parameters.put("limit", paging.size());
+            parameters.put("offset", paging.offset());
+        }
+        return parameters;
+    }
+
+    private BookRow map(ResultSet rs, int rowNum) throws SQLException {
+        return new BookRow(
+                rs.getLong("id"),
+                rs.getString("slug"),
+                rs.getString("language"),
+                json.readText(rs.getString("title")),
+                json.readText(rs.getString("subtitle")),
+                json.readText(rs.getString("summary_short")),
+                json.readText(rs.getString("summary_long")),
+                json.readText(rs.getString("meta_description")),
+                rs.getObject("pages", Integer.class),
+                rs.getString("format"),
+                rs.getString("binding"),
+                rs.getString("isbn"),
+                rs.getDate("published_on") == null ? null : rs.getDate("published_on").toLocalDate(),
+                rs.getBigDecimal("price"),
+                rs.getBigDecimal("sale_price"),
+                rs.getBigDecimal("vat_rate"),
+                rs.getBoolean("fixed_price"),
+                rs.getInt("stock"),
+                rs.getInt("weight_grams"),
+                rs.getString("status"),
+                rs.getBoolean("featured"),
+                rs.getObject("cover_file_id", Long.class),
+                rs.getObject("preview_pdf_file_id", Long.class));
+    }
+}

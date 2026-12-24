@@ -17,6 +17,53 @@ export const routes: Routes = [
     loadComponent: () => import('./public/public-layout').then((m) => m.PublicLayoutComponent),
     children: [
       {
+        path: '',
+        loadComponent: () => import('./public/home.page').then((m) => m.HomePageComponent),
+      },
+      {
+        path: 'books',
+        loadComponent: () => import('./public/books.page').then((m) => m.BooksPageComponent),
+      },
+      {
+        path: 'books/:slug',
+        loadComponent: () =>
+          import('./public/book-detail.page').then((m) => m.BookDetailPageComponent),
+      },
+      {
+        path: 'authors',
+        loadComponent: () => import('./public/authors.page').then((m) => m.AuthorsPageComponent),
+      },
+      {
+        path: 'authors/:slug',
+        loadComponent: () =>
+          import('./public/author-detail.page').then((m) => m.AuthorDetailPageComponent),
+      },
+      {
+        path: 'publish',
+        loadComponent: () => import('./public/publish.page').then((m) => m.PublishPageComponent),
+      },
+      {
+        path: 'about',
+        loadComponent: () => import('./public/about.page').then((m) => m.AboutPageComponent),
+      },
+      {
+        path: 'news',
+        loadComponent: () => import('./public/news.page').then((m) => m.NewsPageComponent),
+      },
+      {
+        path: 'news/:slug',
+        loadComponent: () =>
+          import('./public/news-detail.page').then((m) => m.NewsDetailPageComponent),
+      },
+      {
+        path: 'contact',
+        loadComponent: () => import('./public/contact.page').then((m) => m.ContactPageComponent),
+      },
+      {
+        path: 'pages/:slug',
+        loadComponent: () => import('./public/written-page.page').then((m) => m.WrittenPageComponent),
+      },
+      {
         path: 'account/login',
         loadComponent: () => import('./account/login.page').then((m) => m.LoginPageComponent),
       },
