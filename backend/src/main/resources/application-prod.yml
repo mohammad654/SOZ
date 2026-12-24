@@ -1,0 +1,21 @@
+# The server. ProductionStartupCheck refuses to start without the values this profile needs.
+spring:
+  flyway:
+    locations: classpath:db/migration
+
+server:
+  servlet:
+    session:
+      cookie:
+        secure: true
+
+soz:
+  demo-data: false
+  mail:
+    enabled: true
+
+logging:
+  level:
+    root: WARN
+    nl.sozpublishing: INFO
+    org.springframework.security: WARN

@@ -1,0 +1,133 @@
+package nl.sozpublishing.api.common.error;
+
+import jakarta.servlet.http.HttpServletRequest;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.EmptyResultDataAccessException;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ProblemDetail;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
+import org.springframework.security.core.AuthenticationException;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
+
+import java.net.URI;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * One error format for the whole API (§12): a ProblemDetail with a stable {@code code} and
+ * {@code fieldErrors}. A stack trace or a database message never reaches the browser.
+ */
+@RestControllerAdvice
+public class GlobalExceptionHandler {
+
+    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+    private static final URI TYPE = URI.create("https://sozpublishing.nl/problems/");
+
+    @ExceptionHandler(ApiException.class)
+    public ProblemDetail handleApi(ApiException ex, HttpServletRequest request) {
+        ProblemDetail problem = base(ex.status(), ex.code(), ex.getMessage(), request);
+        if (!ex.fieldErrors().isEmpty()) {
+            problem.setProperty("fieldErrors", ex.fieldErrors());
+        }
+        ex.extra().forEach(problem::setProperty);
+        if (ex.status().is5xxServerError()) {
+            log.error("API failure {} on {}", ex.code(), request.getRequestURI(), ex);
+        }
+        return problem;
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ProblemDetail handleBodyValidation(MethodArgumentNotValidException ex, HttpServletRequest request) {
+        List<ApiException.FieldProblem> fields = ex.getBindingResult().getFieldErrors().stream()
+                .map(error -> new ApiException.FieldProblem(error.getField(),
+                        error.getDefaultMessage() == null ? "invalid" : error.getDefaultMessage()))
+                .toList();
+        ProblemDetail problem = base(HttpStatus.BAD_REQUEST, ErrorCodes.VALIDATION_FAILED,
+                "Validation failed", request);
+        problem.setProperty("fieldErrors", fields);
+        return problem;
+    }
+
+    @ExceptionHandler(HandlerMethodValidationException.class)
+    public ProblemDetail handleParameterValidation(HandlerMethodValidationException ex, HttpServletRequest request) {
+        ProblemDetail problem = base(HttpStatus.BAD_REQUEST, ErrorCodes.VALIDATION_FAILED,
+                "Validation failed", request);
+        problem.setProperty("fieldErrors", ex.getAllValidationResults().stream()
+                .flatMap(result -> result.getResolvableErrors().stream()
+                        .map(error -> new ApiException.FieldProblem(
+                                result.getMethodParameter().getParameterName() == null
+                                        ? "request" : result.getMethodParameter().getParameterName(),
+                                error.getDefaultMessage() == null ? "invalid" : error.getDefaultMessage())))
+                .toList());
+        return problem;
+    }
+
+    @ExceptionHandler({MissingServletRequestParameterException.class, HttpMessageNotReadableException.class})
+    public ProblemDetail handleUnreadable(Exception ex, HttpServletRequest request) {
+        return base(HttpStatus.BAD_REQUEST, ErrorCodes.VALIDATION_FAILED, "Malformed request", request);
+    }
+
+    @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
+    public ProblemDetail handleMediaType(HttpServletRequest request) {
+        return base(HttpStatus.UNSUPPORTED_MEDIA_TYPE, ErrorCodes.VALIDATION_FAILED,
+                "Unsupported content type", request);
+    }
+
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public ProblemDetail handleMethod(HttpServletRequest request) {
+        return base(HttpStatus.METHOD_NOT_ALLOWED, ErrorCodes.NOT_FOUND, "Method not allowed", request);
+    }
+
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ProblemDetail handleUploadSize(HttpServletRequest request) {
+        return base(HttpStatus.PAYLOAD_TOO_LARGE, ErrorCodes.FILE_TOO_LARGE, "File too large", request);
+    }
+
+    @ExceptionHandler({NoResourceFoundException.class, EmptyResultDataAccessException.class})
+    public ProblemDetail handleMissing(HttpServletRequest request) {
+        return base(HttpStatus.NOT_FOUND, ErrorCodes.NOT_FOUND, "Not found", request);
+    }
+
+    @ExceptionHandler({AuthenticationException.class, AuthenticationCredentialsNotFoundException.class})
+    public ProblemDetail handleUnauthenticated(HttpServletRequest request) {
+        return base(HttpStatus.UNAUTHORIZED, ErrorCodes.NOT_AUTHENTICATED, "Sign in first", request);
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    public ProblemDetail handleAccessDenied(HttpServletRequest request) {
+        return base(HttpStatus.FORBIDDEN, ErrorCodes.FORBIDDEN, "Forbidden", request);
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ProblemDetail handleIntegrity(DataIntegrityViolationException ex, HttpServletRequest request) {
+        log.warn("Database constraint refused a change on {}", request.getRequestURI(), ex);
+        return base(HttpStatus.CONFLICT, ErrorCodes.CONFLICT, "The change conflicts with existing data", request);
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ProblemDetail handleUnexpected(Exception ex, HttpServletRequest request) {
+        log.error("Unexpected failure on {}", request.getRequestURI(), ex);
+        return base(HttpStatus.INTERNAL_SERVER_ERROR, ErrorCodes.INTERNAL, "Something went wrong", request);
+    }
+
+    private ProblemDetail base(HttpStatus status, String code, String message, HttpServletRequest request) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(status, message);
+        problem.setType(TYPE.resolve(code));
+        problem.setTitle(status.getReasonPhrase());
+        problem.setInstance(URI.create(request.getRequestURI()));
+        problem.setProperty("code", code);
+        return problem;
+    }
+}

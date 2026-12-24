@@ -1190,7 +1190,7 @@ Status: not started, in progress, made (Run 1, not tested), passed, passed with 
 | Phase | Date | Status | Notes and doubts |
 | --- | --- | --- | --- |
 | 0 Setup | 2026-12-24 | made | Repo layout, SOZ-INSTRUCTIONS.md (full PDF text), CLAUDE.md, README, .gitignore, .editorconfig, .env.example, .claude/settings.json, brief + logo copied to docs/brief/. Branch soz/build. §16 said backend/pom.xml and V1__schema.sql already existed; they did not, so they are made in Phases 1 and 2. |
-| 1 Backend foundation | | not started | |
+| 1 Backend foundation | 2026-12-24 | made | pom.xml (Spring Boot 4.2, Java 21), SozApplication, validated SozProperties + ProductionStartupCheck, one ProblemDetail error handler with stable codes, LocalizedText with fallback chain, Json/SortColumns helpers, paging, in-memory rate limiter with trusted-proxy client address, FileStorage with byte sniffing, mail outbox + sender, audit log, CORS/time/Jackson config, application.yml for dev and prod. Never built (Run 1). |
 | 2 Database | | not started | |
 | 3 Accounts and access | | not started | |
 | 4 Design system | | not started | |

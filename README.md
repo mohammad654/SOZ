@@ -41,7 +41,7 @@ and used for deployment.
 
    ```bash
    cd backend
-   ./mvnw spring-boot:run
+   mvn spring-boot:run
    ```
 
    Flyway creates the schema on the first start. With `SOZ_DEMO_DATA=true` the demo books, authors,
@@ -80,7 +80,7 @@ starts with `test_` for testing, and the real key only on the server.
 ## Building
 
 ```bash
-cd backend  && ./mvnw -q -DskipTests package
+cd backend  && mvn -q -DskipTests package
 cd frontend && npm run build
 ```
 
