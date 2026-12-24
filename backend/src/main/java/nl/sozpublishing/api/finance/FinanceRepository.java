@@ -617,6 +617,14 @@ public class FinanceRepository {
                 .single();
     }
 
+    /** An invoice that is not there is a 404, not a conflict about its state. */
+    public boolean invoiceExists(long id) {
+        return Boolean.TRUE.equals(db.sql("SELECT EXISTS (SELECT 1 FROM invoices WHERE id = :id)")
+                .param("id", id)
+                .query(Boolean.class)
+                .single());
+    }
+
     public int markInvoiceSent(long id) {
         return db.sql("""
                         UPDATE invoices SET status = 'SENT', sent_at = now()

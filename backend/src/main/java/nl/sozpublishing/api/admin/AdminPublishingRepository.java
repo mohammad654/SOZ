@@ -36,6 +36,7 @@ public class AdminPublishingRepository {
                         JOIN authors a ON a.id = p.author_id
                         WHERE CAST(:phase AS text) IS NULL OR p.phase = :phase
                         ORDER BY p.updated_at DESC
+                        LIMIT 500
                         """)
                 .param("phase", phase)
                 .query(this::toProjectRow)
@@ -221,6 +222,7 @@ public class AdminPublishingRepository {
                         WHERE (CAST(:status AS text) IS NULL OR m.status = :status)
                           AND (CAST(:id AS bigint) IS NULL OR m.id = :id)
                         ORDER BY m.created_at DESC
+                        LIMIT 500
                         """)
                 .param("status", status)
                 .param("id", id)
@@ -285,6 +287,7 @@ public class AdminPublishingRepository {
                         WHERE (CAST(:project AS bigint) IS NULL OR d.project_id = :project)
                           AND (CAST(:author AS bigint) IS NULL OR d.author_id = :author)
                         ORDER BY d.created_at DESC
+                        LIMIT 500
                         """)
                 .param("project", projectId)
                 .param("author", authorId)

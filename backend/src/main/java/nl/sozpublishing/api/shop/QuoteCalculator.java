@@ -106,8 +106,7 @@ public class QuoteCalculator {
                 ? properties.shop().defaultCountry()
                 : country.toUpperCase();
         ShippingRepository.ShippingRate rate = shipping.findFor(shippingCountry, weight)
-                .orElseThrow(() -> ApiException.badRequest(ErrorCodes.SHIPPING_UNAVAILABLE,
-                        "No shipping rate for " + country));
+                .orElseThrow(() -> noRateFor(shippingCountry));
 
         BigDecimal payableItems = Money.cents(itemsTotal.subtract(discountTotal));
         BigDecimal freeFrom = properties.shop().freeShippingFrom();
@@ -131,6 +130,18 @@ public class QuoteCalculator {
                 rate.deliveryDays(),
                 rate.toConfirm(),
                 free);
+    }
+
+    /**
+     * Two different answers: we do not carry to that country at all, or the basket is heavier
+     * than the heaviest rate. The visitor can act on the second one, so it says so.
+     */
+    private ApiException noRateFor(String country) {
+        return shipping.serves(country)
+                ? ApiException.badRequest(ErrorCodes.SHIPPING_TOO_HEAVY,
+                        "The basket is heavier than the heaviest shipping rate")
+                : ApiException.badRequest(ErrorCodes.SHIPPING_UNAVAILABLE,
+                        "No shipping rate for " + country);
     }
 
     /** The same book twice in the basket is one line, so the quote reads like a receipt. */

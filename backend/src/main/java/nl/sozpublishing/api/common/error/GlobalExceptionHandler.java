@@ -1,6 +1,7 @@
 package nl.sozpublishing.api.common.error;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.ConstraintViolationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -20,7 +21,9 @@ import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.MultipartException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.net.URI;
@@ -82,15 +85,61 @@ public class GlobalExceptionHandler {
         return problem;
     }
 
-    @ExceptionHandler({MissingServletRequestParameterException.class, HttpMessageNotReadableException.class})
-    public ProblemDetail handleUnreadable(Exception ex, HttpServletRequest request) {
+    /** A path variable or query value that breaks its own rule, such as an id below 1. */
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ProblemDetail handleConstraint(ConstraintViolationException ex, HttpServletRequest request) {
+        ProblemDetail problem = base(HttpStatus.BAD_REQUEST, ErrorCodes.VALIDATION_FAILED,
+                "Validation failed", request);
+        problem.setProperty("fieldErrors", ex.getConstraintViolations().stream()
+                .map(violation -> new ApiException.FieldProblem(lastPart(violation.getPropertyPath().toString()),
+                        violation.getMessage() == null ? "invalid" : violation.getMessage()))
+                .toList());
+        return problem;
+    }
+
+    /** A value of the wrong kind, such as a word where the address wants a number. */
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ProblemDetail handleTypeMismatch(MethodArgumentTypeMismatchException ex, HttpServletRequest request) {
+        ProblemDetail problem = base(HttpStatus.BAD_REQUEST, ErrorCodes.VALIDATION_FAILED,
+                "Validation failed", request);
+        problem.setProperty("fieldErrors",
+                List.of(new ApiException.FieldProblem(ex.getName(), "invalid")));
+        return problem;
+    }
+
+    /** A query value the endpoint cannot work without, such as the period of a finance screen. */
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    public ProblemDetail handleMissingParameter(MissingServletRequestParameterException ex,
+                                                HttpServletRequest request) {
+        ProblemDetail problem = base(HttpStatus.BAD_REQUEST, ErrorCodes.VALIDATION_FAILED,
+                "Validation failed", request);
+        problem.setProperty("fieldErrors",
+                List.of(new ApiException.FieldProblem(ex.getParameterName(), "must not be blank")));
+        return problem;
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ProblemDetail handleUnreadable(HttpServletRequest request) {
         return base(HttpStatus.BAD_REQUEST, ErrorCodes.VALIDATION_FAILED, "Malformed request", request);
+    }
+
+    /** "book.id" and "id" mean the same thing to the browser: the name of the value it sent. */
+    private static String lastPart(String propertyPath) {
+        int dot = propertyPath.lastIndexOf('.');
+        return dot < 0 ? propertyPath : propertyPath.substring(dot + 1);
     }
 
     @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
     public ProblemDetail handleMediaType(HttpServletRequest request) {
         return base(HttpStatus.UNSUPPORTED_MEDIA_TYPE, ErrorCodes.VALIDATION_FAILED,
                 "Unsupported content type", request);
+    }
+
+    /** A body that is not a multipart on a screen that uploads a file: the type is wrong, not us. */
+    @ExceptionHandler(MultipartException.class)
+    public ProblemDetail handleMultipart(HttpServletRequest request) {
+        return base(HttpStatus.UNSUPPORTED_MEDIA_TYPE, ErrorCodes.VALIDATION_FAILED,
+                "Send the file as a multipart request", request);
     }
 
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)

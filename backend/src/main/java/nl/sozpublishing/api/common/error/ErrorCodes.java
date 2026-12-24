@@ -26,6 +26,7 @@ public final class ErrorCodes {
     public static final String DISCOUNT_INVALID = "shop.discount.invalid";
     public static final String PAYMENT_FAILED = "shop.payment.failed";
     public static final String SHIPPING_UNAVAILABLE = "shop.shipping.unavailable";
+    public static final String SHIPPING_TOO_HEAVY = "shop.shipping.too.heavy";
     public static final String FILE_TYPE_INVALID = "file.type.invalid";
     public static final String FILE_TOO_LARGE = "file.too.large";
     public static final String UPLOAD_FAILED = "file.upload.failed";

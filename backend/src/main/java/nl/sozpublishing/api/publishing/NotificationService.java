@@ -1,6 +1,7 @@
 package nl.sozpublishing.api.publishing;
 
 import nl.sozpublishing.api.common.db.Json;
+import nl.sozpublishing.api.common.error.ApiException;
 import nl.sozpublishing.api.common.page.PageQuery;
 import nl.sozpublishing.api.common.page.PagedResult;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -87,7 +88,16 @@ public class NotificationService {
                 .single();
     }
 
+    /** Someone else's notice is simply not there, and reading it twice is no mistake. */
     public void markRead(long userId, long id) {
+        Boolean mine = db.sql("SELECT EXISTS (SELECT 1 FROM notifications WHERE id = :id AND user_id = :me)")
+                .param("id", id)
+                .param("me", userId)
+                .query(Boolean.class)
+                .single();
+        if (!Boolean.TRUE.equals(mine)) {
+            throw ApiException.notFound();
+        }
         db.sql("UPDATE notifications SET read_at = now() WHERE id = :id AND user_id = :me AND read_at IS NULL")
                 .param("id", id)
                 .param("me", userId)

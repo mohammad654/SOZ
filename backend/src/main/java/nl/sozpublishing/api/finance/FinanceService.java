@@ -414,6 +414,7 @@ public class FinanceService {
     }
 
     public InvoiceDetail sendInvoice(long id) {
+        requireInvoice(id);
         if (repository.markInvoiceSent(id) == 0) {
             throw ApiException.conflict(ErrorCodes.INVOICE_SENT, "This invoice was already sent.");
         }
@@ -421,11 +422,18 @@ public class FinanceService {
     }
 
     public InvoiceDetail payInvoice(long id, InvoicePaymentForm form) {
+        requireInvoice(id);
         if (repository.addInvoicePayment(id, Money.cents(form.amount())) == 0) {
             throw ApiException.conflict(ErrorCodes.INVOICE_SENT,
                     "This invoice can no longer take a payment.");
         }
         return invoice(id);
+    }
+
+    private void requireInvoice(long id) {
+        if (!repository.invoiceExists(id)) {
+            throw ApiException.notFound();
+        }
     }
 
     /**

@@ -8,6 +8,8 @@ import nl.sozpublishing.api.common.error.ApiException;
 import nl.sozpublishing.api.common.error.ErrorCodes;
 import nl.sozpublishing.api.common.page.PageQuery;
 import nl.sozpublishing.api.common.page.PagedResult;
+import nl.sozpublishing.api.common.ratelimit.RateLimiter;
+import nl.sozpublishing.api.common.ratelimit.RateLimits;
 import nl.sozpublishing.api.common.security.CurrentUser;
 import nl.sozpublishing.api.common.security.SessionService;
 import nl.sozpublishing.api.common.text.Languages;
@@ -38,10 +40,11 @@ public class AccountService {
     private final SessionService sessions;
     private final AuditService audit;
     private final Languages languages;
+    private final RateLimiter rateLimiter;
 
     public AccountService(AccountRepository accounts, UserRepository users, CurrentUser currentUser,
                           PasswordEncoder passwordEncoder, SessionService sessions, AuditService audit,
-                          Languages languages) {
+                          Languages languages, RateLimiter rateLimiter) {
         this.accounts = accounts;
         this.users = users;
         this.currentUser = currentUser;
@@ -49,6 +52,7 @@ public class AccountService {
         this.sessions = sessions;
         this.audit = audit;
         this.languages = languages;
+        this.rateLimiter = rateLimiter;
     }
 
     public AccountDtos.Overview overview(String language) {
@@ -102,7 +106,9 @@ public class AccountService {
 
     @Transactional
     public void addFavourite(long bookId) {
-        accounts.addFavourite(currentUser.requireId(), bookId);
+        if (!accounts.addFavourite(currentUser.requireId(), bookId)) {
+            throw ApiException.notFound();
+        }
     }
 
     @Transactional
@@ -121,6 +127,8 @@ public class AccountService {
     @Transactional
     public List<AccountDtos.MyReview> saveReview(AccountRequests.ReviewSubmission review, String language) {
         long me = currentUser.requireId();
+        rateLimiter.check(RateLimits.REVIEW, String.valueOf(me),
+                RateLimits.FORM_LIMIT, RateLimits.FORM_WINDOW);
         if (!accounts.hasBought(me, review.bookId())) {
             throw ApiException.badRequest(ErrorCodes.FORBIDDEN,
                     "A review is only possible for a book you have bought");
@@ -131,7 +139,9 @@ public class AccountService {
 
     @Transactional
     public void removeReview(long reviewId) {
-        accounts.removeReview(currentUser.requireId(), reviewId);
+        if (!accounts.removeReview(currentUser.requireId(), reviewId)) {
+            throw ApiException.notFound();
+        }
     }
 
     public List<AccountDtos.Offer> offers(String language) {

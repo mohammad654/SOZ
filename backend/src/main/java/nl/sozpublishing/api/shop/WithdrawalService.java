@@ -3,6 +3,7 @@ package nl.sozpublishing.api.shop;
 import jakarta.servlet.http.HttpServletRequest;
 import nl.sozpublishing.api.common.audit.AuditActions;
 import nl.sozpublishing.api.common.audit.AuditService;
+import nl.sozpublishing.api.common.db.SqlTime;
 import nl.sozpublishing.api.common.error.ApiException;
 import nl.sozpublishing.api.common.error.ErrorCodes;
 import nl.sozpublishing.api.common.ratelimit.ClientAddress;
@@ -83,7 +84,7 @@ public class WithdrawalService {
                     .param("email", order.email())
                     .param("reason", request.reason() == null || request.reason().isBlank()
                             ? null : request.reason().trim())
-                    .param("moment", moment)
+                    .param("moment", SqlTime.at(moment))
                     .update();
             mails.withdrawalConfirmed(order, moment);
             audit.record(order.userId(), order.email(), AuditActions.WITHDRAWAL, "order", order.id(),

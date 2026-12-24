@@ -283,7 +283,7 @@ public class AdminCatalogueRepository {
 
     public List<AdminDtos.StockRow> allStock(String language) {
         return db.sql("""
-                        SELECT id, slug, title, stock, status FROM books ORDER BY stock, id
+                        SELECT id, slug, title, stock, status FROM books ORDER BY stock, id LIMIT 500
                         """)
                 .query((ResultSet rs, int rowNum) -> new AdminDtos.StockRow(
                         rs.getLong("id"),
@@ -358,6 +358,7 @@ public class AdminCatalogueRepository {
                         LEFT JOIN book_authors ba ON ba.author_id = a.id
                         GROUP BY a.id, u.email
                         ORDER BY a.sort_name NULLS LAST, a.name
+                        LIMIT 500
                         """)
                 .query((ResultSet rs, int rowNum) -> new AdminDtos.AuthorRow(
                         rs.getLong("id"),

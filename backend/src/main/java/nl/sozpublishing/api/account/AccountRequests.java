@@ -13,8 +13,9 @@ public final class AccountRequests {
     }
 
     public record ProfileUpdate(
-            @Size(max = 80) String firstName,
-            @Size(max = 80) String lastName,
+            // A name stays: a half-filled form may not quietly empty the account.
+            @NotBlank @Size(max = 80) String firstName,
+            @NotBlank @Size(max = 80) String lastName,
             @Size(max = 40) String phone,
             @Size(max = 120) String addressLine1,
             @Size(max = 120) String addressLine2,

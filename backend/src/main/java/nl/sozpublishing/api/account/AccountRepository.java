@@ -248,7 +248,15 @@ public class AccountRepository {
                 .list();
     }
 
-    public void addFavourite(long me, long bookId) {
+    /** A book that is not in the catalogue cannot be a favourite, so the answer is 404. */
+    public boolean addFavourite(long me, long bookId) {
+        Boolean known = db.sql("SELECT EXISTS (SELECT 1 FROM books WHERE id = :bookId)")
+                .param("bookId", bookId)
+                .query(Boolean.class)
+                .single();
+        if (!Boolean.TRUE.equals(known)) {
+            return false;
+        }
         db.sql("""
                 INSERT INTO favourites (user_id, book_id) VALUES (:me, :bookId)
                 ON CONFLICT (user_id, book_id) DO NOTHING
@@ -256,6 +264,7 @@ public class AccountRepository {
                 .param("me", me)
                 .param("bookId", bookId)
                 .update();
+        return true;
     }
 
     public void removeFavourite(long me, long bookId) {
@@ -328,11 +337,12 @@ public class AccountRepository {
                 .update();
     }
 
-    public void removeReview(long me, long reviewId) {
-        db.sql("DELETE FROM reviews WHERE id = :id AND user_id = :me")
+    /** Ownership is part of the query, so someone else's review is simply not there. */
+    public boolean removeReview(long me, long reviewId) {
+        return db.sql("DELETE FROM reviews WHERE id = :id AND user_id = :me")
                 .param("id", reviewId)
                 .param("me", me)
-                .update();
+                .update() == 1;
     }
 
     public int countReviews(long me) {

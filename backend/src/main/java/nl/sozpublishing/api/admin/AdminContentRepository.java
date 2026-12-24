@@ -36,6 +36,7 @@ public class AdminContentRepository {
                         WHERE (CAST(:type AS text) IS NULL OR type = :type)
                           AND (CAST(:status AS text) IS NULL OR status = :status)
                         ORDER BY COALESCE(event_at, published_at, created_at) DESC
+                        LIMIT 500
                         """)
                 .param("type", type)
                 .param("status", status)

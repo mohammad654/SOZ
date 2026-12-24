@@ -25,13 +25,14 @@ public class SitemapRepository {
                         FROM books
                         WHERE status IN ('PUBLISHED', 'COMING_SOON')
                         ORDER BY updated_at DESC
+                        LIMIT 10000
                         """)
                 .query(this::entry)
                 .list();
     }
 
     public List<Entry> authors() {
-        return db.sql("SELECT slug, updated_at FROM authors WHERE published ORDER BY updated_at DESC")
+        return db.sql("SELECT slug, updated_at FROM authors WHERE published ORDER BY updated_at DESC LIMIT 10000")
                 .query(this::entry)
                 .list();
     }
@@ -42,6 +43,7 @@ public class SitemapRepository {
                         FROM posts
                         WHERE status = 'PUBLISHED'
                         ORDER BY updated_at DESC
+                        LIMIT 10000
                         """)
                 .query(this::entry)
                 .list();
@@ -53,6 +55,7 @@ public class SitemapRepository {
                         FROM pages
                         WHERE status = 'PUBLISHED'
                         ORDER BY slug
+                        LIMIT 10000
                         """)
                 .query(this::entry)
                 .list();

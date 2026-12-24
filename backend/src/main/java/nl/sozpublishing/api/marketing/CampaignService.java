@@ -78,6 +78,8 @@ public class CampaignService {
     @Transactional
     public MarketingDtos.CampaignDetail update(long id, MarketingRequests.CampaignForm form) {
         checkInterest(form.interest());
+        // A campaign that is not there is a 404; one that was sent is a conflict.
+        campaigns.content(id).orElseThrow(ApiException::notFound);
         int changed = campaigns.update(id, texts.required(form.subject(), "subject"),
                 texts.required(form.body(), "body"), form.interest());
         if (changed == 0) {

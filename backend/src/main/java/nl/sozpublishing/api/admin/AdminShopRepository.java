@@ -287,6 +287,7 @@ public class AdminShopRepository {
                         JOIN orders o ON o.id = w.order_id
                         WHERE NOT :openOnly OR w.handled_at IS NULL
                         ORDER BY w.created_at DESC
+                        LIMIT 500
                         """)
                 .param("openOnly", openOnly)
                 .query((ResultSet rs, int rowNum) -> new AdminDtos.WithdrawalRow(

@@ -36,6 +36,17 @@ public class ShippingRepository {
                 .optional();
     }
 
+    /** Whether we carry to this country at all, however light the parcel. */
+    public boolean serves(String country) {
+        return Boolean.TRUE.equals(db.sql("""
+                        SELECT EXISTS (SELECT 1 FROM shipping_rates
+                                       WHERE :country = ANY (countries) OR countries = '{}')
+                        """)
+                .param("country", country)
+                .query(Boolean.class)
+                .single());
+    }
+
     /** Every rate, for the shipping information on the public pages (R5.3). */
     public List<ShippingRate> findAll() {
         return db.sql("""

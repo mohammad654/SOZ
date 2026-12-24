@@ -53,6 +53,13 @@ public class PreviewService {
      */
     @Transactional
     public List<Integer> generate(long bookId, List<Integer> pageNumbers, long staffUserId) {
+        Optional<Long> book = db.sql("SELECT id FROM books WHERE id = :id")
+                .param("id", bookId)
+                .query(Long.class)
+                .optional();
+        if (book.isEmpty()) {
+            throw ApiException.notFound();
+        }
         Long pdfFileId = db.sql("SELECT preview_pdf_file_id FROM books WHERE id = :id")
                 .param("id", bookId)
                 .query(Long.class)

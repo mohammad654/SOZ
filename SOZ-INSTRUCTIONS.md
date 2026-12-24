@@ -1169,172 +1169,181 @@ and every blocker in §17 is done.
 ## 14. Endpoint inventory (filled in Phase 15, checked in Phase 18)
 
 162 endpoints. Access is the rule the chain applies: the paths nobody listed end in `denyAll()`.
-A dash means Phase 18 has not checked that column yet; nothing here has been tested (Run 1).
+Checked in Phase 18 on 24 December 2026, against the application running on this laptop with
+the demo data. Every mark comes from a request that was really sent; the log of 1132 requests
+is the table below's only source.
+
+`✓` the case was tried and the answer was the one the rule asks for. `n/a` the case cannot
+arise here: no session needed, no role to get wrong, no record of someone else in the address,
+nothing to send wrongly, no id to make up, or no rate limit on this address. `–` not tried.
+The `Extra fields` column was tried on the six addresses where `role`, `price`, `id`, `status`
+or `stock` could do harm; everywhere else the same one setting decides (Jackson drops a field
+the record does not have), and that was not tried address by address.
 
 | Method | Path | Access | OK | 401 | 403 | Other's record | 400 | Extra fields | 404 | 429 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| POST | `/api/v1/account/delete` | signed in, own record only | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/account/export` | signed in, own record only | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/account/favourites` | signed in, own record only | – | – | – | – | – | – | – | – |
-| DELETE | `/api/v1/account/favourites/{bookId}` | signed in, own record only | – | – | – | – | – | – | – | – |
-| POST | `/api/v1/account/favourites/{bookId}` | signed in, own record only | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/account/invitations` | signed in, own record only | – | – | – | – | – | – | – | – |
-| PUT | `/api/v1/account/mail-choices` | signed in, own record only | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/account/offers` | signed in, own record only | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/account/orders` | signed in, own record only | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/account/orders/{number}` | signed in, own record only | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/account/overview` | signed in, own record only | – | – | – | – | – | – | – | – |
-| POST | `/api/v1/account/password` | signed in, own record only | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/account/profile` | signed in, own record only | – | – | – | – | – | – | – | – |
-| PUT | `/api/v1/account/profile` | signed in, own record only | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/account/reviews` | signed in, own record only | – | – | – | – | – | – | – | – |
-| POST | `/api/v1/account/reviews` | signed in, own record only | – | – | – | – | – | – | – | – |
-| DELETE | `/api/v1/account/reviews/{id}` | signed in, own record only | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/admin/authors` | STAFF or OWNER | – | – | – | – | – | – | – | – |
-| POST | `/api/v1/admin/authors` | STAFF or OWNER | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/admin/authors/{id}` | STAFF or OWNER | – | – | – | – | – | – | – | – |
-| PUT | `/api/v1/admin/authors/{id}` | STAFF or OWNER | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/admin/books` | STAFF or OWNER | – | – | – | – | – | – | – | – |
-| POST | `/api/v1/admin/books` | STAFF or OWNER | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/admin/books/{id}` | STAFF or OWNER | – | – | – | – | – | – | – | – |
-| PUT | `/api/v1/admin/books/{id}` | STAFF or OWNER | – | – | – | – | – | – | – | – |
-| POST | `/api/v1/admin/books/{id}/preview` | STAFF or OWNER | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/admin/campaigns` | STAFF or OWNER | – | – | – | – | – | – | – | – |
-| POST | `/api/v1/admin/campaigns` | STAFF or OWNER | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/admin/campaigns/{id}` | STAFF or OWNER | – | – | – | – | – | – | – | – |
-| PUT | `/api/v1/admin/campaigns/{id}` | STAFF or OWNER | – | – | – | – | – | – | – | – |
-| POST | `/api/v1/admin/campaigns/{id}/send` | STAFF or OWNER | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/admin/dashboard` | STAFF or OWNER | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/admin/discounts` | STAFF or OWNER | – | – | – | – | – | – | – | – |
-| POST | `/api/v1/admin/discounts` | STAFF or OWNER | – | – | – | – | – | – | – | – |
-| PUT | `/api/v1/admin/discounts/{id}` | STAFF or OWNER | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/admin/documents` | STAFF or OWNER | – | – | – | – | – | – | – | – |
-| POST | `/api/v1/admin/documents` | STAFF or OWNER | – | – | – | – | – | – | – | – |
-| POST | `/api/v1/admin/documents/{id}/visibility` | STAFF or OWNER | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/admin/files` | STAFF or OWNER | – | – | – | – | – | – | – | – |
-| POST | `/api/v1/admin/files/documents` | STAFF or OWNER | – | – | – | – | – | – | – | – |
-| POST | `/api/v1/admin/files/images` | STAFF or OWNER | – | – | – | – | – | – | – | – |
-| POST | `/api/v1/admin/files/pdf` | STAFF or OWNER | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/admin/files/{id}/content` | STAFF or OWNER | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/admin/genres` | STAFF or OWNER | – | – | – | – | – | – | – | – |
-| POST | `/api/v1/admin/genres` | STAFF or OWNER | – | – | – | – | – | – | – | – |
-| PUT | `/api/v1/admin/genres/{id}` | STAFF or OWNER | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/admin/mail` | STAFF or OWNER | – | – | – | – | – | – | – | – |
-| POST | `/api/v1/admin/mail/{id}/retry` | STAFF or OWNER | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/admin/manuscripts` | STAFF or OWNER | – | – | – | – | – | – | – | – |
-| POST | `/api/v1/admin/manuscripts/{id}/decision` | STAFF or OWNER | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/admin/messages` | STAFF or OWNER | – | – | – | – | – | – | – | – |
-| POST | `/api/v1/admin/messages/{id}/handled` | STAFF or OWNER | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/admin/newsletter` | STAFF or OWNER | – | – | – | – | – | – | – | – |
-| POST | `/api/v1/admin/newsletter/{id}/unsubscribe` | STAFF or OWNER | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/admin/orders` | STAFF or OWNER | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/admin/orders/{id}` | STAFF or OWNER | – | – | – | – | – | – | – | – |
-| POST | `/api/v1/admin/orders/{id}/refund` | STAFF or OWNER | – | – | – | – | – | – | – | – |
-| POST | `/api/v1/admin/orders/{id}/status` | STAFF or OWNER | – | – | – | – | – | – | – | – |
-| POST | `/api/v1/admin/orders/{id}/tracking` | STAFF or OWNER | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/admin/pages` | STAFF or OWNER | – | – | – | – | – | – | – | – |
-| POST | `/api/v1/admin/pages` | STAFF or OWNER | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/admin/pages/{id}` | STAFF or OWNER | – | – | – | – | – | – | – | – |
-| PUT | `/api/v1/admin/pages/{id}` | STAFF or OWNER | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/admin/posts` | STAFF or OWNER | – | – | – | – | – | – | – | – |
-| POST | `/api/v1/admin/posts` | STAFF or OWNER | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/admin/posts/{id}` | STAFF or OWNER | – | – | – | – | – | – | – | – |
-| PUT | `/api/v1/admin/posts/{id}` | STAFF or OWNER | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/admin/projects` | STAFF or OWNER | – | – | – | – | – | – | – | – |
-| POST | `/api/v1/admin/projects` | STAFF or OWNER | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/admin/projects/{id}` | STAFF or OWNER | – | – | – | – | – | – | – | – |
-| PUT | `/api/v1/admin/projects/{id}` | STAFF or OWNER | – | – | – | – | – | – | – | – |
-| POST | `/api/v1/admin/projects/{id}/notes` | STAFF or OWNER | – | – | – | – | – | – | – | – |
-| POST | `/api/v1/admin/projects/{id}/phase` | STAFF or OWNER | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/admin/reviews` | STAFF or OWNER | – | – | – | – | – | – | – | – |
-| POST | `/api/v1/admin/reviews/{id}/decision` | STAFF or OWNER | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/admin/shipping` | STAFF or OWNER | – | – | – | – | – | – | – | – |
-| POST | `/api/v1/admin/shipping` | STAFF or OWNER | – | – | – | – | – | – | – | – |
-| PUT | `/api/v1/admin/shipping/{id}` | STAFF or OWNER | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/admin/stock` | STAFF or OWNER | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/admin/stock/movements` | STAFF or OWNER | – | – | – | – | – | – | – | – |
-| POST | `/api/v1/admin/stock/movements` | STAFF or OWNER | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/admin/withdrawals` | STAFF or OWNER | – | – | – | – | – | – | – | – |
-| POST | `/api/v1/admin/withdrawals/{id}/handled` | STAFF or OWNER | – | – | – | – | – | – | – | – |
-| POST | `/api/v1/auth/forgot` | everyone | – | – | – | – | – | – | – | – |
-| POST | `/api/v1/auth/login` | everyone | – | – | – | – | – | – | – | – |
-| POST | `/api/v1/auth/logout` | signed in | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/auth/me` | everyone | – | – | – | – | – | – | – | – |
-| POST | `/api/v1/auth/register` | everyone | – | – | – | – | – | – | – | – |
-| POST | `/api/v1/auth/reset` | everyone | – | – | – | – | – | – | – | – |
-| POST | `/api/v1/auth/verify` | everyone | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/owner/audit` | OWNER | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/owner/audit/actions` | OWNER | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/owner/finance/agreements` | OWNER | – | – | – | – | – | – | – | – |
-| POST | `/api/v1/owner/finance/agreements` | OWNER | – | – | – | – | – | – | – | – |
-| POST | `/api/v1/owner/finance/agreements/{id}/end` | OWNER | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/owner/finance/authors-owed` | OWNER | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/owner/finance/books/{id}` | OWNER | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/owner/finance/costs` | OWNER | – | – | – | – | – | – | – | – |
-| POST | `/api/v1/owner/finance/costs` | OWNER | – | – | – | – | – | – | – | – |
-| PUT | `/api/v1/owner/finance/costs/{id}` | OWNER | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/owner/finance/exports/costs` | OWNER | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/owner/finance/exports/invoices` | OWNER | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/owner/finance/exports/royalties` | OWNER | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/owner/finance/exports/sales` | OWNER | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/owner/finance/exports/years/{year}` | OWNER | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/owner/finance/invoices` | OWNER | – | – | – | – | – | – | – | – |
-| POST | `/api/v1/owner/finance/invoices` | OWNER | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/owner/finance/invoices/{id}` | OWNER | – | – | – | – | – | – | – | – |
-| POST | `/api/v1/owner/finance/invoices/{id}/credit` | OWNER | – | – | – | – | – | – | – | – |
-| POST | `/api/v1/owner/finance/invoices/{id}/payments` | OWNER | – | – | – | – | – | – | – | – |
-| POST | `/api/v1/owner/finance/invoices/{id}/sent` | OWNER | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/owner/finance/overview` | OWNER | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/owner/finance/payouts` | OWNER | – | – | – | – | – | – | – | – |
-| POST | `/api/v1/owner/finance/payouts` | OWNER | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/owner/finance/sales` | OWNER | – | – | – | – | – | – | – | – |
-| POST | `/api/v1/owner/finance/sales` | OWNER | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/owner/finance/years/{year}` | OWNER | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/owner/users` | OWNER | – | – | – | – | – | – | – | – |
-| POST | `/api/v1/owner/users/{id}/enabled` | OWNER | – | – | – | – | – | – | – | – |
-| POST | `/api/v1/owner/users/{id}/role` | OWNER | – | – | – | – | – | – | – | – |
-| POST | `/api/v1/public` | everyone | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/public/authors` | everyone | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/public/authors/{slug}` | everyone | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/public/books` | everyone | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/public/books/{slug}` | everyone | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/public/books/{slug}/preview/{page}` | everyone | – | – | – | – | – | – | – | – |
-| POST | `/api/v1/public/cart/price` | everyone | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/public/config` | everyone | – | – | – | – | – | – | – | – |
-| POST | `/api/v1/public/contact` | everyone | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/public/files/{id}` | everyone | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/public/genres` | everyone | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/public/home` | everyone | – | – | – | – | – | – | – | – |
-| POST | `/api/v1/public/newsletter` | everyone | – | – | – | – | – | – | – | – |
-| POST | `/api/v1/public/newsletter/confirm` | everyone | – | – | – | – | – | – | – | – |
-| POST | `/api/v1/public/newsletter/unsubscribe` | everyone | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/public/orders/{token}` | everyone | – | – | – | – | – | – | – | – |
-| POST | `/api/v1/public/orders/{token}/pay` | everyone | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/public/pages/{slug}` | everyone | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/public/posts` | everyone | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/public/posts/{slug}` | everyone | – | – | – | – | – | – | – | – |
-| POST | `/api/v1/public/quotes` | everyone | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/public/quotes/{token}` | everyone | – | – | – | – | – | – | – | – |
-| POST | `/api/v1/public/quotes/{token}/order` | everyone | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/public/shipping-rates` | everyone | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/public/test-payments/{paymentId}` | everyone | – | – | – | – | – | – | – | – |
-| POST | `/api/v1/public/test-payments/{paymentId}` | everyone | – | – | – | – | – | – | – | – |
-| POST | `/api/v1/public/withdrawals` | everyone | – | – | – | – | – | – | – | – |
-| POST | `/api/v1/public/withdrawals/check` | everyone | – | – | – | – | – | – | – | – |
-| POST | `/api/v1/webhooks/payments` | the payment provider (no session, no CSRF) | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/writer/documents` | WRITER, own books only | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/writer/documents/{id}/file` | WRITER, own books only | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/writer/notifications` | WRITER, own books only | – | – | – | – | – | – | – | – |
-| POST | `/api/v1/writer/notifications/read` | WRITER, own books only | – | – | – | – | – | – | – | – |
-| POST | `/api/v1/writer/notifications/{id}/read` | WRITER, own books only | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/writer/overview` | WRITER, own books only | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/writer/projects` | WRITER, own books only | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/writer/projects/{id}` | WRITER, own books only | – | – | – | – | – | – | – | – |
-| POST | `/api/v1/writer/projects/{id}/decision` | WRITER, own books only | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/writer/royalties` | WRITER, own books only | – | – | – | – | – | – | – | – |
-| GET | `/api/v1/writer/sales` | WRITER, own books only | – | – | – | – | – | – | – | – |
-| GET | `/robots.txt` | everyone | – | – | – | – | – | – | – | – |
-| GET | `/sitemap.xml` | everyone | – | – | – | – | – | – | – | – |
+| POST | `/api/v1/account/delete` | signed in, own record only | ✓ | ✓ | n/a | n/a | ✓ | – | n/a | n/a |
+| GET | `/api/v1/account/export` | signed in, own record only | ✓ | ✓ | n/a | n/a | n/a | – | n/a | n/a |
+| GET | `/api/v1/account/favourites` | signed in, own record only | ✓ | ✓ | n/a | n/a | n/a | – | n/a | n/a |
+| DELETE | `/api/v1/account/favourites/{bookId}` | signed in, own record only | ✓ | ✓ | n/a | n/a | n/a | – | n/a | n/a |
+| POST | `/api/v1/account/favourites/{bookId}` | signed in, own record only | ✓ | ✓ | n/a | ✓ | n/a | – | ✓ | n/a |
+| GET | `/api/v1/account/invitations` | signed in, own record only | ✓ | ✓ | n/a | n/a | n/a | – | n/a | n/a |
+| PUT | `/api/v1/account/mail-choices` | signed in, own record only | ✓ | ✓ | n/a | n/a | ✓ | – | n/a | n/a |
+| GET | `/api/v1/account/offers` | signed in, own record only | ✓ | ✓ | n/a | n/a | n/a | – | n/a | n/a |
+| GET | `/api/v1/account/orders` | signed in, own record only | ✓ | ✓ | n/a | n/a | n/a | – | n/a | n/a |
+| GET | `/api/v1/account/orders/{number}` | signed in, own record only | ✓ | ✓ | n/a | ✓ | n/a | – | n/a | n/a |
+| GET | `/api/v1/account/overview` | signed in, own record only | ✓ | ✓ | n/a | n/a | n/a | – | n/a | n/a |
+| POST | `/api/v1/account/password` | signed in, own record only | ✓ | ✓ | n/a | n/a | ✓ | – | n/a | n/a |
+| GET | `/api/v1/account/profile` | signed in, own record only | ✓ | ✓ | n/a | n/a | n/a | – | n/a | n/a |
+| PUT | `/api/v1/account/profile` | signed in, own record only | ✓ | ✓ | n/a | n/a | ✓ | – | n/a | n/a |
+| GET | `/api/v1/account/reviews` | signed in, own record only | ✓ | ✓ | n/a | n/a | n/a | – | n/a | n/a |
+| POST | `/api/v1/account/reviews` | signed in, own record only | ✓ | ✓ | n/a | n/a | ✓ | ✓ | n/a | ✓ |
+| DELETE | `/api/v1/account/reviews/{id}` | signed in, own record only | ✓ | ✓ | n/a | ✓ | n/a | – | n/a | n/a |
+| GET | `/api/v1/admin/authors` | STAFF or OWNER | ✓ | ✓ | ✓ | n/a | n/a | – | n/a | n/a |
+| POST | `/api/v1/admin/authors` | STAFF or OWNER | ✓ | ✓ | ✓ | n/a | ✓ | – | n/a | n/a |
+| GET | `/api/v1/admin/authors/{id}` | STAFF or OWNER | ✓ | ✓ | ✓ | n/a | ✓ | – | ✓ | n/a |
+| PUT | `/api/v1/admin/authors/{id}` | STAFF or OWNER | ✓ | ✓ | ✓ | n/a | ✓ | – | ✓ | n/a |
+| GET | `/api/v1/admin/books` | STAFF or OWNER | ✓ | ✓ | ✓ | n/a | n/a | – | n/a | n/a |
+| POST | `/api/v1/admin/books` | STAFF or OWNER | ✓ | ✓ | ✓ | n/a | ✓ | – | n/a | n/a |
+| GET | `/api/v1/admin/books/{id}` | STAFF or OWNER | ✓ | ✓ | ✓ | n/a | ✓ | – | ✓ | n/a |
+| PUT | `/api/v1/admin/books/{id}` | STAFF or OWNER | ✓ | ✓ | ✓ | n/a | ✓ | ✓ | ✓ | n/a |
+| POST | `/api/v1/admin/books/{id}/preview` | STAFF or OWNER | ✓ | ✓ | ✓ | n/a | ✓ | – | ✓ | n/a |
+| GET | `/api/v1/admin/campaigns` | STAFF or OWNER | ✓ | ✓ | ✓ | n/a | n/a | – | n/a | n/a |
+| POST | `/api/v1/admin/campaigns` | STAFF or OWNER | ✓ | ✓ | ✓ | n/a | ✓ | – | n/a | n/a |
+| GET | `/api/v1/admin/campaigns/{id}` | STAFF or OWNER | ✓ | ✓ | ✓ | n/a | ✓ | – | ✓ | n/a |
+| PUT | `/api/v1/admin/campaigns/{id}` | STAFF or OWNER | ✓ | ✓ | ✓ | n/a | ✓ | – | ✓ | n/a |
+| POST | `/api/v1/admin/campaigns/{id}/send` | STAFF or OWNER | ✓ | ✓ | ✓ | n/a | n/a | – | ✓ | n/a |
+| GET | `/api/v1/admin/dashboard` | STAFF or OWNER | ✓ | ✓ | ✓ | n/a | n/a | – | n/a | n/a |
+| GET | `/api/v1/admin/discounts` | STAFF or OWNER | ✓ | ✓ | ✓ | n/a | n/a | – | n/a | n/a |
+| POST | `/api/v1/admin/discounts` | STAFF or OWNER | ✓ | ✓ | ✓ | n/a | ✓ | – | n/a | n/a |
+| PUT | `/api/v1/admin/discounts/{id}` | STAFF or OWNER | ✓ | ✓ | ✓ | n/a | ✓ | – | ✓ | n/a |
+| GET | `/api/v1/admin/documents` | STAFF or OWNER | ✓ | ✓ | ✓ | n/a | n/a | – | n/a | n/a |
+| POST | `/api/v1/admin/documents` | STAFF or OWNER | ✓ | ✓ | ✓ | n/a | ✓ | – | n/a | n/a |
+| POST | `/api/v1/admin/documents/{id}/visibility` | STAFF or OWNER | ✓ | ✓ | ✓ | n/a | ✓ | – | ✓ | n/a |
+| GET | `/api/v1/admin/files` | STAFF or OWNER | ✓ | ✓ | ✓ | n/a | n/a | – | n/a | n/a |
+| POST | `/api/v1/admin/files/documents` | STAFF or OWNER | ✓ | ✓ | ✓ | n/a | n/a | – | n/a | n/a |
+| POST | `/api/v1/admin/files/images` | STAFF or OWNER | ✓ | ✓ | ✓ | n/a | n/a | – | n/a | n/a |
+| POST | `/api/v1/admin/files/pdf` | STAFF or OWNER | ✓ | ✓ | ✓ | n/a | n/a | – | n/a | n/a |
+| GET | `/api/v1/admin/files/{id}/content` | STAFF or OWNER | ✓ | ✓ | ✓ | n/a | ✓ | – | ✓ | n/a |
+| GET | `/api/v1/admin/genres` | STAFF or OWNER | ✓ | ✓ | ✓ | n/a | n/a | – | n/a | n/a |
+| POST | `/api/v1/admin/genres` | STAFF or OWNER | ✓ | ✓ | ✓ | n/a | ✓ | – | n/a | n/a |
+| PUT | `/api/v1/admin/genres/{id}` | STAFF or OWNER | ✓ | ✓ | ✓ | n/a | ✓ | – | ✓ | n/a |
+| GET | `/api/v1/admin/mail` | STAFF or OWNER | ✓ | ✓ | ✓ | n/a | n/a | – | n/a | n/a |
+| POST | `/api/v1/admin/mail/{id}/retry` | STAFF or OWNER | ✓ | ✓ | ✓ | n/a | n/a | – | ✓ | n/a |
+| GET | `/api/v1/admin/manuscripts` | STAFF or OWNER | ✓ | ✓ | ✓ | n/a | n/a | – | n/a | n/a |
+| POST | `/api/v1/admin/manuscripts/{id}/decision` | STAFF or OWNER | ✓ | ✓ | ✓ | n/a | ✓ | – | ✓ | n/a |
+| GET | `/api/v1/admin/messages` | STAFF or OWNER | ✓ | ✓ | ✓ | n/a | n/a | – | n/a | n/a |
+| POST | `/api/v1/admin/messages/{id}/handled` | STAFF or OWNER | ✓ | ✓ | ✓ | n/a | n/a | – | ✓ | n/a |
+| GET | `/api/v1/admin/newsletter` | STAFF or OWNER | ✓ | ✓ | ✓ | n/a | n/a | – | n/a | n/a |
+| POST | `/api/v1/admin/newsletter/{id}/unsubscribe` | STAFF or OWNER | ✓ | ✓ | ✓ | n/a | n/a | – | ✓ | n/a |
+| GET | `/api/v1/admin/orders` | STAFF or OWNER | ✓ | ✓ | ✓ | n/a | n/a | – | n/a | n/a |
+| GET | `/api/v1/admin/orders/{id}` | STAFF or OWNER | ✓ | ✓ | ✓ | n/a | ✓ | – | ✓ | n/a |
+| POST | `/api/v1/admin/orders/{id}/refund` | STAFF or OWNER | ✓ | ✓ | ✓ | n/a | n/a | – | ✓ | n/a |
+| POST | `/api/v1/admin/orders/{id}/status` | STAFF or OWNER | ✓ | ✓ | ✓ | n/a | ✓ | – | ✓ | n/a |
+| POST | `/api/v1/admin/orders/{id}/tracking` | STAFF or OWNER | ✓ | ✓ | ✓ | n/a | ✓ | – | ✓ | n/a |
+| GET | `/api/v1/admin/pages` | STAFF or OWNER | ✓ | ✓ | ✓ | n/a | n/a | – | n/a | n/a |
+| POST | `/api/v1/admin/pages` | STAFF or OWNER | ✓ | ✓ | ✓ | n/a | ✓ | – | n/a | n/a |
+| GET | `/api/v1/admin/pages/{id}` | STAFF or OWNER | ✓ | ✓ | ✓ | n/a | ✓ | – | ✓ | n/a |
+| PUT | `/api/v1/admin/pages/{id}` | STAFF or OWNER | ✓ | ✓ | ✓ | n/a | ✓ | – | ✓ | n/a |
+| GET | `/api/v1/admin/posts` | STAFF or OWNER | ✓ | ✓ | ✓ | n/a | n/a | – | n/a | n/a |
+| POST | `/api/v1/admin/posts` | STAFF or OWNER | ✓ | ✓ | ✓ | n/a | ✓ | – | n/a | n/a |
+| GET | `/api/v1/admin/posts/{id}` | STAFF or OWNER | ✓ | ✓ | ✓ | n/a | ✓ | – | ✓ | n/a |
+| PUT | `/api/v1/admin/posts/{id}` | STAFF or OWNER | ✓ | ✓ | ✓ | n/a | ✓ | – | ✓ | n/a |
+| GET | `/api/v1/admin/projects` | STAFF or OWNER | ✓ | ✓ | ✓ | n/a | n/a | – | n/a | n/a |
+| POST | `/api/v1/admin/projects` | STAFF or OWNER | ✓ | ✓ | ✓ | n/a | ✓ | – | n/a | n/a |
+| GET | `/api/v1/admin/projects/{id}` | STAFF or OWNER | ✓ | ✓ | ✓ | n/a | ✓ | – | ✓ | n/a |
+| PUT | `/api/v1/admin/projects/{id}` | STAFF or OWNER | ✓ | ✓ | ✓ | n/a | ✓ | – | ✓ | n/a |
+| POST | `/api/v1/admin/projects/{id}/notes` | STAFF or OWNER | ✓ | ✓ | ✓ | n/a | ✓ | – | ✓ | n/a |
+| POST | `/api/v1/admin/projects/{id}/phase` | STAFF or OWNER | ✓ | ✓ | ✓ | n/a | ✓ | – | ✓ | n/a |
+| GET | `/api/v1/admin/reviews` | STAFF or OWNER | ✓ | ✓ | ✓ | n/a | n/a | – | n/a | n/a |
+| POST | `/api/v1/admin/reviews/{id}/decision` | STAFF or OWNER | ✓ | ✓ | ✓ | n/a | ✓ | – | ✓ | n/a |
+| GET | `/api/v1/admin/shipping` | STAFF or OWNER | ✓ | ✓ | ✓ | n/a | n/a | – | n/a | n/a |
+| POST | `/api/v1/admin/shipping` | STAFF or OWNER | ✓ | ✓ | ✓ | n/a | ✓ | – | n/a | n/a |
+| PUT | `/api/v1/admin/shipping/{id}` | STAFF or OWNER | ✓ | ✓ | ✓ | n/a | ✓ | – | ✓ | n/a |
+| GET | `/api/v1/admin/stock` | STAFF or OWNER | ✓ | ✓ | ✓ | n/a | n/a | – | n/a | n/a |
+| GET | `/api/v1/admin/stock/movements` | STAFF or OWNER | ✓ | ✓ | ✓ | n/a | n/a | – | n/a | n/a |
+| POST | `/api/v1/admin/stock/movements` | STAFF or OWNER | ✓ | ✓ | ✓ | n/a | ✓ | – | n/a | n/a |
+| GET | `/api/v1/admin/withdrawals` | STAFF or OWNER | ✓ | ✓ | ✓ | n/a | n/a | – | n/a | n/a |
+| POST | `/api/v1/admin/withdrawals/{id}/handled` | STAFF or OWNER | ✓ | ✓ | ✓ | n/a | n/a | – | ✓ | n/a |
+| POST | `/api/v1/auth/forgot` | everyone | ✓ | n/a | n/a | n/a | ✓ | – | n/a | ✓ |
+| POST | `/api/v1/auth/login` | everyone | ✓ | n/a | n/a | n/a | ✓ | – | n/a | ✓ |
+| POST | `/api/v1/auth/logout` | signed in | ✓ | ✓ | n/a | n/a | n/a | – | n/a | n/a |
+| GET | `/api/v1/auth/me` | everyone | ✓ | n/a | n/a | n/a | n/a | – | n/a | n/a |
+| POST | `/api/v1/auth/register` | everyone | ✓ | n/a | n/a | n/a | ✓ | ✓ | n/a | ✓ |
+| POST | `/api/v1/auth/reset` | everyone | ✓ | n/a | n/a | n/a | ✓ | – | n/a | n/a |
+| POST | `/api/v1/auth/verify` | everyone | ✓ | n/a | n/a | n/a | ✓ | – | n/a | n/a |
+| GET | `/api/v1/owner/audit` | OWNER | ✓ | ✓ | ✓ | n/a | n/a | – | n/a | n/a |
+| GET | `/api/v1/owner/audit/actions` | OWNER | ✓ | ✓ | ✓ | n/a | n/a | – | n/a | n/a |
+| GET | `/api/v1/owner/finance/agreements` | OWNER | ✓ | ✓ | ✓ | n/a | n/a | – | n/a | n/a |
+| POST | `/api/v1/owner/finance/agreements` | OWNER | ✓ | ✓ | ✓ | n/a | ✓ | – | n/a | n/a |
+| POST | `/api/v1/owner/finance/agreements/{id}/end` | OWNER | ✓ | ✓ | ✓ | n/a | ✓ | – | ✓ | n/a |
+| GET | `/api/v1/owner/finance/authors-owed` | OWNER | ✓ | ✓ | ✓ | n/a | n/a | – | n/a | n/a |
+| GET | `/api/v1/owner/finance/books/{id}` | OWNER | ✓ | ✓ | ✓ | n/a | ✓ | – | ✓ | n/a |
+| GET | `/api/v1/owner/finance/costs` | OWNER | ✓ | ✓ | ✓ | n/a | ✓ | – | n/a | n/a |
+| POST | `/api/v1/owner/finance/costs` | OWNER | ✓ | ✓ | ✓ | n/a | ✓ | – | n/a | n/a |
+| PUT | `/api/v1/owner/finance/costs/{id}` | OWNER | ✓ | ✓ | ✓ | n/a | ✓ | – | ✓ | n/a |
+| GET | `/api/v1/owner/finance/exports/costs` | OWNER | ✓ | ✓ | ✓ | n/a | ✓ | – | n/a | n/a |
+| GET | `/api/v1/owner/finance/exports/invoices` | OWNER | ✓ | ✓ | ✓ | n/a | n/a | – | n/a | n/a |
+| GET | `/api/v1/owner/finance/exports/royalties` | OWNER | ✓ | ✓ | ✓ | n/a | n/a | – | n/a | n/a |
+| GET | `/api/v1/owner/finance/exports/sales` | OWNER | ✓ | ✓ | ✓ | n/a | ✓ | – | n/a | n/a |
+| GET | `/api/v1/owner/finance/exports/years/{year}` | OWNER | ✓ | ✓ | ✓ | n/a | ✓ | – | n/a | n/a |
+| GET | `/api/v1/owner/finance/invoices` | OWNER | ✓ | ✓ | ✓ | n/a | n/a | – | n/a | n/a |
+| POST | `/api/v1/owner/finance/invoices` | OWNER | ✓ | ✓ | ✓ | n/a | ✓ | – | n/a | n/a |
+| GET | `/api/v1/owner/finance/invoices/{id}` | OWNER | ✓ | ✓ | ✓ | n/a | ✓ | – | ✓ | n/a |
+| POST | `/api/v1/owner/finance/invoices/{id}/credit` | OWNER | ✓ | ✓ | ✓ | n/a | n/a | – | ✓ | n/a |
+| POST | `/api/v1/owner/finance/invoices/{id}/payments` | OWNER | ✓ | ✓ | ✓ | n/a | ✓ | – | ✓ | n/a |
+| POST | `/api/v1/owner/finance/invoices/{id}/sent` | OWNER | ✓ | ✓ | ✓ | n/a | n/a | – | ✓ | n/a |
+| GET | `/api/v1/owner/finance/overview` | OWNER | ✓ | ✓ | ✓ | n/a | ✓ | – | n/a | n/a |
+| GET | `/api/v1/owner/finance/payouts` | OWNER | ✓ | ✓ | ✓ | n/a | ✓ | – | n/a | n/a |
+| POST | `/api/v1/owner/finance/payouts` | OWNER | ✓ | ✓ | ✓ | n/a | ✓ | – | n/a | n/a |
+| GET | `/api/v1/owner/finance/sales` | OWNER | ✓ | ✓ | ✓ | n/a | ✓ | – | n/a | n/a |
+| POST | `/api/v1/owner/finance/sales` | OWNER | ✓ | ✓ | ✓ | n/a | ✓ | – | n/a | n/a |
+| GET | `/api/v1/owner/finance/years/{year}` | OWNER | ✓ | ✓ | ✓ | n/a | ✓ | – | n/a | n/a |
+| GET | `/api/v1/owner/users` | OWNER | ✓ | ✓ | ✓ | n/a | n/a | – | n/a | n/a |
+| POST | `/api/v1/owner/users/{id}/enabled` | OWNER | ✓ | ✓ | ✓ | n/a | ✓ | – | ✓ | n/a |
+| POST | `/api/v1/owner/users/{id}/role` | OWNER | ✓ | ✓ | ✓ | n/a | ✓ | – | ✓ | n/a |
+| POST | `/api/v1/public/manuscripts` | everyone | ✓ | n/a | n/a | n/a | n/a | – | n/a | ✓ |
+| GET | `/api/v1/public/authors` | everyone | ✓ | n/a | n/a | n/a | n/a | – | n/a | n/a |
+| GET | `/api/v1/public/authors/{slug}` | everyone | ✓ | n/a | n/a | n/a | n/a | – | ✓ | n/a |
+| GET | `/api/v1/public/books` | everyone | ✓ | n/a | n/a | n/a | n/a | – | n/a | n/a |
+| GET | `/api/v1/public/books/{slug}` | everyone | ✓ | n/a | n/a | n/a | n/a | – | ✓ | n/a |
+| GET | `/api/v1/public/books/{slug}/preview/{page}` | everyone | ✓ | n/a | n/a | n/a | n/a | – | n/a | n/a |
+| POST | `/api/v1/public/cart/price` | everyone | ✓ | n/a | n/a | n/a | ✓ | ✓ | n/a | n/a |
+| GET | `/api/v1/public/config` | everyone | ✓ | n/a | n/a | n/a | n/a | – | n/a | n/a |
+| POST | `/api/v1/public/contact` | everyone | ✓ | n/a | n/a | n/a | ✓ | – | n/a | ✓ |
+| GET | `/api/v1/public/files/{id}` | everyone | ✓ | n/a | n/a | ✓ | ✓ | – | ✓ | n/a |
+| GET | `/api/v1/public/genres` | everyone | ✓ | n/a | n/a | n/a | n/a | – | n/a | n/a |
+| GET | `/api/v1/public/home` | everyone | ✓ | n/a | n/a | n/a | n/a | – | n/a | n/a |
+| POST | `/api/v1/public/newsletter` | everyone | ✓ | n/a | n/a | n/a | ✓ | – | n/a | ✓ |
+| POST | `/api/v1/public/newsletter/confirm` | everyone | ✓ | n/a | n/a | n/a | ✓ | – | n/a | n/a |
+| POST | `/api/v1/public/newsletter/unsubscribe` | everyone | ✓ | n/a | n/a | n/a | ✓ | – | n/a | n/a |
+| GET | `/api/v1/public/orders/{token}` | everyone | ✓ | n/a | n/a | ✓ | n/a | – | ✓ | n/a |
+| POST | `/api/v1/public/orders/{token}/pay` | everyone | ✓ | n/a | n/a | n/a | n/a | – | ✓ | ✓ |
+| GET | `/api/v1/public/pages/{slug}` | everyone | ✓ | n/a | n/a | n/a | n/a | – | ✓ | n/a |
+| GET | `/api/v1/public/posts` | everyone | ✓ | n/a | n/a | n/a | n/a | – | n/a | n/a |
+| GET | `/api/v1/public/posts/{slug}` | everyone | ✓ | n/a | n/a | n/a | n/a | – | ✓ | n/a |
+| POST | `/api/v1/public/quotes` | everyone | ✓ | n/a | n/a | n/a | ✓ | ✓ | n/a | ✓ |
+| GET | `/api/v1/public/quotes/{token}` | everyone | ✓ | n/a | n/a | ✓ | n/a | – | ✓ | n/a |
+| POST | `/api/v1/public/quotes/{token}/order` | everyone | ✓ | n/a | n/a | n/a | ✓ | – | ✓ | ✓ |
+| GET | `/api/v1/public/shipping-rates` | everyone | ✓ | n/a | n/a | n/a | n/a | – | n/a | n/a |
+| GET | `/api/v1/public/test-payments/{paymentId}` | everyone | ✓ | n/a | n/a | n/a | n/a | – | ✓ | n/a |
+| POST | `/api/v1/public/test-payments/{paymentId}` | everyone | ✓ | n/a | n/a | n/a | ✓ | – | ✓ | n/a |
+| POST | `/api/v1/public/withdrawals` | everyone | ✓ | n/a | n/a | n/a | ✓ | – | n/a | ✓ |
+| POST | `/api/v1/public/withdrawals/check` | everyone | ✓ | n/a | n/a | n/a | ✓ | – | n/a | ✓ |
+| POST | `/api/v1/webhooks/payments` | the payment provider (no session, no CSRF) | ✓ | n/a | n/a | n/a | n/a | – | n/a | n/a |
+| GET | `/api/v1/writer/documents` | WRITER, own books only | ✓ | ✓ | ✓ | n/a | n/a | – | n/a | n/a |
+| GET | `/api/v1/writer/documents/{id}/file` | WRITER, own books only | ✓ | ✓ | ✓ | ✓ | ✓ | – | ✓ | n/a |
+| GET | `/api/v1/writer/notifications` | WRITER, own books only | ✓ | ✓ | ✓ | n/a | n/a | – | n/a | n/a |
+| POST | `/api/v1/writer/notifications/read` | WRITER, own books only | ✓ | ✓ | ✓ | n/a | n/a | – | n/a | n/a |
+| POST | `/api/v1/writer/notifications/{id}/read` | WRITER, own books only | ✓ | ✓ | ✓ | n/a | n/a | – | ✓ | n/a |
+| GET | `/api/v1/writer/overview` | WRITER, own books only | ✓ | ✓ | ✓ | n/a | n/a | – | n/a | n/a |
+| GET | `/api/v1/writer/projects` | WRITER, own books only | ✓ | ✓ | ✓ | n/a | n/a | – | n/a | n/a |
+| GET | `/api/v1/writer/projects/{id}` | WRITER, own books only | ✓ | ✓ | ✓ | ✓ | ✓ | – | ✓ | n/a |
+| POST | `/api/v1/writer/projects/{id}/decision` | WRITER, own books only | ✓ | ✓ | ✓ | ✓ | ✓ | – | ✓ | n/a |
+| GET | `/api/v1/writer/royalties` | WRITER, own books only | ✓ | ✓ | ✓ | n/a | n/a | – | n/a | n/a |
+| GET | `/api/v1/writer/sales` | WRITER, own books only | ✓ | ✓ | ✓ | n/a | n/a | – | n/a | n/a |
+| GET | `/robots.txt` | everyone | ✓ | n/a | n/a | n/a | n/a | – | n/a | n/a |
+| GET | `/sitemap.xml` | everyone | ✓ | n/a | n/a | n/a | n/a | – | n/a | n/a |
 
 
 ## 15. Route inventory (filled in Phase 15, checked in Phases 22, 23
@@ -1450,7 +1459,7 @@ Status: not started, in progress, made (Run 1, not tested), passed, passed with 
 | 15 Finish and first start | 2026-12-24 | made | Dockerfile for both parts (neither runs as root), docker-compose.yml with a health check before the renderer starts, Caddyfile with HTTPS, compression, caching and the security headers, docs/deploy.md, scripts/backup.sh. Fonts self-hosted from public/fonts with the two first-screen faces preloaded; every image has a width, a height and a loading hint; all 77 routes were already lazy. **Both builds pass.** The frontend needed: the bootstrap context in main.server.ts (NG0401), allowedHosts, an absolute API origin for rendering, a guard so the renderer never answers /api itself, and an error handler on the two calls that may fail without breaking a page. The backend needed the move to Jackson 3, JsonMapperBuilderCustomizer, PathPatternRequestMatcher, getParameterValidationResults and one record field order. §14 and §15 filled: 162 endpoints, 77 routes. **Started, and now really started**: a user-space PostgreSQL 17.12 (no sudo, nothing added to the repository) made the first start possible after all. Six things stopped it, all fixed: Spring Boot 4 keeps the Session, RestClient and Flyway auto-configuration in separate modules, so three starters were missing; Spring Session tried to create tables Flyway owns; the PostgreSQL driver cannot bind an Instant (now SqlTime, UTC, so no machine time zone can move a moment); the demo data must load before the owner bootstrap because it carries fixed ids; and 23 nullable filters needed CAST(:x AS text/bigint) before PostgreSQL could infer their type. All four migrations applied to an empty database, the demo data loaded, /actuator/health 200. |
 | 16 Secrets | 2026-12-24 | passed | Nothing secret in the working tree or in the whole git history: no secret-looking assignment in Java, TypeScript, YAML, SQL or JSON, no live_ key, no private key, no credentials inside a jdbc URL, and .env was never committed (only .env.example). The built bundle matches password/secret/mollie only in field names and translation keys, never a value; the API log prints no password. Seven environment values were used by application.yml but not described (SOZ_API_PORT, SOZ_COOKIE_SECURE, SOZ_MAIL_AUTH, SOZ_MAIL_ENABLED and the three SOZ_RETENTION_* periods): all seven are in .env.example now, so every value from the environment is described. Known and intended: the four demo account passwords are in DemoDataLoader, because demo data needs them; they are never created in production, where SOZ_DEMO_DATA is false. |
 | 17 Sign-in and roles | 2026-12-24 | passed with fixes | Every cell of §11 confirmed with real sessions for visitor, reader, writer, staff and owner: public 200 for all, account own-only (401 for a visitor), writer portal WRITER-only (403 for reader, staff and owner), admin STAFF+OWNER, finance and users and audit OWNER-only. Session cookie SOZSESSION is HttpOnly and SameSite=Lax (Secure comes from the prod profile), a new id at sign-in, sign-out gives 401 at once, a password change ends every session of that account and the old password stops working, blocking ends the session and refuses the next sign-in. Reset links work exactly once: a second use, a made-up token and an expired one all answer the same auth.token.invalid, and only a 64-character hash is stored. Rate limits confirmed: sign-in 10 per 15 minutes (it locked me out mid-test), the public forms 5 per hour. Honeypot refuses a filled website field; CORS refuses another origin (403); a wrong field gives 400 with fieldErrors. Five bugs fixed, two of them critical: (1) no GET ever set the XSRF-TOKEN cookie, so the first sign-in, registration, contact message or newsletter sign-up of every visit was refused with 403 - CsrfCookieFilter now writes it on every answer; (2) no MessageSource bean existed, so every mail in the application failed on a missing key - MailTextsConfig makes it; (3) a literal % in SQL that was then handed to String.formatted threw UnknownFormatConversionException, so the admin book, order and user lists all answered 500 - the wildcards are a bound parameter now; (4) account favourites asked for a column ba.position that does not exist (it is sort_order); (5) a 429 carried the wait only in the body, not in the Retry-After header. Not checked: a spoofed X-Forwarded-For against the rate limit (Phase 27) and the sign-in timing for unknown accounts (the code hashes a dummy on purpose). |
-| 18 Every endpoint | | not started | Run 2 |
+| 18 Every endpoint | 2026-12-24 | passed with fixes | Every one of the 162 endpoints of §14 was reached with a real request from the right role; the table is filled only from the log of 1132 requests in measured.tsv, and every endpoint now has a measured 2xx. Measured per case: 83 GETs 200; every session-bound address 401 for a visitor (250 requests); every role-bound address 403 for the wrong role (214); an unknown id, slug or token 404 with a sound body (99); an empty body 400 on 56 of 60 write addresses (the other four answer for their state: already handled, already refunded); a non-numeric id 400 on all 15 addresses with {id} or {year}; a missing period 400 on the five finance reports; the limit driven to its refusal on 12 addresses (sign-in 10 per 15 minutes, forms 5 per hour, shop 30 per hour). Extra fields proved harmless in the database on the six addresses where they could do harm: the catalogue price stands (quote total 23.45 from a sent 1.00), role OWNER at registration 400, enabled and id and emailVerifiedAt dropped, a review sent as APPROVED stored PENDING, stock 9999 in a book form left stock 25. Uploads: HTML renamed .pdf and an .exe both refused, a real PDF accepted, the watermarked preview served page by page and page 4 a 404. Money re-measured end to end: cart 2x18.50 + 4.95 = 41.95 with 3.47 VAT, paid order 32 to 30 in stock and a sale row of 37.00/3.06/33.94, a failed payment cancelled and released the stock, a refund restored it with a negative correction row, a sold-out book priced a quote but refused the order 409. Thirteen faults found and fixed, two of them 500s: an Instant bound straight into SQL on the public withdrawal form, and a JSON body sent to an upload address (now 415); an empty profile form wiped the reader's name, phone and address (now 400); DELETE /account/reviews/{id} answered 204 for someone else's review, favourites 409 for an unknown book, notifications 200 for an unknown notice, invoices and campaigns and the book preview 409 or 400 for an unknown id (all 404 now); the review limit was declared but never applied (5 pass, the 6th 429); staff lists and the sitemap had no limit (500 and 10000 now); a basket heavier than every shipping rate said the country was not served (new code shop.shipping.too.heavy in four languages). Demo data restored after the tests: the reader's password, profile, review and favourite are as they were, the throwaway account used for the password, sign-out and deletion cases was deleted by the application itself (row 11 anonymised to removed-11@soz.invalid). Not tested: the refund asks no money back at the provider (the PaymentGateway interface has only create and status), so the money itself is still moved by hand in Mollie - §17. |
 | 19 Hardening | | not started | Run 2 |
 | 20 Data and money | | not started | Run 2 |
 | 21 Code review | | not started | Run 2 |
@@ -1575,6 +1584,15 @@ Status: not started, in progress, made (Run 1, not tested), passed, passed with 
   backup-and-restore round on a test machine before the real deployment.
 - New names in `.env.example`, values never in the repository: `SOZ_DOMAIN`, `SOZ_ACME_EMAIL`,
   `POSTGRES_USER`, `POSTGRES_PASSWORD`, `SOZ_API_ORIGIN`.
+- 🔴 A refund in the admin books the ledger, restores the stock and mails the customer, but it does not
+  ask the payment provider for the money: the `PaymentGateway` interface has only `create` and `status`.
+  The money itself is still sent back by hand in the Mollie dashboard, and the admin text now says so in
+  four languages. Either Mohammad refunds by hand after every refund in the admin, or a `refund` method
+  is added to the gateway before a real payment is ever taken.
+- Registration is refused after five attempts per hour from one address (`RateLimits.FORM_LIMIT`), and
+  refused attempts count too. Behind one shared address - a library, a school, an office - the sixth
+  visitor of the hour cannot register. Raise it, or key the limit on the address and the mailbox
+  together, if that ever happens.
 - The fonts are served from `frontend/public/fonts` with hand-written `@font-face` blocks, so Latin,
   Latin Extended and Arabic are separate files and a Dutch page never carries Arabic. The two faces
   of the first screen are preloaded.
