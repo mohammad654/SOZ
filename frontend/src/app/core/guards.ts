@@ -7,7 +7,7 @@ import { SessionService } from './session.service';
  * Guards are for comfort only: they keep a visitor from opening a screen that would be empty.
  * The server decides who may see what, on every single request (§11).
  */
-export const signedInGuard: CanActivateFn = async (route, state) => {
+export const signedInGuard: CanActivateFn = async (_route, state) => {
   const session = inject(SessionService);
   const router = inject(Router);
   const language = inject(LanguageService);
@@ -15,7 +15,7 @@ export const signedInGuard: CanActivateFn = async (route, state) => {
   return me.signedIn || signInUrl(router, language.code(), state.url);
 };
 
-export const writerGuard: CanActivateFn = async (route, state) => {
+export const writerGuard: CanActivateFn = async (_route, state) => {
   const session = inject(SessionService);
   const router = inject(Router);
   const language = inject(LanguageService);
@@ -26,7 +26,7 @@ export const writerGuard: CanActivateFn = async (route, state) => {
   return me.role === 'WRITER' || router.createUrlTree([language.code(), 'account']);
 };
 
-export const staffGuard: CanActivateFn = async (route, state) => {
+export const staffGuard: CanActivateFn = async (_route, state) => {
   const session = inject(SessionService);
   const router = inject(Router);
   const language = inject(LanguageService);
@@ -37,7 +37,7 @@ export const staffGuard: CanActivateFn = async (route, state) => {
   return me.role === 'STAFF' || me.role === 'OWNER' || router.createUrlTree([language.code()]);
 };
 
-export const ownerGuard: CanActivateFn = async (route, state) => {
+export const ownerGuard: CanActivateFn = async (_route, state) => {
   const session = inject(SessionService);
   const router = inject(Router);
   const language = inject(LanguageService);

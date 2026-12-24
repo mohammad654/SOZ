@@ -30,7 +30,15 @@ import {
       <div class="book" [style.transform]="transform()">
         <div class="face front">
           @if (coverUrl()) {
-            <img [src]="coverUrl()" [alt]="''" class="h-full w-full object-cover" />
+            <img
+              [src]="coverUrl()"
+              [alt]="''"
+              width="220"
+              height="330"
+              fetchpriority="high"
+              decoding="async"
+              class="h-full w-full object-cover"
+            />
           } @else {
             <div class="on-cloth flex h-full w-full flex-col justify-between p-4 text-start">
               <span class="text-[0.6rem] uppercase tracking-[0.18em] opacity-70">Soz</span>

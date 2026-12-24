@@ -1,7 +1,7 @@
 package nl.sozpublishing.api.common.db;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 import nl.sozpublishing.api.common.text.LocalizedText;
 import org.springframework.stereotype.Component;
 

@@ -5,7 +5,7 @@ export interface AuthorCardData {
   readonly slug: string;
   readonly name: string;
   readonly photoUrl: string | null;
-  readonly summary: string;
+  readonly shortBio: string;
   readonly bookCount: number;
 }
 
@@ -37,7 +37,7 @@ export interface AuthorCardData {
         <span class="font-[family-name:var(--font-display)] text-xl" dir="auto">
           {{ author().name }}
         </span>
-        <span class="text-sm opacity-80 line-clamp-3" dir="auto">{{ author().summary }}</span>
+        <span class="text-sm opacity-80 line-clamp-3" dir="auto">{{ author().shortBio }}</span>
         <span class="text-sm">{{ booksLabel() }}</span>
       </span>
     </a>

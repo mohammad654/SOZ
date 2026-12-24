@@ -1,22 +1,25 @@
 package nl.sozpublishing.api.common.config;
 
-import com.fasterxml.jackson.databind.SerializationFeature;
-import org.springframework.boot.autoconfigure.jackson.Jackson2ObjectMapperBuilderCustomizer;
+import org.springframework.boot.jackson.autoconfigure.JsonMapperBuilderCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.cfg.DateTimeFeature;
 
 /**
- * Money leaves the server as a plain number with two decimals, never in scientific notation and
- * never as something the browser has to calculate with.
+ * Jackson 3 already writes a BigDecimal in full, so money leaves the server as a plain number with
+ * two decimals and never in scientific notation; this only keeps the two settings that are not
+ * what we want by default.
  */
 @Configuration
 public class JacksonConfig {
 
     @Bean
-    public Jackson2ObjectMapperBuilderCustomizer sozJacksonCustomizer() {
+    public JsonMapperBuilderCustomizer sozJacksonCustomizer() {
         return builder -> builder
-                .featuresToEnable(SerializationFeature.WRITE_BIGDECIMAL_AS_PLAIN)
-                .featuresToDisable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS)
-                .failOnUnknownProperties(false);
+                // A moment is an ISO string such as 2026-12-24T18:30:00Z, never a count of seconds.
+                .disable(DateTimeFeature.WRITE_DATES_AS_TIMESTAMPS)
+                // A field the browser sends that the server does not know is ignored, not an error.
+                .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
     }
 }

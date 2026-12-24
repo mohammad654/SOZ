@@ -68,13 +68,17 @@ export class AnalyticsService {
       return;
     }
     this.started = true;
-    this.publicApi.config().subscribe((config) => {
-      if (!config.analyticsId) {
-        return;
-      }
-      this.measurementId = config.analyticsId;
-      this.loadScript(config.analyticsId);
-      this.followPages();
+    this.publicApi.config().subscribe({
+      next: (config) => {
+        if (!config.analyticsId) {
+          return;
+        }
+        this.measurementId = config.analyticsId;
+        this.loadScript(config.analyticsId);
+        this.followPages();
+      },
+      // Counting visitors is never a reason to break a page.
+      error: () => undefined,
     });
   }
 

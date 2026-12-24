@@ -1,6 +1,6 @@
 package nl.sozpublishing.api.account;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import jakarta.validation.Valid;
 import nl.sozpublishing.api.auth.AuthRequests;
 import nl.sozpublishing.api.auth.AuthService;

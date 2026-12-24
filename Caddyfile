@@ -1,0 +1,76 @@
+# Soz Publishing - the web server in front of everything.
+# Caddy gets the certificate itself, compresses, caches what never changes, and sets the headers
+# that are the same for every answer. The content security policy is NOT set here: the renderer
+# writes it per answer, because only it knows the one-time number on its own scripts (src/server.ts).
+
+{
+	email {$SOZ_ACME_EMAIL}
+	# Only the two newest TLS versions, and no server name in the answer.
+	servers {
+		protocols h1 h2 h3
+	}
+}
+
+{$SOZ_DOMAIN} {
+	encode zstd gzip
+
+	header {
+		# A year of HTTPS, this name and every name under it.
+		Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Cross-Origin-Opener-Policy "same-origin"
+		Cross-Origin-Resource-Policy "same-origin"
+		# Nothing on this site needs a camera, a microphone or a position.
+		Permissions-Policy "accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()"
+		-Server
+	}
+
+	# The API answers for itself: it sets its own cache headers and its own session cookie.
+	handle /api/* {
+		reverse_proxy api:8080
+	}
+
+	# Written by the API from the database, so they follow a new book without a rebuild.
+	handle /sitemap.xml {
+		reverse_proxy api:8080
+	}
+
+	handle /robots.txt {
+		reverse_proxy api:8080
+	}
+
+	handle /actuator/health {
+		reverse_proxy api:8080
+	}
+
+	# Everything with a hash in its name can be kept for a year; it never changes under that name.
+	@immutable path *.woff2 /media/* /chunk-*.js /main-*.js /polyfills-*.js /styles-*.css
+	header @immutable Cache-Control "public, max-age=31536000, immutable"
+
+	# The pages themselves: rendered by Angular on Node. The two forwarded headers are set here
+	# and overwrite whatever a visitor sent, because the renderer trusts exactly these two.
+	handle {
+		reverse_proxy web:4000 {
+			header_up X-Forwarded-Host {host}
+			header_up X-Forwarded-Proto {scheme}
+		}
+	}
+
+	log {
+		output file /data/access.log {
+			roll_size 20MiB
+			roll_keep 5
+		}
+		# A visitor's address is personal data; the log keeps the page, not the person.
+		format filter {
+			wrap console
+			fields {
+				request>remote_ip delete
+				request>headers>User-Agent delete
+				request>headers>Cookie delete
+				request>headers>Authorization delete
+			}
+		}
+	}
+}

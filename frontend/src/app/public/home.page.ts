@@ -154,13 +154,7 @@ import { ErrorStateComponent, LoadingComponent } from '../ui/states';
             @for (author of home.authors; track author.slug) {
               <li>
                 <soz-author-card
-                  [author]="{
-                    slug: author.slug,
-                    name: author.name,
-                    photoUrl: author.photoUrl,
-                    summary: author.shortBio,
-                    bookCount: author.bookCount
-                  }"
+                  [author]="author"
                   [link]="['/', language.code(), 'authors', author.slug]"
                   [booksLabel]="''"
                 />
@@ -240,15 +234,18 @@ export class HomePageComponent {
       },
       this.language.code(),
     );
-    // Who the publisher is, from the settings the site already shows in its footer.
-    this.api.config().subscribe((config) => {
-      seo.setStructuredData(
-        organizationData(
-          seo.url(this.language.code(), ''),
-          seo.assetUrl(`/og-${this.language.code()}.png`),
-          config.contact,
+    // Who the publisher is, from the settings the site already shows in its footer. A page is
+    // never held up by this: without the settings it simply carries no publisher card.
+    this.api.config().subscribe({
+      next: (config) =>
+        seo.setStructuredData(
+          organizationData(
+            seo.url(this.language.code(), ''),
+            seo.assetUrl(`/og-${this.language.code()}.png`),
+            config.contact,
+          ),
         ),
-      );
+      error: () => undefined,
     });
   }
 

@@ -46,6 +46,8 @@ import { ErrorStateComponent, LoadingComponent } from '../ui/states';
               [alt]="author.name"
               width="220"
               height="220"
+              fetchpriority="high"
+              decoding="async"
               class="h-[220px] w-[220px] object-cover"
             />
           } @else {

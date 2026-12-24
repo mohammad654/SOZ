@@ -1,6 +1,6 @@
 package nl.sozpublishing.api.common.security;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletResponse;
 import nl.sozpublishing.api.common.error.ErrorCodes;
 import org.springframework.context.annotation.Bean;
@@ -17,7 +17,7 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter;
-import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 import org.springframework.web.cors.CorsConfigurationSource;
 
 import java.util.LinkedHashMap;
@@ -57,7 +57,7 @@ public class SecurityConfig {
                         // Mollie signs nothing and keeps no cookie, so the webhook cannot send a
                         // CSRF token. It is safe because its content is never trusted: the status
                         // is always fetched from Mollie afterwards (§10).
-                        .ignoringRequestMatchers(new AntPathRequestMatcher("/api/v1/webhooks/**")))
+                        .ignoringRequestMatchers(PathPatternRequestMatcher.pathPattern("/api/v1/webhooks/**")))
                 .sessionManagement(session -> session
                         .sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
                         .sessionFixation(fixation -> fixation.changeSessionId()))

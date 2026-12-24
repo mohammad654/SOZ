@@ -18,10 +18,9 @@
     "module": "preserve",
     "lib": ["ES2022", "dom"],
     "types": ["node"],
-    "baseUrl": "./",
     "paths": {
-      "@core/*": ["src/app/core/*"],
-      "@ui/*": ["src/app/ui/*"]
+      "@core/*": ["./src/app/core/*"],
+      "@ui/*": ["./src/app/ui/*"]
     }
   },
   "angularCompilerOptions": {

@@ -1,0 +1,111 @@
+# Soz Publishing - the whole application on one EU server.
+# Four containers: the database, the API, the rendered site, and Caddy in front of them.
+# Every value comes from .env, which is never committed. Copy .env.example and fill it in.
+
+name: soz
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: soz
+      POSTGRES_USER: ${POSTGRES_USER:-soz}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      # Dutch sorting for names and titles; the dates themselves stay UTC.
+      POSTGRES_INITDB_ARGS: "--locale-provider=icu --icu-locale=nl-NL --encoding=UTF8"
+      TZ: UTC
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready --username=${POSTGRES_USER:-soz} --dbname=soz"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    # Only the API talks to the database. Nothing is published to the host.
+    networks:
+      - soz
+
+  api:
+    build:
+      context: ./backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-prod}
+      SOZ_DB_URL: jdbc:postgresql://db:5432/soz
+      SOZ_DB_USERNAME: ${POSTGRES_USER:-soz}
+      SOZ_DB_PASSWORD: ${POSTGRES_PASSWORD}
+      SOZ_OWNER_EMAIL: ${SOZ_OWNER_EMAIL}
+      SOZ_OWNER_PASSWORD: ${SOZ_OWNER_PASSWORD}
+      SOZ_SITE_BASE_URL: ${SOZ_SITE_BASE_URL}
+      SOZ_CORS_ORIGINS: ${SOZ_CORS_ORIGINS}
+      SOZ_DEMO_DATA: ${SOZ_DEMO_DATA:-false}
+      SOZ_STORAGE_DIR: /app/var/storage
+      SOZ_STORAGE_MAX_BYTES: ${SOZ_STORAGE_MAX_BYTES:-20971520}
+      SOZ_MAIL_HOST: ${SOZ_MAIL_HOST}
+      SOZ_MAIL_PORT: ${SOZ_MAIL_PORT}
+      SOZ_MAIL_USERNAME: ${SOZ_MAIL_USERNAME}
+      SOZ_MAIL_PASSWORD: ${SOZ_MAIL_PASSWORD}
+      SOZ_MAIL_STARTTLS: ${SOZ_MAIL_STARTTLS:-true}
+      SOZ_MAIL_FROM: ${SOZ_MAIL_FROM}
+      SOZ_MAIL_TO: ${SOZ_MAIL_TO}
+      SOZ_PAYMENTS_PROVIDER: ${SOZ_PAYMENTS_PROVIDER:-mollie}
+      SOZ_PAYMENTS_MOLLIE_API_KEY: ${SOZ_PAYMENTS_MOLLIE_API_KEY}
+      SOZ_PAYMENTS_WEBHOOK_URL: ${SOZ_PAYMENTS_WEBHOOK_URL}
+      SOZ_PAYMENTS_METHODS: ${SOZ_PAYMENTS_METHODS}
+      SOZ_SHOP_FREE_SHIPPING_FROM: ${SOZ_SHOP_FREE_SHIPPING_FROM}
+      SOZ_SHOP_PAYMENT_TIMEOUT_MINUTES: ${SOZ_SHOP_PAYMENT_TIMEOUT_MINUTES:-60}
+      SOZ_SHOP_QUOTE_VALID_DAYS: ${SOZ_SHOP_QUOTE_VALID_DAYS:-14}
+      SOZ_ANALYTICS_GA_ID: ${SOZ_ANALYTICS_GA_ID}
+    volumes:
+      - storage:/app/var/storage
+    networks:
+      - soz
+
+  web:
+    build:
+      context: ./frontend
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      PORT: 4000
+      # Rendering on the server reaches the API directly, not through the public address.
+      SOZ_API_ORIGIN: http://api:8080
+      SOZ_SITE_BASE_URL: ${SOZ_SITE_BASE_URL}
+      TZ: Europe/Amsterdam
+    networks:
+      - soz
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - web
+      - api
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      SOZ_DOMAIN: ${SOZ_DOMAIN:?set SOZ_DOMAIN in .env}
+      SOZ_ACME_EMAIL: ${SOZ_ACME_EMAIL:?set SOZ_ACME_EMAIL in .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks:
+      - soz
+
+volumes:
+  db-data:
+  storage:
+  caddy-data:
+  caddy-config:
+
+networks:
+  soz:

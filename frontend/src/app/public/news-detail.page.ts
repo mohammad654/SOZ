@@ -67,6 +67,8 @@ import { ErrorStateComponent, LoadingComponent } from '../ui/states';
             alt=""
             width="768"
             height="432"
+            fetchpriority="high"
+            decoding="async"
             class="mt-8 h-auto w-full object-cover"
           />
         }

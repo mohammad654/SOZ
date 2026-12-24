@@ -79,8 +79,8 @@ public class AdminCatalogueRepository {
                         rs.getInt("stock"),
                         rs.getBoolean("featured"),
                         date(rs, "published_on"),
-                        rs.getTimestamp("updated_at").toInstant(),
-                        rs.getString("authors")))
+                        rs.getString("authors"),
+                        rs.getTimestamp("updated_at").toInstant()))
                 .list();
     }
 

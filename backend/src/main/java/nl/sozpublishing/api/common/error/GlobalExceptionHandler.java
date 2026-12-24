@@ -64,7 +64,7 @@ public class GlobalExceptionHandler {
     public ProblemDetail handleParameterValidation(HandlerMethodValidationException ex, HttpServletRequest request) {
         ProblemDetail problem = base(HttpStatus.BAD_REQUEST, ErrorCodes.VALIDATION_FAILED,
                 "Validation failed", request);
-        problem.setProperty("fieldErrors", ex.getAllValidationResults().stream()
+        problem.setProperty("fieldErrors", ex.getParameterValidationResults().stream()
                 .flatMap(result -> result.getResolvableErrors().stream()
                         .map(error -> new ApiException.FieldProblem(
                                 result.getMethodParameter().getParameterName() == null
