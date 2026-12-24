@@ -1,10 +1,10 @@
-package nl.sozpublishing.api.shop;
+package nl.sozpublishing.api.common.money;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 
 /**
- * Every amount in the shop passes through here, so rounding happens in one place and in one way:
+ * Every amount in the application passes through here, so rounding happens in one place and in one way:
  * half up, to cents, once per line (§9.2). Never a double, never a float.
  */
 public final class Money {

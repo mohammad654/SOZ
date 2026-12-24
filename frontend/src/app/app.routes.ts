@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { signedInGuard } from './core/guards';
+import { signedInGuard, writerGuard } from './core/guards';
 import { languageGuard, rootLanguageRedirect } from './core/i18n/language.guard';
 
 /**
@@ -153,6 +153,50 @@ export const routes: Routes = [
             path: 'profile',
             loadComponent: () =>
               import('./account/profile.page').then((m) => m.AccountProfilePageComponent),
+          },
+        ],
+      },
+      {
+        path: 'writer',
+        canActivate: [writerGuard],
+        loadComponent: () => import('./writer/writer-layout').then((m) => m.WriterLayoutComponent),
+        children: [
+          {
+            path: '',
+            loadComponent: () =>
+              import('./writer/overview.page').then((m) => m.WriterOverviewPageComponent),
+          },
+          {
+            path: 'projects',
+            loadComponent: () =>
+              import('./writer/projects.page').then((m) => m.WriterProjectsPageComponent),
+          },
+          {
+            path: 'projects/:id',
+            loadComponent: () =>
+              import('./writer/project-detail.page').then((m) => m.WriterProjectPageComponent),
+          },
+          {
+            path: 'sales',
+            loadComponent: () =>
+              import('./writer/sales.page').then((m) => m.WriterSalesPageComponent),
+          },
+          {
+            path: 'royalties',
+            loadComponent: () =>
+              import('./writer/royalties.page').then((m) => m.WriterRoyaltiesPageComponent),
+          },
+          {
+            path: 'documents',
+            loadComponent: () =>
+              import('./writer/documents.page').then((m) => m.WriterDocumentsPageComponent),
+          },
+          {
+            path: 'notifications',
+            loadComponent: () =>
+              import('./writer/notifications.page').then(
+                (m) => m.WriterNotificationsPageComponent,
+              ),
           },
         ],
       },

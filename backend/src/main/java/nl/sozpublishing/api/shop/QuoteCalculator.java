@@ -3,10 +3,11 @@ package nl.sozpublishing.api.shop;
 import nl.sozpublishing.api.catalogue.BookRepository;
 import nl.sozpublishing.api.catalogue.BookRow;
 import nl.sozpublishing.api.common.config.SozProperties;
+import nl.sozpublishing.api.common.config.TimeConfig;
 import nl.sozpublishing.api.common.error.ApiException;
 import nl.sozpublishing.api.common.error.ErrorCodes;
+import nl.sozpublishing.api.common.money.Money;
 import nl.sozpublishing.api.common.storage.FileUrls;
-import nl.sozpublishing.api.common.config.TimeConfig;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;

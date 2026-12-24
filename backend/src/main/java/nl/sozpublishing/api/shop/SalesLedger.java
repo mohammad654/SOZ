@@ -1,6 +1,7 @@
 package nl.sozpublishing.api.shop;
 
 import nl.sozpublishing.api.common.config.TimeConfig;
+import nl.sozpublishing.api.common.money.Money;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;

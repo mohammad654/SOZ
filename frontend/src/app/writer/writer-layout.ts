@@ -1,0 +1,66 @@
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { TranslocoPipe } from '@jsverse/transloco';
+import { LanguageService } from '../core/i18n/language.service';
+import { SessionService } from '../core/session.service';
+
+/**
+ * The frame around the writer portal. It is the same shape as the reader portal, so a writer who
+ * also buys books is never in two different houses.
+ */
+@Component({
+  selector: 'soz-writer-layout',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [RouterLink, RouterLinkActive, RouterOutlet, TranslocoPipe],
+  template: `
+    <div class="shell grid gap-10 py-12 md:grid-cols-[220px_1fr]">
+      <nav [attr.aria-label]="'writer.menu' | transloco">
+        <p class="text-sm opacity-70">{{ 'writer.signedInAs' | transloco }}</p>
+        <p class="font-medium" dir="ltr">{{ session.me()?.email }}</p>
+        <ul class="mt-6 flex flex-col">
+          @for (item of items; track item.path) {
+            <li>
+              <a
+                [routerLink]="link(item.path)"
+                routerLinkActive="font-semibold underline"
+                [routerLinkActiveOptions]="{ exact: item.path === '' }"
+                class="flex min-h-[44px] items-center border-b border-line"
+              >{{ 'writer.nav.' + item.key | transloco }}</a>
+            </li>
+          }
+        </ul>
+        <button type="button" class="mt-6 min-h-[44px] underline" (click)="signOut()">
+          {{ 'action.signout' | transloco }}
+        </button>
+      </nav>
+
+      <div>
+        <router-outlet />
+      </div>
+    </div>
+  `,
+})
+export class WriterLayoutComponent {
+  protected readonly language = inject(LanguageService);
+  protected readonly session = inject(SessionService);
+  private readonly router = inject(Router);
+
+  protected readonly items = [
+    { key: 'overview', path: '' },
+    { key: 'projects', path: 'projects' },
+    { key: 'sales', path: 'sales' },
+    { key: 'royalties', path: 'royalties' },
+    { key: 'documents', path: 'documents' },
+    { key: 'notifications', path: 'notifications' },
+  ];
+
+  protected link(path: string): unknown[] {
+    const base = ['/', this.language.code(), 'writer'];
+    return path === '' ? base : [...base, path];
+  }
+
+  protected async signOut(): Promise<void> {
+    await this.session.signOut();
+    await this.router.navigate(['/', this.language.code()]);
+  }
+}

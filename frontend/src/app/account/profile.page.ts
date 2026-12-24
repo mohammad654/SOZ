@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DOCUMENT, effect, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
@@ -8,6 +8,7 @@ import { Profile } from '../core/api/account.models';
 import { COUNTRIES } from '../core/countries';
 import { LANGUAGES } from '../core/i18n/languages';
 import { formatDate } from '../core/i18n/format';
+import { fileSaver } from '../core/download';
 import { LanguageService } from '../core/i18n/language.service';
 import { load } from '../core/load';
 import { SeoService } from '../core/seo.service';
@@ -266,7 +267,7 @@ export class AccountProfilePageComponent {
   private readonly toasts = inject(ToastService);
   private readonly transloco = inject(TranslocoService);
   private readonly router = inject(Router);
-  private readonly document = inject(DOCUMENT);
+  private readonly save = fileSaver();
 
   protected readonly countries = COUNTRIES;
   protected readonly languages = LANGUAGES;
@@ -375,18 +376,7 @@ export class AccountProfilePageComponent {
   /** The file comes from the server; the browser only hands it to the visitor. */
   protected exportData(): void {
     this.api.exportData().subscribe({
-      next: (blob) => {
-        const view = this.document.defaultView;
-        if (!view) {
-          return;
-        }
-        const url = view.URL.createObjectURL(blob);
-        const link = this.document.createElement('a');
-        link.href = url;
-        link.download = 'soz-account.json';
-        link.click();
-        view.URL.revokeObjectURL(url);
-      },
+      next: (blob) => this.save(blob, 'soz-account.json'),
       error: () => this.toasts.show(this.transloco.translate('state.error.title'), 'problem'),
     });
   }
