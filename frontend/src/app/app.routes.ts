@@ -64,6 +64,35 @@ export const routes: Routes = [
         loadComponent: () => import('./public/written-page.page').then((m) => m.WrittenPageComponent),
       },
       {
+        path: 'store',
+        loadComponent: () => import('./shop/store.page').then((m) => m.StorePageComponent),
+      },
+      {
+        path: 'cart',
+        loadComponent: () => import('./shop/cart.page').then((m) => m.CartPageComponent),
+      },
+      {
+        path: 'checkout',
+        loadComponent: () => import('./shop/checkout.page').then((m) => m.CheckoutPageComponent),
+      },
+      {
+        path: 'quote/:token',
+        loadComponent: () => import('./shop/quote.page').then((m) => m.QuotePageComponent),
+      },
+      {
+        path: 'order/:token',
+        loadComponent: () => import('./shop/order.page').then((m) => m.OrderPageComponent),
+      },
+      {
+        path: 'withdrawal',
+        loadComponent: () => import('./shop/withdrawal.page').then((m) => m.WithdrawalPageComponent),
+      },
+      {
+        path: 'test-payment/:paymentId',
+        loadComponent: () =>
+          import('./shop/test-payment.page').then((m) => m.TestPaymentPageComponent),
+      },
+      {
         path: 'account/login',
         loadComponent: () => import('./account/login.page').then((m) => m.LoginPageComponent),
       },

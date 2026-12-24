@@ -17,6 +17,7 @@ import nl.sozpublishing.api.common.security.Roles;
 import nl.sozpublishing.api.common.security.SessionService;
 import nl.sozpublishing.api.common.security.SozPrincipal;
 import nl.sozpublishing.api.common.text.Languages;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -52,11 +53,13 @@ public class AuthService {
     private final SozProperties properties;
     private final Languages languages;
     private final JdbcClient db;
+    private final ApplicationEventPublisher events;
 
     public AuthService(UserRepository users, TokenService tokens, PasswordEncoder passwordEncoder,
                        SessionService sessions, CurrentUser currentUser, RateLimiter rateLimiter,
                        ClientAddress clientAddress, MailOutbox outbox, MailTexts mailTexts,
-                       AuditService audit, SozProperties properties, Languages languages, JdbcClient db) {
+                       AuditService audit, SozProperties properties, Languages languages, JdbcClient db,
+                       ApplicationEventPublisher events) {
         this.users = users;
         this.tokens = tokens;
         this.passwordEncoder = passwordEncoder;
@@ -70,6 +73,7 @@ public class AuthService {
         this.properties = properties;
         this.languages = languages;
         this.db = db;
+        this.events = events;
     }
 
     // ---------------------------------------------------------------- who am I
@@ -137,6 +141,8 @@ public class AuthService {
             throw ApiException.badRequest(ErrorCodes.TOKEN_INVALID, "Invalid link");
         }
         users.markVerified(row.userId());
+        users.findById(row.userId()).ifPresent(user ->
+                events.publishEvent(new EmailVerifiedEvent(user.id(), user.email())));
     }
 
     // ---------------------------------------------------------------- sign in and out
@@ -220,6 +226,7 @@ public class AuthService {
 
         users.updatePassword(user.id(), passwordEncoder.encode(request.password()));
         users.markVerified(user.id());
+        events.publishEvent(new EmailVerifiedEvent(user.id(), user.email()));
         tokens.invalidateAll(user.id(), TokenService.PASSWORD_RESET);
         sessions.endAllSessionsOf(user.email());
         audit.record(user.id(), user.email(), AuditActions.PASSWORD_RESET, "user", user.id(), Map.of());

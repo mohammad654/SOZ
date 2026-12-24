@@ -42,6 +42,10 @@ public class ApiException extends RuntimeException {
         return new ApiException(HttpStatus.CONFLICT, code, message, null, null);
     }
 
+    public static ApiException conflict(String code, String message, Map<String, Object> extra) {
+        return new ApiException(HttpStatus.CONFLICT, code, message, null, extra);
+    }
+
     public static ApiException unprocessable(String code, String message, List<FieldProblem> fields) {
         return new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, code, message, fields, null);
     }

@@ -11,5 +11,8 @@ export const serverRoutes: ServerRoute[] = [
   { path: ':lang/admin/**', renderMode: RenderMode.Client },
   { path: ':lang/checkout', renderMode: RenderMode.Client },
   { path: ':lang/cart', renderMode: RenderMode.Client },
+  { path: ':lang/quote/**', renderMode: RenderMode.Client },
+  { path: ':lang/order/**', renderMode: RenderMode.Client },
+  { path: ':lang/test-payment/**', renderMode: RenderMode.Client },
   { path: '**', renderMode: RenderMode.Server },
 ];
