@@ -11,6 +11,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.Instant;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /** Accounts, roles and the audit log. Only the owner reads these (§11). */
@@ -38,14 +39,15 @@ public class OwnerRepository {
                         WHERE u.anonymised_at IS NULL
                           AND (CAST(:role AS text) IS NULL OR u.role = :role)
                           AND (CAST(:search AS text) IS NULL
-                               OR lower(u.email) LIKE '%' || lower(:search) || '%'
+                               OR lower(u.email) LIKE :searchLike
                                OR lower(concat_ws(' ', u.first_name, u.last_name))
-                                  LIKE '%' || lower(:search) || '%')
+                                  LIKE :searchLike)
                         ORDER BY u.created_at DESC
                         LIMIT 500
                         """)
                 .param("role", role)
                 .param("search", search)
+                .param("searchLike", searchPattern(search))
                 .query((ResultSet rs, int rowNum) -> new AdminDtos.UserRow(
                         rs.getLong("id"),
                         rs.getString("email"),
@@ -109,4 +111,10 @@ public class OwnerRepository {
         java.sql.Timestamp value = rs.getTimestamp(column);
         return value == null ? null : value.toInstant();
     }
+
+    /** The wildcards live in the parameter, never in the SQL text (§11: named parameters only). */
+    private static String searchPattern(String search) {
+        return search == null ? null : "%" + search.toLowerCase(Locale.ROOT) + "%";
+    }
+
 }

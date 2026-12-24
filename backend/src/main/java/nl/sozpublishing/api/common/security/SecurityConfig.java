@@ -14,6 +14,7 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.www.BasicAuthenticationFilter;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter;
@@ -58,6 +59,9 @@ public class SecurityConfig {
                         // CSRF token. It is safe because its content is never trusted: the status
                         // is always fetched from Mollie afterwards (§10).
                         .ignoringRequestMatchers(PathPatternRequestMatcher.pathPattern("/api/v1/webhooks/**")))
+                // Writes the cookie on every answer; without it the first changing request of a
+                // visit is always refused, because the token would not exist yet.
+                .addFilterAfter(new CsrfCookieFilter(), BasicAuthenticationFilter.class)
                 .sessionManagement(session -> session
                         .sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
                         .sessionFixation(fixation -> fixation.changeSessionId()))

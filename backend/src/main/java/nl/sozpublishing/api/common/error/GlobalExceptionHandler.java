@@ -5,8 +5,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.EmptyResultDataAccessException;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
@@ -36,7 +38,7 @@ public class GlobalExceptionHandler {
     private static final URI TYPE = URI.create("https://sozpublishing.nl/problems/");
 
     @ExceptionHandler(ApiException.class)
-    public ProblemDetail handleApi(ApiException ex, HttpServletRequest request) {
+    public ResponseEntity<ProblemDetail> handleApi(ApiException ex, HttpServletRequest request) {
         ProblemDetail problem = base(ex.status(), ex.code(), ex.getMessage(), request);
         if (!ex.fieldErrors().isEmpty()) {
             problem.setProperty("fieldErrors", ex.fieldErrors());
@@ -45,7 +47,13 @@ public class GlobalExceptionHandler {
         if (ex.status().is5xxServerError()) {
             log.error("API failure {} on {}", ex.code(), request.getRequestURI(), ex);
         }
-        return problem;
+        ResponseEntity.BodyBuilder answer = ResponseEntity.status(ex.status());
+        // A refused request says how long to wait in the header every client understands, not
+        // only in the body the interface reads.
+        if (ex.extra().get("retryAfter") instanceof Number seconds) {
+            answer = answer.header(HttpHeaders.RETRY_AFTER, String.valueOf(seconds.longValue()));
+        }
+        return answer.body(problem);
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

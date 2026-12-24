@@ -11,6 +11,7 @@ import java.sql.SQLException;
 import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 
@@ -37,11 +38,12 @@ public class AdminShopRepository {
                         SELECT count(*) FROM orders o
                         WHERE (CAST(:status AS text) IS NULL OR o.status = :status)
                           AND (CAST(:search AS text) IS NULL
-                               OR o.number ILIKE '%' || :search || '%'
-                               OR lower(o.email) LIKE '%' || lower(:search) || '%')
+                               OR o.number ILIKE :searchLike
+                               OR lower(o.email) LIKE :searchLike)
                         """)
                 .param("status", status)
                 .param("search", search)
+                .param("searchLike", searchPattern(search))
                 .query(Long.class)
                 .single();
     }
@@ -55,14 +57,15 @@ public class AdminShopRepository {
                         LEFT JOIN order_items i ON i.order_id = o.id
                         WHERE (CAST(:status AS text) IS NULL OR o.status = :status)
                           AND (CAST(:search AS text) IS NULL
-                               OR o.number ILIKE '%' || :search || '%'
-                               OR lower(o.email) LIKE '%' || lower(:search) || '%')
+                               OR o.number ILIKE :searchLike
+                               OR lower(o.email) LIKE :searchLike)
                         GROUP BY o.id
                         ORDER BY %s
                         LIMIT :size OFFSET :offset
                         """.formatted(ORDER_SORT.orderBy(paging.sort())))
                 .param("status", status)
                 .param("search", search)
+                .param("searchLike", searchPattern(search))
                 .param("size", paging.size())
                 .param("offset", paging.offset())
                 .query(this::toOrderRow)
@@ -374,4 +377,10 @@ public class AdminShopRepository {
             Instant deliveredAt,
             Instant refundedAt) {
     }
+
+    /** The wildcards live in the parameter, never in the SQL text (§11: named parameters only). */
+    private static String searchPattern(String search) {
+        return search == null ? null : "%" + search.toLowerCase(Locale.ROOT) + "%";
+    }
+
 }

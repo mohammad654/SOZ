@@ -14,6 +14,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 
@@ -42,10 +43,11 @@ public class AdminCatalogueRepository {
         return db.sql("""
                         SELECT count(*) FROM books b
                         WHERE (CAST(:status AS text) IS NULL OR b.status = :status)
-                          AND (CAST(:search AS text) IS NULL OR b.search_text LIKE '%' || :search || '%')
+                          AND (CAST(:search AS text) IS NULL OR b.search_text LIKE :searchLike)
                         """)
                 .param("status", status)
                 .param("search", search)
+                .param("searchLike", searchPattern(search))
                 .query(Long.class)
                 .single();
     }
@@ -59,13 +61,14 @@ public class AdminCatalogueRepository {
                         LEFT JOIN book_authors ba ON ba.book_id = b.id
                         LEFT JOIN authors a ON a.id = ba.author_id
                         WHERE (CAST(:status AS text) IS NULL OR b.status = :status)
-                          AND (CAST(:search AS text) IS NULL OR b.search_text LIKE '%' || :search || '%')
+                          AND (CAST(:search AS text) IS NULL OR b.search_text LIKE :searchLike)
                         GROUP BY b.id
                         ORDER BY %s
                         LIMIT :size OFFSET :offset
                         """.formatted(BOOK_SORT.orderBy(paging.sort())))
                 .param("status", status)
                 .param("search", search)
+                .param("searchLike", searchPattern(search))
                 .param("size", paging.size())
                 .param("offset", paging.offset())
                 .query((ResultSet rs, int rowNum) -> new AdminDtos.BookRow(
@@ -508,4 +511,10 @@ public class AdminCatalogueRepository {
     private String blankToNull(String value) {
         return value == null || value.isBlank() ? null : value;
     }
+
+    /** The wildcards live in the parameter, never in the SQL text (§11: named parameters only). */
+    private static String searchPattern(String search) {
+        return search == null ? null : "%" + search.toLowerCase(Locale.ROOT) + "%";
+    }
+
 }

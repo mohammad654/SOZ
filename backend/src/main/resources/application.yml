@@ -39,6 +39,7 @@ spring:
   jackson:
     default-property-inclusion: non_null
   messages:
+    # MailTextsConfig makes the bean itself; this keeps the basename visible in one place.
     basename: mail/messages
     encoding: UTF-8
     fallback-to-system-locale: false

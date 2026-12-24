@@ -220,7 +220,7 @@ public class AccountRepository {
         return db.sql("""
                         SELECT b.id, b.slug, b.title::text AS title, b.price, b.sale_price, b.stock, b.status,
                                b.cover_file_id, f.created_at,
-                               COALESCE((SELECT string_agg(a.name, ', ' ORDER BY ba.position)
+                               COALESCE((SELECT string_agg(a.name, ', ' ORDER BY ba.sort_order)
                                          FROM book_authors ba JOIN authors a ON a.id = ba.author_id
                                          WHERE ba.book_id = b.id), '') AS authors
                         FROM favourites f
