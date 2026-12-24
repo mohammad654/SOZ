@@ -17,7 +17,8 @@ spring:
     baseline-on-migrate: false
   session:
     jdbc:
-      initialize-schema: always
+      # Flyway owns the schema, SPRING_SESSION included (V1), so Spring Session creates nothing.
+      initialize-schema: never
       table-name: SPRING_SESSION
     timeout: 7d
   mail:

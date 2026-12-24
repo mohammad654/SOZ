@@ -1,6 +1,7 @@
 package nl.sozpublishing.api.common.storage;
 
 import nl.sozpublishing.api.common.config.SozProperties;
+import nl.sozpublishing.api.common.db.SqlTime;
 import nl.sozpublishing.api.common.error.ApiException;
 import nl.sozpublishing.api.common.error.ErrorCodes;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -76,7 +77,7 @@ public class FileStorage {
                     .param("size", size)
                     .param("visibility", visibility.name())
                     .param("uploadedBy", uploadedBy)
-                    .param("now", Instant.now())
+                    .param("now", SqlTime.now())
                     .query(Long.class)
                     .single();
             return new StoredFile(id, storageName, originalName, contentType, size, visibility, uploadedBy, Instant.now());

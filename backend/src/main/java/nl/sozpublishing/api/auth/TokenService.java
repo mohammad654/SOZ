@@ -1,5 +1,6 @@
 package nl.sozpublishing.api.auth;
 
+import nl.sozpublishing.api.common.db.SqlTime;
 import nl.sozpublishing.api.common.error.ApiException;
 import nl.sozpublishing.api.common.error.ErrorCodes;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -48,7 +49,7 @@ public class TokenService {
                 .param("hash", hash(raw))
                 .param("purpose", purpose)
                 .param("email", email == null ? null : email.toLowerCase())
-                .param("expiresAt", Instant.now().plus(validFor))
+                .param("expiresAt", SqlTime.at(Instant.now().plus(validFor)))
                 .update();
         return raw;
     }
@@ -91,7 +92,7 @@ public class TokenService {
     @Transactional
     public int removeExpired(Duration keepFor) {
         return db.sql("DELETE FROM user_tokens WHERE expires_at < :before")
-                .param("before", Instant.now().minus(keepFor))
+                .param("before", SqlTime.at(Instant.now().minus(keepFor)))
                 .update();
     }
 

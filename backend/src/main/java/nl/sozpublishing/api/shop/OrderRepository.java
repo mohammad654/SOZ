@@ -1,5 +1,6 @@
 package nl.sozpublishing.api.shop;
 
+import nl.sozpublishing.api.common.db.SqlTime;
 import nl.sozpublishing.api.common.storage.FileUrls;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
@@ -78,7 +79,7 @@ public class OrderRepository {
                 .param("vatAmount", priced.vatAmount())
                 .param("total", priced.total())
                 .param("discountCode", priced.discountCode())
-                .param("expiresAt", Timestamp.from(expiresAt))
+                .param("expiresAt", SqlTime.at(expiresAt))
                 .query(Long.class)
                 .single();
     }
@@ -198,7 +199,7 @@ public class OrderRepository {
                 WHERE id = :id AND status = 'QUOTE'
                 """)
                 .param("id", orderId)
-                .param("dueAt", Timestamp.from(dueAt))
+                .param("dueAt", SqlTime.at(dueAt))
                 .update();
     }
 

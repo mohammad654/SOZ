@@ -54,7 +54,7 @@ public class PostRepository {
         return db.sql("SELECT " + COLUMNS + """
                          FROM posts p
                          WHERE p.status = 'PUBLISHED'
-                           AND (:type IS NULL OR p.type = :type)
+                           AND (CAST(:type AS text) IS NULL OR p.type = :type)
                            AND (:eventsOnly = false OR p.event_at IS NOT NULL)
                          ORDER BY
                            CASE WHEN coalesce(p.event_end_at, p.event_at) > now() THEN 0 ELSE 1 END,
@@ -74,7 +74,7 @@ public class PostRepository {
         Long count = db.sql("""
                         SELECT count(*) FROM posts p
                         WHERE p.status = 'PUBLISHED'
-                          AND (:type IS NULL OR p.type = :type)
+                          AND (CAST(:type AS text) IS NULL OR p.type = :type)
                           AND (:eventsOnly = false OR p.event_at IS NOT NULL)
                         """)
                 .param("type", type)
@@ -124,8 +124,8 @@ public class PostRepository {
     public List<PostRow> findAll(String type, String status, int limit, int offset) {
         return db.sql("SELECT " + COLUMNS + """
                          FROM posts p
-                         WHERE (:type IS NULL OR p.type = :type)
-                           AND (:status IS NULL OR p.status = :status)
+                         WHERE (CAST(:type AS text) IS NULL OR p.type = :type)
+                           AND (CAST(:status AS text) IS NULL OR p.status = :status)
                          ORDER BY coalesce(p.event_at, p.published_at, p.created_at) DESC
                          LIMIT :limit OFFSET :offset
                         """)
@@ -140,7 +140,7 @@ public class PostRepository {
     public long countAll(String type, String status) {
         Long count = db.sql("""
                         SELECT count(*) FROM posts p
-                        WHERE (:type IS NULL OR p.type = :type) AND (:status IS NULL OR p.status = :status)
+                        WHERE (CAST(:type AS text) IS NULL OR p.type = :type) AND (CAST(:status AS text) IS NULL OR p.status = :status)
                         """)
                 .param("type", type)
                 .param("status", status)

@@ -1,5 +1,6 @@
 package nl.sozpublishing.api.common.mail;
 
+import nl.sozpublishing.api.common.db.SqlTime;
 import nl.sozpublishing.api.common.error.ApiException;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
@@ -37,7 +38,7 @@ public class MailOutbox {
                 .param("html", bodyHtml)
                 .param("language", language)
                 .param("template", template)
-                .param("now", Instant.now())
+                .param("now", SqlTime.now())
                 .query(Long.class)
                 .single();
     }
@@ -78,7 +79,7 @@ public class MailOutbox {
     @Transactional
     void markSent(long id) {
         db.sql("UPDATE mail_outbox SET sent_at = :now, attempts = attempts + 1, last_error = NULL WHERE id = :id")
-                .param("now", Instant.now())
+                .param("now", SqlTime.now())
                 .param("id", id)
                 .update();
     }

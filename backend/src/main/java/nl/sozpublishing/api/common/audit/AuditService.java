@@ -1,6 +1,7 @@
 package nl.sozpublishing.api.common.audit;
 
 import nl.sozpublishing.api.common.db.Json;
+import nl.sozpublishing.api.common.db.SqlTime;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -32,7 +33,7 @@ public class AuditService {
                         INSERT INTO audit_log (at, actor_user_id, actor_email, action, entity_type, entity_id, detail)
                         VALUES (:at, :actor, :email, :action, :entityType, :entityId, CAST(:detail AS jsonb))
                         """)
-                .param("at", Instant.now())
+                .param("at", SqlTime.now())
                 .param("actor", actorUserId)
                 .param("email", actorEmail)
                 .param("action", action)
@@ -46,7 +47,7 @@ public class AuditService {
         return db.sql("""
                         SELECT id, at, actor_user_id, actor_email, action, entity_type, entity_id, detail::text AS detail
                         FROM audit_log
-                        WHERE (:action IS NULL OR action = :action)
+                        WHERE (CAST(:action AS text) IS NULL OR action = :action)
                         ORDER BY at DESC
                         LIMIT :limit OFFSET :offset
                         """)
@@ -66,7 +67,7 @@ public class AuditService {
     }
 
     public long count(String action) {
-        Long total = db.sql("SELECT count(*) FROM audit_log WHERE (:action IS NULL OR action = :action)")
+        Long total = db.sql("SELECT count(*) FROM audit_log WHERE (CAST(:action AS text) IS NULL OR action = :action)")
                 .param("action", action)
                 .query(Long.class)
                 .single();

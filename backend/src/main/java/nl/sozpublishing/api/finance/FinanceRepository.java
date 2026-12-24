@@ -140,7 +140,7 @@ public class FinanceRepository {
                                s.correction, s.note
                         FROM sales s
                         LEFT JOIN orders o ON o.id = s.order_id
-                        WHERE (:book IS NULL OR s.book_id = :book)
+                        WHERE (CAST(:book AS bigint) IS NULL OR s.book_id = :book)
                           AND s.sold_on BETWEEN :from AND :to
                         ORDER BY s.sold_on DESC, s.id DESC
                         """)
@@ -246,8 +246,8 @@ public class FinanceRepository {
                                c.category, c.amount, c.vat_amount, c.supplier, c.incurred_on
                         FROM costs c
                         LEFT JOIN projects p ON p.id = c.project_id
-                        WHERE (:book IS NULL OR c.book_id = :book)
-                          AND (:project IS NULL OR c.project_id = :project)
+                        WHERE (CAST(:book AS bigint) IS NULL OR c.book_id = :book)
+                          AND (CAST(:project AS bigint) IS NULL OR c.project_id = :project)
                           AND c.incurred_on BETWEEN :from AND :to
                         ORDER BY c.incurred_on DESC, c.id DESC
                         """)
@@ -320,8 +320,8 @@ public class FinanceRepository {
                                ag.note
                         FROM agreements ag
                         JOIN authors a ON a.id = ag.author_id
-                        WHERE (:author IS NULL OR ag.author_id = :author)
-                          AND (:book IS NULL OR ag.book_id = :book)
+                        WHERE (CAST(:author AS bigint) IS NULL OR ag.author_id = :author)
+                          AND (CAST(:book AS bigint) IS NULL OR ag.book_id = :book)
                         ORDER BY ag.starts_on DESC, ag.id DESC
                         """)
                 .param("author", authorId)
@@ -386,7 +386,7 @@ public class FinanceRepository {
                                p.paid_on, p.method, p.reference, p.note
                         FROM royalty_payouts p
                         JOIN authors a ON a.id = p.author_id
-                        WHERE (:author IS NULL OR p.author_id = :author)
+                        WHERE (CAST(:author AS bigint) IS NULL OR p.author_id = :author)
                           AND p.paid_on BETWEEN :from AND :to
                         ORDER BY p.paid_on DESC, p.id DESC
                         """)
@@ -480,7 +480,7 @@ public class FinanceRepository {
                         SELECT id, number, type, status, customer_name, issued_on, due_on, subtotal,
                                vat_amount, total, paid_amount
                         FROM invoices
-                        WHERE (:status IS NULL OR status = :status)
+                        WHERE (CAST(:status AS text) IS NULL OR status = :status)
                         ORDER BY issued_on DESC, id DESC
                         """)
                 .param("status", status)

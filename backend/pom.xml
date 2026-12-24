@@ -48,13 +48,24 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-actuator</artifactId>
         </dependency>
+        <!-- The starter, not spring-session-jdbc on its own: Spring Boot 4 keeps the
+             auto-configuration in its own module, so without the starter there is no
+             session repository and the application does not start. -->
         <dependency>
-            <groupId>org.springframework.session</groupId>
-            <artifactId>spring-session-jdbc</artifactId>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-session-jdbc</artifactId>
         </dependency>
+        <!-- RestClient.Builder, for the one call the application makes to Mollie. Spring Boot 4
+             keeps this auto-configuration in its own module as well. -->
         <dependency>
-            <groupId>org.flywaydb</groupId>
-            <artifactId>flyway-core</artifactId>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-restclient</artifactId>
+        </dependency>
+        <!-- The starter, not flyway-core on its own: Spring Boot 4 keeps this auto-configuration
+             in its own module too, and without it the migrations are never run. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-flyway</artifactId>
         </dependency>
         <dependency>
             <groupId>org.flywaydb</groupId>

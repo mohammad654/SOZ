@@ -57,7 +57,7 @@ public class AuthorRepository {
         return db.sql("SELECT " + COLUMNS + """
                          FROM authors a
                          WHERE a.published
-                           AND (:search IS NULL OR lower(a.name) LIKE :like)
+                           AND (CAST(:search AS text) IS NULL OR lower(a.name) LIKE :like)
                          ORDER BY coalesce(a.sort_name, a.name)
                          LIMIT :limit OFFSET :offset
                         """)
@@ -72,7 +72,7 @@ public class AuthorRepository {
     public long countPublished(String search) {
         Long count = db.sql("""
                         SELECT count(*) FROM authors a
-                        WHERE a.published AND (:search IS NULL OR lower(a.name) LIKE :like)
+                        WHERE a.published AND (CAST(:search AS text) IS NULL OR lower(a.name) LIKE :like)
                         """)
                 .param("search", search)
                 .param("like", search == null ? null : "%" + search.toLowerCase(Locale.ROOT) + "%")
@@ -84,7 +84,7 @@ public class AuthorRepository {
     public List<AuthorRow> findAll(String search, int limit, int offset) {
         return db.sql("SELECT " + COLUMNS + """
                          FROM authors a
-                         WHERE (:search IS NULL OR lower(a.name) LIKE :like)
+                         WHERE (CAST(:search AS text) IS NULL OR lower(a.name) LIKE :like)
                          ORDER BY coalesce(a.sort_name, a.name)
                          LIMIT :limit OFFSET :offset
                         """)
@@ -97,7 +97,7 @@ public class AuthorRepository {
     }
 
     public long countAll(String search) {
-        Long count = db.sql("SELECT count(*) FROM authors a WHERE (:search IS NULL OR lower(a.name) LIKE :like)")
+        Long count = db.sql("SELECT count(*) FROM authors a WHERE (CAST(:search AS text) IS NULL OR lower(a.name) LIKE :like)")
                 .param("search", search)
                 .param("like", search == null ? null : "%" + search.toLowerCase(Locale.ROOT) + "%")
                 .query(Long.class)

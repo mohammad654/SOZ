@@ -112,9 +112,9 @@ public class UserRepository {
     public List<User> search(String query, String role, int limit, int offset) {
         return db.sql("SELECT " + COLUMNS + """
                          FROM users
-                         WHERE (:query IS NULL OR lower(email) LIKE :like
+                         WHERE (CAST(:query AS text) IS NULL OR lower(email) LIKE :like
                                 OR lower(coalesce(first_name, '') || ' ' || coalesce(last_name, '')) LIKE :like)
-                           AND (:role IS NULL OR role = :role)
+                           AND (CAST(:role AS text) IS NULL OR role = :role)
                          ORDER BY created_at DESC
                          LIMIT :limit OFFSET :offset
                         """)
@@ -130,9 +130,9 @@ public class UserRepository {
     public long countSearch(String query, String role) {
         Long count = db.sql("""
                         SELECT count(*) FROM users
-                        WHERE (:query IS NULL OR lower(email) LIKE :like
+                        WHERE (CAST(:query AS text) IS NULL OR lower(email) LIKE :like
                                OR lower(coalesce(first_name, '') || ' ' || coalesce(last_name, '')) LIKE :like)
-                          AND (:role IS NULL OR role = :role)
+                          AND (CAST(:role AS text) IS NULL OR role = :role)
                         """)
                 .param("query", query)
                 .param("like", query == null ? null : "%" + query.toLowerCase(Locale.ROOT) + "%")

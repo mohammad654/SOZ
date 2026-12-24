@@ -1,5 +1,7 @@
 package nl.sozpublishing.api.common.privacy;
 
+import java.time.OffsetDateTime;
+import nl.sozpublishing.api.common.db.SqlTime;
 import nl.sozpublishing.api.common.demo.DemoDataLoader;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
@@ -76,8 +78,8 @@ public class RetentionRepository {
         return db.sql("DELETE FROM manuscripts WHERE id = :id").param("id", id).update();
     }
 
-    private Instant before(int days) {
-        return Instant.now().minus(days, ChronoUnit.DAYS);
+    private OffsetDateTime before(int days) {
+        return SqlTime.at(Instant.now().minus(days, ChronoUnit.DAYS));
     }
 
     /** A manuscript that may go, and the uploaded file that goes with it. */

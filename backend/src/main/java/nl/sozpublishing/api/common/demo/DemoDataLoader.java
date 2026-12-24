@@ -11,6 +11,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
+import org.springframework.core.annotation.Order;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.jdbc.datasource.init.ScriptUtils;
@@ -63,7 +64,10 @@ public class DemoDataLoader {
         this.fileStorage = fileStorage;
     }
 
+    // Before OwnerBootstrap (@Order(10)): the demo rows carry fixed ids, so they need an empty
+    // table. An owner made from the environment would take id 1 and the load would collide.
     @EventListener(ApplicationReadyEvent.class)
+    @Order(5)
     @Transactional
     public void loadWhenAsked() {
         if (!properties.demoData()) {
@@ -75,6 +79,12 @@ public class DemoDataLoader {
                 .single();
         if (Boolean.TRUE.equals(alreadyLoaded)) {
             log.info("Demo data is already present; nothing loaded");
+            return;
+        }
+        Boolean anyUser = db.sql("SELECT EXISTS (SELECT 1 FROM users)").query(Boolean.class).single();
+        if (Boolean.TRUE.equals(anyUser)) {
+            log.warn("This database already holds accounts, so the demo data was not loaded: "
+                    + "it carries fixed ids and belongs in an empty database only.");
             return;
         }
         try (Connection connection = dataSource.getConnection()) {

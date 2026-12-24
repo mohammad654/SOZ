@@ -30,7 +30,7 @@ public class CampaignRepository {
         return db.sql("""
                         SELECT id, subject::text AS subject, interest, status, sent_at, sent_count, created_at
                         FROM campaigns
-                        WHERE (:status IS NULL OR status = :status)
+                        WHERE (CAST(:status AS text) IS NULL OR status = :status)
                         ORDER BY created_at DESC
                         LIMIT 200
                         """)
