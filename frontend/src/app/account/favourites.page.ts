@@ -1,0 +1,110 @@
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { AccountApiService } from '../core/api/account-api.service';
+import { formatMoney } from '../core/i18n/format';
+import { LanguageService } from '../core/i18n/language.service';
+import { load } from '../core/load';
+import { SeoService } from '../core/seo.service';
+import { BookCoverComponent } from '../ui/book-cover';
+import { ToastService } from '../ui/toast.service';
+import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../ui/states';
+
+/** The books a reader wants to keep an eye on (R6.2). */
+@Component({
+  selector: 'soz-account-favourites-page',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    RouterLink,
+    TranslocoPipe,
+    BookCoverComponent,
+    LoadingComponent,
+    EmptyStateComponent,
+    ErrorStateComponent,
+  ],
+  template: `
+    <h1>{{ 'account.nav.favourites' | transloco }}</h1>
+
+    @if (result.loading()) {
+      <soz-loading [label]="'state.loading' | transloco" />
+    } @else if (result.error()) {
+      <soz-error-state
+        [title]="'state.error.title' | transloco"
+        [description]="'state.error.description' | transloco"
+        [retryLabel]="'action.retry' | transloco"
+        (retry)="result.reload()"
+      />
+    } @else if (result.data(); as books) {
+      @if (books.length === 0) {
+        <soz-empty-state
+          class="mt-8 block"
+          [title]="'account.favourites.empty.title' | transloco"
+          [description]="'account.favourites.empty.description' | transloco"
+        />
+      } @else {
+        <ul class="mt-8 flex flex-col">
+          @for (book of books; track book.slug) {
+            <li class="flex flex-wrap items-center gap-6 border-b border-line py-5">
+              <a [routerLink]="['/', language.code(), 'books', book.slug]" class="w-20 shrink-0">
+                <soz-book-cover
+                  [title]="book.title"
+                  [author]="book.authors"
+                  [imageUrl]="book.coverUrl"
+                  [language]="book.titleLanguage"
+                  [width]="80"
+                  [height]="120"
+                />
+              </a>
+              <div class="grow">
+                <a
+                  [routerLink]="['/', language.code(), 'books', book.slug]"
+                  class="underline-offset-4 hover:underline"
+                  dir="auto"
+                >{{ book.title }}</a>
+                <p class="text-sm opacity-70" dir="auto">{{ book.authors }}</p>
+                <p class="text-sm">{{ 'availability.' + book.availability | transloco }}</p>
+              </div>
+              <p class="numeric">{{ money(book.salePrice ?? book.price) }}</p>
+              <button type="button" class="min-h-[44px] underline" (click)="remove(book.bookId)">
+                {{ 'account.favourites.remove' | transloco }}
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    }
+  `,
+})
+export class AccountFavouritesPageComponent {
+  protected readonly language = inject(LanguageService);
+  private readonly api = inject(AccountApiService);
+  private readonly toasts = inject(ToastService);
+  private readonly transloco = inject(TranslocoService);
+
+  protected readonly result = load(() => this.api.favourites());
+
+  constructor() {
+    inject(SeoService).set(
+      {
+        title: this.transloco.translate('account.nav.favourites'),
+        path: '/account/favourites',
+        noindex: true,
+      },
+      this.language.code(),
+    );
+  }
+
+  protected remove(bookId: number): void {
+    this.api.removeFavourite(bookId).subscribe({
+      next: () => {
+        this.result.reload();
+        this.toasts.show(this.transloco.translate('account.favourites.removed'));
+      },
+      error: () => this.toasts.show(this.transloco.translate('state.error.title'), 'problem'),
+    });
+  }
+
+  protected money(amount: number): string {
+    return formatMoney(amount, this.language.locale());
+  }
+}

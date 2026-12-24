@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { signedInGuard } from './core/guards';
 import { languageGuard, rootLanguageRedirect } from './core/i18n/language.guard';
 
 /**
@@ -111,6 +112,49 @@ export const routes: Routes = [
       {
         path: 'account/reset',
         loadComponent: () => import('./account/reset.page').then((m) => m.ResetPageComponent),
+      },
+      {
+        path: 'account',
+        canActivate: [signedInGuard],
+        loadComponent: () =>
+          import('./account/account-layout').then((m) => m.AccountLayoutComponent),
+        children: [
+          {
+            path: '',
+            loadComponent: () =>
+              import('./account/overview.page').then((m) => m.AccountOverviewPageComponent),
+          },
+          {
+            path: 'orders',
+            loadComponent: () =>
+              import('./account/orders.page').then((m) => m.AccountOrdersPageComponent),
+          },
+          {
+            path: 'favourites',
+            loadComponent: () =>
+              import('./account/favourites.page').then((m) => m.AccountFavouritesPageComponent),
+          },
+          {
+            path: 'offers',
+            loadComponent: () =>
+              import('./account/offers.page').then((m) => m.AccountOffersPageComponent),
+          },
+          {
+            path: 'reviews',
+            loadComponent: () =>
+              import('./account/reviews.page').then((m) => m.AccountReviewsPageComponent),
+          },
+          {
+            path: 'invitations',
+            loadComponent: () =>
+              import('./account/invitations.page').then((m) => m.AccountInvitationsPageComponent),
+          },
+          {
+            path: 'profile',
+            loadComponent: () =>
+              import('./account/profile.page').then((m) => m.AccountProfilePageComponent),
+          },
+        ],
       },
       {
         path: '**',

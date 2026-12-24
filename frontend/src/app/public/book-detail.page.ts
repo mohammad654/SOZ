@@ -3,13 +3,16 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { switchMap } from 'rxjs';
+import { ApiError } from '../core/api/api-error';
 import { BookDetail } from '../core/api/public.models';
 import { PublicApiService } from '../core/api/public-api.service';
+import { AccountApiService } from '../core/api/account-api.service';
 import { CartService } from '../core/cart.service';
 import { formatDate, formatMoney, formatNumber } from '../core/i18n/format';
 import { LanguageService } from '../core/i18n/language.service';
 import { load } from '../core/load';
 import { SeoService } from '../core/seo.service';
+import { SessionService } from '../core/session.service';
 import { Book3dComponent } from '../ui/book-3d';
 import { ToastService } from '../ui/toast.service';
 import { ErrorStateComponent, LoadingComponent } from '../ui/states';
@@ -217,6 +220,75 @@ import { ErrorStateComponent, LoadingComponent } from '../ui/states';
             </dl>
           </section>
 
+          @if (signedIn()) {
+            <section class="mt-10 border-t border-line pt-6">
+              <div class="flex flex-wrap items-center gap-4">
+                <button
+                  type="button"
+                  class="min-h-[44px] border-2 border-ink px-5 py-2.5"
+                  (click)="addFavourite(book)"
+                >
+                  {{ 'book.favourite' | transloco }}
+                </button>
+                <button
+                  type="button"
+                  class="min-h-[44px] underline"
+                  (click)="writing.set(!writing())"
+                  [attr.aria-expanded]="writing()"
+                >
+                  {{ 'book.writeReview' | transloco }}
+                </button>
+              </div>
+
+              @if (writing()) {
+                <form class="mt-6 flex max-w-xl flex-col gap-4" (ngSubmit)="saveReview(book)">
+                  @if (reviewProblem()) {
+                    <p class="border border-ink px-3 py-2 text-sm font-medium" role="alert">
+                      {{ reviewProblem() | transloco }}
+                    </p>
+                  }
+                  <label class="flex flex-col gap-1.5">
+                    <span class="text-sm font-medium">{{ 'book.yourRating' | transloco }}</span>
+                    <select
+                      name="rating"
+                      class="min-h-[44px] w-32 border border-line px-3 py-2"
+                      [(ngModel)]="review.rating"
+                    >
+                      @for (value of [5, 4, 3, 2, 1]; track value) {
+                        <option [value]="value">{{ 'book.reviewStars' | transloco: { rating: value } }}</option>
+                      }
+                    </select>
+                  </label>
+                  <label class="flex flex-col gap-1.5">
+                    <span class="text-sm font-medium">{{ 'book.reviewTitle' | transloco }}</span>
+                    <input
+                      name="reviewTitle"
+                      maxlength="120"
+                      dir="auto"
+                      [(ngModel)]="review.title"
+                      class="min-h-[44px] w-full border border-line px-3 py-2"
+                    />
+                  </label>
+                  <label class="flex flex-col gap-1.5">
+                    <span class="text-sm font-medium">{{ 'book.reviewBody' | transloco }}</span>
+                    <textarea
+                      name="reviewBody"
+                      rows="5"
+                      maxlength="4000"
+                      dir="auto"
+                      [(ngModel)]="review.body"
+                      class="w-full border border-line px-3 py-2"
+                    ></textarea>
+                  </label>
+                  <button type="submit" class="min-h-[48px] self-start bg-cloth px-6 py-3 text-gold">
+                    {{ 'book.sendReview' | transloco }}
+                  </button>
+                  <p class="text-sm opacity-70">{{ 'book.reviewWaits' | transloco }}</p>
+                </form>
+              }
+            </section>
+          }
+
           @if (book.reviews.length > 0) {
             <section class="mt-10">
               <h2>{{ 'book.reviews' | transloco }}</h2>
@@ -251,9 +323,14 @@ export class BookDetailPageComponent {
   private readonly cart = inject(CartService);
   private readonly toasts = inject(ToastService);
   private readonly seo = inject(SeoService);
+  private readonly session = inject(SessionService);
+  private readonly account = inject(AccountApiService);
 
   protected readonly showPreview = signal(false);
+  protected readonly writing = signal(false);
+  protected readonly reviewProblem = signal<string | null>(null);
   protected quantity = 1;
+  protected review = { rating: 5, title: '', body: '' };
 
   protected readonly result = load(() =>
     this.route.paramMap.pipe(switchMap((params) => this.api.book(params.get('slug') ?? ''))),
@@ -307,6 +384,36 @@ export class BookDetailPageComponent {
             : undefined,
       });
     });
+  }
+
+  protected readonly signedIn = this.session.signedIn;
+
+  /** Keeping a book in sight. The server checks who is asking; this only sends the id. */
+  protected addFavourite(book: BookDetail): void {
+    this.account.addFavourite(book.id).subscribe({
+      next: () => this.toasts.show(this.transloco.translate('book.favourited', { title: book.title })),
+      error: () => this.toasts.show(this.transloco.translate('state.error.title'), 'problem'),
+    });
+  }
+
+  /** A review is only accepted for a book this reader has paid for; the server decides. */
+  protected saveReview(book: BookDetail): void {
+    this.reviewProblem.set(null);
+    this.account
+      .saveReview({
+        bookId: book.id,
+        rating: Number(this.review.rating),
+        title: this.review.title.trim(),
+        body: this.review.body.trim(),
+      })
+      .subscribe({
+        next: () => {
+          this.writing.set(false);
+          this.review = { rating: 5, title: '', body: '' };
+          this.toasts.show(this.transloco.translate('book.reviewSent'));
+        },
+        error: (cause: unknown) => this.reviewProblem.set(ApiError.from(cause).messageKey),
+      });
   }
 
   protected addToCart(book: BookDetail): void {
