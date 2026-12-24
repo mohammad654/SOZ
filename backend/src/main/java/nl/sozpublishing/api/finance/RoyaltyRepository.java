@@ -9,9 +9,12 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.NavigableMap;
+import java.util.TreeMap;
 
 /**
  * The reading side of the royalty rules: agreements, the sales ledger, costs and payouts. It
@@ -38,6 +41,81 @@ public class RoyaltyRepository {
                 .param("book", bookId)
                 .query(this::toAgreement)
                 .list();
+    }
+
+    /**
+     * The agreements of many books in one query, for a screen that would otherwise ask per book.
+     * A book without an agreement is simply missing from the map.
+     */
+    public Map<Long, List<Agreement>> agreementsForBooks(Collection<Long> bookIds) {
+        Map<Long, List<Agreement>> perBook = new LinkedHashMap<>();
+        if (bookIds.isEmpty()) {
+            return perBook;
+        }
+        db.sql("SELECT " + AGREEMENT_COLUMNS
+                        + " FROM agreements WHERE book_id = ANY (:books) ORDER BY book_id, starts_on")
+                .param("books", bookIds.toArray(Long[]::new))
+                .query(this::toAgreement)
+                .list()
+                .forEach(agreement -> perBook
+                        .computeIfAbsent(agreement.bookId(), ignored -> new java.util.ArrayList<>())
+                        .add(agreement));
+        return perBook;
+    }
+
+    /** Sales of many books, by day, so any period of any agreement can be summed without a query. */
+    public Map<Long, NavigableMap<LocalDate, SalesTotals>> salesByBookAndDay(Collection<Long> bookIds,
+                                                                            LocalDate upTo) {
+        Map<Long, NavigableMap<LocalDate, SalesTotals>> perBook = new LinkedHashMap<>();
+        if (bookIds.isEmpty()) {
+            return perBook;
+        }
+        db.sql("""
+                        SELECT book_id,
+                               sold_on,
+                               COALESCE(SUM(quantity), 0)     AS copies,
+                               COALESCE(SUM(gross_amount), 0) AS gross,
+                               COALESCE(SUM(vat_amount), 0)   AS vat,
+                               COALESCE(SUM(net_amount), 0)   AS net
+                        FROM sales
+                        WHERE book_id = ANY (:books) AND sold_on <= :upTo
+                        GROUP BY book_id, sold_on
+                        """)
+                .param("books", bookIds.toArray(Long[]::new))
+                .param("upTo", upTo)
+                .query((ResultSet rs, int rowNum) -> Map.entry(
+                        Map.entry(rs.getLong("book_id"), rs.getDate("sold_on").toLocalDate()),
+                        toTotals(rs, rowNum)))
+                .list()
+                .forEach(row -> perBook
+                        .computeIfAbsent(row.getKey().getKey(), ignored -> new TreeMap<>())
+                        .merge(row.getKey().getValue(), row.getValue(), SalesTotals::plus));
+        return perBook;
+    }
+
+    /** Costs of many books, by day, for the same reason as the sales above. */
+    public Map<Long, NavigableMap<LocalDate, BigDecimal>> costsByBookAndDay(Collection<Long> bookIds,
+                                                                           LocalDate upTo) {
+        Map<Long, NavigableMap<LocalDate, BigDecimal>> perBook = new LinkedHashMap<>();
+        if (bookIds.isEmpty()) {
+            return perBook;
+        }
+        db.sql("""
+                        SELECT book_id, incurred_on, COALESCE(SUM(amount), 0) AS total
+                        FROM costs
+                        WHERE book_id = ANY (:books) AND incurred_on <= :upTo
+                        GROUP BY book_id, incurred_on
+                        """)
+                .param("books", bookIds.toArray(Long[]::new))
+                .param("upTo", upTo)
+                .query((ResultSet rs, int rowNum) -> Map.entry(
+                        Map.entry(rs.getLong("book_id"), rs.getDate("incurred_on").toLocalDate()),
+                        Money.cents(rs.getBigDecimal("total"))))
+                .list()
+                .forEach(row -> perBook
+                        .computeIfAbsent(row.getKey().getKey(), ignored -> new TreeMap<>())
+                        .merge(row.getKey().getValue(), row.getValue(), BigDecimal::add));
+        return perBook;
     }
 
     // ---------------------------------------------------------------- the ledger
@@ -110,6 +188,52 @@ public class RoyaltyRepository {
                 .param("upto", upTo)
                 .query(BigDecimal.class)
                 .single());
+    }
+
+    /** Everything paid out up to a day, per writer and per book, for a screen with many writers. */
+    public Map<Long, Map<Long, BigDecimal>> paidOutPerAuthorAndBook(LocalDate upTo) {
+        Map<Long, Map<Long, BigDecimal>> perAuthor = new LinkedHashMap<>();
+        db.sql("""
+                        SELECT author_id, book_id, COALESCE(SUM(amount), 0) AS total
+                        FROM royalty_payouts
+                        WHERE paid_on <= :upto AND book_id IS NOT NULL
+                        GROUP BY author_id, book_id
+                        """)
+                .param("upto", upTo)
+                .query((ResultSet rs, int rowNum) -> Map.entry(
+                        Map.entry(rs.getLong("author_id"), rs.getLong("book_id")),
+                        Money.cents(rs.getBigDecimal("total"))))
+                .list()
+                .forEach(row -> perAuthor
+                        .computeIfAbsent(row.getKey().getKey(), ignored -> new LinkedHashMap<>())
+                        .put(row.getKey().getValue(), row.getValue()));
+        return perAuthor;
+    }
+
+    /** Everything paid out up to a day, per writer, over all their books. */
+    public Map<Long, BigDecimal> paidOutPerAuthor(LocalDate upTo) {
+        Map<Long, BigDecimal> perAuthor = new LinkedHashMap<>();
+        db.sql("""
+                        SELECT author_id, COALESCE(SUM(amount), 0) AS total
+                        FROM royalty_payouts
+                        WHERE paid_on <= :upto
+                        GROUP BY author_id
+                        """)
+                .param("upto", upTo)
+                .query((ResultSet rs, int rowNum) ->
+                        Map.entry(rs.getLong("author_id"), Money.cents(rs.getBigDecimal("total"))))
+                .list()
+                .forEach(row -> perAuthor.put(row.getKey(), row.getValue()));
+        return perAuthor;
+    }
+
+    /** Every agreement that had started by a day, for a screen that covers all writers at once. */
+    public List<Agreement> agreementsStartedBy(LocalDate upTo) {
+        return db.sql("SELECT " + AGREEMENT_COLUMNS
+                        + " FROM agreements WHERE starts_on <= :upto ORDER BY author_id, book_id, starts_on")
+                .param("upto", upTo)
+                .query(this::toAgreement)
+                .list();
     }
 
     public BigDecimal paidOutToAuthor(long authorId, LocalDate upTo) {

@@ -76,6 +76,19 @@ public class RoyaltyService {
     }
 
     /**
+     * The same arithmetic as {@link #earnedForBook} and {@link #earnedForBookInPeriod}, for many
+     * books at once and in three queries. A screen that shows a row per book and a point per month
+     * asks for a window instead of asking per book, which is one query per book per month.
+     */
+    public RoyaltyWindow windowFor(java.util.Collection<Long> bookIds, LocalDate upTo) {
+        return new RoyaltyWindow(
+                repository.agreementsForBooks(bookIds),
+                repository.salesByBookAndDay(bookIds, upTo),
+                repository.costsByBookAndDay(bookIds, upTo),
+                calculator);
+    }
+
+    /**
      * The royalty that falls inside a period: earned up to the last day minus earned up to the day
      * before the first, the same way a month is counted in §9.6.
      */

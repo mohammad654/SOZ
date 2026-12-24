@@ -38,6 +38,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -90,13 +91,16 @@ public class FinanceService {
 
         Set<Long> books = new LinkedHashSet<>(salesPerBook.keySet());
         books.addAll(costsPerBook.keySet());
+        // One snapshot of the agreements and the ledger for every book on this screen: without it
+        // the royalty of a book per month is one query per book per month.
+        RoyaltyWindow window = royaltyService.windowFor(books, to);
 
         List<BookLine> lines = new ArrayList<>();
         BigDecimal royaltyTotal = Money.ZERO;
         for (Long bookId : books) {
             SalesTotals sales = salesPerBook.getOrDefault(bookId, SalesTotals.NOTHING);
             BigDecimal costs = costsPerBook.getOrDefault(bookId, Money.ZERO);
-            BigDecimal royalty = royaltyService.earnedForBookInPeriod(bookId, from, to);
+            BigDecimal royalty = window.earnedInPeriod(bookId, from, to);
             royaltyTotal = royaltyTotal.add(royalty);
             lines.add(new BookLine(
                     bookId,
@@ -125,13 +129,14 @@ public class FinanceService {
                 calculator.resultForSoz(totals.net(), costs, royalty),
                 repository.invoicesOpen(),
                 owedToAuthors(to),
-                monthPoints(from, to, books, false),
-                monthPoints(from, to, books, true),
+                monthPoints(from, to, books, false, window),
+                monthPoints(from, to, books, true, window),
                 lines);
     }
 
     /** Net sales, or the result, month by month, so the screen can draw a chart without summing. */
-    private List<Point> monthPoints(LocalDate from, LocalDate to, Set<Long> books, boolean asResult) {
+    private List<Point> monthPoints(LocalDate from, LocalDate to, Set<Long> books, boolean asResult,
+                                    RoyaltyWindow window) {
         Map<YearMonth, SalesTotals> salesPerMonth = repository.salesPerMonth(from, to);
         Map<YearMonth, BigDecimal> costsPerMonth = repository.costsPerMonth(from, to);
         List<Point> points = new ArrayList<>();
@@ -146,7 +151,7 @@ public class FinanceService {
             LocalDate first = latest(month.atDay(1), from);
             LocalDate last = earliest(month.atEndOfMonth(), to);
             for (Long bookId : books) {
-                royalty = royalty.add(royaltyService.earnedForBookInPeriod(bookId, first, last));
+                royalty = royalty.add(window.earnedInPeriod(bookId, first, last));
             }
             points.add(new Point(month.toString(),
                     calculator.resultForSoz(sales.net(), costs, Money.cents(royalty))));
@@ -156,19 +161,34 @@ public class FinanceService {
 
     /** What every writer is still owed, counted up to a day. */
     public List<AuthorOwed> authorsOwed(LocalDate upTo) {
+        // Every agreement, every ledger row and every payout in six queries: asking per writer and
+        // per book is four queries a book, and this screen covers the whole list at once.
+        List<Agreement> agreements = royalties.agreementsStartedBy(upTo);
+        Map<Long, Set<Long>> booksPerAuthor = new LinkedHashMap<>();
+        Set<Long> books = new LinkedHashSet<>();
+        for (Agreement agreement : agreements) {
+            booksPerAuthor.computeIfAbsent(agreement.authorId(), ignored -> new LinkedHashSet<>())
+                    .add(agreement.bookId());
+            books.add(agreement.bookId());
+        }
+        RoyaltyWindow window = royaltyService.windowFor(books, upTo);
+        Map<Long, Map<Long, BigDecimal>> paidOutPerAuthorAndBook =
+                royalties.paidOutPerAuthorAndBook(upTo);
+        Map<Long, BigDecimal> paidOutPerAuthor = royalties.paidOutPerAuthor(upTo);
+
         List<AuthorOwed> owed = new ArrayList<>();
         repository.authorsWithAgreements().forEach((authorId, name) -> {
             BigDecimal earned = Money.ZERO;
             BigDecimal advances = Money.ZERO;
             BigDecimal owedNow = Money.ZERO;
-            for (Long bookId : repository.booksOfAuthorAgreements(authorId)) {
-                BookRoyalty royalty = royaltyService.forBook(authorId, bookId, upTo);
+            for (Long bookId : booksPerAuthor.getOrDefault(authorId, Set.of())) {
+                BookRoyalty royalty = window.forBook(authorId, bookId, upTo, paidOutPerAuthorAndBook);
                 earned = earned.add(royalty.earned());
                 advances = advances.add(royalty.advance());
                 owedNow = owedNow.add(royalty.owed());
             }
             owed.add(new AuthorOwed(authorId, name, Money.cents(earned), Money.cents(advances),
-                    royaltyService.paidOutToAuthor(authorId, upTo), Money.cents(owedNow)));
+                    paidOutPerAuthor.getOrDefault(authorId, Money.ZERO), Money.cents(owedNow)));
         });
         return owed;
     }
@@ -478,6 +498,7 @@ public class FinanceService {
         Map<YearMonth, BigDecimal> costsPerMonth = repository.costsPerMonth(from, to);
         Set<Long> books = new LinkedHashSet<>(repository.salesPerBook(from, to).keySet());
         books.addAll(repository.costsPerBook(from, to).keySet());
+        RoyaltyWindow window = royaltyService.windowFor(books, to);
 
         List<MonthRow> rows = new ArrayList<>();
         int copies = 0;
@@ -489,7 +510,7 @@ public class FinanceService {
             BigDecimal monthCosts = costsPerMonth.getOrDefault(month, Money.ZERO);
             BigDecimal monthRoyalty = Money.ZERO;
             for (Long bookId : books) {
-                monthRoyalty = monthRoyalty.add(royaltyService.earnedForBookInPeriod(
+                monthRoyalty = monthRoyalty.add(window.earnedInPeriod(
                         bookId, month.atDay(1), month.atEndOfMonth()));
             }
             monthRoyalty = Money.cents(monthRoyalty);

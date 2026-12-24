@@ -116,6 +116,10 @@ public class OrderService {
 
     private String startPayment(OrderRow order, String method) {
         PaymentGateway gateway = gateways.current();
+        String stillOpen = openCheckoutUrl(order, gateway, method);
+        if (stillOpen != null) {
+            return stillOpen;
+        }
         PaymentGateway.Created created = gateway.create(new PaymentGateway.Request(
                 order.number(),
                 order.total(),
@@ -128,6 +132,23 @@ public class OrderService {
         payments.insert(order.id(), gateway.provider(), created.providerPaymentId(), order.total(),
                 order.currency(), created.method(), created.checkoutUrl());
         return created.checkoutUrl();
+    }
+
+    /**
+     * A second attempt sends the visitor back to the payment that is still open, so one order
+     * never carries two payments that could both be paid. A payment that failed, was cancelled or
+     * ran out is left as it is and a new one is made.
+     */
+    private String openCheckoutUrl(OrderRow order, PaymentGateway gateway, String method) {
+        return payments.findNewestOf(order.id())
+                .filter(payment -> "OPEN".equals(payment.status()))
+                .filter(payment -> payment.checkoutUrl() != null && !payment.checkoutUrl().isBlank())
+                .filter(payment -> gateway.provider().equals(payment.provider()))
+                .filter(payment -> order.total().compareTo(payment.amount()) == 0)
+                .filter(payment -> method == null || method.isBlank() || method.equals(payment.method()))
+                .filter(payment -> "OPEN".equals(gateway.status(payment.providerPaymentId()).status()))
+                .map(PaymentRepository.PaymentRow::checkoutUrl)
+                .orElse(null);
     }
 
     private String webhookUrl() {
