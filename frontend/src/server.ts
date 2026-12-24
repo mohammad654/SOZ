@@ -41,6 +41,23 @@ function allowedHosts(): string[] {
 
 app.disable('x-powered-by');
 
+/**
+ * The headers that are the same for every answer. Caddy sets these too, and overwrites them, but
+ * the renderer does not depend on one proxy being in front of it: reached directly, every answer
+ * still carries them. HSTS is Caddy's alone, because only Caddy knows the answer went over HTTPS.
+ */
+app.use((_request, response, next) => {
+  response.setHeader('X-Content-Type-Options', 'nosniff');
+  response.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  response.setHeader('X-Frame-Options', 'DENY');
+  response.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
+  response.setHeader(
+    'Permissions-Policy',
+    'accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()',
+  );
+  next();
+});
+
 app.use(
   express.static(browserDistFolder, {
     maxAge: '1y',

@@ -177,6 +177,7 @@ public class AccountService {
 
         String placeholder = "removed-" + me + "@soz.invalid";
         accounts.anonymise(me, placeholder, lockedHash(), KEEP_YEARS);
+        audit.renameActor(me, placeholder);
         audit.record(null, placeholder, AuditActions.ACCOUNT_DELETED, "user", me,
                 Map.of("keepYears", KEEP_YEARS));
         sessions.endAllSessionsOf(user.email());

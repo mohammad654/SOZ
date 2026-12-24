@@ -43,6 +43,18 @@ public class AuditService {
                 .update();
     }
 
+    /**
+     * Takes the address of a removed account out of the trail. The trail itself stays: who did
+     * what is still there as the user id, but a deleted account leaves no address behind.
+     */
+    @Transactional(propagation = Propagation.REQUIRED)
+    public void renameActor(long userId, String placeholder) {
+        db.sql("UPDATE audit_log SET actor_email = :placeholder WHERE actor_user_id = :userId")
+                .param("placeholder", placeholder)
+                .param("userId", userId)
+                .update();
+    }
+
     public List<AuditEntry> recent(String action, int limit, int offset) {
         return db.sql("""
                         SELECT id, at, actor_user_id, actor_email, action, entity_type, entity_id, detail::text AS detail

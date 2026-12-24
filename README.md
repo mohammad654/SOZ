@@ -71,6 +71,17 @@ Only with `SOZ_DEMO_DATA=true`. They do not exist in production.
 These are demo passwords for a local database with invented data. The real first owner comes from
 `SOZ_OWNER_EMAIL` and `SOZ_OWNER_PASSWORD`.
 
+## Mail on your laptop
+
+With `SOZ_MAIL_ENABLED=false` (the default outside production) nothing is ever sent. Every message
+is written to the `mail_outbox` table and the log names only the address and the template, because
+a confirmation or reset mail carries a one-time link and a link in a log file is a secret in a log
+file. To open such a link locally, read the text from the table:
+
+```sql
+SELECT to_address, subject, body_text FROM mail_outbox ORDER BY id DESC LIMIT 1;
+```
+
 ## Payments
 
 Locally `SOZ_PAYMENTS_PROVIDER=test` uses the built-in test gateway, which has its own page with

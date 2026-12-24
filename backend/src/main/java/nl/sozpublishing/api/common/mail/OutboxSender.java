@@ -13,8 +13,9 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 /**
- * Sends what is in the outbox, with retries. In development, with mail switched off, the message
- * is written to the log instead, so nothing ever reaches a real address (§3.5).
+ * Sends what is in the outbox, with retries. In development, with mail switched off, nothing is
+ * sent at all (§3.5): the log names the recipient and the template, and the text itself stays in
+ * the `mail_outbox` table, where a one-time link cannot end up in a log file.
  */
 @Component
 public class OutboxSender {
@@ -47,8 +48,10 @@ public class OutboxSender {
 
     private void deliver(MailMessage message) throws Exception {
         if (!properties.mail().enabled()) {
-            log.info("Mail not sent (mail disabled). To: {} | Subject: {}\n{}",
-                    message.toAddress(), message.subject(), message.bodyText());
+            // The text itself stays in mail_outbox and out of the log: a confirmation or reset mail
+            // carries a one-time link, and a link in a log file is a secret in a log file (§3.3).
+            log.info("Mail not sent (mail disabled). To: {} | {} | the text is row {} of mail_outbox",
+                    message.toAddress(), message.template(), message.id());
             return;
         }
         MimeMessage mime = sender.createMimeMessage();
