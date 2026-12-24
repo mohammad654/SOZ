@@ -36,7 +36,10 @@ import java.util.UUID;
 public class DemoDataLoader {
 
     private static final Logger log = LoggerFactory.getLogger(DemoDataLoader.class);
-    private static final String MARKER_EMAIL = "eigenaar@demo.sozpublishing.nl";
+    /** Every demo address ends in this; nothing that ends in it is ever removed by a job. */
+    public static final String DEMO_DOMAIN = "@demo.sozpublishing.nl";
+
+    private static final String MARKER_EMAIL = "eigenaar" + DEMO_DOMAIN;
 
     /** The demo sign-ins. Local, invented accounts; the real owner comes from the environment. */
     private static final Map<String, String> DEMO_PASSWORDS = new LinkedHashMap<>(Map.of(

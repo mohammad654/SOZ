@@ -26,6 +26,7 @@ public record SozProperties(
         @Valid Payments payments,
         @Valid Shop shop,
         @Valid Analytics analytics,
+        @DefaultValue @Valid Retention retention,
         @DefaultValue("false") boolean demoData) {
 
     /** The public address of the site and who may talk to the API from a browser. */
@@ -91,5 +92,15 @@ public record SozProperties(
         public boolean isConfigured() {
             return !gaId.isBlank();
         }
+    }
+
+    /**
+     * How long personal data stays before the nightly job removes it (§13). The periods are the
+     * same ones the privacy statement names; change them together with that text.
+     */
+    public record Retention(
+            @DefaultValue("7") @Min(1) int tokenDays,
+            @DefaultValue("180") @Min(30) int unpaidOrderDays,
+            @DefaultValue("365") @Min(30) int declinedManuscriptDays) {
     }
 }

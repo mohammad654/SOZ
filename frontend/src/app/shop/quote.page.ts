@@ -136,6 +136,14 @@ import { ErrorStateComponent, LoadingComponent } from '../ui/states';
           </a>
         </div>
 
+        <p class="mt-6 measure text-sm opacity-80 print:hidden">
+          {{ 'quote.termsNotice' | transloco }}
+          <a
+            [routerLink]="['/', language.code(), 'pages', 'algemene-voorwaarden']"
+            class="underline"
+          >{{ 'page.algemene-voorwaarden' | transloco }}</a>
+        </p>
+
         <p class="mt-6 measure text-sm opacity-70">{{ 'quote.note' | transloco }}</p>
       </article>
     }

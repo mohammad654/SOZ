@@ -3,6 +3,7 @@ import { ActivatedRoute } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { switchMap } from 'rxjs';
 import { PublicApiService } from '../core/api/public-api.service';
+import { ConsentService } from '../core/consent.service';
 import { formatDate } from '../core/i18n/format';
 import { LanguageService } from '../core/i18n/language.service';
 import { load } from '../core/load';
@@ -51,12 +52,27 @@ import { ErrorStateComponent, LoadingComponent } from '../ui/states';
           [attr.lang]="page.bodyLanguage"
           dir="auto"
         >{{ page.body }}</div>
+
+        @if (page.slug === 'cookiebeleid') {
+          <section class="mt-10 border-t-2 border-ink pt-6">
+            <h2 class="text-lg">{{ 'cookie.choice.title' | transloco }}</h2>
+            <p class="mt-2 measure">
+              {{ 'cookie.choice.' + consent.choice() | transloco }}
+            </p>
+            <button
+              type="button"
+              class="mt-4 min-h-[44px] border-2 border-ink px-5 py-2"
+              (click)="askAgain()"
+            >{{ 'cookie.choice.reset' | transloco }}</button>
+          </section>
+        }
       </article>
     }
   `,
 })
 export class WrittenPageComponent {
   protected readonly language = inject(LanguageService);
+  protected readonly consent = inject(ConsentService);
   private readonly api = inject(PublicApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly seo = inject(SeoService);
@@ -66,6 +82,11 @@ export class WrittenPageComponent {
   );
 
   private readonly page = computed(() => this.result.data());
+
+  /** The cookie question comes back, so a visitor can change their mind (D-16). */
+  protected askAgain(): void {
+    this.consent.reset();
+  }
 
   constructor() {
     effect(() => {

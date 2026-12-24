@@ -26,8 +26,11 @@ import java.util.Optional;
 @Service
 public class NewsletterService {
 
-    /** Which words the reader agreed to. The version changes when the sentence changes. */
-    static final String CONSENT_TEXT = "footer.newsletter.consent@v1";
+    /**
+     * Which words the reader agreed to, in the same form as the account's mail choices use. The
+     * version changes when the sentence in the footer changes.
+     */
+    static final String CONSENT_TEXT = "newsletter-consent-2026-12";
 
     private static final Duration CONFIRM_VALID_FOR = Duration.ofDays(7);
     private static final Duration UNSUBSCRIBE_VALID_FOR = Duration.ofDays(365);

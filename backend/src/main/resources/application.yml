@@ -107,6 +107,10 @@ soz:
     default-country: NL
   analytics:
     ga-id: ${SOZ_ANALYTICS_GA_ID:}
+  retention:
+    token-days: ${SOZ_RETENTION_TOKEN_DAYS:7}
+    unpaid-order-days: ${SOZ_RETENTION_UNPAID_ORDER_DAYS:180}
+    declined-manuscript-days: ${SOZ_RETENTION_DECLINED_MANUSCRIPT_DAYS:365}
 
 logging:
   level:

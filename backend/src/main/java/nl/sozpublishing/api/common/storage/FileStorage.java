@@ -118,6 +118,24 @@ public class FileStorage {
         }
     }
 
+    /**
+     * Removes a stored file and its row. Used by the retention job when the record the file
+     * belonged to is removed; a file that is already gone from the disk is no error.
+     */
+    @Transactional
+    public void delete(long id) {
+        Optional<StoredFile> file = find(id);
+        if (file.isEmpty()) {
+            return;
+        }
+        db.sql("DELETE FROM stored_files WHERE id = :id").param("id", id).update();
+        try {
+            Files.deleteIfExists(pathOf(file.get().storageName()));
+        } catch (IOException e) {
+            throw new IllegalStateException("Could not remove the file of " + id, e);
+        }
+    }
+
     public Path pathOf(String storageName) {
         Path resolved = root.resolve(storageName).normalize();
         if (!resolved.startsWith(root)) {

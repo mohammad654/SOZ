@@ -1202,7 +1202,7 @@ Status: not started, in progress, made (Run 1, not tested), passed, passed with 
 | 10 Admin | 2026-12-24 | made | Admin and owner: dashboard with the work counts, books in one screen, stock only through movements, orders with status, tracking and refund, discounts, shipping, withdrawals, projects with the phase move and the owner print override, manuscripts, documents, news and events, written pages, messages, reviews, newsletter, users and roles, audit log. 272 translation keys added, 950 per language. |
 | 11 Finance | 2026-12-24 | made | Finance for the owner: period overview with charts, per-book result (R7.7), agreements in the three models of 9.6, costs per book and project, manual sales and corrections, payouts with what each writer is owed, invoices with a gapless number per year, a print layout and credit invoices, the yearly report, and CSV exports with semicolon, comma decimal and byte order mark. 130 translation keys added, 1080 per language. |
 | 12 Email and marketing | 2026-12-24 | made | newsletter with confirmed sign-up, three interests, campaigns per interest, outbox screen with retry, Google Analytics after consent with a purchase event |
-| 13 Legal and privacy | | not started | |
+| 13 Legal and privacy | 2026-12-24 | made | six draft legal pages in four languages with [TO CONFIRM] and a concept mark, consumer rules in the texts and in the flow, docs/data-inventory.md, nightly retention job, cookie choice resettable |
 | 14 SEO | | not started | |
 | 15 Finish and first start | | not started | |
 | 16 Secrets | | not started | Run 2 |
@@ -1235,7 +1235,12 @@ Status: not started, in progress, made (Run 1, not tested), passed, passed with 
 
 - 🔴 Legal name, address, KVK number, VAT number, IBAN
 - 🔴 Real books: texts, covers, ISBN, prices, stock, preview PDFs
-- 🔴 Final legal texts, checked by someone qualified
+- 🔴 Final legal texts, checked by someone qualified. Six draft pages are now on the site in four languages
+  (terms, privacy statement, cookies, returns and shipping, payment and delivery, company details). Every one
+  starts with the word "concept" and carries the concept mark until the owner turns it off in the admin.
+  Inside those texts, every fact nobody has confirmed is written as [TO CONFIRM]: street and postcode, KVK,
+  VAT number, IBAN and account name, the return address, the court district, the name of the hosting company,
+  the name of the mail provider, the carrier, the shipping rates per zone and the amount for free shipping.
 - 🔴 Kurdish and Arabic interface texts proofread by native speakers (D-13)
 - Contents and prices of the all-in publishing packages — three packages (Basis, Compleet, Vertaling) are
   described on the publish page with their contents only; every one says "price on request", so no invented
@@ -1270,6 +1275,14 @@ Status: not started, in progress, made (Run 1, not tested), passed, passed with 
   a Run 2 decision.
 - The finance overview works a royalty out per book and per month, which is one query per book per month. That
   is fine for a list of a few dozen books and should be looked at again before the catalogue grows.
+- Three retention periods have no job yet and are done by hand for now: contact messages (two years),
+  sent mail in the outbox (ninety days) and the audit log (two years). They are named in
+  `docs/data-inventory.md` and are a Run 2 job.
+- The privacy statement promises that web server logs with an IP address are kept thirty days. That is a
+  setting of the hosting and of Docker, not of this application; `docs/deploy.md` (Phase 15) must hold it.
+- The nightly clean-up never removes an address that ends in `@demo.sozpublishing.nl`, so a local database
+  keeps its demo orders and manuscripts (guardrail 7). A real address that happens to end that way would be
+  skipped too; that is accepted, because the domain is not a real one.
 - Decide with the bookkeeper whether a royalty invoice is a self-billed invoice from Soz to the writer or a
   purchase invoice from the writer. The screen can make both; only the wording differs.
 - A campaign is sent by putting one mail per reader in the outbox inside one transaction. For a few thousand
@@ -1279,9 +1292,10 @@ Status: not started, in progress, made (Run 1, not tested), passed, passed with 
   `soz.mail.enabled=false` keeps every mail in the outbox table and in the log (§3.5).
 - The Google Analytics measurement id (`SOZ_ANALYTICS_GA_ID`) is empty by default, so nothing is loaded at all.
   With an id, the script is still only asked for after the visitor says yes (D-16).
-- The newsletter consent sentence is stored as `footer.newsletter.consent@v1`. Raise that version in
-  `NewsletterService` and in `ConsentService.TEXT_VERSION` when the wording changes, so old consent is not
-  presented as consent to new words.
+- Consent is stored as a version name, not as the sentence itself: `newsletter-consent-2026-12` in
+  `NewsletterService`, `mail-consent-2026-12` in `AccountController`, and `v1` in the browser's
+  `ConsentService` for the cookie question. Raise the matching version whenever the wording of that text
+  changes, so old consent is never presented as consent to new words.
 
 
 ## 
