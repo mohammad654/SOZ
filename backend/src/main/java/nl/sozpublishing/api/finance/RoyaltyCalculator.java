@@ -33,6 +33,13 @@ public class RoyaltyCalculator {
         return Money.cents(notBelowZero(afterAdvance).subtract(paidOut == null ? Money.ZERO : paidOut));
     }
 
+    /** What Soz keeps on a book: net sales minus costs minus the royalty earned (§9.7). */
+    public BigDecimal resultForSoz(BigDecimal netSales, BigDecimal costs, BigDecimal royaltyEarned) {
+        return Money.cents(netSales
+                .subtract(costs == null ? Money.ZERO : costs)
+                .subtract(royaltyEarned == null ? Money.ZERO : royaltyEarned));
+    }
+
     private BigDecimal profit(BigDecimal netSales, BigDecimal costs) {
         return notBelowZero(netSales.subtract(costs == null ? Money.ZERO : costs));
     }

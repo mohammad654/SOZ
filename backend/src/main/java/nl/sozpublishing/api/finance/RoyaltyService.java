@@ -56,6 +56,33 @@ public class RoyaltyService {
                 calculator.owed(earned, advance, paidOut), true);
     }
 
+    /**
+     * Royalty earned on one book by every agreement on it, counted up to and including a day. The
+     * finance screens need the book as a whole; the writer portal asks per writer.
+     */
+    public BigDecimal earnedForBook(long bookId, LocalDate upTo) {
+        BigDecimal earned = Money.ZERO;
+        for (Agreement agreement : repository.agreementsForBook(bookId)) {
+            if (!agreement.coversAnythingUpTo(upTo)) {
+                continue;
+            }
+            LocalDate last = agreement.lastDayUpTo(upTo);
+            earned = earned.add(calculator.earned(
+                    agreement,
+                    repository.sales(bookId, agreement.startsOn(), last),
+                    repository.costs(bookId, agreement.startsOn(), last)));
+        }
+        return Money.cents(earned);
+    }
+
+    /**
+     * The royalty that falls inside a period: earned up to the last day minus earned up to the day
+     * before the first, the same way a month is counted in §9.6.
+     */
+    public BigDecimal earnedForBookInPeriod(long bookId, LocalDate from, LocalDate to) {
+        return Money.cents(earnedForBook(bookId, to).subtract(earnedForBook(bookId, from.minusDays(1))));
+    }
+
     /** Everything already paid out to a writer, over all their books. */
     public BigDecimal paidOutToAuthor(long authorId, LocalDate upTo) {
         return repository.paidOutToAuthor(authorId, upTo);

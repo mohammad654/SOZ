@@ -105,6 +105,18 @@ export class AdminLayoutComponent {
       ],
     },
     {
+      key: 'finance',
+      links: [
+        { key: 'finance', path: 'finance', ownerOnly: true },
+        { key: 'agreements', path: 'finance/agreements', ownerOnly: true },
+        { key: 'costs', path: 'finance/costs', ownerOnly: true },
+        { key: 'sales', path: 'finance/sales', ownerOnly: true },
+        { key: 'payouts', path: 'finance/payouts', ownerOnly: true },
+        { key: 'invoices', path: 'finance/invoices', ownerOnly: true },
+        { key: 'reports', path: 'finance/reports', ownerOnly: true },
+      ],
+    },
+    {
       key: 'owner',
       links: [
         { key: 'users', path: 'users', ownerOnly: true },

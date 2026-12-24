@@ -321,6 +321,66 @@ export const routes: Routes = [
               import('./admin/newsletter.page').then((m) => m.AdminNewsletterPageComponent),
           },
           {
+            path: 'finance',
+            canActivate: [ownerGuard],
+            loadComponent: () =>
+              import('./admin/finance/overview.page').then((m) => m.FinanceOverviewPageComponent),
+          },
+          {
+            path: 'finance/books/:id',
+            canActivate: [ownerGuard],
+            loadComponent: () =>
+              import('./admin/finance/book-result.page').then(
+                (m) => m.FinanceBookResultPageComponent,
+              ),
+          },
+          {
+            path: 'finance/agreements',
+            canActivate: [ownerGuard],
+            loadComponent: () =>
+              import('./admin/finance/agreements.page').then(
+                (m) => m.FinanceAgreementsPageComponent,
+              ),
+          },
+          {
+            path: 'finance/costs',
+            canActivate: [ownerGuard],
+            loadComponent: () =>
+              import('./admin/finance/costs.page').then((m) => m.FinanceCostsPageComponent),
+          },
+          {
+            path: 'finance/sales',
+            canActivate: [ownerGuard],
+            loadComponent: () =>
+              import('./admin/finance/sales.page').then((m) => m.FinanceSalesPageComponent),
+          },
+          {
+            path: 'finance/payouts',
+            canActivate: [ownerGuard],
+            loadComponent: () =>
+              import('./admin/finance/payouts.page').then((m) => m.FinancePayoutsPageComponent),
+          },
+          {
+            path: 'finance/invoices',
+            canActivate: [ownerGuard],
+            loadComponent: () =>
+              import('./admin/finance/invoices.page').then((m) => m.FinanceInvoicesPageComponent),
+          },
+          {
+            path: 'finance/invoices/:id',
+            canActivate: [ownerGuard],
+            loadComponent: () =>
+              import('./admin/finance/invoice-detail.page').then(
+                (m) => m.FinanceInvoiceDetailPageComponent,
+              ),
+          },
+          {
+            path: 'finance/reports',
+            canActivate: [ownerGuard],
+            loadComponent: () =>
+              import('./admin/finance/reports.page').then((m) => m.FinanceReportsPageComponent),
+          },
+          {
             path: 'users',
             canActivate: [ownerGuard],
             loadComponent: () =>

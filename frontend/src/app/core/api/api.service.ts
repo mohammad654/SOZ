@@ -51,9 +51,13 @@ export class ApiService {
   }
 
   /** A file the server decides the visitor may read. */
-  download(path: string): Observable<Blob> {
+  download(path: string, query?: QueryValues): Observable<Blob> {
     return this.http
-      .get(this.base + path, { responseType: 'blob', withCredentials: true })
+      .get(this.base + path, {
+        params: toParams(query),
+        responseType: 'blob',
+        withCredentials: true,
+      })
       .pipe(catchError(toApiError));
   }
 }

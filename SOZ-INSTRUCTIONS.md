@@ -1200,7 +1200,7 @@ Status: not started, in progress, made (Run 1, not tested), passed, passed with 
 | 8 Reader portal | 2026-12-24 | made | Reader portal: account package (requests, DTOs, repository with every query bound to :me, service, controller) and the Angular portal (overview, orders, favourites, offers, reviews, invitations, profile). Favourite button and review form on the book page; a review needs a paid order for that book. Data export as JSON; account deletion anonymises and keeps orders for the bookkeeping, address kept 7 years. 549 translation keys per language. |
 | 9 Writer portal | 2026-12-24 | made | Writer portal: shared finance core (Money moved to common/money, Agreement, SalesTotals, RoyaltyCalculator with the three models of 9.6, RoyaltyRepository, RoyaltyService with earned/owed and royalty per month on day-exact agreement boundaries), publishing/ProjectPhases and NotificationService, and the writer package (repository bound to the author of the signed-in account, service, controller, mails). Screens: overview, my books with the phase track, project with history, documents and the approve / ask-for-changes answer, sales per book and month, royalties, documents, notifications. D-07 checked: no writer endpoint returns a cost, a profit, a share or a percentage; the phase progress field is called progress. 646 translation keys per language, 37 mail keys. |
 | 10 Admin | 2026-12-24 | made | Admin and owner: dashboard with the work counts, books in one screen, stock only through movements, orders with status, tracking and refund, discounts, shipping, withdrawals, projects with the phase move and the owner print override, manuscripts, documents, news and events, written pages, messages, reviews, newsletter, users and roles, audit log. 272 translation keys added, 950 per language. |
-| 11 Finance | | not started | |
+| 11 Finance | 2026-12-24 | made | Finance for the owner: period overview with charts, per-book result (R7.7), agreements in the three models of 9.6, costs per book and project, manual sales and corrections, payouts with what each writer is owed, invoices with a gapless number per year, a print layout and credit invoices, the yearly report, and CSV exports with semicolon, comma decimal and byte order mark. 130 translation keys added, 1080 per language. |
 | 12 Email and marketing | | not started | |
 | 13 Legal and privacy | | not started | |
 | 14 SEO | | not started | |
@@ -1264,7 +1264,14 @@ Status: not started, in progress, made (Run 1, not tested), passed, passed with 
 
 ### Added during the run
 
-- (nothing yet)
+- Invoice numbers are taken with `MAX(sequence) + 1` inside the transaction that saves the invoice, which is
+  gapless per year as §9.8 asks. Two people saving at the very same moment get a conflict on the unique index
+  and the second one has to save again. Serialising the number (an advisory lock or a per-year counter row) is
+  a Run 2 decision.
+- The finance overview works a royalty out per book and per month, which is one query per book per month. That
+  is fine for a list of a few dozen books and should be looked at again before the catalogue grows.
+- Decide with the bookkeeper whether a royalty invoice is a self-billed invoice from Soz to the writer or a
+  purchase invoice from the writer. The screen can make both; only the wording differs.
 
 
 ## 
