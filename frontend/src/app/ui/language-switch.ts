@@ -1,0 +1,59 @@
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { Router } from '@angular/router';
+import { LANGUAGES } from '../core/i18n/languages';
+import { LanguageService } from '../core/i18n/language.service';
+
+/**
+ * The language switch (R3.3). It keeps the visitor on the same page: only the first part of
+ * the address changes, and the query stays as it was.
+ */
+@Component({
+  selector: 'soz-language-switch',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <nav [attr.aria-label]="label()">
+      <ul class="flex items-center gap-1">
+        @for (option of languages; track option.code) {
+          <li>
+            <a
+              [href]="urlFor(option.code)"
+              [attr.lang]="option.code"
+              [attr.dir]="option.dir"
+              [attr.hreflang]="option.code"
+              [attr.aria-current]="option.code === active() ? 'true' : null"
+              class="inline-flex min-h-[32px] items-center px-2 py-1 text-sm"
+              [class.underline]="option.code === active()"
+              [class.font-semibold]="option.code === active()"
+              (click)="switch($event, option.code)"
+            >{{ option.ownName }}</a>
+          </li>
+        }
+      </ul>
+    </nav>
+  `,
+})
+export class LanguageSwitchComponent {
+  readonly label = input('');
+
+  protected readonly languages = LANGUAGES;
+  private readonly router = inject(Router);
+  private readonly language = inject(LanguageService);
+  protected readonly active = computed(() => this.language.code());
+
+  /** A real link, so it works without JavaScript and can be opened in a new tab. */
+  protected urlFor(code: string): string {
+    const url = this.router.url || '/';
+    const [path, query] = url.split('?');
+    const parts = path.split('/').filter(Boolean);
+    parts[0] = code;
+    return '/' + parts.join('/') + (query ? '?' + query : '');
+  }
+
+  protected switch(event: MouseEvent, code: string): void {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) {
+      return;
+    }
+    event.preventDefault();
+    void this.router.navigateByUrl(this.urlFor(code));
+  }
+}
