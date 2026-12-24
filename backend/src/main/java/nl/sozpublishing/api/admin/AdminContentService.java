@@ -1,0 +1,187 @@
+package nl.sozpublishing.api.admin;
+
+import nl.sozpublishing.api.common.audit.AuditActions;
+import nl.sozpublishing.api.common.audit.AuditService;
+import nl.sozpublishing.api.common.error.ApiException;
+import nl.sozpublishing.api.common.error.ErrorCodes;
+import nl.sozpublishing.api.common.security.CurrentUser;
+import nl.sozpublishing.api.common.security.SozPrincipal;
+import nl.sozpublishing.api.common.text.Languages;
+import nl.sozpublishing.api.common.text.LocalizedText;
+import org.springframework.dao.DuplicateKeyException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * News, events, written pages, messages, reviews and the newsletter list. Every text has a tab per
+ * language, and the answer says which languages are still empty, so nothing is published half.
+ */
+@Service
+public class AdminContentService {
+
+    private static final Set<String> POST_TYPES =
+            Set.of("NEWS", "PRESENTATION", "SIGNING", "CULTURE", "FAIR", "INTERVIEW");
+    private static final Set<String> CONTENT_STATUSES = Set.of("DRAFT", "PUBLISHED");
+
+    private final AdminContentRepository content;
+    private final AdminTexts texts;
+    private final AuditService audit;
+    private final CurrentUser currentUser;
+    private final Languages languages;
+
+    public AdminContentService(AdminContentRepository content, AdminTexts texts, AuditService audit,
+                               CurrentUser currentUser, Languages languages) {
+        this.content = content;
+        this.texts = texts;
+        this.audit = audit;
+        this.currentUser = currentUser;
+        this.languages = languages;
+    }
+
+    // ---------------------------------------------------------------- posts
+
+    public List<AdminDtos.PostRow> posts(String type, String status, String language) {
+        return content.posts(blankToNull(type), blankToNull(status),
+                languages.resolve(language), texts.codes());
+    }
+
+    public AdminDtos.PostDetail post(long id) {
+        return content.post(id, texts.codes()).orElseThrow(ApiException::notFound);
+    }
+
+    @Transactional
+    public AdminDtos.PostDetail createPost(AdminRequests.PostForm form) {
+        checkPost(form);
+        long id = conflictAware(() -> content.insertPost(form, postTexts(form)));
+        return post(id);
+    }
+
+    @Transactional
+    public AdminDtos.PostDetail updatePost(long id, AdminRequests.PostForm form) {
+        checkPost(form);
+        conflictAware(() -> {
+            content.updatePost(id, form, postTexts(form));
+            return id;
+        });
+        return post(id);
+    }
+
+    private LocalizedText[] postTexts(AdminRequests.PostForm form) {
+        return new LocalizedText[]{
+                texts.required(form.title(), "title"),
+                texts.clean(form.intro()),
+                texts.clean(form.body())};
+    }
+
+    private void checkPost(AdminRequests.PostForm form) {
+        if (!POST_TYPES.contains(form.type())) {
+            throw ApiException.field(ErrorCodes.VALIDATION_FAILED, "type", "unknown");
+        }
+        if (!CONTENT_STATUSES.contains(form.status())) {
+            throw ApiException.field(ErrorCodes.VALIDATION_FAILED, "status", "unknown");
+        }
+        if (form.eventEndAt() != null && form.eventAt() != null
+                && form.eventEndAt().isBefore(form.eventAt())) {
+            throw ApiException.field(ErrorCodes.VALIDATION_FAILED, "eventEndAt", "beforeStart");
+        }
+    }
+
+    // ---------------------------------------------------------------- pages
+
+    public List<AdminDtos.PageRow> pages(String language) {
+        return content.pages(languages.resolve(language), texts.codes());
+    }
+
+    public AdminDtos.PageDetail page(long id) {
+        return content.page(id, texts.codes()).orElseThrow(ApiException::notFound);
+    }
+
+    @Transactional
+    public AdminDtos.PageDetail createPage(AdminRequests.PageForm form) {
+        checkStatus(form.status());
+        long id = conflictAware(() -> content.insertPage(form,
+                texts.required(form.title(), "title"), texts.clean(form.body())));
+        return page(id);
+    }
+
+    /**
+     * A legal page stays a draft until somebody qualified has read it, so the flag that says so
+     * cannot be dropped by accident: it is part of the form and shown on the page itself.
+     */
+    @Transactional
+    public AdminDtos.PageDetail updatePage(long id, AdminRequests.PageForm form) {
+        checkStatus(form.status());
+        conflictAware(() -> {
+            content.updatePage(id, form,
+                    texts.required(form.title(), "title"), texts.clean(form.body()));
+            return id;
+        });
+        return page(id);
+    }
+
+    // ---------------------------------------------------------------- messages
+
+    public List<AdminDtos.MessageRow> messages(boolean openOnly) {
+        return content.messages(openOnly);
+    }
+
+    @Transactional
+    public List<AdminDtos.MessageRow> handleMessage(long id) {
+        content.handleMessage(id, currentUser.requireId());
+        return content.messages(false);
+    }
+
+    // ---------------------------------------------------------------- reviews
+
+    public List<AdminDtos.ReviewRow> reviews(String status, String language) {
+        return content.reviews(blankToNull(status), languages.resolve(language));
+    }
+
+    /** A review is read before it reaches a book page; what is refused keeps its reason in the log. */
+    @Transactional
+    public List<AdminDtos.ReviewRow> decideReview(long id, AdminRequests.ReviewDecisionForm form,
+                                                  String language) {
+        SozPrincipal me = currentUser.require();
+        boolean approve = Boolean.TRUE.equals(form.approve());
+        content.decideReview(id, approve, me.id());
+        audit.record(me.id(), me.email(), AuditActions.REVIEW_DECIDED, "review", id,
+                Map.of("approved", approve, "reason", form.reason() == null ? "-" : form.reason()));
+        return reviews(null, language);
+    }
+
+    // ---------------------------------------------------------------- newsletter
+
+    public List<AdminDtos.SubscriberRow> subscribers(boolean activeOnly) {
+        return content.subscribers(activeOnly);
+    }
+
+    @Transactional
+    public List<AdminDtos.SubscriberRow> unsubscribe(long id) {
+        content.unsubscribe(id);
+        return content.subscribers(false);
+    }
+
+    // ---------------------------------------------------------------- helpers
+
+    private void checkStatus(String status) {
+        if (!CONTENT_STATUSES.contains(status)) {
+            throw ApiException.field(ErrorCodes.VALIDATION_FAILED, "status", "unknown");
+        }
+    }
+
+    private long conflictAware(java.util.function.Supplier<Long> work) {
+        try {
+            return work.get();
+        } catch (DuplicateKeyException e) {
+            throw ApiException.conflict(ErrorCodes.CONFLICT, "That slug is already in use");
+        }
+    }
+
+    private String blankToNull(String value) {
+        return value == null || value.isBlank() ? null : value;
+    }
+}

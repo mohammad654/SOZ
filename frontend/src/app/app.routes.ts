@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { signedInGuard, writerGuard } from './core/guards';
+import { ownerGuard, signedInGuard, staffGuard, writerGuard } from './core/guards';
 import { languageGuard, rootLanguageRedirect } from './core/i18n/language.guard';
 
 /**
@@ -197,6 +197,140 @@ export const routes: Routes = [
               import('./writer/notifications.page').then(
                 (m) => m.WriterNotificationsPageComponent,
               ),
+          },
+        ],
+      },
+      {
+        path: 'admin',
+        canActivate: [staffGuard],
+        loadComponent: () => import('./admin/admin-layout').then((m) => m.AdminLayoutComponent),
+        children: [
+          {
+            path: '',
+            loadComponent: () =>
+              import('./admin/dashboard.page').then((m) => m.AdminDashboardPageComponent),
+          },
+          {
+            path: 'orders',
+            loadComponent: () =>
+              import('./admin/orders.page').then((m) => m.AdminOrdersPageComponent),
+          },
+          {
+            path: 'orders/:id',
+            loadComponent: () =>
+              import('./admin/order-detail.page').then((m) => m.AdminOrderDetailPageComponent),
+          },
+          {
+            path: 'stock',
+            loadComponent: () =>
+              import('./admin/stock.page').then((m) => m.AdminStockPageComponent),
+          },
+          {
+            path: 'discounts',
+            loadComponent: () =>
+              import('./admin/discounts.page').then((m) => m.AdminDiscountsPageComponent),
+          },
+          {
+            path: 'shipping',
+            loadComponent: () =>
+              import('./admin/shipping.page').then((m) => m.AdminShippingPageComponent),
+          },
+          {
+            path: 'withdrawals',
+            loadComponent: () =>
+              import('./admin/withdrawals.page').then((m) => m.AdminWithdrawalsPageComponent),
+          },
+          {
+            path: 'books',
+            loadComponent: () =>
+              import('./admin/books.page').then((m) => m.AdminBooksPageComponent),
+          },
+          {
+            path: 'books/:id',
+            loadComponent: () =>
+              import('./admin/book-edit.page').then((m) => m.AdminBookEditPageComponent),
+          },
+          {
+            path: 'authors',
+            loadComponent: () =>
+              import('./admin/authors.page').then((m) => m.AdminAuthorsPageComponent),
+          },
+          {
+            path: 'authors/:id',
+            loadComponent: () =>
+              import('./admin/author-edit.page').then((m) => m.AdminAuthorEditPageComponent),
+          },
+          {
+            path: 'genres',
+            loadComponent: () =>
+              import('./admin/genres.page').then((m) => m.AdminGenresPageComponent),
+          },
+          {
+            path: 'reviews',
+            loadComponent: () =>
+              import('./admin/reviews.page').then((m) => m.AdminReviewsPageComponent),
+          },
+          {
+            path: 'projects',
+            loadComponent: () =>
+              import('./admin/projects.page').then((m) => m.AdminProjectsPageComponent),
+          },
+          {
+            path: 'projects/:id',
+            loadComponent: () =>
+              import('./admin/project-detail.page').then((m) => m.AdminProjectDetailPageComponent),
+          },
+          {
+            path: 'manuscripts',
+            loadComponent: () =>
+              import('./admin/manuscripts.page').then((m) => m.AdminManuscriptsPageComponent),
+          },
+          {
+            path: 'documents',
+            loadComponent: () =>
+              import('./admin/documents.page').then((m) => m.AdminDocumentsPageComponent),
+          },
+          {
+            path: 'posts',
+            loadComponent: () =>
+              import('./admin/posts.page').then((m) => m.AdminPostsPageComponent),
+          },
+          {
+            path: 'posts/:id',
+            loadComponent: () =>
+              import('./admin/post-edit.page').then((m) => m.AdminPostEditPageComponent),
+          },
+          {
+            path: 'pages',
+            loadComponent: () =>
+              import('./admin/pages.page').then((m) => m.AdminPagesPageComponent),
+          },
+          {
+            path: 'pages/:id',
+            loadComponent: () =>
+              import('./admin/page-edit.page').then((m) => m.AdminPageEditPageComponent),
+          },
+          {
+            path: 'messages',
+            loadComponent: () =>
+              import('./admin/messages.page').then((m) => m.AdminMessagesPageComponent),
+          },
+          {
+            path: 'newsletter',
+            loadComponent: () =>
+              import('./admin/newsletter.page').then((m) => m.AdminNewsletterPageComponent),
+          },
+          {
+            path: 'users',
+            canActivate: [ownerGuard],
+            loadComponent: () =>
+              import('./admin/users.page').then((m) => m.AdminUsersPageComponent),
+          },
+          {
+            path: 'audit',
+            canActivate: [ownerGuard],
+            loadComponent: () =>
+              import('./admin/audit.page').then((m) => m.AdminAuditPageComponent),
           },
         ],
       },

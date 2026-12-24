@@ -31,6 +31,11 @@ public class MailTexts {
         return lookup("mail.signature", language);
     }
 
+    /** One translated word for inside a mail, such as the name of a phase. */
+    public String word(String key, String language) {
+        return lookup(key, language);
+    }
+
     private String lookup(String key, String language) {
         Locale locale = Locale.forLanguageTag(language == null || language.isBlank() ? "nl" : language);
         try {

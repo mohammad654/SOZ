@@ -1,0 +1,261 @@
+import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { of, switchMap } from 'rxjs';
+import { ApiError } from '../core/api/api-error';
+import { AdminApiService } from '../core/api/admin-api.service';
+import { AdminAuthorDetail, AuthorForm } from '../core/api/admin.models';
+import { COUNTRIES } from '../core/countries';
+import { LanguageService } from '../core/i18n/language.service';
+import { LANGUAGES } from '../core/i18n/languages';
+import { load } from '../core/load';
+import { SeoService } from '../core/seo.service';
+import { ToastService } from '../ui/toast.service';
+import { ErrorStateComponent, LoadingComponent } from '../ui/states';
+import { TextTabsComponent } from './text-tabs';
+
+/** One writer: the name, the photo, the story in four languages, and the account behind it. */
+@Component({
+  selector: 'soz-admin-author-edit-page',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [FormsModule, TranslocoPipe, TextTabsComponent, LoadingComponent, ErrorStateComponent],
+  template: `
+    <h1>{{ (isNew() ? 'admin.author.add' : 'admin.author.edit') | transloco }}</h1>
+
+    @if (result.loading()) {
+      <soz-loading [label]="'state.loading' | transloco" />
+    } @else if (result.error()) {
+      <soz-error-state
+        [title]="'state.error.title' | transloco"
+        [description]="'state.error.description' | transloco"
+        [retryLabel]="'action.retry' | transloco"
+        (retry)="result.reload()"
+      />
+    } @else {
+      @if (problem()) {
+        <p class="mt-6 border border-ink px-3 py-2 text-sm font-medium" role="alert">
+          {{ problem() | transloco }}
+        </p>
+      }
+
+      <form class="mt-8 flex flex-col gap-8" (ngSubmit)="save()">
+        <div class="grid gap-5 md:grid-cols-2">
+          <label class="flex flex-col gap-1.5">
+            <span class="text-sm font-medium">{{ 'admin.author.name' | transloco }}</span>
+            <input name="name" [(ngModel)]="form.name" class="min-h-[44px] border border-line px-3 py-2" />
+          </label>
+          <label class="flex flex-col gap-1.5">
+            <span class="text-sm font-medium">{{ 'admin.book.slug' | transloco }}</span>
+            <input name="slug" dir="ltr" [(ngModel)]="form.slug" class="min-h-[44px] border border-line px-3 py-2" />
+          </label>
+          <label class="flex flex-col gap-1.5">
+            <span class="text-sm font-medium">{{ 'admin.author.sortName' | transloco }}</span>
+            <input
+              name="sortName"
+              [(ngModel)]="form.sortName"
+              class="min-h-[44px] border border-line px-3 py-2"
+            />
+          </label>
+          <label class="flex flex-col gap-1.5">
+            <span class="text-sm font-medium">{{ 'admin.author.country' | transloco }}</span>
+            <select name="country" [(ngModel)]="form.country" class="min-h-[44px] border border-line px-3 py-2">
+              <option [ngValue]="null">{{ 'admin.filter.none' | transloco }}</option>
+              @for (country of countries; track country) {
+                <option [value]="country">{{ 'country.' + country | transloco }}</option>
+              }
+            </select>
+          </label>
+          <label class="flex flex-col gap-1.5">
+            <span class="text-sm font-medium">{{ 'admin.author.website' | transloco }}</span>
+            <input
+              name="website"
+              type="url"
+              dir="ltr"
+              [(ngModel)]="form.website"
+              class="min-h-[44px] border border-line px-3 py-2"
+            />
+          </label>
+          <label class="flex flex-col gap-1.5">
+            <span class="text-sm font-medium">{{ 'admin.author.account' | transloco }}</span>
+            <select name="userId" [(ngModel)]="form.userId" class="min-h-[44px] border border-line px-3 py-2">
+              <option [ngValue]="null">{{ 'admin.filter.none' | transloco }}</option>
+              @for (user of writers(); track user.id) {
+                <option [ngValue]="user.id">{{ user.email }}</option>
+              }
+            </select>
+          </label>
+          <label class="flex flex-col gap-1.5">
+            <span class="text-sm font-medium">{{ 'admin.author.languages' | transloco }}</span>
+            <select
+              name="languages"
+              multiple
+              size="4"
+              [(ngModel)]="form.languages"
+              class="border border-line px-3 py-2"
+            >
+              @for (code of codes; track code) {
+                <option [value]="code">{{ 'language.' + code | transloco }}</option>
+              }
+            </select>
+          </label>
+          <label class="flex flex-col gap-1.5">
+            <span class="text-sm font-medium">{{ 'admin.author.photo' | transloco }}</span>
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              (change)="uploadPhoto($event)"
+              class="min-h-[44px] border border-line px-3 py-2"
+            />
+          </label>
+        </div>
+
+        <soz-text-tabs
+          [label]="'admin.author.bio' | transloco"
+          name="bio"
+          [multiline]="true"
+          [(values)]="bio"
+        />
+
+        <label class="flex items-start gap-3">
+          <input name="published" type="checkbox" [(ngModel)]="form.published" class="mt-1 size-5" />
+          <span class="font-medium">{{ 'admin.author.onSite' | transloco }}</span>
+        </label>
+
+        <div class="flex flex-wrap items-center gap-4">
+          <button
+            type="submit"
+            class="min-h-[44px] bg-cloth px-5 py-2 text-paper"
+            [disabled]="saving()"
+          >{{ 'action.save' | transloco }}</button>
+          <button type="button" class="min-h-[44px] underline" (click)="back()">
+            {{ 'action.cancel' | transloco }}
+          </button>
+        </div>
+      </form>
+    }
+  `,
+})
+export class AdminAuthorEditPageComponent {
+  protected readonly language = inject(LanguageService);
+  private readonly api = inject(AdminApiService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly transloco = inject(TranslocoService);
+  private readonly toasts = inject(ToastService);
+
+  protected readonly codes = LANGUAGES.map((item) => item.code);
+  protected readonly countries = COUNTRIES.map((item) => item.code).filter((code) => code !== 'ZZ');
+  protected readonly bio = signal<Record<string, string>>({});
+
+  protected form: Omit<AuthorForm, 'bio'> = {
+    slug: '',
+    name: '',
+    userId: null,
+    photoFileId: null,
+    languages: [],
+    country: null,
+    website: null,
+    published: false,
+    sortName: null,
+  };
+
+  protected readonly saving = signal(false);
+  protected readonly problem = signal<string | null>(null);
+  private readonly authorId = signal<number | null>(null);
+  private filled = false;
+
+  protected readonly isNew = computed(() => this.authorId() === null);
+
+  private readonly accounts = load(() => this.api.users(null, 'WRITER'));
+  protected readonly writers = computed(() => this.accounts.data() ?? []);
+
+  protected readonly result = load(() =>
+    this.route.paramMap.pipe(
+      switchMap((params) => {
+        const raw = params.get('id');
+        const id = raw === null || raw === 'new' ? null : Number(raw);
+        this.authorId.set(id);
+        return id === null ? of(null) : this.api.author(id);
+      }),
+    ),
+  );
+
+  constructor() {
+    inject(SeoService).set(
+      {
+        title: this.transloco.translate('admin.nav.authors'),
+        path: '/admin/authors',
+        noindex: true,
+      },
+      this.language.code(),
+    );
+    effect(() => {
+      const author = this.result.data();
+      if (author && !this.filled) {
+        this.filled = true;
+        this.fill(author);
+      }
+    });
+  }
+
+  private fill(author: AdminAuthorDetail): void {
+    this.bio.set({ ...author.bio.values });
+    this.form = {
+      slug: author.slug,
+      name: author.name,
+      userId: author.userId,
+      photoFileId: author.photoFileId,
+      languages: [...author.languages],
+      country: author.country,
+      website: author.website,
+      published: author.published,
+      sortName: author.sortName,
+    };
+  }
+
+  protected save(): void {
+    if (this.saving()) {
+      return;
+    }
+    this.saving.set(true);
+    this.problem.set(null);
+    const body: AuthorForm = { ...this.form, bio: this.bio() };
+    const id = this.authorId();
+    const call = id === null ? this.api.createAuthor(body) : this.api.updateAuthor(id, body);
+    call.subscribe({
+      next: (author) => {
+        this.saving.set(false);
+        this.toasts.show(this.transloco.translate('admin.saved'));
+        if (id === null) {
+          void this.router.navigate(['/', this.language.code(), 'admin', 'authors', author.id]);
+        } else {
+          this.result.reload();
+        }
+      },
+      error: (error: unknown) => {
+        this.problem.set(ApiError.from(error).messageKey);
+        this.saving.set(false);
+      },
+    });
+  }
+
+  protected uploadPhoto(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) {
+      return;
+    }
+    this.api.uploadImage(file).subscribe({
+      next: (uploaded) => {
+        this.form.photoFileId = uploaded.id;
+        this.toasts.show(this.transloco.translate('admin.file.uploaded'));
+      },
+      error: (error: unknown) => this.problem.set(ApiError.from(error).messageKey),
+    });
+  }
+
+  protected back(): void {
+    void this.router.navigate(['/', this.language.code(), 'admin', 'authors']);
+  }
+}

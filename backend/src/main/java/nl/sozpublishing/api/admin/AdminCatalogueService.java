@@ -1,0 +1,242 @@
+package nl.sozpublishing.api.admin;
+
+import nl.sozpublishing.api.catalogue.PreviewService;
+import nl.sozpublishing.api.common.audit.AuditActions;
+import nl.sozpublishing.api.common.audit.AuditService;
+import nl.sozpublishing.api.common.error.ApiException;
+import nl.sozpublishing.api.common.error.ErrorCodes;
+import nl.sozpublishing.api.common.page.PageQuery;
+import nl.sozpublishing.api.common.page.PagedResult;
+import nl.sozpublishing.api.common.security.CurrentUser;
+import nl.sozpublishing.api.common.security.SozPrincipal;
+import nl.sozpublishing.api.common.text.Languages;
+import nl.sozpublishing.api.common.text.LocalizedText;
+import org.springframework.dao.DuplicateKeyException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * Books, authors, genres and stock. Adding a book is one screen and one save (R10.2): the texts,
+ * the cover, the price, the stock and the preview all travel together.
+ */
+@Service
+public class AdminCatalogueService {
+
+    private static final Set<String> BOOK_STATUSES = Set.of("DRAFT", "PUBLISHED", "COMING_SOON");
+    private static final Set<String> BINDINGS = Set.of("PAPERBACK", "HARDCOVER");
+    private static final Set<String> STOCK_REASONS = Set.of(
+            "PRINT_RUN", "SALE", "RETURN", "CORRECTION", "DAMAGE", "GIFT", "INITIAL");
+    /** A book with fewer than this many copies is shown as low stock on the dashboard. */
+    public static final int LOW_STOCK = 5;
+
+    private final AdminCatalogueRepository catalogue;
+    private final AdminTexts texts;
+    private final PreviewService previews;
+    private final AuditService audit;
+    private final CurrentUser currentUser;
+    private final Languages languages;
+
+    public AdminCatalogueService(AdminCatalogueRepository catalogue, AdminTexts texts,
+                                 PreviewService previews, AuditService audit,
+                                 CurrentUser currentUser, Languages languages) {
+        this.catalogue = catalogue;
+        this.texts = texts;
+        this.previews = previews;
+        this.audit = audit;
+        this.currentUser = currentUser;
+        this.languages = languages;
+    }
+
+    // ---------------------------------------------------------------- books
+
+    public PagedResult<AdminDtos.BookRow> books(String status, String search, PageQuery paging, String language) {
+        String wantedStatus = blankToNull(status);
+        String wantedSearch = blankToNull(search);
+        long total = catalogue.countBooks(wantedStatus, wantedSearch);
+        if (total == 0) {
+            return PagedResult.empty(paging);
+        }
+        return PagedResult.of(
+                catalogue.books(wantedStatus, wantedSearch, paging, languages.resolve(language)),
+                paging, total);
+    }
+
+    public AdminDtos.BookDetail book(long id) {
+        return catalogue.book(id, texts.codes()).orElseThrow(ApiException::notFound);
+    }
+
+    @Transactional
+    public AdminDtos.BookDetail createBook(AdminRequests.BookForm form) {
+        LocalizedText[] parts = bookTexts(form);
+        check(form);
+        long id = insertOrConflict(() -> catalogue.insertBook(form, parts, searchText(form, parts)));
+        catalogue.setBookAuthors(id, form.authorIds());
+        catalogue.setBookGenres(id, genreIds(form));
+        recordBook(id, "created", form);
+        return book(id);
+    }
+
+    @Transactional
+    public AdminDtos.BookDetail updateBook(long id, AdminRequests.BookForm form) {
+        LocalizedText[] parts = bookTexts(form);
+        check(form);
+        insertOrConflict(() -> {
+            catalogue.updateBook(id, form, parts, searchText(form, parts));
+            return id;
+        });
+        catalogue.setBookAuthors(id, form.authorIds());
+        catalogue.setBookGenres(id, genreIds(form));
+        recordBook(id, "updated", form);
+        return book(id);
+    }
+
+    /** Pages of the preview PDF are rendered to watermarked images; the PDF stays on the server. */
+    @Transactional
+    public AdminDtos.BookDetail makePreview(long id, AdminRequests.PreviewForm form) {
+        SozPrincipal me = currentUser.require();
+        previews.generate(id, form.pageNumbers(), me.id());
+        audit.record(me.id(), me.email(), AuditActions.BOOK_SAVED, "book", id,
+                Map.of("preview", form.pageNumbers().size()));
+        return book(id);
+    }
+
+    private LocalizedText[] bookTexts(AdminRequests.BookForm form) {
+        return new LocalizedText[]{
+                texts.required(form.title(), "title"),
+                texts.clean(form.subtitle()),
+                texts.clean(form.summaryShort()),
+                texts.clean(form.summaryLong()),
+                texts.clean(form.metaDescription())};
+    }
+
+    private String searchText(AdminRequests.BookForm form, LocalizedText[] parts) {
+        return catalogue.searchTextFor(parts[0], parts[1], form.isbn(), form.authorIds());
+    }
+
+    private List<Long> genreIds(AdminRequests.BookForm form) {
+        return form.genreIds() == null ? List.of() : form.genreIds();
+    }
+
+    private void check(AdminRequests.BookForm form) {
+        if (!BOOK_STATUSES.contains(form.status())) {
+            throw ApiException.field(ErrorCodes.VALIDATION_FAILED, "status", "unknown");
+        }
+        if (form.binding() != null && !form.binding().isBlank() && !BINDINGS.contains(form.binding())) {
+            throw ApiException.field(ErrorCodes.VALIDATION_FAILED, "binding", "unknown");
+        }
+        if (!languages.supports(form.language())) {
+            throw ApiException.field(ErrorCodes.VALIDATION_FAILED, "language", "unknown");
+        }
+        if (form.salePrice() != null && form.salePrice().compareTo(form.price()) > 0) {
+            throw ApiException.field(ErrorCodes.VALIDATION_FAILED, "salePrice", "abovePrice");
+        }
+        if (form.price().compareTo(BigDecimal.ZERO) < 0) {
+            throw ApiException.field(ErrorCodes.VALIDATION_FAILED, "price", "negative");
+        }
+        if (form.authorIds().isEmpty()) {
+            throw ApiException.field(ErrorCodes.VALIDATION_FAILED, "authorIds", "required");
+        }
+    }
+
+    private void recordBook(long id, String what, AdminRequests.BookForm form) {
+        SozPrincipal me = currentUser.require();
+        audit.record(me.id(), me.email(), AuditActions.BOOK_SAVED, "book", id,
+                Map.of("change", what, "slug", form.slug(), "status", form.status()));
+    }
+
+    // ---------------------------------------------------------------- stock
+
+    public List<AdminDtos.StockRow> stock(String language) {
+        return catalogue.allStock(languages.resolve(language));
+    }
+
+    public List<AdminDtos.StockRow> lowStock(String language) {
+        return catalogue.stock(languages.resolve(language), LOW_STOCK, 20);
+    }
+
+    public List<AdminDtos.StockMovementRow> movements(Long bookId, String language) {
+        return catalogue.movements(bookId, 100, languages.resolve(language));
+    }
+
+    /** Stock changes only through a movement with a reason, never by typing a new number. */
+    @Transactional
+    public List<AdminDtos.StockMovementRow> moveStock(AdminRequests.StockMovementForm form, String language) {
+        if (!STOCK_REASONS.contains(form.reason())) {
+            throw ApiException.field(ErrorCodes.VALIDATION_FAILED, "reason", "unknown");
+        }
+        if (form.quantity() == 0) {
+            throw ApiException.field(ErrorCodes.VALIDATION_FAILED, "quantity", "zero");
+        }
+        SozPrincipal me = currentUser.require();
+        catalogue.moveStock(form, me.id());
+        audit.record(me.id(), me.email(), AuditActions.STOCK_MOVED, "book", form.bookId(),
+                Map.of("quantity", form.quantity(), "reason", form.reason()));
+        return movements(form.bookId(), language);
+    }
+
+    // ---------------------------------------------------------------- authors
+
+    public List<AdminDtos.AuthorRow> authors(String language) {
+        return catalogue.authors(languages.resolve(language));
+    }
+
+    public AdminDtos.AuthorDetail author(long id) {
+        return catalogue.author(id, texts.codes()).orElseThrow(ApiException::notFound);
+    }
+
+    @Transactional
+    public AdminDtos.AuthorDetail createAuthor(AdminRequests.AuthorForm form) {
+        long id = insertOrConflict(() -> catalogue.insertAuthor(form, texts.clean(form.bio())));
+        return author(id);
+    }
+
+    @Transactional
+    public AdminDtos.AuthorDetail updateAuthor(long id, AdminRequests.AuthorForm form) {
+        insertOrConflict(() -> {
+            catalogue.updateAuthor(id, form, texts.clean(form.bio()));
+            return id;
+        });
+        return author(id);
+    }
+
+    // ---------------------------------------------------------------- genres
+
+    public List<AdminDtos.GenreRow> genres() {
+        return catalogue.genres(texts.codes());
+    }
+
+    @Transactional
+    public List<AdminDtos.GenreRow> createGenre(AdminRequests.GenreForm form) {
+        insertOrConflict(() -> catalogue.insertGenre(form, texts.required(form.name(), "name")));
+        return genres();
+    }
+
+    @Transactional
+    public List<AdminDtos.GenreRow> updateGenre(long id, AdminRequests.GenreForm form) {
+        insertOrConflict(() -> {
+            catalogue.updateGenre(id, form, texts.required(form.name(), "name"));
+            return id;
+        });
+        return genres();
+    }
+
+    // ---------------------------------------------------------------- helpers
+
+    /** A slug or an ISBN that is already taken answers as a conflict, not as a server error. */
+    private long insertOrConflict(java.util.function.Supplier<Long> work) {
+        try {
+            return work.get();
+        } catch (DuplicateKeyException e) {
+            throw ApiException.conflict(ErrorCodes.CONFLICT, "That slug or ISBN is already in use");
+        }
+    }
+
+    private String blankToNull(String value) {
+        return value == null || value.isBlank() ? null : value;
+    }
+}

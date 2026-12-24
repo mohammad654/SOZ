@@ -1,0 +1,402 @@
+import { Injectable, inject } from '@angular/core';
+import { Observable } from 'rxjs';
+import { ApiService } from './api.service';
+import { Paged } from './page';
+import {
+  AdminAuthorDetail,
+  AdminAuthorRow,
+  AdminBookDetail,
+  AdminBookRow,
+  AdminDocumentRow,
+  AdminOrderDetail,
+  AdminOrderRow,
+  AdminProjectDetail,
+  AdminProjectRow,
+  AdminReviewRow,
+  AdminUserRow,
+  AuditRow,
+  AuthorForm,
+  BookForm,
+  Dashboard,
+  DiscountForm,
+  DiscountRow,
+  FileRow,
+  GenreRow,
+  ManuscriptRow,
+  MessageRow,
+  PostDetail,
+  PostForm,
+  PostRow,
+  ProjectForm,
+  ShippingForm,
+  ShippingRow,
+  StockMovementRow,
+  StockRow,
+  SubscriberRow,
+  WithdrawalRow,
+  WrittenPageDetail,
+  WrittenPageForm,
+  WrittenPageRow,
+} from './admin.models';
+import { LanguageService } from '../i18n/language.service';
+
+/** Everything the admin and owner screens ask of the API (R6.3, §12). */
+@Injectable({ providedIn: 'root' })
+export class AdminApiService {
+  private readonly api = inject(ApiService);
+  private readonly language = inject(LanguageService);
+
+  // -------------------------------------------------------------- dashboard
+
+  dashboard(): Observable<Dashboard> {
+    return this.api.get<Dashboard>('/admin/dashboard', { lang: this.language.code() });
+  }
+
+  // -------------------------------------------------------------- books
+
+  books(
+    status: string | null,
+    search: string | null,
+    page: number,
+    sort: string | null,
+  ): Observable<Paged<AdminBookRow>> {
+    return this.api.get<Paged<AdminBookRow>>('/admin/books', {
+      status,
+      search,
+      page,
+      sort,
+      lang: this.language.code(),
+    });
+  }
+
+  book(id: number): Observable<AdminBookDetail> {
+    return this.api.get<AdminBookDetail>(`/admin/books/${id}`);
+  }
+
+  createBook(form: BookForm): Observable<AdminBookDetail> {
+    return this.api.post<AdminBookDetail>('/admin/books', form);
+  }
+
+  updateBook(id: number, form: BookForm): Observable<AdminBookDetail> {
+    return this.api.put<AdminBookDetail>(`/admin/books/${id}`, form);
+  }
+
+  makePreview(id: number, pageNumbers: number[]): Observable<AdminBookDetail> {
+    return this.api.post<AdminBookDetail>(`/admin/books/${id}/preview`, { pageNumbers });
+  }
+
+  // -------------------------------------------------------------- stock
+
+  stock(): Observable<StockRow[]> {
+    return this.api.get<StockRow[]>('/admin/stock', { lang: this.language.code() });
+  }
+
+  movements(bookId?: number): Observable<StockMovementRow[]> {
+    return this.api.get<StockMovementRow[]>('/admin/stock/movements', {
+      bookId,
+      lang: this.language.code(),
+    });
+  }
+
+  moveStock(move: {
+    bookId: number;
+    quantity: number;
+    reason: string;
+    note: string | null;
+  }): Observable<StockMovementRow[]> {
+    return this.api.post<StockMovementRow[]>('/admin/stock/movements', move, {
+      lang: this.language.code(),
+    });
+  }
+
+  // -------------------------------------------------------------- authors and genres
+
+  authors(): Observable<AdminAuthorRow[]> {
+    return this.api.get<AdminAuthorRow[]>('/admin/authors', { lang: this.language.code() });
+  }
+
+  author(id: number): Observable<AdminAuthorDetail> {
+    return this.api.get<AdminAuthorDetail>(`/admin/authors/${id}`);
+  }
+
+  createAuthor(form: AuthorForm): Observable<AdminAuthorDetail> {
+    return this.api.post<AdminAuthorDetail>('/admin/authors', form);
+  }
+
+  updateAuthor(id: number, form: AuthorForm): Observable<AdminAuthorDetail> {
+    return this.api.put<AdminAuthorDetail>(`/admin/authors/${id}`, form);
+  }
+
+  genres(): Observable<GenreRow[]> {
+    return this.api.get<GenreRow[]>('/admin/genres');
+  }
+
+  createGenre(form: {
+    slug: string;
+    name: Record<string, string>;
+    sortOrder: number;
+  }): Observable<GenreRow[]> {
+    return this.api.post<GenreRow[]>('/admin/genres', form);
+  }
+
+  updateGenre(
+    id: number,
+    form: { slug: string; name: Record<string, string>; sortOrder: number },
+  ): Observable<GenreRow[]> {
+    return this.api.put<GenreRow[]>(`/admin/genres/${id}`, form);
+  }
+
+  // -------------------------------------------------------------- orders
+
+  orders(
+    status: string | null,
+    search: string | null,
+    page: number,
+  ): Observable<Paged<AdminOrderRow>> {
+    return this.api.get<Paged<AdminOrderRow>>('/admin/orders', { status, search, page });
+  }
+
+  order(id: number): Observable<AdminOrderDetail> {
+    return this.api.get<AdminOrderDetail>(`/admin/orders/${id}`);
+  }
+
+  changeOrderStatus(id: number, status: string, note: string | null): Observable<AdminOrderDetail> {
+    return this.api.post<AdminOrderDetail>(`/admin/orders/${id}/status`, { status, note });
+  }
+
+  setTracking(id: number, carrier: string, trackingCode: string): Observable<AdminOrderDetail> {
+    return this.api.post<AdminOrderDetail>(`/admin/orders/${id}/tracking`, {
+      carrier,
+      trackingCode,
+    });
+  }
+
+  refund(id: number, note: string | null): Observable<AdminOrderDetail> {
+    return this.api.post<AdminOrderDetail>(`/admin/orders/${id}/refund`, { note });
+  }
+
+  // -------------------------------------------------------------- shop settings
+
+  discounts(): Observable<DiscountRow[]> {
+    return this.api.get<DiscountRow[]>('/admin/discounts');
+  }
+
+  createDiscount(form: DiscountForm): Observable<DiscountRow[]> {
+    return this.api.post<DiscountRow[]>('/admin/discounts', form);
+  }
+
+  updateDiscount(id: number, form: DiscountForm): Observable<DiscountRow[]> {
+    return this.api.put<DiscountRow[]>(`/admin/discounts/${id}`, form);
+  }
+
+  shipping(): Observable<ShippingRow[]> {
+    return this.api.get<ShippingRow[]>('/admin/shipping');
+  }
+
+  createShipping(form: ShippingForm): Observable<ShippingRow[]> {
+    return this.api.post<ShippingRow[]>('/admin/shipping', form);
+  }
+
+  updateShipping(id: number, form: ShippingForm): Observable<ShippingRow[]> {
+    return this.api.put<ShippingRow[]>(`/admin/shipping/${id}`, form);
+  }
+
+  withdrawals(openOnly: boolean): Observable<WithdrawalRow[]> {
+    return this.api.get<WithdrawalRow[]>('/admin/withdrawals', { openOnly });
+  }
+
+  handleWithdrawal(id: number, note: string | null): Observable<WithdrawalRow[]> {
+    return this.api.post<WithdrawalRow[]>(`/admin/withdrawals/${id}/handled`, { note });
+  }
+
+  // -------------------------------------------------------------- publishing
+
+  projects(phase: string | null): Observable<AdminProjectRow[]> {
+    return this.api.get<AdminProjectRow[]>('/admin/projects', { phase });
+  }
+
+  project(id: number): Observable<AdminProjectDetail> {
+    return this.api.get<AdminProjectDetail>(`/admin/projects/${id}`, {
+      lang: this.language.code(),
+    });
+  }
+
+  createProject(form: ProjectForm): Observable<AdminProjectDetail> {
+    return this.api.post<AdminProjectDetail>('/admin/projects', form, {
+      lang: this.language.code(),
+    });
+  }
+
+  updateProject(id: number, form: ProjectForm): Observable<AdminProjectDetail> {
+    return this.api.put<AdminProjectDetail>(`/admin/projects/${id}`, form);
+  }
+
+  movePhase(
+    id: number,
+    form: {
+      phase: string;
+      note: string | null;
+      internalNote: string | null;
+      override: boolean;
+      overrideReason: string | null;
+    },
+  ): Observable<AdminProjectDetail> {
+    return this.api.post<AdminProjectDetail>(`/admin/projects/${id}/phase`, form, {
+      lang: this.language.code(),
+    });
+  }
+
+  addProjectNote(
+    id: number,
+    form: { note: string | null; internalNote: string | null },
+  ): Observable<AdminProjectDetail> {
+    return this.api.post<AdminProjectDetail>(`/admin/projects/${id}/notes`, form, {
+      lang: this.language.code(),
+    });
+  }
+
+  manuscripts(status: string | null): Observable<ManuscriptRow[]> {
+    return this.api.get<ManuscriptRow[]>('/admin/manuscripts', { status });
+  }
+
+  decideManuscript(
+    id: number,
+    form: { status: string; note: string | null; createProject: boolean; authorId: number | null },
+  ): Observable<ManuscriptRow[]> {
+    return this.api.post<ManuscriptRow[]>(`/admin/manuscripts/${id}/decision`, form);
+  }
+
+  documents(projectId?: number, authorId?: number): Observable<AdminDocumentRow[]> {
+    return this.api.get<AdminDocumentRow[]>('/admin/documents', { projectId, authorId });
+  }
+
+  addDocument(form: {
+    projectId: number | null;
+    authorId: number | null;
+    fileId: number;
+    title: string;
+    kind: string;
+    visibleToAuthor: boolean;
+  }): Observable<AdminDocumentRow[]> {
+    return this.api.post<AdminDocumentRow[]>('/admin/documents', form);
+  }
+
+  setDocumentVisible(id: number, visible: boolean): Observable<AdminDocumentRow[]> {
+    return this.api.post<AdminDocumentRow[]>(`/admin/documents/${id}/visibility`, {}, { visible });
+  }
+
+  // -------------------------------------------------------------- content
+
+  posts(type: string | null, status: string | null): Observable<PostRow[]> {
+    return this.api.get<PostRow[]>('/admin/posts', { type, status, lang: this.language.code() });
+  }
+
+  post(id: number): Observable<PostDetail> {
+    return this.api.get<PostDetail>(`/admin/posts/${id}`);
+  }
+
+  createPost(form: PostForm): Observable<PostDetail> {
+    return this.api.post<PostDetail>('/admin/posts', form);
+  }
+
+  updatePost(id: number, form: PostForm): Observable<PostDetail> {
+    return this.api.put<PostDetail>(`/admin/posts/${id}`, form);
+  }
+
+  pages(): Observable<WrittenPageRow[]> {
+    return this.api.get<WrittenPageRow[]>('/admin/pages', { lang: this.language.code() });
+  }
+
+  page(id: number): Observable<WrittenPageDetail> {
+    return this.api.get<WrittenPageDetail>(`/admin/pages/${id}`);
+  }
+
+  createPage(form: WrittenPageForm): Observable<WrittenPageDetail> {
+    return this.api.post<WrittenPageDetail>('/admin/pages', form);
+  }
+
+  updatePage(id: number, form: WrittenPageForm): Observable<WrittenPageDetail> {
+    return this.api.put<WrittenPageDetail>(`/admin/pages/${id}`, form);
+  }
+
+  messages(openOnly: boolean): Observable<MessageRow[]> {
+    return this.api.get<MessageRow[]>('/admin/messages', { openOnly });
+  }
+
+  handleMessage(id: number): Observable<MessageRow[]> {
+    return this.api.post<MessageRow[]>(`/admin/messages/${id}/handled`);
+  }
+
+  reviews(status: string | null): Observable<AdminReviewRow[]> {
+    return this.api.get<AdminReviewRow[]>('/admin/reviews', {
+      status,
+      lang: this.language.code(),
+    });
+  }
+
+  decideReview(id: number, approve: boolean, reason: string | null): Observable<AdminReviewRow[]> {
+    return this.api.post<AdminReviewRow[]>(
+      `/admin/reviews/${id}/decision`,
+      { approve, reason },
+      { lang: this.language.code() },
+    );
+  }
+
+  subscribers(activeOnly: boolean): Observable<SubscriberRow[]> {
+    return this.api.get<SubscriberRow[]>('/admin/newsletter', { activeOnly });
+  }
+
+  unsubscribe(id: number): Observable<SubscriberRow[]> {
+    return this.api.post<SubscriberRow[]>(`/admin/newsletter/${id}/unsubscribe`);
+  }
+
+  // -------------------------------------------------------------- files
+
+  files(): Observable<FileRow[]> {
+    return this.api.get<FileRow[]>('/admin/files');
+  }
+
+  downloadFile(id: number): Observable<Blob> {
+    return this.api.download(`/admin/files/${id}/content`);
+  }
+
+  uploadImage(file: File): Observable<FileRow> {
+    return this.api.upload<FileRow>('/admin/files/images', formOf(file));
+  }
+
+  uploadPdf(file: File): Observable<FileRow> {
+    return this.api.upload<FileRow>('/admin/files/pdf', formOf(file));
+  }
+
+  uploadDocument(file: File): Observable<FileRow> {
+    return this.api.upload<FileRow>('/admin/files/documents', formOf(file));
+  }
+
+  // -------------------------------------------------------------- owner
+
+  users(search: string | null, role: string | null): Observable<AdminUserRow[]> {
+    return this.api.get<AdminUserRow[]>('/owner/users', { search, role });
+  }
+
+  changeRole(id: number, role: string): Observable<AdminUserRow[]> {
+    return this.api.post<AdminUserRow[]>(`/owner/users/${id}/role`, { role });
+  }
+
+  setEnabled(id: number, enabled: boolean): Observable<AdminUserRow[]> {
+    return this.api.post<AdminUserRow[]>(`/owner/users/${id}/enabled`, { enabled });
+  }
+
+  audit(action: string | null, page: number): Observable<Paged<AuditRow>> {
+    return this.api.get<Paged<AuditRow>>('/owner/audit', { action, page });
+  }
+
+  auditActions(): Observable<string[]> {
+    return this.api.get<string[]>('/owner/audit/actions');
+  }
+}
+
+function formOf(file: File): FormData {
+  const form = new FormData();
+  form.append('file', file);
+  return form;
+}

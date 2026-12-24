@@ -71,6 +71,25 @@ public class ShopMails {
                 "number", order.number()));
     }
 
+    /** A refund that staff booked; the money goes back the way it came. */
+    public void orderRefunded(OrderRow order) {
+        send(order.email(), "order-refunded", order.language(), Map.of(
+                "name", nameOf(order),
+                "number", order.number(),
+                "total", order.total().toPlainString()));
+    }
+
+    /** The shipping message, with the tracking code when the carrier gave one. */
+    public void orderShipped(OrderRow order) {
+        Map<String, String> params = new LinkedHashMap<>();
+        params.put("name", nameOf(order));
+        params.put("number", order.number());
+        params.put("carrier", order.carrier() == null ? "-" : order.carrier());
+        params.put("code", order.trackingCode() == null ? "-" : order.trackingCode());
+        params.put("url", orderUrl(order));
+        send(order.email(), "order-shipped", order.language(), params);
+    }
+
     public void withdrawalConfirmed(OrderRow order, Instant moment) {
         send(order.email(), "withdrawal", order.language(), Map.of(
                 "name", nameOf(order),

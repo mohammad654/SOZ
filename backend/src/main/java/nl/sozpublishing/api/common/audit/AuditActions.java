@@ -21,6 +21,7 @@ public final class AuditActions {
     public static final String WITHDRAWAL = "shop.withdrawal";
     public static final String PROJECT_PHASE = "publishing.project.phase";
     public static final String PRINT_OVERRIDE = "publishing.print.override";
+    public static final String REVIEW_DECIDED = "content.review.decided";
     public static final String AGREEMENT_SAVED = "finance.agreement.saved";
     public static final String COST_SAVED = "finance.cost.saved";
     public static final String SALE_ENTERED = "finance.sale.entered";
