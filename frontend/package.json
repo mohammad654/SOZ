@@ -1,0 +1,43 @@
+{
+  "name": "soz-frontend",
+  "version": "1.0.0",
+  "description": "Soz Publishing - public site, shop, portals and admin",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "ng serve",
+    "build": "ng build",
+    "watch": "ng build --watch --configuration development",
+    "serve:ssr": "node dist/soz-frontend/server/server.mjs",
+    "lint": "ng lint"
+  },
+  "dependencies": {
+    "@angular/common": "^22.3.0",
+    "@angular/compiler": "^22.3.0",
+    "@angular/core": "^22.3.0",
+    "@angular/forms": "^22.3.0",
+    "@angular/platform-browser": "^22.3.0",
+    "@angular/platform-server": "^22.3.0",
+    "@angular/router": "^22.3.0",
+    "@angular/ssr": "^22.3.0",
+    "@fontsource/amiri": "^5.2.5",
+    "@fontsource/bodoni-moda": "^5.2.5",
+    "@fontsource/noto-naskh-arabic": "^5.2.5",
+    "@fontsource/open-sans": "^5.2.5",
+    "@jsverse/transloco": "^8.0.0",
+    "express": "^5.1.0",
+    "rxjs": "~7.8.2",
+    "tslib": "^2.8.1"
+  },
+  "devDependencies": {
+    "@angular/build": "^22.3.0",
+    "@angular/cli": "^22.3.0",
+    "@angular/compiler-cli": "^22.3.0",
+    "@tailwindcss/postcss": "^4.3.0",
+    "@types/express": "^5.0.0",
+    "@types/node": "^22.15.0",
+    "postcss": "^8.5.3",
+    "tailwindcss": "^4.3.0",
+    "typescript": "~6.0.0"
+  }
+}
