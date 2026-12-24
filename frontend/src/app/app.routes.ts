@@ -65,6 +65,18 @@ export const routes: Routes = [
         loadComponent: () => import('./public/written-page.page').then((m) => m.WrittenPageComponent),
       },
       {
+        path: 'newsletter/confirm',
+        loadComponent: () =>
+          import('./public/newsletter-confirm.page').then((m) => m.NewsletterConfirmPageComponent),
+      },
+      {
+        path: 'newsletter/unsubscribe',
+        loadComponent: () =>
+          import('./public/newsletter-unsubscribe.page').then(
+            (m) => m.NewsletterUnsubscribePageComponent,
+          ),
+      },
+      {
         path: 'store',
         loadComponent: () => import('./shop/store.page').then((m) => m.StorePageComponent),
       },
@@ -319,6 +331,20 @@ export const routes: Routes = [
             path: 'newsletter',
             loadComponent: () =>
               import('./admin/newsletter.page').then((m) => m.AdminNewsletterPageComponent),
+          },
+          {
+            path: 'campaigns',
+            loadComponent: () =>
+              import('./admin/campaigns.page').then((m) => m.AdminCampaignsPageComponent),
+          },
+          {
+            path: 'campaigns/:id',
+            loadComponent: () =>
+              import('./admin/campaign-edit.page').then((m) => m.AdminCampaignEditPageComponent),
+          },
+          {
+            path: 'mail',
+            loadComponent: () => import('./admin/mail.page').then((m) => m.AdminMailPageComponent),
           },
           {
             path: 'finance',

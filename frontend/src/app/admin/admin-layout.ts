@@ -102,6 +102,8 @@ export class AdminLayoutComponent {
         { key: 'pages', path: 'pages' },
         { key: 'messages', path: 'messages' },
         { key: 'newsletter', path: 'newsletter' },
+        { key: 'campaigns', path: 'campaigns' },
+        { key: 'mail', path: 'mail' },
       ],
     },
     {

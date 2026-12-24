@@ -1,7 +1,8 @@
 import { ChangeDetectionStrategy, Component, DOCUMENT, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { switchMap } from 'rxjs';
+import { switchMap, tap } from 'rxjs';
+import { AnalyticsService } from '../core/analytics.service';
 import { ApiError } from '../core/api/api-error';
 import { Order } from '../core/api/shop.models';
 import { ShopApiService } from '../core/api/shop-api.service';
@@ -11,6 +12,9 @@ import { load } from '../core/load';
 import { SeoService } from '../core/seo.service';
 import { StatusLabelComponent, StatusTone } from '../ui/status-label';
 import { ErrorStateComponent, LoadingComponent } from '../ui/states';
+
+/** From this status on, the money has been received, so the order counts as a purchase. */
+const PAID_STATUSES: readonly string[] = ['PAID', 'PACKED', 'SHIPPED', 'DELIVERED'];
 
 /**
  * One order, reached by its own secret link, so a guest can follow it without an account (D-11).
@@ -167,12 +171,16 @@ export class OrderPageComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly document = inject(DOCUMENT);
   private readonly transloco = inject(TranslocoService);
+  private readonly analytics = inject(AnalyticsService);
 
   protected readonly busy = signal(false);
   protected readonly problem = signal<string | null>(null);
 
   protected readonly result = load(() =>
-    this.route.paramMap.pipe(switchMap((params) => this.shop.order(params.get('token') ?? ''))),
+    this.route.paramMap.pipe(
+      switchMap((params) => this.shop.order(params.get('token') ?? '')),
+      tap((order) => this.countPurchase(order)),
+    ),
   );
 
   constructor() {
@@ -184,6 +192,13 @@ export class OrderPageComponent {
       },
       this.language.code(),
     );
+  }
+
+  /** A paid order is counted once, and only when the visitor allowed Analytics (D-16). */
+  private countPurchase(order: Order): void {
+    if (PAID_STATUSES.includes(order.status)) {
+      this.analytics.purchase(order);
+    }
   }
 
   protected payAgain(order: Order): void {

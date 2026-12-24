@@ -1201,7 +1201,7 @@ Status: not started, in progress, made (Run 1, not tested), passed, passed with 
 | 9 Writer portal | 2026-12-24 | made | Writer portal: shared finance core (Money moved to common/money, Agreement, SalesTotals, RoyaltyCalculator with the three models of 9.6, RoyaltyRepository, RoyaltyService with earned/owed and royalty per month on day-exact agreement boundaries), publishing/ProjectPhases and NotificationService, and the writer package (repository bound to the author of the signed-in account, service, controller, mails). Screens: overview, my books with the phase track, project with history, documents and the approve / ask-for-changes answer, sales per book and month, royalties, documents, notifications. D-07 checked: no writer endpoint returns a cost, a profit, a share or a percentage; the phase progress field is called progress. 646 translation keys per language, 37 mail keys. |
 | 10 Admin | 2026-12-24 | made | Admin and owner: dashboard with the work counts, books in one screen, stock only through movements, orders with status, tracking and refund, discounts, shipping, withdrawals, projects with the phase move and the owner print override, manuscripts, documents, news and events, written pages, messages, reviews, newsletter, users and roles, audit log. 272 translation keys added, 950 per language. |
 | 11 Finance | 2026-12-24 | made | Finance for the owner: period overview with charts, per-book result (R7.7), agreements in the three models of 9.6, costs per book and project, manual sales and corrections, payouts with what each writer is owed, invoices with a gapless number per year, a print layout and credit invoices, the yearly report, and CSV exports with semicolon, comma decimal and byte order mark. 130 translation keys added, 1080 per language. |
-| 12 Email and marketing | | not started | |
+| 12 Email and marketing | 2026-12-24 | made | newsletter with confirmed sign-up, three interests, campaigns per interest, outbox screen with retry, Google Analytics after consent with a purchase event |
 | 13 Legal and privacy | | not started | |
 | 14 SEO | | not started | |
 | 15 Finish and first start | | not started | |
@@ -1272,6 +1272,16 @@ Status: not started, in progress, made (Run 1, not tested), passed, passed with 
   is fine for a list of a few dozen books and should be looked at again before the catalogue grows.
 - Decide with the bookkeeper whether a royalty invoice is a self-billed invoice from Soz to the writer or a
   purchase invoice from the writer. The screen can make both; only the wording differs.
+- A campaign is sent by putting one mail per reader in the outbox inside one transaction. For a few thousand
+  readers that is fine; above that the send should be split into batches (a Run 2 decision).
+- The SMTP user and password of info@sozpublishing.nl are needed before mail can really go out. Names only:
+  `SPRING_MAIL_HOST`, `SPRING_MAIL_PORT`, `SPRING_MAIL_USERNAME`, `SPRING_MAIL_PASSWORD`. Until they are set,
+  `soz.mail.enabled=false` keeps every mail in the outbox table and in the log (§3.5).
+- The Google Analytics measurement id (`SOZ_ANALYTICS_GA_ID`) is empty by default, so nothing is loaded at all.
+  With an id, the script is still only asked for after the visitor says yes (D-16).
+- The newsletter consent sentence is stored as `footer.newsletter.consent@v1`. Raise that version in
+  `NewsletterService` and in `ConsentService.TEXT_VERSION` when the wording changes, so old consent is not
+  presented as consent to new words.
 
 
 ## 

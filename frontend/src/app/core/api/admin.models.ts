@@ -496,3 +496,42 @@ export interface AuditRow {
   readonly entityId: number | null;
   readonly detail: Record<string, unknown>;
 }
+
+export interface CampaignRow {
+  readonly id: number;
+  readonly subject: TextInLanguages;
+  readonly interest: string;
+  readonly status: string;
+  readonly sentAt: string | null;
+  readonly sentCount: number;
+  readonly createdAt: string;
+}
+
+export interface CampaignDetail extends CampaignRow {
+  readonly body: TextInLanguages;
+  readonly audience: number;
+}
+
+export interface CampaignForm {
+  subject: Record<string, string>;
+  body: Record<string, string>;
+  interest: string;
+}
+
+export interface MailRow {
+  readonly id: number;
+  readonly toAddress: string;
+  readonly subject: string;
+  readonly template: string;
+  readonly language: string;
+  readonly attempts: number;
+  readonly lastError: string | null;
+  readonly createdAt: string;
+}
+
+export interface MailQueue {
+  readonly waiting: number;
+  readonly stuck: number;
+  readonly sent: number;
+  readonly failed: readonly MailRow[];
+}

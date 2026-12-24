@@ -17,12 +17,16 @@ import {
   AuditRow,
   AuthorForm,
   BookForm,
+  CampaignDetail,
+  CampaignForm,
+  CampaignRow,
   Dashboard,
   DiscountForm,
   DiscountRow,
   FileRow,
   GenreRow,
   ManuscriptRow,
+  MailQueue,
   MessageRow,
   PostDetail,
   PostForm,
@@ -348,6 +352,36 @@ export class AdminApiService {
 
   unsubscribe(id: number): Observable<SubscriberRow[]> {
     return this.api.post<SubscriberRow[]>(`/admin/newsletter/${id}/unsubscribe`);
+  }
+
+  // -------------------------------------------------------------- campaigns and mail
+
+  campaigns(status: string | null): Observable<CampaignRow[]> {
+    return this.api.get<CampaignRow[]>('/admin/campaigns', { status });
+  }
+
+  campaign(id: number): Observable<CampaignDetail> {
+    return this.api.get<CampaignDetail>(`/admin/campaigns/${id}`);
+  }
+
+  createCampaign(form: CampaignForm): Observable<CampaignDetail> {
+    return this.api.post<CampaignDetail>('/admin/campaigns', form);
+  }
+
+  updateCampaign(id: number, form: CampaignForm): Observable<CampaignDetail> {
+    return this.api.put<CampaignDetail>(`/admin/campaigns/${id}`, form);
+  }
+
+  sendCampaign(id: number): Observable<CampaignDetail> {
+    return this.api.post<CampaignDetail>(`/admin/campaigns/${id}/send`);
+  }
+
+  mailQueue(): Observable<MailQueue> {
+    return this.api.get<MailQueue>('/admin/mail');
+  }
+
+  retryMail(id: number): Observable<MailQueue> {
+    return this.api.post<MailQueue>(`/admin/mail/${id}/retry`);
   }
 
   // -------------------------------------------------------------- files

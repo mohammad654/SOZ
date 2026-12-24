@@ -1,5 +1,6 @@
 package nl.sozpublishing.api.common.mail;
 
+import nl.sozpublishing.api.common.error.ApiException;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -108,5 +109,35 @@ public class MailOutbox {
                         rs.getString("template"), rs.getInt("attempts"),
                         rs.getTimestamp("created_at").toInstant(), null, rs.getString("last_error")))
                 .list();
+    }
+    /** Puts a failed mail back in the queue, so the admin can try again after fixing the cause. */
+    @Transactional
+    public void retry(long id) {
+        int changed = db.sql("""
+                        UPDATE mail_outbox SET attempts = 0, last_error = NULL
+                        WHERE id = :id AND sent_at IS NULL
+                        """)
+                .param("id", id)
+                .update();
+        if (changed == 0) {
+            throw ApiException.notFound();
+        }
+    }
+
+    /** Three numbers for the admin screen: waiting, stuck and sent. */
+    public Counts counts(int maxAttempts) {
+        return db.sql("""
+                        SELECT count(*) FILTER (WHERE sent_at IS NULL AND attempts < :maxAttempts) AS waiting,
+                               count(*) FILTER (WHERE sent_at IS NULL AND attempts >= :maxAttempts) AS stuck,
+                               count(*) FILTER (WHERE sent_at IS NOT NULL) AS sent
+                        FROM mail_outbox
+                        """)
+                .param("maxAttempts", maxAttempts)
+                .query((rs, rowNum) -> new Counts(rs.getInt("waiting"), rs.getInt("stuck"), rs.getInt("sent")))
+                .single();
+    }
+
+    /** How the outbox is doing. */
+    public record Counts(int waiting, int stuck, int sent) {
     }
 }

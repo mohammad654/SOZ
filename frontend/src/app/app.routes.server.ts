@@ -14,5 +14,7 @@ export const serverRoutes: ServerRoute[] = [
   { path: ':lang/quote/**', renderMode: RenderMode.Client },
   { path: ':lang/order/**', renderMode: RenderMode.Client },
   { path: ':lang/test-payment/**', renderMode: RenderMode.Client },
+  // A one-use link is opened by the browser, so the token is never spent by the server.
+  { path: ':lang/newsletter/**', renderMode: RenderMode.Client },
   { path: '**', renderMode: RenderMode.Server },
 ];

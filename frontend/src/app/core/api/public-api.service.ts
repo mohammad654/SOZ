@@ -11,6 +11,8 @@ import {
   BookSummary,
   GenreRef,
   HomeContent,
+  NewsletterSignUp,
+  NewsletterSubscription,
   PostDetail,
   PostSummary,
   SiteConfig,
@@ -101,5 +103,20 @@ export class PublicApiService {
 
   sendManuscript(form: FormData): Observable<void> {
     return this.api.upload<void>('/public/manuscripts', form);
+  }
+
+  subscribeNewsletter(body: NewsletterSignUp): Observable<void> {
+    return this.api.post<void>('/public/newsletter', {
+      ...body,
+      language: this.language.code(),
+    });
+  }
+
+  confirmNewsletter(token: string): Observable<NewsletterSubscription> {
+    return this.api.post<NewsletterSubscription>('/public/newsletter/confirm', { token });
+  }
+
+  unsubscribeNewsletter(token: string): Observable<NewsletterSubscription> {
+    return this.api.post<NewsletterSubscription>('/public/newsletter/unsubscribe', { token });
   }
 }

@@ -140,3 +140,25 @@ export interface BookFilters {
   readonly page?: number;
   readonly orderable?: boolean;
 }
+
+/** What the newsletter pages read back after a one-use link (R8.1). */
+export interface NewsletterSubscription {
+  readonly email: string;
+  readonly language: string;
+  readonly confirmed: boolean;
+  readonly unsubscribed: boolean;
+  readonly wantsBooks: boolean;
+  readonly wantsEvents: boolean;
+  readonly wantsOffers: boolean;
+}
+
+/** What the sign-up form in the footer sends. */
+export interface NewsletterSignUp {
+  readonly email: string;
+  readonly name?: string;
+  readonly wantsBooks: boolean;
+  readonly wantsEvents: boolean;
+  readonly wantsOffers: boolean;
+  readonly consent: boolean;
+  readonly website: string;
+}

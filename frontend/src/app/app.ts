@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
+import { AnalyticsService } from './core/analytics.service';
 import { LanguageService } from './core/i18n/language.service';
 import { CookieChoiceComponent } from './ui/cookie-choice';
 import { ToastsComponent } from './ui/toast';
@@ -26,4 +27,9 @@ import { ToastsComponent } from './ui/toast';
 })
 export class AppComponent {
   protected readonly language = inject(LanguageService);
+
+  constructor() {
+    // Nothing is loaded here; the service waits for the cookie answer (D-16).
+    inject(AnalyticsService).watchConsent();
+  }
 }

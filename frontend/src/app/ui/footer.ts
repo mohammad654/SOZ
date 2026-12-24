@@ -2,8 +2,8 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { ApiService } from '../core/api/api.service';
 import { ApiError } from '../core/api/api-error';
+import { PublicApiService } from '../core/api/public-api.service';
 import { LanguageService } from '../core/i18n/language.service';
 import { ToastService } from './toast.service';
 import { LogoComponent } from './logo';
@@ -131,7 +131,7 @@ import { LogoComponent } from './logo';
 })
 export class FooterComponent {
   protected readonly language = inject(LanguageService);
-  private readonly api = inject(ApiService);
+  private readonly publicApi = inject(PublicApiService);
   private readonly toasts = inject(ToastService);
   private readonly transloco = inject(TranslocoService);
 
@@ -155,10 +155,9 @@ export class FooterComponent {
       return;
     }
     this.busy.set(true);
-    this.api
-      .post('/public/newsletter', {
+    this.publicApi
+      .subscribeNewsletter({
         email: this.email,
-        language: this.language.code(),
         wantsBooks: true,
         wantsEvents: true,
         wantsOffers: false,
