@@ -1,0 +1,1417 @@
+<!--
+  Full text of SOZ-INSTRUCTIONS.pdf, extracted on 2026-12-24 so that Claude can keep a
+  progress log in it (the PDF cannot be written to). Sections 1-15, 18 and 19 are the
+  text of the PDF. Sections 16 and 17 are maintained by Claude during the run.
+  The PDF stays in the repository root as the authoritative original.
+-->
+
+# Soz Publishing: Build and Go-Live Instructions
+This is the only file an AI needs to build the Soz Publishing website from an empty folder and take it to
+launch. It has two runs. Run 1 makes everything (Phases 0–15) and tests nothing. Run 2 tests
+and hardens it (Phases 16–28). Within a run, Claude Code works through every phase by itself
+without asking. It stops only at the end of the run or at a hard stop (§3), and then reports what needs
+Mohammad.
+
+What gets built: a publisher's website and shop in four languages, a writer portal, a reader portal,
+an owner's admin area and a finance module, with Angular + Tailwind CSS in front and Spring
+Boot behind.
+
+Part                                                                                               Sections
+
+How to run it, rules and limits                                                                    §1 – §3
+
+What Soz needs, and the decisions already taken                                                    §4 – §6
+
+The design: look, data, API, rules for money and access                                            §7 – §12
+
+The work, phase by phase                                                                           §13
+
+Inventories, log, open points, readiness score                                                     §14 – §18
+
+Prompts to paste                                                                                   §19
+
+
+Mohammad's standing rules
+
+       Don't ask. Take the default in this file, note it in §17, and continue.
+       Keep all demo data. Nothing in this file deletes it. Demo data has its own folder and its own
+       switch (§6, D-14).
+       Make it first, test it afterwards. Claude tests nothing until the whole application is made:
+       no builds, no server, no curl, no browser and no screenshots during Phases 0–14. The first build
+       and start is in Phase 15, once everything is written. Testing happens in Run 2, together with
+       Mohammad.
+       Save tokens. Don't reread files that were just written, don't print whole files or long logs, don't
+       explain each step, and don't repeat a check that already passed. Write each file once,
+       completely.
+       Claude writes no test code. In Run 2, checks are a build, a request to localhost and a
+       browser. Mohammad tests the app himself. Missing tests are listed in §17.
+       The site must work on desktop, tablet and phone, because the client's brief requires it.
+       Every layout check uses three widths: 1440, 768 and 390 pixels, in Chromium (Run 2 only).
+
+Mohammad's security request: every line must be covered
+
+                                                            .‫ ينتهكر‬Vibe Coding ‫ما بدي الويبسايت اللي عملته بالـ‬
+                                         Environment Variables. (Phases 1, 16) ‫ وافحص الـ‬،API Keys ‫خّبي الـ‬
+                                           )Phases 3, 17( .‫ صح‬Authentication ‫ وضيف‬،Admin Routes ‫أّمن الـ‬
+                                                )Phases 3, 8, 9, 18( .‫تأكد إنه كل مستخدم بقدر يوصل لبياناته بس‬
+                                                XSS. (Phases 5, 18, 19) ‫ واحميني من‬،‫ للفورمز‬Sanitize ‫اعمل‬
+                                               CORS. (Phases 3, 18) ‫ وافحص إعدادات الـ‬،Rate Limiting ‫ضيف‬
+                                            Debug Mode. (Phases 19, 26) ‫ وطفي الـ‬،Security Headers ‫ضيف‬
+                                         )Phases 19, 21( .‫ واحذف كل إشي مش محتاجه‬،Dependencies ‫حّدث الـ‬
+                                                  )Phases 2, 19, 27( .‫ وأّمن الداتابيس‬،‫افحص الملفات المكشوفة‬
+                                                          )Phase 3( .‫ للباسوردات بطريقة صحيحة‬Hashing ‫اعمل‬
+                                         )Phase 16( .‫ وتأكد إنه ما في معلومات سرية مسّر بة‬Git History ‫افحص الـ‬
+                                                                )Phases 27, 28( .‫ كامل‬Security Audit ‫واعمل‬
+
+
+
+
+## 1. Before you start (Mohammad, once, about 10 minutes)
+
+
+  1. Make the folder. Create an empty folder soz, put this file in it as SOZ-INSTRUCTIONS.md, and put
+     the client's Word document next to it as docs/brief/SOZ website.docx. Run git init. If the folder
+    already holds the Soz code, leave it: §16 shows which phases are done.
+
+  2. Install: JDK 21, Maven 3.9+, Node 22.22+ or 24, PostgreSQL 16 or newer, Docker (optional),
+    Git.
+
+  3. Create a local database for the work:
+
+                 CREATE USER soz WITH PASSWORD 'soz-local-only';
+                 CREATE DATABASE soz OWNER soz ENCODING 'UTF8' TEMPLATE template0;
+
+
+  4. Set up approvals so Claude doesn't ask "yes?" at every step. Use auto mode (Shift+Tab until
+     the footer says auto) and save this as .claude/settings.json. Rules under deny always win.
+
+                 {
+                     "permissions": {
+                       "defaultMode": "acceptEdits",
+                       "allow": [
+                         "Read", "Edit", "Write", "Glob", "Grep", "WebSearch", "WebFetch",
+                         "Bash(git status:*)", "Bash(git diff:*)", "Bash(git log:*)", "Bash(git show:*)",
+                         "Bash(git add:*)", "Bash(git commit:*)", "Bash(git rm:*)", "Bash(git mv:*)",
+                         "Bash(git switch:*)", "Bash(git branch:*)", "Bash(git grep:*)", "Bash(git ls-
+      files:*)",
+                             "Bash(npm ci)", "Bash(npm install:*)", "Bash(npm uninstall:*)", "Bash(npm
+      run:*)",
+                             "Bash(npm audit:*)", "Bash(npm ls:*)", "Bash(npx:*)", "Bash(node:*)",
+                             "Bash(mvn:*)", "Bash(./mvnw:*)", "Bash(java -jar:*)",
+                             "Bash(curl -s http://localhost:*)", "Bash(curl -i http://localhost:*)",
+                             "Bash(psql -h localhost -U soz:*)", "Bash(pg_dump -h localhost -U soz:*)",
+                             "Bash(docker build:*)", "Bash(docker compose:*)",
+                             "Bash(ls:*)", "Bash(cat:*)", "Bash(grep:*)", "Bash(find:*)", "Bash(wc:*)",
+      "Bash(du:*)",
+                           "Bash(head:*)", "Bash(tail:*)", "Bash(mkdir:*)", "Bash(cp:*)", "Bash(mv:*)"
+                         ],
+                         "deny": [
+                           "Bash(git push:*)", "Bash(git reset --hard:*)", "Bash(git clean:*)", "Bash(git
+      rebase:*)",
+                             "Bash(git filter-branch:*)", "Bash(git filter-repo:*)",
+                             "Bash(rm -rf:*)", "Bash(sudo:*)", "Bash(ssh:*)", "Bash(scp:*)", "Bash(rsync:*)",
+      "Bash(gh:*)",
+                             "Bash(dropdb:*)", "Bash(psql -U postgres:*)",
+                             "Read(./**/.env)", "Read(~/.ssh/**)"
+                         ]
+                     }
+                 }
+
+
+    Don't use --dangerously-skip-permissions: it switches off the deny list too.
+
+  5. Pick the strongest model with /model, and turn on /advisor if your version has it.
+
+  6. Paste the start prompt from §19.
+2. How Claude runs this file
+
+      Role: senior Spring Boot engineer for the backend, senior Angular engineer for the frontend,
+      and a careful typographer for the design. Write code you would approve in a strict review.
+      Clean code: SOLID, DRY, KISS, YAGNI. Small classes with clear names. No dead code, no
+      "temporary" hacks.
+      Order: Run 1 is Phase 0 → 15. Then stop and report. Run 2 is Phase 16 → 28, and starts when
+      Mohammad says so. Don't skip a phase. If a phase can't be finished, mark it blocked with the
+      reason in §16 and continue with the next phase that doesn't depend on it.
+      For each phase:
+         1. Read the sections it names. Build exactly what they say.
+         2. Run 1: don't check it. Write it carefully, note any doubt in §16, and go on. Run 2: do the
+            checks the phase lists, all at once, then fix every critical, high and medium problem.
+            Repeat only the checks that failed.
+         3. "Done when" in a Run 1 phase means the code for it is written. It is proven in Run 2.
+         4. Commit: soz(phase N): <short summary>.
+         5. Write the row in §16, tick proven items in §18, and add anything for a human to §17. Do
+            this before the next phase: §16 and §17 are the memory of the run when the
+           conversation is compacted.
+      Vertical slices: a feature is migration + entity + service + endpoint + screen + four
+      languages. It isn't done when only the backend works.
+      Checks (Phase 15 and Run 2 only): backend mvn -q -DskipTests package, frontend npm run
+      build, then curl or a browser on localhost. Show only errors, not the full output.
+      Skills: when a phase names a skill, use it if it exists. If not, do the same work by hand.
+      Versions: use the versions in §5. Before adding any other library, look up its current version
+      and whether it is still maintained. Prefer the platform over a new dependency.
+      Cost: no subagents. Read named files, not the whole tree.
+      When this file and the brief disagree, §6 decides. When neither answers, choose the
+      simplest option that keeps the other choice open, and log it in §17.
+
+
+
+
+## 3. Guardrails (never break these)
+
+
+Allowed: creating, editing and deleting git-tracked files in this repo, adding dependencies, creating
+and migrating the local soz database, and starting and stopping servers the run started itself.
+
+Never:
+
+   1. Push, or change anything outside this folder. Mohammad pushes and deploys.
+   2. Connect to a production or remote database, server, DNS or hosting account.
+   3. Put a real secret in code, a log, a commit or this file. New secrets go in §17 as a name, never a
+      value.
+   4. Take a real payment. Local work uses the built-in test gateway, or a Mollie key that starts with
+      test_.
+   5. Send email to a real address. Local mail goes to the log or to a local catcher.
+   6. Rewrite git history. If a secret was committed, list it in §17 as "rotate this".
+   7. Delete demo data or user data, or drop a database that isn't the local soz one.
+   8. Edit a Flyway migration once it has run outside this machine. Add a new one.
+   9. Weaken a security rule to make something work.
+  10. Copy text, images or layout from Nus House, Ramina Books or Saqi Books. They are inspiration
+      only.
+  11. Invent facts about Soz: no invented reviews, sales numbers, awards, KVK or VAT numbers. Use
+      [TO CONFIRM].
+  12. Present legal text as final. Legal pages are drafts until Mohammad or the client has them
+      checked.
+
+Hard stops (stop, report, wait):
+
+       The backend or frontend can't be built after three honest attempts.
+       Continuing would need breaking a guardrail.
+       A live secret is found in the code or in git history.
+
+
+
+
+## 4. What Soz needs (requirements from the client's brief)
+
+
+Source: "SOZ website.docx", in Dutch. The number after R is the chapter in the brief. Every line
+must be true at the end. §18 has a line for this, and the final report lists any R-number that isn't
+met.
+
+Who Soz is
+
+Soz Publishing is a Dutch publisher of books in Kurdish, Arabic and Dutch, open to other languages
+and to translation. It guides writers from idea to publication. Taglines: "Lezen. Beleven.
+Verbinden." (home page), "Van idee tot publicatie", "Woorden zonder grenzen". Three audiences:
+writers, readers, and the owner.
+
+Requirements
+
+ID          Requirement                                                                                                     Phase
+
+R1.1        Present the full publishing path in 7 steps: intake, editing, design, ISBN, printing, promotion,                6
+            presentations and cultural events
+
+R1.2        Present separate services: book and manuscript translation, document translation, editing, design and           6
+            layout, print only, ISBN application, promotion
+
+R2.1        Elegant, minimal, literary, luxurious. Serif headings, calm body type, white space, subtle animation            4
+
+R2.2        Each language has its own main colour: Kurdish burgundy, Dutch dark blue, Arabic dark green                     4
+
+R2.3        Text and accents use only black, white and gold-beige, at most two of the three per page                        4
+
+R2.4        Soz is recognisable in every language in spite of the different colours                                         4
+
+R3.1        Fully available in four languages: menus, book texts, forms, services, contact and general information          5
+
+R3.2        Right-to-left layout where the script needs it. Dutch left-to-right (see D-02)                                  5
+
+R3.3        Language switch easy to reach. Same functions in every language                                                 5
+
+R4.0        Main menu: Home, Books, Authors, Publish with us, About, News & events, Contact, Online store                   5
+
+R4.1        Home: opening image, logo and slogan, introduction, featured and newest books, authors, services,               6
+            "Publish with Soz", news and events, clear buttons to discover and order
+
+R4.2        Catalogue: covers, titles, authors, genres, search, filters, language filter (Kurdish, Arabic, Dutch, other),   6
+            prices, order buttons
+
+R4.3        A page per author: biography, photo, published works, interviews and news, upcoming presentations               6
+            and signings
+
+R4.4        Publish with us: why Soz, services, process, working together, all-in packages, manuscript upload               6
+            form, contact
+
+R4.5        About: who we are, mission, vision, values, specialisation, international ambition, the story behind the        6
+            name
+ID        Requirement                                                                                                   Phase
+
+R4.6      News & events: new books, presentations, signings, cultural activities, book fairs                            6
+
+R4.7      Contact: email, phone and WhatsApp, form, Facebook, Instagram, business cooperation                           6
+
+R5.1      A page per book: large cover, 3D view, title, author, short and long summary, pages, format, binding,         6
+          ISBN, publication date, language, price, shipping information, order button
+
+R5.2      Look inside: a few pages, as a protected PDF preview                                                          6
+
+R5.3      Shop: cart, checkout, safe payment with iDEAL/Wero, credit card and possibly PayPal, shipping and             7
+          return information, automatic confirmation, visible availability
+
+R5.4      Before ordering, the visitor gets a clear price quote with book price, shipping and total                     7
+
+R6.1      Writer portal: own account, own projects, progress per phase, notice at each phase change, sales and          9
+          remaining stock, contracts and documents, financial overview and royalties
+
+R6.2      Reader portal: profile, order, follow orders and shipping, history, favourites, discounts and offers, event   8
+          invitations
+
+R6.3      Admin: writers, readers, projects, phases, books, sales, stock, orders, payments, documents, contracts,       10
+          news, events, promotions
+
+R6.4      Every user reaches only the data they are allowed to see                                                      3, 18
+
+R7.1      Agreements and profit split per writer and per book                                                           11
+
+R7.2      Revenue, author share and publisher share. Costs, income and net profit per book project                      11
+
+R7.3      Invoices, payments and outstanding amounts                                                                    11
+
+R7.4      Books sold, current stock, royalties and amounts owed to authors                                              11
+
+R7.5      Monthly and yearly reports. Export for the bookkeeper                                                         11
+
+R7.6      Calculations follow the contract terms automatically                                                          11
+
+R7.7      For any book at any moment: what it cost, what it earned, what the author is owed, what Soz keeps             11
+
+R7.8      Financial data and author percentages: the authorised administrator only                                      3, 11
+
+R8.1      Newsletter and event invitations with sign-up. Announce new books. Discounts and offers                       12
+
+R8.2      Book reviews and ratings                                                                                      8, 10
+
+R8.3      Facebook, Instagram, WhatsApp. Google Analytics for visits and sales. SEO                                     12, 14
+
+R9.1      Pages: terms, privacy statement (AVG), cookie policy, returns and shipping, payment and delivery,             13
+          company details, KVK and VAT
+
+R9.2      Visitors are told clearly how their data is used and what their rights are                                    13
+
+R10.1     Responsive on desktop, tablet and phone. Fast. HTTPS. Automatic backups. Spam protection. Safe                4, 15,
+          accounts                                                                                                      19, 26
+
+R10.2     Easy to add books. Ready to extend later                                                                      10
+
+R11.1     Keep the existing domain and mailbox info@sozpublishing.nl, and connect both                                  12, 26
+
+R12.1     Ready for more languages, foreign authors, translators, bookshops, distribution and book fairs                5, 10,
+                                                                                                                        11
+
+R13.1     Learn from the three reference sites without copying them                                                     4
+
+R14.1     One coherent whole for writers, readers and the owner                                                         all
+
+R14.2     The client owns everything: domain, hosting, files, data. The client is super-administrator                   3, 26
+
+
+Contact facts from the brief
+
+Email                                                         info@sozpublishing.nl
+
+Phone and WhatsApp                                            +31 6 18255346
+Facebook                                                       https://www.facebook.com/share/1K9tsdnD3W/
+
+Instagram                                                      https://www.instagram.com/sozpublishing
+
+KVK, VAT number, address, legal name, IBAN                     not in the brief → [TO CONFIRM]
+
+
+What the three reference sites teach (looked at on 2026-12-24)
+
+Site          Worth learning from                                                           Do better
+
+Nus House     Arabic-first shop that also sells Kurdish books, events shown beside books.   No author pages. Crowded,
+              Kurdish is in Latin script                                                    uneven headings
+
+Ramina        Language switch at the top (Arabic, English, Kurdish), authors with           No price and no way to order
+Books         portraits, a separate services page
+
+Saqi Books    Clear shop with an edition choice, author pages, events, visible basket and   Little sense of place, and one
+              account                                                                       language only
+
+
+
+
+
+## 5. Stack
+
+
+Checked on 2026-12-24. Use these or a newer patch of the same line.
+
+Layer        Choice                                                      Why
+
+Frontend     Angular 22.3, standalone components, signals, zoneless,     Mohammad's choice
+             TypeScript 6.0 in strict mode
+
+Styling      Tailwind CSS 4.3, tokens in CSS @theme, logical             One layout for both reading directions
+             properties (ms-, pe-, text-start)
+
+Rendering    Angular SSR (Node) for public pages, browser rendering      Google sees complete pages
+             for account, portal and admin
+
+Languages    Transloco 8, one JSON file per language, language in the    Add a language without a new build per language
+             URL (/nl/…)
+
+Fonts        Self-hosted through @fontsource packages                    No request to Google (privacy)
+
+Backend      Spring Boot 4.2, Java 21, Maven, one application split      Mohammad's choice. Support for 3.5 has ended
+             by feature
+
+Data         PostgreSQL 16+, Flyway, Spring JdbcClient with plain        Exact money, strong constraints, no hidden queries,
+             SQL and Java records                                        and the finance reports need SQL anyway
+
+Sign-in      Spring Security with a server-side session (Spring          §11 explains why not JWT
+             Session JDBC) in an HttpOnly cookie, plus CSRF token
+
+Payments     Mollie behind a PaymentGateway interface, with a local      Dutch, supports iDEAL, Wero, card and PayPal
+             test gateway
+
+PDF          Apache PDFBox 3 turns chosen pages into watermarked         The PDF itself never leaves the server
+preview      images
+
+Mail         Spring Mail over SMTP, through an outbox table              No lost mail, and no slow requests
+
+Hosting      Docker Compose: Caddy (HTTPS), Angular SSR, API,            Client owns it, easy to move
+             PostgreSQL, on an EU server
+
+
+Is WordPress + WooCommerce suitable? The brief asks for this to be judged. It would do the shop
+and the news well. The writer portal, royalty calculation and finance module would still be custom
+code, inside a plugin system that needs constant updates. A custom application fits those parts better
+and costs more to build. Mohammad chose Angular and Spring Boot.
+Repository layout
+
+ soz/
+   SOZ-INSTRUCTIONS.md        this file
+   CLAUDE.md                  short version of §2, §3 and §5
+   docs/                      deploy.md, data-inventory.md, pentest-report.md, brief/
+   backend/                   Spring Boot
+     src/main/java/nl/sozpublishing/api/
+       common/                errors, config, rate limit, storage, mail, localized text
+       auth/ account/         sign-in, users, profile, privacy export and deletion
+       catalogue/             books, genres, authors, previews, reviews, favourites
+       content/               news, events, pages, contact messages, newsletter
+       shop/                  quotes, orders, payments, stock, discounts, withdrawal
+       publishing/            manuscripts, projects, phases, documents, notifications
+       finance/               agreements, costs, sales ledger, royalties, invoices, reports
+     src/main/resources/db/migration/   schema and reference data
+     src/main/resources/db/demo/        demo data (own switch)
+   frontend/                  Angular
+     src/app/core/            language, theme, session, API clients, guards
+     src/app/ui/              shared components
+     src/app/public/ account/ writer/ admin/
+     public/i18n/ or src/i18n/ nl.json ku.json ar.json en.json
+   docker-compose.yml Caddyfile .env.example
+
+
+
+
+
+## 6. Decisions already taken
+
+
+Don't reopen these. Those marked ⚠ are Claude's defaults where the brief is unclear or contradicts
+itself. They are listed in §17 for Mohammad, and each can be changed in one place.
+
+ID        Decision                                                                                                 Where to
+                                                                                                                   change it
+
+D-01 ⚠    The fourth language is English. The brief says "four languages" three times but names three.             languages
+          English fits the international ambition and the brief's own English menu names                           .ts and
+                                                                                                                   soz.langu
+                                                                                                                   ages
+
+D-02 ⚠    Kurmanji is shown left-to-right. The brief asks for right-to-left, but it writes "Kurdî (kurmanji)" in   dir in
+          Latin script, as the logo does ("Weşan") and as Nus House does. Latin text in a right-to-left page       languages
+          puts full stops and brackets on the wrong side. If the client means Sorani or Kurmanji in Arabic         .ts
+          script, set dir: 'rtl' and supply texts in that script
+
+D-03 ⚠    English uses graphite as main colour. The brief gives colours for three languages only                   theme
+                                                                                                                   tokens
+
+D-04      The text pair is black + gold-beige everywhere: black on light, gold-beige on dark. White is             theme
+          only a background. This meets "at most two of three" on every page                                       tokens
+
+D-05      Gold-beige is never used for text on white: it can't be read (contrast about 1.4 : 1)                    —
+
+D-06      Four roles: READER, WRITER, STAFF, OWNER. The client is OWNER. STAFF can do daily work and never         §11
+          sees finance
+
+D-07 ⚠    Writers see amounts, not percentages. The brief gives writers their royalties (6.1) and keeps            writer
+          percentages for the administrator (7). So the portal shows copies sold, stock, royalty earned, paid      finance
+          and open. It never shows costs, profit, the publisher's share or a percentage                            DTO
+
+D-08      Prices are shown including VAT. Printed books: 9%. The rate is stored per book and copied to             admin, per
+          each order line                                                                                          book
+
+D-09      Fixed book price. Dutch law sets a fixed price for printed books in Dutch or Frisian. A book has a       admin, per
+          fixed_price flag (on by default for Dutch). Discounts skip these books                                   book
+
+D-10      Withdrawal button. Since June 2026 Dutch web shops must offer one. It is in the footer and in            §10
+          every order, takes two steps, and sends a confirmation with date and time
+
+D-11      Guests can order without an account. If they register later with the same confirmed email, their         —
+          orders appear
+ID          Decision                                                                                              Where to
+                                                                                                                  change it
+
+D-12        The quote is a web page with its own private link and a print layout, not a generated PDF.            —
+            Browsers set Arabic correctly. PDF libraries often don't
+
+D-13        Kurdish and Arabic interface texts are written by the AI and must be proofread by a native            §17
+            speaker before launch
+
+D-14        Demo data is kept, in db/demo, on in development and off by default in production                     env var
+            (SOZ_DEMO_DATA). Otherwise real customers could pay for books that don't exist
+
+D-15        iDEAL and Wero both stay available. iDEAL moves to Wero by the end of 2027 and Mollie handles         soz.payme
+            the change, so the list of methods comes from Mollie or config, not from code                         nts.metho
+                                                                                                                  ds
+
+D-16        No customer data goes to Google Analytics before consent. Without consent it doesn't load at all      cookie
+                                                                                                                  choice
+
+D-17        The rate limiter lives in memory, per process. One API instance is enough for this site               —
+
+
+
+
+
+## 7. Design system
+
+
+Idea
+
+A quiet printed page. The interface behaves like good book typography: wide margins, one strong
+heading, rules thinner than a hair, and the main colour used as a book cloth: large flat areas, like the
+cover of a bound book, with gold-beige lettering as if stamped on it. The open book in the logo's O is
+the only ornament.
+
+Tokens
+
+Token                                 Kurdish                                  Dutch            Arabic         English
+
+--cloth (main)                        #6B0000 (from the logo)                  #14284B          #0F3D2E        #2B2724
+
+--cloth-deep (hover)                  #4F0000                                  #0C1A33          #092A1F        #1A1715
+
+
+Same for all: --gold #E9DDB0, --ink #14110F, --paper #FFFFFF, --paper-warm #FAF7EE, --line = ink at 14%.
+The colour is set by data-theme on <html>, from the active language.
+
+Meaning is never carried by colour alone. Status and errors use an icon and words, in ink. This keeps
+R2.3 true in the portals too.
+
+Type
+
+Use                  Latin and Kurdish                                                        Arabic
+
+Headings             Bodoni Moda (close to the logo's letters)                                Amiri
+
+Text                 Open Sans (as in the logo's subtitle)                                    Noto Naskh Arabic
+
+
+All fonts must contain ş ç ê î û Ş Ç Ê Î Û. Body 17 px, line height 1.65 (Arabic 1.9). Reading width at
+most 68 characters. No letter-spacing on Arabic: it breaks the joins. No italics in Arabic.
+
+Rules
+
+       Only logical properties: ms-*, me-*, ps-*, pe-*, start-*, end-*, text-start. No ml-, mr-, left-, right-,
+       text-left. Arrows and the 3D book mirror in right-to-left. ISBN, phone numbers and prices stay
+       left-to-right (dir="ltr" or <bdi>).
+        User text in another language gets dir="auto" and its own lang: an Arabic title on the Dutch page
+        must still read well.
+        Animation: at most 400 ms, opacity and small movement only, off with prefers-reduced-motion.
+        Components: header, footer, language switch, book cover, 3D book, book card, author card,
+        section heading, button, field, select, table, status label, phase track, pager, empty state,
+        dialog, toast, cookie choice, file upload.
+        A book without a cover image gets a typographic cover made from its title, author and cloth
+        colour, never a grey box.
+        Every list has a loading, an empty and an error state. An empty state says what to do next.
+        WCAG 2.2 AA: keyboard, visible focus, labels, contrast 4.5 : 1, targets of at least 24 px.
+        Portals and admin use the same tokens with tighter spacing. They are tools: tables first, no
+        decoration.
+
+
+
+
+## 8. Data model
+
+
+PostgreSQL, all through Flyway. Conventions: id bigint identity, created_at and updated_at as
+timestamptz, money as numeric(12,2), percentages as numeric(5,2), text statuses with a CHECK.
+Everything a visitor can see in several languages is jsonb such as {"nl": "…", "ku": "…"}, so a new
+language needs no migration. If a translation is missing, the order is: asked language → English →
+Dutch → the first available.
+
+Group        Tables                            Key points
+
+Accounts     users, user_tokens,               Email unique without regard to case. role, enabled,
+             SPRING_SESSION*                   email_verified_at, locale. Tokens stored as a SHA-256 hash with
+                                               purpose, expiry and used_at
+
+Catalogue    authors, genres, books,           authors.user_id links a writer account. books: slug, language, texts,
+             book_authors, book_genres,        pages, size, binding, ISBN, price, sale price, vat_rate, fixed_price,
+             book_preview_pages, reviews,      stock, status. One review per reader per book, shown after approval
+             favourites
+
+Files        stored_files                      Random storage name, original name, checked type, size, visibility
+                                               PUBLIC or PRIVATE
+
+Content      posts, pages, contact_messages,   posts.type: NEWS, PRESENTATION, SIGNING, CULTURE, FAIR, INTERVIEW.
+             newsletter_subscribers,           Optional date, place, book, author
+             campaigns
+
+Shop         orders, order_items, payments,    A quote is an order in the state QUOTE, so both share the same lines and
+             stock_movements,                  totals. An order line copies title, price and VAT rate. An order has a public
+             discount_codes, shipping_rates,   number and a separate secret token
+             withdrawals
+
+Publishing   manuscripts, projects,            documents belong to a project or author. visible_to_author decides
+             project_events, documents,        whether the writer sees it
+             notifications
+
+Finance      agreements, costs, sales,         sales is the ledger for every copy sold, on any channel. It is only added
+             royalty_payouts, invoices,        to: a correction is a new row
+             invoice_lines
+
+System       mail_outbox, audit_log            Who changed what and when, for admin and finance actions
+
+
+Constraints that must be in the database, not only in Java: stock can't go below zero, quantity
+above zero, amounts not negative (except corrections in sales), rating 1–5, share 0–100, one active
+agreement per author and book, unique order number, invoice number, slug, ISBN and payment id.
+9. Money rules
+
+   1. BigDecimal in Java and numeric in PostgreSQL. Never double or float. Money goes to the browser
+      as a number with two decimals and the browser never calculates a total: it shows what the
+      server sends.
+
+   2. Round half up, to cents, per line, once. Totals are sums of rounded lines.
+
+   3. price ex VAT = price incl. VAT ÷ (1 + rate ÷ 100).
+
+   4. The server sets every price. The browser sends book ids, quantities, country and discount
+      code. A price in a request is ignored.
+
+   5. A sales row holds date, book, channel (WEBSHOP, BOOKSHOP, EVENT, OTHER), quantity, gross amount,
+      VAT and net amount. A paid web order adds rows automatically. The owner enters other sales. A
+     refund adds negative rows.
+
+   6. Royalty earned up to a date, per agreement:
+
+        Model                                 Formula
+
+        PERCENT_OF_SALES                      net sales × share
+
+        PERCENT_OF_PROFIT                     max(0, net sales − costs) × share
+
+        FIXED_PER_COPY                        copies sold × amount
+
+
+     royalty owed = max(0, earned − advance) − payouts. Royalty for a month = earned to the end of
+     the month − earned to the end of the month before. Shipping income is never part of royalties.
+     If terms change, the old agreement gets an end date and the new one counts only what
+     happens from its own start date.
+
+   7. Result for Soz per book = net sales − costs − royalty earned.
+
+   8. Invoice numbers run without gaps per year (2027-0001), taken in the same transaction that saves
+     the invoice. A sent invoice is never edited: it gets a credit invoice.
+
+   9. Exports: CSV with ;, comma as decimal sign and a UTF-8 byte order mark, so that Dutch Excel
+     opens Arabic and Kurdish names correctly. Cells that begin with =, +, - or @ in text columns are
+     escaped (formula injection).
+
+Worked example, use it to check the code. 100 copies at €21.80 incl. 9% VAT → €20.00 net each
+→ net sales €2,000.00. Costs €1,200.00. Agreement: 50% of profit, €100.00 advance. Earned = (2,000
+− 1,200) × 50% = €400.00. Owed = 400 − 100 = €300.00. Result for Soz = 2,000 − 1,200 − 400 =
+€400.00.
+
+
+
+
+## 10. Flows and states
+
+
+Order
+
+ QUOTE (valid 14 days)
+   ↓
+ PENDING_PAYMENT → PAID → PACKED → SHIPPED → DELIVERED
+        ↓            ↓                 ↓         ↓
+ CANCELLED / EXPIRED └──────────── REFUNDED ─────┘
+       Quote first (R5.4). Cart → address and country → quote page: each book, shipping, discount,
+       VAT included, total, valid for 14 days, can be printed or shared by link → "Order and pay". The
+       order takes its lines from the quote. If a price changed after the quote was made, the quote still
+       holds until its date. Stock isn't reserved by a quote.
+       Placing an order lowers stock in one SQL statement (… SET stock = stock - n WHERE id = ? AND
+       stock >= n). If it fails, nothing is saved and the visitor sees which book has too few copies.
+       Cancelled, failed and expired orders give stock back once.
+       Payment. Create the payment at Mollie → send the visitor to its page → the webhook tells us
+       something changed → we ask Mollie for the status and never trust the webhook's content.
+       Check amount, currency and order. Handling the same webhook twice changes nothing. The
+       return page shows the order's status and doesn't set it.
+       Order button text must say that ordering costs money: "Bestellen en betalen".
+       Withdrawal (D-10). Step 1: order number and email. Step 2: check and confirm. Then save,
+       mail a confirmation with date and time, and show it to the admin. The answer never reveals
+       whether an order number exists for another email.
+
+Book project (R6.1)
+
+INTAKE → EDITING → DESIGN → AUTHOR_APPROVAL → PRINTING → PUBLICATION
+
+Staff move a project forward or back with an optional note. Each move writes a project_event, a
+notification in the portal and an email in the writer's language. In AUTHOR_APPROVAL the writer presses
+"Approve" or "Ask for changes" with a comment. Printing can't start without approval, unless the
+owner overrides it with a reason, which is logged.
+
+Manuscript: RECEIVED → IN_REVIEW → ACCEPTED / DECLINED. Accepting can create a project. Newsletter:
+sign up → confirmation mail → active. Every mail has a one-click unsubscribe link. Account: register →
+confirm email → sign in. Forgotten password → link valid for 60 minutes, works once, ends all sessions.
+
+
+
+
+## 11. Access
+
+
+Area                                                                               Visito   READ   WRITE   STAF   OWNE
+                                                                                   r        ER     R       F      R
+
+Public site, cart, quote, order                                                    ✓        ✓      ✓       ✓      ✓
+
+Order by secret link                                                               own      own    own     all    all
+                                                                                   link
+
+Profile, orders, favourites, reviews, export, deletion                             –        own    own     own    own
+
+Writer portal: projects, sales, documents, royalties                               –        –      own     –      –
+
+Admin: books, authors, orders, stock, projects, manuscripts, documents, content,   –        –      –       ✓      ✓
+reviews, newsletter
+
+Contracts (documents marked as contract)                                           –        –      own     –      ✓
+
+Finance, agreements, percentages, invoices, exports                                –        –      –       –      ✓
+
+Users and roles, audit log                                                         –        –      –       –      ✓
+
+
+Rules:
+
+       Closed by default. SecurityFilterChain ends in denyAll() for unknown API paths. Admin and
+       finance also have @PreAuthorize on the class.
+       Ownership is part of the query (WHERE id = :id AND user_id = :me), never an if after loading.
+       Someone else's record gives 404.
+         Why a session and not JWT: website and API share one domain, so a cookie is enough. Sign-
+         out, a password change or a blocked account take effect immediately, and there is no token in
+         the browser to steal.
+         Cookie: HttpOnly, Secure, SameSite=Lax, new session id at sign-in. CSRF token on every changing
+         request. The Mollie webhook is the only exception.
+         Passwords: bcrypt cost 12, 10 to 72 bytes, not equal to the email. A failed sign-in gives one
+         general message and takes the same time for unknown accounts.
+         Registration can only create READER or WRITER. A new writer sees an empty portal until staff link
+         the account to an author.
+         The last active OWNER can't be removed, blocked or downgraded.
+         First owner: created at startup from SOZ_OWNER_EMAIL and SOZ_OWNER_PASSWORD if there is no owner.
+         No password is ever in the code.
+         Rate limits per IP: sign-in 10 per 15 minutes (also per account), register, forgot, contact,
+         manuscript and newsletter 5 per hour, orders and quotes 30 per hour. Behind the proxy, use the
+         real client address and don't trust X-Forwarded-For from outside.
+         Spam: hidden field, minimum time to fill in a form, and the rate limits. No CAPTCHA from
+         Google.
+
+
+
+12. API
+
+Base path /api/v1. JSON. Errors are ProblemDetail with a stable code and fieldErrors. The frontend
+translates the code. Lists are paged, with at most 100 per page.
+
+Group         Endpoints
+
+Public        GET /public/config, /public/home, /public/books, /public/books/{slug},
+              /public/books/{slug}/preview/{page}, /public/genres, /public/authors, /public/authors/{slug},
+              /public/posts, /public/posts/{slug}, /public/pages/{slug}, /public/files/{id}
+
+Forms         POST /public/contact, /public/manuscripts (with file), /public/newsletter,
+              /public/newsletter/confirm, /public/newsletter/unsubscribe
+
+Shop          POST /public/quotes, POST /public/orders, GET /public/orders/{token} (quote and order), POST
+              /public/orders/{token}/pay, POST /public/withdrawals, POST /webhooks/mollie
+
+Sign-in       GET /auth/me, POST /auth/register, /auth/verify, /auth/login, /auth/logout, /auth/forgot,
+              /auth/reset
+
+Reader        /account/profile, /account/password, /account/orders, /account/favourites, /account/offers,
+              /account/reviews, /account/export, DELETE /account
+
+Writer        /writer/projects, /writer/projects/{id}/decision, /writer/sales, /writer/royalties,
+              /writer/documents, /writer/documents/{id}/file, /writer/notifications
+
+Admin         /admin/dashboard, /admin/books, /admin/authors, /admin/genres, /admin/orders, /admin/stock,
+              /admin/projects, /admin/manuscripts, /admin/documents, /admin/posts, /admin/pages,
+              /admin/messages, /admin/reviews, /admin/discounts, /admin/shipping, /admin/newsletter,
+              /admin/withdrawals, /admin/files
+
+Owner         /owner/users, /owner/audit, /owner/finance/overview, /owner/finance/books,
+              /owner/finance/agreements, /owner/finance/costs, /owner/finance/sales,
+              /owner/finance/royalties, /owner/finance/payouts, /owner/finance/invoices,
+              /owner/finance/reports, /owner/finance/export
+
+
+Outside the base path: /sitemap.xml, /robots.txt, /actuator/health.
+13. Phases
+
+RUN 1: make it (no testing)
+Phase 0: Setup
+
+   1. Create the layout from §5, .gitignore (build output, .env, uploads, IDE files), .editorconfig,
+      README.md and CLAUDE.md.
+   2. Put this file in the root and the brief in docs/brief/. Take the logo out of the brief.
+   3. .env.example with names and explanations only. .claude/settings.json from §1.
+   4. Work on branch soz/build.
+
+Done when: the skeleton is committed and contains no secret.
+
+Phase 1: Backend foundation
+
+      Spring Boot project with web, security, validation, jdbc, flyway, postgresql, mail, actuator and
+      spring-session-jdbc.
+      Profiles dev and prod. All soz.* settings in validated @ConfigurationProperties records. prod refuses
+      to start without the required values.
+      common/: one exception handler with the error format of §12, LocalizedText, paging, rate limiter,
+      file storage with type check on the first bytes, mail outbox, audit log.
+      All SQL uses named parameters. Column names in sort come from a fixed list. UTC for
+      timestamps, Europe/Amsterdam for showing dates and for month limits.
+
+Done when: every shared part exists once, and features can use it without copying.
+
+Phase 2: Database
+
+      Flyway migrations for all tables in §8, with foreign keys, checks, unique constraints and indexes
+      on every column that is filtered, joined or sorted.
+      Reference data: genres, shipping rates (NL, Belgium and Germany, rest of the EU, world, all
+      marked to confirm), pages.
+      Demo data in db/demo: about 8 books in Kurdish, Arabic, Dutch and English, 5 authors, posts,
+      projects in different phases, sales, costs and an agreement that matches the worked example in
+      §9. Names are clearly invented and one text says it is demo content.
+      Demo sign-ins for the four roles exist only with demo data and never in production.
+
+Done when: §8 is fully covered by migrations.
+
+Phase 3: Accounts and access
+
+      Everything in §11: session sign-in, CSRF, roles, email confirmation, password reset, rate limits,
+      first owner.
+      Angular: session service, guards, sign-in, register, confirm, forgot and reset pages. A guard is
+      only for comfort. The server decides.
+
+Done when: every row of the table in §11 is enforced on the server.
+
+Phase 4: Design system
+
+Skill: anthropic-skills:frontend-design.
+     Tokens, fonts and components from §7. The logo redrawn as SVG in one colour, so it works on
+     every cloth colour.
+     The 3D book in CSS only: cover, spine and pages. It turns with the mouse, touch or arrow keys,
+     and stands still with reduced motion.
+
+Done when: every component in §7 exists once and works in both reading directions.
+
+Phase 5: Frontend shell and languages
+
+     Routes under /:lang. / goes to the language of the browser, or Dutch. The switch keeps the
+     visitor on the same page.
+     languages.ts is the only list of languages: code, own name, direction, theme and locale.
+     <html lang dir data-theme> is right in the first HTML from the server, so nothing jumps.
+     All interface text in the four JSON files with the same keys. No visible text in templates. Dates
+     and prices through Intl.
+     Header with the eight menu items of R4.0, basket, account and language. Menu on small
+     screens. Footer with contact, social links, legal pages, newsletter and withdrawal button.
+     Form errors, API error codes, page titles and emails are translated too.
+
+Done when: no text is hard-coded, and a fifth language would need one line and one file.
+
+Phase 6: Public site and catalogue
+
+     Home, books with search and filters in the URL, book page, authors, author page, services,
+     publish with us, about, news and events, contact.
+     Search ignores case and accents and works for Arabic, on title, author and ISBN.
+     Preview: staff upload a PDF and choose which pages to show. The server makes images with a
+     watermark. There is no address that returns the PDF or any other page.
+     Manuscript form: name, email, phone, language, title, genre, summary, file (PDF, DOC, DOCX,
+     ODT, at most 20 MB), consent. The file is private.
+     Upcoming events first, past ones below. An event can link to a book and an author.
+
+Done when: R1.x, R4.x, R5.1 and R5.2 are written.
+
+Phase 7: Shop
+
+     Basket in the browser (ids and quantities only), quote, order, payment, order page, withdrawal:
+     exactly as §9 and §10.
+     PaymentGateway with MollieGateway and TestGateway. The test gateway has its own local page with
+     "paid", "failed" and "cancelled", and can't be created in prod.
+     A scheduled job expires unpaid orders after 60 minutes and checks with Mollie before it does.
+     Shipping per country and weight. Free shipping above an amount is a setting.
+     The online store page shows what can be ordered now. The books page shows everything, also
+     sold out and coming soon.
+
+Done when: R5.3, R5.4 and D-10 are written.
+
+Phase 8: Reader portal
+
+     Overview, orders with shipping status and tracking link, favourites, offers, reviews, invitations,
+     profile, password, mail choices.
+     Export my data as JSON. Delete my account: personal data is removed, and orders stay without
+     a link to the person as long as tax law requires.
+Done when: R6.2 and R8.2 are written.
+
+Phase 9: Writer portal
+
+      Projects with the phase track of §10, history and notes meant for the writer. Approve or ask for
+      changes.
+      Sales per book and month, remaining stock, documents and contracts, royalty overview with the
+      limits of D-07, notifications.
+
+Done when: R6.1 is written and no writer endpoint returns a cost, a profit or a percentage.
+
+Phase 10: Admin
+
+      Dashboard: orders to send, low stock, new manuscripts, messages, reviews to check, projects
+      per phase.
+      Screens for everything in the STAFF row of §11. Texts have a tab per language and show which
+      translations are missing.
+      Adding a book takes one screen: texts, cover, price, stock, preview. Draft, published and coming
+      soon.
+      Stock changes only through a movement with a reason. Orders: change status, tracking code,
+      refund.
+      Users, roles and audit log for the owner.
+
+Done when: R6.3 and R10.2 are written.
+
+Phase 11: Finance
+
+Skill: dataviz for charts.
+
+      Overview for a chosen period: net sales, costs, royalties, result, open invoices, owed to authors.
+      Per book: cost, income, author share, publisher share, stock, result (R7.7). Agreements with the
+      three models of §9.
+      Costs per project, manual sales, payouts, invoices with print layout, monthly and yearly reports,
+      CSV exports.
+      All calculations live in one class, RoyaltyCalculator, without database access, so it can be read
+      and checked easily.
+
+Done when: R7.1 to R7.8 are written, OWNER only.
+
+Phase 12: Email, newsletter and marketing
+
+      Mails in the reader's language: confirm email, reset, order received, paid, sent, refunded,
+      withdrawal, manuscript received, phase change, contact confirmation, newsletter confirmation,
+      campaign. New contact messages and manuscripts also go to SOZ_MAIL_TO.
+      Sending through the outbox: after the transaction, with retries and a clear error for the admin.
+      Newsletter with confirmed sign-up and three interests: new books, events, offers. A campaign
+      goes only to people who agreed to that interest.
+      Discount codes with a period, limit and percentage, skipping fixed-price books. Google Analytics
+      with purchase events, only after consent.
+
+Done when: R8.1, R8.3 and the mail part of R11.1 are written.
+Phase 13: Legal and privacy
+
+      Draft pages in Dutch first, then the other languages: terms, privacy statement, cookies, returns
+      and shipping, payment and delivery, company details. Mark every unknown fact [TO CONFIRM]
+      and show "concept" on the page until the owner publishes the final text.
+      Consumer rules in the texts and the flow: 14 days to withdraw, total price before ordering, order
+      confirmation on a durable medium, complaints, legal guarantee.
+      The privacy statement names what is collected, why, on which legal basis, how long, who
+      receives it (hosting, Mollie, mail, Google if allowed), the visitor's rights and the Autoriteit
+      Persoonsgegevens.
+      Marketing consent is separate, never ticked in advance, and stored with date and text version.
+      docs/data-inventory.md: every column with personal data, its purpose and how long it stays. A
+      nightly job removes expired tokens, old unpaid quotes and declined manuscripts after the set
+      period.
+
+Done when: R9.1 and R9.2 are written.
+
+Phase 14: SEO
+
+      Per page and language: title, description, canonical, hreflang for all languages plus x-default,
+      Open Graph with an image.
+      JSON-LD: Organization, Book with Offer, Person, Event, BreadcrumbList. Ratings only when real
+      approved reviews exist.
+      Sitemap from the database, robots.txt, readable addresses. Unknown books and pages return a
+      real 404 from the server. Portals and order pages get noindex.
+
+Done when: every public page has all of these.
+
+Phase 15: Finish, and the first start
+
+Now, and not before:
+
+   1. Write Dockerfile for both parts (not running as root), docker-compose.yml, Caddyfile with HTTPS,
+      compression, caching and security headers, docs/deploy.md and the backup script.
+   2. Images with fixed sizes and lazy loading, portals and admin loaded only when opened, fonts
+      preloaded.
+   3. Build backend and frontend once. Fix all errors together, then build again until both pass.
+   4. Start both on an empty database. Open the home page, one book and the admin once, to see
+      that it starts.
+   5. Fill in §14 and §15. Commit soz(phase 15): application made.
+   6. Stop. Report to Mohammad in at most 15 lines: what is made, how to start it, the demo sign-
+      ins, what isn't finished.
+
+Done when: both builds pass and the application starts. Everything else is Run 2.
+
+
+
+RUN 2: test it, secure it, launch it
+Phase 16: Secrets
+
+Skill: /security-review.
+       Search the whole git history for password, secret, token, api_key, live_, jdbc: and BEGIN PRIVATE KEY.
+       Use gitleaks if Docker is available.
+       No secret in Java, TypeScript, the built bundle or the logs. Every value from the environment is
+       described in .env.example.
+
+Pass when: nothing secret is in the repo, its history or the browser.
+
+Phase 17: Sign-in and roles
+
+       Try each row of §11 with real sessions for visitor, reader, writer A, writer B, staff and owner.
+       Sign-out, password change and blocking an account end a session at once. Reset links work
+       once and expire.
+       Cookie flags, CSRF refusal, rate limits, and the protection of the last owner.
+
+Pass when: every cell of the table in §11 is confirmed.
+
+Phase 18: Every endpoint
+
+For every row of §14, with curl:
+
+Case                                                       Expected
+
+Right role, valid data                                     2xx with only the fields the screen needs
+
+Not signed in / wrong role                                 401 / 403
+
+Someone else's record                                      404
+
+Missing, wrong or too long fields                          400 with fieldErrors
+
+Extra fields (role, price, id, status)                     ignored
+
+Unknown id / broken JSON / wrong content type              404 / 400 / 415
+
+SQL and HTML in text fields                                stored as text, shown as text
+
+Many calls to a public form                                429
+
+
+Also: CORS refuses other origins, no stack trace in any error, no list without a limit.
+
+Pass when: every row of §14 is filled in.
+
+Phase 19: Hardening (OWASP Top 10)
+
+       npm audit --omit=dev and a Maven check (osv-scanner or dependency-check). No high or critical
+       issue stays open.
+       Headers on every response: HSTS, CSP, nosniff, Referrer-Policy, Permissions-Policy, frame-
+       ancestors 'none'.
+       Production: no stack traces, no SQL log, no source maps, no dev tools, only /actuator/health, no
+       Server version.
+       Uploads: size, type by content, random name, outside the web folder, sent with Content-
+       Disposition and nosniff.
+       The database user owns only the soz database. The port isn't public.
+       Security events in the audit log, without passwords, tokens or more personal data than needed.
+
+Pass when: each OWASP item has one line in §16: covered, fixed, or open with a reason.
+
+Phase 20: Data and money
+
+Skill: data:sql-queries.
+      Migrations run on an empty database, with and without demo data.
+      Check the worked example of §9 on the screen and in the database. Check an advance, a
+      refund, a fixed amount per copy and a book with a loss.
+      SQL checks must return zero rows: orders without lines, paid orders without a payment, paid
+      orders missing from sales, stock that doesn't equal the sum of its movements, totals that don't
+      match their lines, gaps in invoice numbers.
+      Ten orders at once for the last copy: exactly one succeeds. The same webhook five times: one
+      payment, one set of sales rows.
+      EXPLAIN on the main lists with 1,000 books and 10,000 orders. No N+1.
+
+Pass when: all of this is true.
+
+Phase 21: Code review and clean repo
+
+Skills: /code-review high, then /simplify.
+
+      Backend: thin controllers, SQL only in services, separate records for public, writer and admin
+      answers, transactions on services, no mail or Mollie call inside a transaction.
+      Frontend: ESLint, no any, no subscription left open, no logic in templates, API calls only in
+      services.
+      npx jscpd and npx knip. Remove duplicates, unused code, dependencies and translation keys. All
+      four language files have the same keys.
+
+Pass when: no medium or higher finding is open.
+
+Phase 22: Layout
+
+      Screenshots of every route in §15 in four languages at 1440, 768 and 390 px. Look at each
+      one.
+      Nothing cut off, overlapping or scrolling sideways. Right-to-left mirrored correctly, with ISBN,
+      prices and phone numbers in the right order. ş ç ê î û in the right font.
+      At most two text colours. The right cloth colour per language. The same logo everywhere.
+      Keyboard through the whole order flow. axe without serious or critical issues.
+
+Pass when: every route is clean at all three widths.
+
+Phase 23: User flows
+
+By hand in the browser. Flows 1 to 4 in all four languages:
+
+   1. Find a book by language and genre, look inside, turn the 3D book, add it to the basket.
+   2. Quote → order → test payment → confirmation mail → follow the order.
+   3. Payment failed, cancelled, tried again. Sold out while in the basket.
+   4. Send a manuscript. Contact form. Newsletter: sign up, confirm, unsubscribe.
+   5. Reader: register, confirm, order, favourite, review, withdraw an order, export, delete account.
+   6. Writer: a phase changes → mail and notification → approve → see sales, stock and royalties.
+   7. Staff: add a book with cover and preview, send an order, publish an event. Finance is refused.
+   8. Owner: agreement → sale → cost → royalty → payout → invoice → report → export opened in
+      Excel.
+
+Pass when: every flow works. Log each one in §16.
+Phase 24: SEO and speed
+
+      Check every public page on the built site: titles, descriptions, canonical, hreflang, one h1, JSON-
+      LD, sitemap, 404 status.
+      Lighthouse on home, books, one book and publish: phone ≥ 85 and desktop ≥ 95 for
+      performance, 100 for SEO, ≥ 95 for accessibility and best practices. LCP under 2.5 s, CLS under
+      0.1.
+      Public lists under 300 ms with the data from Phase 20.
+
+Pass when: targets are met, or the reason for each miss is logged.
+
+Phase 25: CI
+
+      GitHub Actions: backend build, frontend lint and build, equal translation keys, npm audit, gitleaks.
+      Dependabot for npm, Maven and Actions.
+
+Pass when: the files are valid. Mohammad runs them after pushing.
+
+Phase 26: Deployment, backup, rollback
+
+Skill: /engineering:deploy-checklist.
+
+      Build and start the whole stack with Docker Compose from a fresh clone, using only
+      docs/deploy.md.
+      Backup every night of the database and the uploads, kept 30 days, with a copy outside the
+      server. Restore one and compare row counts.
+      Go back to the previous version once, and write down what to do when a migration has already
+      run.
+      Existing mail: when the domain moves to the new server, change only the A and AAAA
+      records. Leave the MX records alone, or info@sozpublishing.nl stops working. Add SPF, DKIM
+      and DMARC for the sending service without removing what is there.
+      The client is the owner of the server, the domain, the Mollie account and the Google account.
+      Write the handover in docs/deploy.md.
+
+Pass when: start, restore and rollback were all practised.
+
+Phase 27: Attack it
+
+Only localhost. Mohammad owns this application and authorises this. Fix every success and try again.
+Write it down in docs/pentest-report.md.
+
+      Look around: /.env, /.git, *.map, /actuator/*, comments and addresses in the bundle.
+      Addresses: other ids everywhere, ../ and encoded forms, //, other HTTP methods, extra
+      parameters, open redirects after sign-in.
+      Sessions: old session after sign-out, session fixation, missing CSRF token, guessing passwords
+      with a changed X-Forwarded-For, finding out which emails exist.
+      Reset and secret links: guessing, using twice, using expired ones, a false Host header in the
+      mail link.
+      Injection: SQL in every field and in sort, scripts in names, reviews, messages, posts and file
+      names, line breaks in mail fields, formulas in CSV.
+      Shop: own price, negative or huge quantity, someone else's quote, a used discount code, a
+      false webhook, a payment for another order, an order paid with too little.
+      Files: a script called .pdf, a huge file, a zip bomb in DOCX, reading a private file or a hidden
+      preview page.
+      Roles: staff asking for finance, a writer asking for another writer's royalties, registering as OWNER.
+
+Pass when: every attack was tried, and every finding is fixed and tried again.
+
+Phase 28: Final audit and report
+
+Skill: /production-readiness-audit.
+
+   1. Go through §4 line by line: is every R-number true? List those that aren't.
+   2. Both builds once more. Complete §16, §17 and §18, and calculate the percentage.
+   3. Commit soz: final report.
+   4. Report: GO or NO-GO, percentage, one line per phase, open R-numbers, and §17 with launch
+      blockers first.
+
+Ship when: readiness ≥ 90%, every             🔴 item is ticked, Mohammad has tested the application himself,
+and every blocker in §17 is done.
+
+
+
+
+## 14. Endpoint inventory (filled in Phase 15, checked in Phase 18)
+
+
+Method           Path     Access        OK   401     403     Other's record          400     Extra fields       404     429
+
+
+
+
+
+## 15. Route inventory (filled in Phase 15, checked in Phases 22, 23
+
+and 24)
+
+Every route exists under /nl, /ku, /ar and /en.
+
+Route               Access           Server-rendered                    1440        768        390       SEO        Flow
+
+## 16. Log (Claude writes this during the run)
+
+Status: not started, in progress, made (Run 1, not tested), passed, passed with open items, blocked.
+
+| Phase | Date | Status | Notes and doubts |
+| --- | --- | --- | --- |
+| 0 Setup | 2026-12-24 | made | Repo layout, SOZ-INSTRUCTIONS.md (full PDF text), CLAUDE.md, README, .gitignore, .editorconfig, .env.example, .claude/settings.json, brief + logo copied to docs/brief/. Branch soz/build. §16 said backend/pom.xml and V1__schema.sql already existed; they did not, so they are made in Phases 1 and 2. |
+| 1 Backend foundation | | not started | |
+| 2 Database | | not started | |
+| 3 Accounts and access | | not started | |
+| 4 Design system | | not started | |
+| 5 Shell and languages | | not started | |
+| 6 Public site and catalogue | | not started | |
+| 7 Shop | | not started | |
+| 8 Reader portal | | not started | |
+| 9 Writer portal | | not started | |
+| 10 Admin | | not started | |
+| 11 Finance | | not started | |
+| 12 Email and marketing | | not started | |
+| 13 Legal and privacy | | not started | |
+| 14 SEO | | not started | |
+| 15 Finish and first start | | not started | |
+| 16 Secrets | | not started | Run 2 |
+| 17 Sign-in and roles | | not started | Run 2 |
+| 18 Every endpoint | | not started | Run 2 |
+| 19 Hardening | | not started | Run 2 |
+| 20 Data and money | | not started | Run 2 |
+| 21 Code review | | not started | Run 2 |
+| 22 Layout | | not started | Run 2 |
+| 23 User flows | | not started | Run 2 |
+| 24 SEO and speed | | not started | Run 2 |
+| 25 CI | | not started | Run 2 |
+| 26 Deployment | | not started | Run 2 |
+| 27 Attack | | not started | Run 2 |
+| 28 Final audit | | not started | Run 2 |
+
+## 17. Needs Mohammad or the client
+
+🔴 blocks the launch.
+
+### To decide (the application already works with the default)
+
+- Is English the fourth language? (D-01) — built as English.
+- Kurmanji left-to-right, or right-to-left in Arabic script? (D-02) — built left-to-right; one line in `frontend/src/app/core/i18n/languages.ts` changes it.
+- Is graphite right for English? (D-03) — built as graphite `#2B2724`.
+- May writers see their percentage in the portal? (D-07) — built without percentages.
+- Shipping costs per country, free shipping from which amount, delivery time — placeholder rates in `V2__reference_data.sql`, all marked [TO CONFIRM].
+
+### To supply
+
+- 🔴 Legal name, address, KVK number, VAT number, IBAN
+- 🔴 Real books: texts, covers, ISBN, prices, stock, preview PDFs
+- 🔴 Final legal texts, checked by someone qualified
+- 🔴 Kurdish and Arabic interface texts proofread by native speakers (D-13)
+- Contents and prices of the all-in publishing packages
+- The story behind the name Soz, in the client's own words
+- Opening photo, author photos, logo as a vector file (the logo is redrawn as SVG from the JPEG in the brief)
+- Current agreements, costs and sales per book, to start the finance module
+
+### To arrange, in the client's name
+
+- 🔴 Mollie account with iDEAL, Wero, card and PayPal switched on
+- 🔴 EU server, and access to the DNS of sozpublishing.nl
+- 🔴 SMTP details of the existing mailbox or a sending service
+- 🔴 VAT treatment of sales abroad (EU one-stop shop) and of royalties, checked with the bookkeeper
+- Registration of fixed prices for Dutch books at devasteboekenprijs.nl
+- Google Analytics property, if wanted
+- Production values for every name in .env.example
+
+### Tests still missing (added in Run 2)
+
+- Claude writes no test code in Run 1. There is no automated test of any kind: no unit test, no integration test, no end-to-end test. Everything is checked by hand in Run 2.
+
+### Added during the run
+
+- (nothing yet)
+
+
+## 
+## 18. Readiness checklist and percentage
+
+
+Tick only what was proven in Run 2.      👤 = only a human can do it. 🔴 = launch blocker.
+area score = ticked ÷ total and readiness = Σ (area score × weight) . An open 🔴 caps the result at 79%
+and means NO-GO. ≥ 90% is GO. 80–89% is GO only with a written list of accepted risks. Below 80%
+is NO-GO.
+
+Area                                         Weight         Ticked / total     Points
+
+A Requirements of the brief                  15
+
+B Security                                   20
+Area                                        Weight       Ticked / total        Points
+
+C Attack test                               10
+
+D Shop and money                            15
+
+E Data                                      8
+
+F Languages and design                      10
+
+G Legal and privacy                         8
+
+H SEO and speed                             5
+
+I Code and CI                               4
+
+J Deployment and backup                     5
+
+Total                                       100                                = readiness %
+
+
+A. Requirements (15)
+
+        🔴 Every R-number in §4 is met, or accepted by the client in writing
+        👤 Mohammad tested the application himself
+        All eight user flows of Phase 23 work
+
+
+B. Security (20)
+
+        🔴 No secret in code, history, bundle or logs
+        🔴 The access table in §11 is confirmed for every role
+        🔴 No user reaches another user's data by changing an id
+        🔴 Finance and percentages are refused to staff, writers and readers
+        🔴 Passwords hashed with bcrypt, never returned
+        Sessions end at sign-out, password change and blocking
+        CSRF, cookie flags and CORS right
+        Rate limits on sign-in and every public form
+
+        🔴
+        Every request validated, no extra field accepted
+           Debug off: no stack traces, source maps or SQL log
+        Security headers on every response
+        No high or critical dependency issue
+
+C. Attack test (10)
+
+        🔴 Addresses, methods and roles
+        🔴 SQL injection and scripts
+        🔴 Shop and payment attacks
+        Sessions, reset and secret links
+
+        File uploads and private files
+        Report complete, every fix tried again
+
+D. Shop and money (15)
+
+        🔴 The server sets every price, and quote, order, payment and invoice agree
+        🔴 Payment status comes only from Mollie. A repeated webhook changes nothing
+        🔴 The last copy can be sold only once
+        🔴 The worked example in §9 gives exactly these amounts
+        Refunds correct stock, sales and royalties
+        Withdrawal button works and confirms by mail
+        Discounts skip fixed-price books
+        Exports open correctly in Dutch Excel, with Arabic and Kurdish names
+E. Data (8)
+
+     🔴 Migrations run on an empty database
+     All SQL checks of Phase 20 return zero rows
+     Money is numeric, constraints are in the database
+
+     🔴
+     Main lists use an index, no N+1
+       Demo data and demo sign-ins are absent in production, and kept in the repo
+
+F. Languages and design (10)
+
+     🔴 All four languages complete, with equal keys
+     👤 🔴 Kurdish and Arabic proofread
+     Right-to-left correct on every route
+     Every route clean at 1440, 768 and 390 px
+     Colour rules R2.2 and R2.3 kept
+     No serious accessibility issue
+
+G. Legal and privacy (8)
+
+     🔴 All legal pages linked on every page
+     👤 🔴 Texts final, no              left
+     🔴 No request to Google before consent
+                          [TO CONFIRM]
+
+
+     Export and deletion of an account work
+     Marketing only to people who agreed, unsubscribe in every mail
+     docs/data-inventory.md complete
+
+H. SEO and speed (5)
+
+     Titles, descriptions, canonical, hreflang, sitemap and JSON-LD right
+     Unknown addresses return 404
+     Lighthouse targets of Phase 24 met
+
+I. Code and CI (4)
+
+     ESLint clean, no duplicates, no unused code
+     CI builds, lints and scans for secrets
+     Missing tests listed in §17
+
+J. Deployment and backup (5)
+
+
+     🔴
+     Starts from a fresh clone with docs/deploy.md only
+
+     🔴
+        A backup was restored
+        Rollback was practised
+     👤 Hosting, domain, mail and Mollie live. Existing mailbox still works
+
+## 19. Prompts to paste
+
+
+Run 1: make it
+
+ Read SOZ-INSTRUCTIONS.md and do Run 1: Phases 0 to 15, in order, without asking me anything.
+ Don't test, build or start anything before Phase 15. Save tokens: write each file once and don't
+ print long output. Obey §3, log in §16 and §17, then stop and report as Phase 15 describes.
+
+
+Run 2: test it
+ Read SOZ-INSTRUCTIONS.md and do Run 2: Phases 16 to 28, in order, without asking me anything.
+ Keep all demo data and write no test code. Obey §3, log in §14 to §18, and finish with the
+ Phase 28 report and the readiness percentage.
+
+
+If a session ends early
+
+ Read SOZ-INSTRUCTIONS.md and continue with the first phase in §16 that isn't "made", "passed" or
+ "passed with open items". Stay in the same run. Don't redo finished phases.
+
