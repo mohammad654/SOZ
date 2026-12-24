@@ -1203,7 +1203,7 @@ Status: not started, in progress, made (Run 1, not tested), passed, passed with 
 | 11 Finance | 2026-12-24 | made | Finance for the owner: period overview with charts, per-book result (R7.7), agreements in the three models of 9.6, costs per book and project, manual sales and corrections, payouts with what each writer is owed, invoices with a gapless number per year, a print layout and credit invoices, the yearly report, and CSV exports with semicolon, comma decimal and byte order mark. 130 translation keys added, 1080 per language. |
 | 12 Email and marketing | 2026-12-24 | made | newsletter with confirmed sign-up, three interests, campaigns per interest, outbox screen with retry, Google Analytics after consent with a purchase event |
 | 13 Legal and privacy | 2026-12-24 | made | six draft legal pages in four languages with [TO CONFIRM] and a concept mark, consumer rules in the texts and in the flow, docs/data-inventory.md, nightly retention job, cookie choice resettable |
-| 14 SEO | | not started | |
+| 14 SEO | 2026-12-24 | made | title, description, canonical, hreflang with x-default and Open Graph per page and language, JSON-LD for Organization, Book, Person, Event and BreadcrumbList, sitemap and robots.txt from the database, a real 404 from the SSR server, noindex on the portals |
 | 15 Finish and first start | | not started | |
 | 16 Secrets | | not started | Run 2 |
 | 17 Sign-in and roles | | not started | Run 2 |
@@ -1275,6 +1275,12 @@ Status: not started, in progress, made (Run 1, not tested), passed, passed with 
   a Run 2 decision.
 - The finance overview works a royalty out per book and per month, which is one query per book per month. That
   is fine for a list of a few dozen books and should be looked at again before the catalogue grows.
+- `/sitemap.xml` and `/robots.txt` come from the API, because the list of books and pages is in the
+  database. The Caddyfile of Phase 15 must send those two addresses to the API and everything else to the
+  SSR server, or a search engine gets the Angular page instead of the sitemap.
+- The share image (`frontend/public/og-nl.png` and one per language) is drawn from the wordmark in a system
+  serif, because the house fonts are only installed when the frontend is built. Replace the four files, or
+  the script that made them, once the logo is available as a vector file.
 - Three retention periods have no job yet and are done by hand for now: contact messages (two years),
   sent mail in the outbox (ninety days) and the audit log (two years). They are named in
   `docs/data-inventory.md` and are a Run 2 job.

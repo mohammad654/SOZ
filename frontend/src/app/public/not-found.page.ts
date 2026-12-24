@@ -32,7 +32,7 @@ export class NotFoundPageComponent {
   constructor() {
     const transloco = inject(TranslocoService);
     inject(SeoService).set(
-      { title: transloco.translate('notfound.title'), path: '/404', noindex: true },
+      { title: transloco.translate('notfound.title'), path: '/404', noindex: true, status: 404 },
       this.language.code(),
     );
   }

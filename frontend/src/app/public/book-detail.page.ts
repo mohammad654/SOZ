@@ -12,6 +12,7 @@ import { formatDate, formatMoney, formatNumber } from '../core/i18n/format';
 import { LanguageService } from '../core/i18n/language.service';
 import { load } from '../core/load';
 import { SeoService } from '../core/seo.service';
+import { breadcrumbData } from '../core/structured-data';
 import { SessionService } from '../core/session.service';
 import { Book3dComponent } from '../ui/book-3d';
 import { ToastService } from '../ui/toast.service';
@@ -342,6 +343,7 @@ export class BookDetailPageComponent {
     effect(() => {
       const book = this.book();
       if (!book) {
+        this.seoForMissingBook();
         return;
       }
       this.seo.set(
@@ -354,7 +356,12 @@ export class BookDetailPageComponent {
         },
         this.language.code(),
       );
-      this.seo.setStructuredData({
+      const trail = breadcrumbData([
+        { name: this.transloco.translate('nav.home'), url: this.seo.url(this.language.code(), '') },
+        { name: this.transloco.translate('nav.books'), url: this.seo.url(this.language.code(), '/books') },
+        { name: book.title, url: this.seo.url(this.language.code(), '/books/' + book.slug) },
+      ]);
+      this.seo.setStructuredData([{
         '@context': 'https://schema.org',
         '@type': 'Book',
         name: book.title,
@@ -382,8 +389,25 @@ export class BookDetailPageComponent {
                 reviewCount: book.rating.count,
               }
             : undefined,
-      });
+      }, trail]);
     });
+  }
+
+  /** A book that is not there must answer 404, or a search engine keeps offering the address. */
+  private seoForMissingBook(): void {
+    if (this.result.error()?.status !== 404) {
+      return;
+    }
+    this.seo.setStructuredData(null);
+    this.seo.set(
+      {
+        title: this.transloco.translate('books.gone.title'),
+        path: '/books',
+        noindex: true,
+        status: 404,
+      },
+      this.language.code(),
+    );
   }
 
   protected readonly signedIn = this.session.signedIn;

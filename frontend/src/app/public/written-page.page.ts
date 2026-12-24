@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { TranslocoPipe } from '@jsverse/transloco';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { switchMap } from 'rxjs';
 import { PublicApiService } from '../core/api/public-api.service';
 import { ConsentService } from '../core/consent.service';
@@ -8,6 +8,7 @@ import { formatDate } from '../core/i18n/format';
 import { LanguageService } from '../core/i18n/language.service';
 import { load } from '../core/load';
 import { SeoService } from '../core/seo.service';
+import { breadcrumbData } from '../core/structured-data';
 import { ErrorStateComponent, LoadingComponent } from '../ui/states';
 
 /**
@@ -75,6 +76,7 @@ export class WrittenPageComponent {
   protected readonly consent = inject(ConsentService);
   private readonly api = inject(PublicApiService);
   private readonly route = inject(ActivatedRoute);
+  private readonly transloco = inject(TranslocoService);
   private readonly seo = inject(SeoService);
 
   protected readonly result = load(() =>
@@ -92,6 +94,7 @@ export class WrittenPageComponent {
     effect(() => {
       const page = this.page();
       if (!page) {
+        this.seoForMissingPage();
         return;
       }
       this.seo.set(
@@ -103,7 +106,30 @@ export class WrittenPageComponent {
         },
         this.language.code(),
       );
+      this.seo.setStructuredData(
+        breadcrumbData([
+          { name: this.transloco.translate('nav.home'), url: this.seo.url(this.language.code(), '') },
+          { name: page.title, url: this.seo.url(this.language.code(), '/pages/' + page.slug) },
+        ]),
+      );
     });
+  }
+
+  /** A page that is not there must answer 404 from the server, not a friendly 200. */
+  private seoForMissingPage(): void {
+    if (this.result.error()?.status !== 404) {
+      return;
+    }
+    this.seo.setStructuredData(null);
+    this.seo.set(
+      {
+        title: this.transloco.translate('page.gone.title'),
+        path: '/pages',
+        noindex: true,
+        status: 404,
+      },
+      this.language.code(),
+    );
   }
 
   protected date(value: string): string {

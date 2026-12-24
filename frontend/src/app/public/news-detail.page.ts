@@ -1,12 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { TranslocoPipe } from '@jsverse/transloco';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { switchMap } from 'rxjs';
 import { PublicApiService } from '../core/api/public-api.service';
 import { formatDate, formatDateTime } from '../core/i18n/format';
 import { LanguageService } from '../core/i18n/language.service';
 import { load } from '../core/load';
 import { SeoService } from '../core/seo.service';
+import { breadcrumbData } from '../core/structured-data';
 import { ErrorStateComponent, LoadingComponent } from '../ui/states';
 
 /** One news item or event (R4.7), with the book or the writer it belongs to. */
@@ -101,6 +102,7 @@ export class NewsDetailPageComponent {
   protected readonly language = inject(LanguageService);
   private readonly api = inject(PublicApiService);
   private readonly route = inject(ActivatedRoute);
+  private readonly transloco = inject(TranslocoService);
   private readonly seo = inject(SeoService);
 
   protected readonly result = load(() =>
@@ -113,6 +115,7 @@ export class NewsDetailPageComponent {
     effect(() => {
       const post = this.post();
       if (!post) {
+        this.seoForMissingPost();
         return;
       }
       this.seo.set(
@@ -125,7 +128,7 @@ export class NewsDetailPageComponent {
         },
         this.language.code(),
       );
-      this.seo.setStructuredData(
+      this.seo.setStructuredData([
         post.eventAt
           ? {
               '@context': 'https://schema.org',
@@ -148,8 +151,33 @@ export class NewsDetailPageComponent {
               datePublished: post.publishedAt ?? undefined,
               publisher: { '@type': 'Organization', name: 'Soz Publishing' },
             },
-      );
+        breadcrumbData([
+          { name: this.transloco.translate('nav.home'), url: this.seo.url(this.language.code(), '') },
+          {
+            name: this.transloco.translate('nav.news'),
+            url: this.seo.url(this.language.code(), '/news'),
+          },
+          { name: post.title, url: this.seo.url(this.language.code(), '/news/' + post.slug) },
+        ]),
+      ]);
     });
+  }
+
+  /** A message that is not there must answer 404, so the address stops being offered. */
+  private seoForMissingPost(): void {
+    if (this.result.error()?.status !== 404) {
+      return;
+    }
+    this.seo.setStructuredData(null);
+    this.seo.set(
+      {
+        title: this.transloco.translate('news.gone.title'),
+        path: '/news',
+        noindex: true,
+        status: 404,
+      },
+      this.language.code(),
+    );
   }
 
   protected date(value: string | null): string {

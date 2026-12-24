@@ -37,9 +37,31 @@ app.use(
 app.use((request, response, next) => {
   angularApp
     .handle(request)
-    .then((result) => (result ? writeResponseToNodeResponse(result, response) : next()))
+    .then(async (result) => {
+      if (!result) {
+        next();
+        return;
+      }
+      await writeResponseToNodeResponse(await withRealStatus(result), response);
+    })
     .catch(next);
 });
+
+/**
+ * A rendered page that tells the visitor the book or the page does not exist writes
+ * `<meta name="soz-http-status" content="404">`. Without this the server would answer 200 and a
+ * search engine would keep the address in its index (Phase 14).
+ */
+async function withRealStatus(result: Response): Promise<Response> {
+  const type = result.headers.get('content-type') ?? '';
+  if (result.status !== 200 || !type.includes('text/html')) {
+    return result;
+  }
+  const html = await result.text();
+  const match = /<meta[^>]+name="soz-http-status"[^>]+content="(\d{3})"/.exec(html);
+  const status = match ? Number(match[1]) : 200;
+  return new Response(html, { status, headers: result.headers });
+}
 
 if (isMainModule(import.meta.url)) {
   const port = Number(process.env['PORT'] ?? 4000);

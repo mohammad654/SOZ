@@ -8,6 +8,7 @@ import { formatDate, formatMoney } from '../core/i18n/format';
 import { LanguageService } from '../core/i18n/language.service';
 import { load } from '../core/load';
 import { SeoService } from '../core/seo.service';
+import { breadcrumbData } from '../core/structured-data';
 import { BookCardComponent } from '../ui/book-card';
 import { ErrorStateComponent, LoadingComponent } from '../ui/states';
 
@@ -149,6 +150,7 @@ export class AuthorDetailPageComponent {
     effect(() => {
       const author = this.author();
       if (!author) {
+        this.seoForMissingAuthor();
         return;
       }
       this.seo.set(
@@ -161,15 +163,45 @@ export class AuthorDetailPageComponent {
         },
         this.language.code(),
       );
-      this.seo.setStructuredData({
-        '@context': 'https://schema.org',
-        '@type': 'Person',
-        name: author.name,
-        description: author.bio.slice(0, 300),
-        nationality: author.country ?? undefined,
-        url: author.website ?? undefined,
-      });
+      this.seo.setStructuredData([
+        {
+          '@context': 'https://schema.org',
+          '@type': 'Person',
+          name: author.name,
+          description: author.bio.slice(0, 300),
+          nationality: author.country ?? undefined,
+          url: author.website ?? undefined,
+        },
+        breadcrumbData([
+          { name: this.transloco.translate('nav.home'), url: this.seo.url(this.language.code(), '') },
+          {
+            name: this.transloco.translate('nav.authors'),
+            url: this.seo.url(this.language.code(), '/authors'),
+          },
+          {
+            name: author.name,
+            url: this.seo.url(this.language.code(), '/authors/' + author.slug),
+          },
+        ]),
+      ]);
     });
+  }
+
+  /** A writer who is not there must answer 404, not a page with an empty frame. */
+  private seoForMissingAuthor(): void {
+    if (this.result.error()?.status !== 404) {
+      return;
+    }
+    this.seo.setStructuredData(null);
+    this.seo.set(
+      {
+        title: this.transloco.translate('authors.gone.title'),
+        path: '/authors',
+        noindex: true,
+        status: 404,
+      },
+      this.language.code(),
+    );
   }
 
   protected card(book: BookSummary) {

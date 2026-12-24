@@ -10,7 +10,16 @@ export interface PageSeo {
   readonly image?: string | null;
   readonly type?: 'website' | 'article' | 'book' | 'profile';
   readonly noindex?: boolean;
+  /**
+   * The status the server must answer with. A page that tells the visitor the book or the page
+   * does not exist asks for 404 here; the SSR server reads the marker and answers 404, so a search
+   * engine stops offering the address (Phase 14).
+   */
+  readonly status?: number;
 }
+
+/** The marker the SSR server reads to turn a rendered "not found" page into a real 404. */
+export const HTTP_STATUS_META = 'soz-http-status';
 
 /**
  * Title, description, canonical, hreflang and Open Graph for every public page (Phase 14).
@@ -33,6 +42,11 @@ export class SeoService {
     }
 
     this.meta.updateTag({ name: 'robots', content: seo.noindex ? 'noindex, nofollow' : 'index, follow' });
+    if (seo.status && seo.status !== 200) {
+      this.meta.updateTag({ name: HTTP_STATUS_META, content: String(seo.status) });
+    } else {
+      this.meta.removeTag(`name='${HTTP_STATUS_META}'`);
+    }
     this.meta.updateTag({ property: 'og:title', content: fullTitle });
     this.meta.updateTag({ property: 'og:type', content: seo.type ?? 'website' });
     this.meta.updateTag({ property: 'og:site_name', content: 'Soz Publishing' });
@@ -41,11 +55,10 @@ export class SeoService {
     if (seo.description) {
       this.meta.updateTag({ property: 'og:description', content: seo.description });
     }
-    if (seo.image) {
-      this.meta.updateTag({ property: 'og:image', content: this.absolute(seo.image) });
-    } else {
-      this.meta.removeTag("property='og:image'");
-    }
+    // A page without a picture of its own shares the house card in its own cloth colour.
+    const image = seo.image ?? `/og-${language}.png`;
+    this.meta.updateTag({ property: 'og:image', content: this.absolute(image) });
+    this.meta.updateTag({ property: 'og:image:alt', content: fullTitle });
 
     const canonical = this.absolute(`/${language}${seo.path}`);
     this.meta.updateTag({ property: 'og:url', content: canonical });
@@ -58,6 +71,16 @@ export class SeoService {
       }
       this.setLink('alternate', this.absolute(`/${LANGUAGES[0].code}${seo.path}`), 'x-default');
     }
+  }
+
+  /** The absolute address of a path inside one language, for links in structured data. */
+  url(language: string, path: string): string {
+    return this.absolute(`/${language}${path}`);
+  }
+
+  /** The absolute address of a file that belongs to no language, such as the share image. */
+  assetUrl(path: string): string {
+    return this.absolute(path);
   }
 
   /** JSON-LD for one page. Any earlier block is replaced, never stacked up. */

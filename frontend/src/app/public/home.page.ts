@@ -6,6 +6,7 @@ import { formatDate, formatMoney } from '../core/i18n/format';
 import { LanguageService } from '../core/i18n/language.service';
 import { load } from '../core/load';
 import { SeoService } from '../core/seo.service';
+import { organizationData } from '../core/structured-data';
 import { BookCardComponent } from '../ui/book-card';
 import { AuthorCardComponent } from '../ui/author-card';
 import { LogoComponent } from '../ui/logo';
@@ -230,7 +231,8 @@ export class HomePageComponent {
   protected readonly locale = computed(() => this.language.locale());
 
   constructor() {
-    inject(SeoService).set(
+    const seo = inject(SeoService);
+    seo.set(
       {
         title: this.transloco.translate('home.seo.title'),
         description: this.transloco.translate('home.seo.description'),
@@ -238,6 +240,16 @@ export class HomePageComponent {
       },
       this.language.code(),
     );
+    // Who the publisher is, from the settings the site already shows in its footer.
+    this.api.config().subscribe((config) => {
+      seo.setStructuredData(
+        organizationData(
+          seo.url(this.language.code(), ''),
+          seo.assetUrl(`/og-${this.language.code()}.png`),
+          config.contact,
+        ),
+      );
+    });
   }
 
   protected card(book: {
