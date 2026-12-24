@@ -1,7 +1,7 @@
 # Local work. Mail is written to the log, the test payment gateway is on and demo data is loaded.
 spring:
   flyway:
-    locations: classpath:db/migration,classpath:db/demo
+    locations: classpath:db/migration
   devtools:
     restart:
       enabled: false

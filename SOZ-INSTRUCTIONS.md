@@ -1191,7 +1191,7 @@ Status: not started, in progress, made (Run 1, not tested), passed, passed with 
 | --- | --- | --- | --- |
 | 0 Setup | 2026-12-24 | made | Repo layout, SOZ-INSTRUCTIONS.md (full PDF text), CLAUDE.md, README, .gitignore, .editorconfig, .env.example, .claude/settings.json, brief + logo copied to docs/brief/. Branch soz/build. §16 said backend/pom.xml and V1__schema.sql already existed; they did not, so they are made in Phases 1 and 2. |
 | 1 Backend foundation | 2026-12-24 | made | pom.xml (Spring Boot 4.2, Java 21), SozApplication, validated SozProperties + ProductionStartupCheck, one ProblemDetail error handler with stable codes, LocalizedText with fallback chain, Json/SortColumns helpers, paging, in-memory rate limiter with trusted-proxy client address, FileStorage with byte sniffing, mail outbox + sender, audit log, CORS/time/Jackson config, application.yml for dev and prod. Never built (Run 1). |
-| 2 Database | | not started | |
+| 2 Database | 2026-12-24 | made | V1__schema.sql with all 38 tables of §8 (foreign keys, CHECKs, unique and partial indexes, pg_trgm index for search, Spring Session tables), V2__reference_data.sql (10 genres, 12 shipping rates all marked to_confirm). Demo data is db/demo/demo-data.sql, loaded by DemoDataLoader when SOZ_DEMO_DATA=true instead of by Flyway, so switching it off in production never breaks Flyway validation; it is idempotent and sets the demo passwords with the real encoder. Book 1 carries the worked example of §9 exactly. Legal pages come with their text in Phase 13 (V3). Never run (Run 1). |
 | 3 Accounts and access | | not started | |
 | 4 Design system | | not started | |
 | 5 Shell and languages | | not started | |
