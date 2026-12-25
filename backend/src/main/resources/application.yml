@@ -78,6 +78,7 @@ management:
 
 soz:
   demo-data: ${SOZ_DEMO_DATA:false}
+  demo-books-dir: ${SOZ_DEMO_BOOKS_DIR:../soz-demo-books}
   site:
     base-url: ${SOZ_SITE_BASE_URL:http://localhost:4200}
     default-language: nl

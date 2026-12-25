@@ -27,7 +27,9 @@ public record SozProperties(
         @Valid Shop shop,
         @Valid Analytics analytics,
         @DefaultValue @Valid Retention retention,
-        @DefaultValue("false") boolean demoData) {
+        @DefaultValue("false") boolean demoData,
+        /** Where the 60 demo books and their 180 images are read from (demo data only). */
+        @DefaultValue("../soz-demo-books") @NotBlank String demoBooksDir) {
 
     /** The public address of the site and who may talk to the API from a browser. */
     public record Site(
