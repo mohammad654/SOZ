@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { AdminApiService } from '../core/api/admin-api.service';
+import { ApiError } from '../core/api/api-error';
 import { AdminOrderRow } from '../core/api/admin.models';
 import { formatDate, formatMoney, formatTime } from '../core/i18n/format';
 import { LanguageService } from '../core/i18n/language.service';
@@ -12,6 +13,7 @@ import { IconComponent, IconName } from '../ui/icon';
 import { PagerComponent } from '../ui/pager';
 import { StatusLabelComponent, StatusTone, orderStatusTone } from '../ui/status-label';
 import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../ui/states';
+import { ToastService } from '../ui/toast.service';
 import { NumberPipe } from '../core/i18n/i18n.pipes';
 
 /** The sign on each tile of the orders history, beside its count. */
@@ -71,7 +73,7 @@ const TILE_ICONS: Readonly<Record<string, IconName>> = {
         <li>
           <button
             type="button"
-            class="stat"
+            [class]="tileClass(tab.status)"
             [attr.aria-pressed]="query().status === tab.status"
             (click)="pick(tab.status)"
           >
@@ -118,6 +120,12 @@ const TILE_ICONS: Readonly<Record<string, IconName>> = {
       </form>
     </div>
 
+    @if (problem()) {
+      <p class="mt-4 border border-bad px-3 py-2 text-sm font-medium" role="alert">
+        {{ problem() | transloco }}
+      </p>
+    }
+
     @if (result.loading()) {
       <soz-loading [label]="'state.loading' | transloco" />
     } @else if (result.error()) {
@@ -147,9 +155,7 @@ const TILE_ICONS: Readonly<Record<string, IconName>> = {
                 <th scope="col" class="text-end">{{ 'admin.order.total' | transloco }}</th>
                 <th scope="col" class="text-end">{{ 'admin.order.itemsTotal' | transloco }}</th>
                 <th scope="col">{{ 'admin.order.shipping' | transloco }}</th>
-                <th scope="col" class="text-end">
-                  <span class="sr-only">{{ 'action.open' | transloco }}</span>
-                </th>
+                <th scope="col" class="text-end">{{ 'admin.order.actions' | transloco }}</th>
               </tr>
             </thead>
             <tbody>
@@ -193,11 +199,49 @@ const TILE_ICONS: Readonly<Record<string, IconName>> = {
                       <span dir="ltr">{{ order.country }}</span>
                     }
                   </td>
-                  <td class="text-end">
-                    <a
-                      [routerLink]="['/', language.code(), 'admin', 'orders', order.id]"
-                      class="btn btn-quiet btn-sm"
-                    >{{ 'action.open' | transloco }}</a>
+                  <td>
+                    <span class="flex items-center justify-end gap-1">
+                      @if (asked() === order.id) {
+                        <button
+                          type="button"
+                          class="btn btn-danger btn-sm"
+                          [disabled]="busy()"
+                          (click)="cancel(order.id)"
+                        >
+                          {{ 'admin.order.cancelAsk' | transloco }}
+                        </button>
+                        <button type="button" class="btn btn-quiet btn-sm" (click)="asked.set(null)">
+                          {{ 'action.close' | transloco }}
+                        </button>
+                      } @else {
+                        <a
+                          [routerLink]="['/', language.code(), 'admin', 'orders', order.id]"
+                          class="btn-icon btn-icon-primary"
+                          [attr.aria-label]="'admin.order.details' | transloco"
+                          [title]="'admin.order.details' | transloco"
+                        >
+                          <soz-icon [name]="'eye'" [size]="16" />
+                        </a>
+                        <a
+                          [routerLink]="['/', language.code(), 'admin', 'orders', order.id]"
+                          class="btn-icon"
+                          [attr.aria-label]="'action.edit' | transloco"
+                          [title]="'action.edit' | transloco"
+                        >
+                          <soz-icon [name]="'edit'" [size]="16" />
+                        </a>
+                        <button
+                          type="button"
+                          class="btn-icon btn-icon-danger"
+                          [disabled]="!canCancel(order) || busy()"
+                          [attr.aria-label]="'admin.order.cancel' | transloco"
+                          [title]="'admin.order.cancel' | transloco"
+                          (click)="asked.set(order.id)"
+                        >
+                          <soz-icon [name]="'delete'" [size]="16" />
+                        </button>
+                      }
+                    </span>
                   </td>
                 </tr>
               }
@@ -238,7 +282,12 @@ export class AdminOrdersPageComponent {
     'REFUNDED',
   ];
 
+  private readonly toasts = inject(ToastService);
+
   protected searchDraft = '';
+  protected readonly asked = signal<number | null>(null);
+  protected readonly busy = signal(false);
+  protected readonly problem = signal<string | null>(null);
   private readonly page = signal(0);
   protected readonly query = signal({ status: '', search: '' });
 
@@ -334,19 +383,62 @@ export class AdminOrdersPageComponent {
     return TILE_ICONS[status] ?? 'list';
   }
 
+  protected tileClass(status: string): string {
+    const tone = this.tileTone(status);
+    return tone === '' ? 'stat' : `stat stat-${tone}`;
+  }
+
   protected markClass(status: string): string {
-    const tone = status === '' ? 'neutral' : orderStatusTone(status);
-    switch (tone) {
-      case 'done':
-        return 'stat-mark stat-ok';
-      case 'progress':
-        return 'stat-mark stat-info';
-      case 'wait':
-        return 'stat-mark stat-wait';
-      case 'attention':
-        return 'stat-mark stat-bad';
-      default:
-        return 'stat-mark';
+    const tone = this.tileTone(status);
+    return tone === '' ? 'stat-mark' : `stat-mark stat-mark-${tone}`;
+  }
+
+  /** All orders read as the house colour; every status reads as the state it stands in. */
+  private tileTone(status: string): string {
+    if (status === '') {
+      return 'primary';
     }
+    switch (orderStatusTone(status)) {
+      case 'done':
+        return 'ok';
+      case 'progress':
+        return 'info';
+      case 'wait':
+        return 'wait';
+      case 'attention':
+        return 'bad';
+      default:
+        return '';
+    }
+  }
+
+  /** An order that is already finished or undone is not cancelled a second time. */
+  protected canCancel(order: AdminOrderRow): boolean {
+    return !['CANCELLED', 'REFUNDED', 'DELIVERED', 'EXPIRED'].includes(order.status);
+  }
+
+  /**
+   * The row's last action. An order is never removed — the books, the money and the trail stay
+   * — so what the sign offers is the cancellation, and only after a second, deliberate click.
+   */
+  protected cancel(id: number): void {
+    if (this.busy()) {
+      return;
+    }
+    this.busy.set(true);
+    this.problem.set(null);
+    this.api.changeOrderStatus(id, 'CANCELLED', null).subscribe({
+      next: () => {
+        this.busy.set(false);
+        this.asked.set(null);
+        this.toasts.show(this.transloco.translate('admin.saved'));
+        this.refresh();
+      },
+      error: (error: unknown) => {
+        this.problem.set(ApiError.from(error).messageKey);
+        this.busy.set(false);
+        this.asked.set(null);
+      },
+    });
   }
 }

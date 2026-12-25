@@ -553,6 +553,19 @@
   }
   .btn-icon:hover { background: var(--paper-warm); border-color: color-mix(in srgb, var(--ink) 30%, transparent); }
   .btn-icon[aria-pressed="true"] { background: var(--cloth); border-color: var(--cloth); color: var(--gold); }
+  .btn-icon:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* The one action in a row that cannot be undone. */
+  .btn-icon-danger { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 35%, transparent); }
+  .btn-icon-danger:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--bad) 8%, var(--paper));
+    border-color: var(--bad);
+  }
+  .btn-icon-primary { color: var(--cloth); border-color: color-mix(in srgb, var(--cloth) 35%, transparent); }
+  .btn-icon-primary:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--cloth) 8%, var(--paper));
+    border-color: var(--cloth);
+  }
 
   /* -- fields ---------------------------------------------------------- */
 
@@ -636,8 +649,15 @@
     text-align: start;
     transition: border-color 200ms ease, box-shadow 300ms ease;
   }
-  .stat:hover { border-color: color-mix(in srgb, var(--ink) 30%, transparent); box-shadow: var(--shadow-soft); }
-  .stat[aria-pressed="true"] { border-color: var(--cloth); box-shadow: inset 0 0 0 1px var(--cloth); }
+  .stat:hover { box-shadow: var(--shadow-soft); }
+  .stat[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--cloth); }
+
+  /* The tile takes the ground of its state, the sign on it the full colour. */
+  .stat-primary { background: color-mix(in srgb, var(--cloth) 8%, var(--paper)); border-color: color-mix(in srgb, var(--cloth) 30%, transparent); }
+  .stat-ok { background: color-mix(in srgb, var(--ok) 8%, var(--paper)); border-color: color-mix(in srgb, var(--ok) 30%, transparent); }
+  .stat-wait { background: color-mix(in srgb, var(--sun) 14%, var(--paper)); border-color: color-mix(in srgb, var(--wait) 30%, transparent); }
+  .stat-info { background: color-mix(in srgb, var(--info) 8%, var(--paper)); border-color: color-mix(in srgb, var(--info) 30%, transparent); }
+  .stat-bad { background: color-mix(in srgb, var(--bad) 8%, var(--paper)); border-color: color-mix(in srgb, var(--bad) 30%, transparent); }
 
   .stat-mark {
     display: inline-grid;
@@ -645,13 +665,14 @@
     inline-size: 1.75rem;
     block-size: 1.75rem;
     border-radius: 999px;
-    background: var(--paper-warm);
+    background: var(--paper);
     color: var(--ink);
   }
-  .stat-ok { background: color-mix(in srgb, var(--ok) 12%, var(--paper)); color: var(--ok); }
-  .stat-wait { background: color-mix(in srgb, var(--sun) 22%, var(--paper)); color: var(--wait); }
-  .stat-info { background: color-mix(in srgb, var(--info) 12%, var(--paper)); color: var(--info); }
-  .stat-bad { background: color-mix(in srgb, var(--bad) 11%, var(--paper)); color: var(--bad); }
+  .stat-mark-primary { color: var(--cloth); }
+  .stat-mark-ok { color: var(--ok); }
+  .stat-mark-wait { color: var(--wait); }
+  .stat-mark-info { color: var(--info); }
+  .stat-mark-bad { color: var(--bad); }
 
   /* -- pills: how something stands ------------------------------------- */
 
