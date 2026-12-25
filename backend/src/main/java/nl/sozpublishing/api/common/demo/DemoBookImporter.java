@@ -208,7 +208,7 @@ public class DemoBookImporter {
         JsonNode size = book.path("dimensions_cm");
         Map<String, Object> values = new LinkedHashMap<>();
         values.put("sku", sku);
-        values.put("slug", require(book, "slug"));
+        values.put("slug", bookSlug(require(book, "slug"), sku));
         values.put("language", require(book, "language_code"));
         values.put("title", jsonText(require(book, "language_code"), require(book, "title")));
         values.put("summaryShort", jsonText(require(book, "language_code"), text(book, "short_description")));
@@ -538,6 +538,20 @@ public class DemoBookImporter {
             throw new IllegalStateException("the picture " + relative + " lies outside the demo folder");
         }
         return source;
+    }
+
+    /**
+     * The address of a book. The older demo rows of {@code demo-data.sql} share the shop with these
+     * sixty, and one slug is in both; then the sku keeps the two apart. The row of this sku is left
+     * out of the question, so importing a second time gives the same address again.
+     */
+    private String bookSlug(String wanted, String sku) {
+        Boolean taken = db.sql("SELECT EXISTS (SELECT 1 FROM books WHERE slug = :slug AND sku <> :sku)")
+                .param("slug", wanted)
+                .param("sku", sku)
+                .query(Boolean.class)
+                .single();
+        return Boolean.TRUE.equals(taken) ? wanted + "-" + sku.toLowerCase(Locale.ROOT) : wanted;
     }
 
     /** A web address for a name that may be written in Arabic; then the sku keeps it unique. */
