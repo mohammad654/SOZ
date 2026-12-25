@@ -1,13 +1,22 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  signal,
+  untracked,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { switchMap } from 'rxjs';
 import { ApiError } from '../core/api/api-error';
-import { BookDetail } from '../core/api/public.models';
+import { AuthorDetail, BookDetail, BookSummary } from '../core/api/public.models';
 import { PublicApiService } from '../core/api/public-api.service';
 import { AccountApiService } from '../core/api/account-api.service';
 import { CartService } from '../core/cart.service';
+import { FavouritesService } from '../core/favourites.service';
 import { formatDate, formatMoney, formatNumber, formatRating, isolateText } from '../core/i18n/format';
 import { LanguageService } from '../core/i18n/language.service';
 import { load } from '../core/load';
@@ -15,13 +24,18 @@ import { SeoService } from '../core/seo.service';
 import { breadcrumbData } from '../core/structured-data';
 import { SessionService } from '../core/session.service';
 import { Book3dComponent } from '../ui/book-3d';
+import { BookCardComponent, toCardData } from '../ui/book-card';
+import { IconComponent } from '../ui/icon';
 import { ToastService } from '../ui/toast.service';
 import { ErrorStateComponent, LoadingComponent } from '../ui/states';
 
+type Tab = 'about' | 'details' | 'reviews';
+
 /**
  * One book (R4.3). The cover turns, a few watermarked pages can be read, and the basket holds
- * nothing but the id: the price on this page is the server's answer, never a number the
- * browser worked out.
+ * nothing but the id: the price on this page is the server's answer, never a number the browser
+ * worked out. What is long — the summary, the facts, what readers wrote — is folded into three
+ * tabs, so the price and the basket stay on the first screen.
  */
 @Component({
   selector: 'soz-book-detail-page',
@@ -31,14 +45,16 @@ import { ErrorStateComponent, LoadingComponent } from '../ui/states';
     RouterLink,
     TranslocoPipe,
     Book3dComponent,
+    BookCardComponent,
+    IconComponent,
     LoadingComponent,
     ErrorStateComponent,
   ],
   template: `
     @if (result.loading()) {
-      <div class="shell py-16"><soz-loading [label]="'state.loading' | transloco" /></div>
+      <div class="shell section"><soz-loading [label]="'state.loading' | transloco" /></div>
     } @else if (result.error(); as problem) {
-      <div class="shell py-16">
+      <div class="shell section">
         <soz-error-state
           [title]="
             problem.status === 404 ? ('books.gone.title' | transloco) : ('state.error.title' | transloco)
@@ -53,270 +69,417 @@ import { ErrorStateComponent, LoadingComponent } from '../ui/states';
         />
       </div>
     } @else if (result.data(); as book) {
-      <article class="shell grid gap-12 py-12 md:grid-cols-[minmax(0,420px)_1fr] md:gap-16">
-        <div>
-          <soz-book-3d
-            [title]="book.title"
-            [author]="authorNames(book)"
-            [coverUrl]="book.coverUrl"
-            [label]="'book.turn' | transloco"
-          />
+      <div class="shell section-tight">
+        <nav class="text-sm opacity-70" [attr.aria-label]="'book.trail' | transloco">
+          <a [routerLink]="['/', language.code()]" class="hover:underline">{{ 'nav.home' | transloco }}</a>
+          <span aria-hidden="true"> / </span>
+          <a [routerLink]="['/', language.code(), 'books']" class="hover:underline">
+            {{ 'nav.books' | transloco }}
+          </a>
+        </nav>
 
-          @if (book.previewPages.length > 0) {
-            <button
-              type="button"
-              class="mt-6 min-h-[44px] w-full border-2 border-ink px-5 py-2.5"
-              (click)="showPreview.set(!showPreview())"
-              [attr.aria-expanded]="showPreview()"
-              aria-controls="soz-preview"
-            >
-              {{ (showPreview() ? 'book.preview.hide' : 'book.preview.show') | transloco }}
-            </button>
-          }
-        </div>
+        <article class="mt-6 grid gap-12 md:grid-cols-[minmax(0,22rem)_1fr] md:gap-16">
+          <div>
+            <soz-book-3d
+              [title]="book.title"
+              [author]="authorNames(book)"
+              [coverUrl]="book.coverUrl"
+              [label]="'book.turn' | transloco"
+            />
 
-        <div>
-          <p class="text-sm opacity-70">
-            @for (author of book.authors; track author.slug) {
-              <a [routerLink]="['/', language.code(), 'authors', author.slug]" class="underline">
-                {{ author.name }}
-              </a>
-              @if (!$last) {
-                <span>, </span>
-              }
-            }
-          </p>
-          <h1 class="mt-2" [attr.lang]="book.titleLanguage" dir="auto">{{ book.title }}</h1>
-          @if (book.subtitle) {
-            <p class="mt-2 font-[family-name:var(--font-display)] text-2xl" dir="auto">
-              {{ book.subtitle }}
-            </p>
-          }
-
-          @if (book.rating.count > 0) {
-            <p class="mt-4 text-sm">
-              {{
-                'book.rating'
-                  | transloco: { average: rating(book.rating.average), count: number(book.rating.count) }
-              }}
-            </p>
-          }
-
-          @if (book.summaryShort) {
-            <p class="mt-6 measure text-lg" dir="auto">{{ book.summaryShort }}</p>
-          }
-
-          <div class="rule mt-8 pt-6">
-            <p class="figures text-3xl">
-              {{ money(book.salePrice ?? book.price) }}
-              @if (book.salePrice !== null && book.salePrice < book.price) {
-                <span class="ms-3 text-lg line-through opacity-60">{{ money(book.price) }}</span>
-              }
-            </p>
-            <p class="mt-1 text-sm opacity-70">
-              {{ 'book.priceNote' | transloco: { vat: vat(book.vatRate) } }}
-            </p>
-            @if (book.fixedPrice) {
-              <p class="mt-1 text-sm opacity-70">{{ 'book.fixedPrice' | transloco }}</p>
-            }
-
-            @if (book.orderable && book.availability === 'IN_STOCK') {
-              <form class="mt-6 flex flex-wrap items-end gap-4" (ngSubmit)="addToCart(book)">
-                <label class="flex flex-col gap-1.5">
-                  <span class="text-sm font-medium">{{ 'book.quantity' | transloco }}</span>
-                  <input
-                    type="number"
-                    name="quantity"
-                    min="1"
-                    max="99"
-                    inputmode="numeric"
-                    [(ngModel)]="quantity"
-                    class="numeric min-h-[44px] w-24 border border-line px-3 py-2"
-                  />
-                </label>
-                <button type="submit" class="min-h-[48px] bg-cloth px-6 py-3 text-gold">
-                  {{ 'book.addToCart' | transloco }}
-                </button>
-              </form>
-            } @else {
-              <p class="mt-6 border border-ink px-3 py-2">
-                {{ 'availability.' + book.availability | transloco }}
-              </p>
-              <a
-                [routerLink]="['/', language.code(), 'contact']"
-                [queryParams]="{ subject: book.title }"
-                class="mt-4 inline-block underline"
-              >{{ 'book.ask' | transloco }}</a>
+            @if (book.previewPages.length > 0) {
+              <button
+                type="button"
+                class="btn btn-outline mt-6 w-full border-ink"
+                (click)="showPreview.set(!showPreview())"
+                [attr.aria-expanded]="showPreview()"
+                aria-controls="soz-preview"
+              >
+                {{ (showPreview() ? 'book.preview.hide' : 'book.preview.show') | transloco }}
+              </button>
             }
           </div>
 
-          @if (showPreview() && book.previewPages.length > 0) {
-            <section id="soz-preview" class="mt-10">
-              <h2>{{ 'book.preview.title' | transloco }}</h2>
-              <p class="mt-2 text-sm opacity-70">{{ 'book.preview.note' | transloco }}</p>
-              <ul class="mt-4 flex gap-4 overflow-x-auto pb-2">
-                @for (page of book.previewPages; track page) {
-                  <li class="shrink-0">
-                    <img
-                      [src]="previewUrl(book.slug, page)"
-                      [alt]="'book.preview.page' | transloco: { page: number(page) }"
-                      width="420"
-                      height="594"
-                      loading="lazy"
-                      decoding="async"
-                      class="h-auto w-[280px] border border-line bg-white"
-                    />
-                  </li>
+          <div class="min-w-0">
+            <p class="text-sm opacity-70">
+              @for (author of book.authors; track author.slug) {
+                <a [routerLink]="['/', language.code(), 'authors', author.slug]" class="underline">
+                  {{ author.name }}
+                </a>
+                @if (!$last) {
+                  <span>, </span>
                 }
-              </ul>
-            </section>
-          }
+              }
+            </p>
+            <h1 class="mt-2" [attr.lang]="book.titleLanguage" dir="auto">{{ book.title }}</h1>
+            @if (book.subtitle) {
+              <p class="mt-2 font-[family-name:var(--font-display)] text-2xl" dir="auto">
+                {{ book.subtitle }}
+              </p>
+            }
 
-          @if (book.summaryLong) {
-            <section class="mt-10">
-              <h2>{{ 'book.about' | transloco }}</h2>
-              <div class="mt-3 measure whitespace-pre-line" dir="auto">{{ book.summaryLong }}</div>
-            </section>
-          }
+            <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+              @if (book.rating.count > 0) {
+                <span>
+                  {{
+                    'book.rating'
+                      | transloco: { average: rating(book.rating.average), count: number(book.rating.count) }
+                  }}
+                </span>
+              }
+              @for (genre of book.genres; track genre.slug) {
+                <a
+                  [routerLink]="['/', language.code(), 'books']"
+                  [queryParams]="{ genre: genre.slug }"
+                  class="chip"
+                >{{ genre.name }}</a>
+              }
+            </div>
 
-          <section class="mt-10">
-            <h2>{{ 'book.details' | transloco }}</h2>
-            <dl class="mt-3 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
-              <dt class="opacity-70">{{ 'book.language' | transloco }}</dt>
-              <dd>{{ 'language.' + book.language | transloco }}</dd>
-              @if (book.pages) {
-                <dt class="opacity-70">{{ 'book.pages' | transloco }}</dt>
-                <dd><span class="figures">{{ number(book.pages) }}</span></dd>
+            @if (book.summaryShort) {
+              <p class="measure mt-6 text-lg" dir="auto">{{ book.summaryShort }}</p>
+            }
+
+            <!-- The price, what is on the shelf, and the basket. -->
+            <div class="card-framed mt-8 p-5">
+              <p class="figures text-3xl">
+                {{ money(book.salePrice ?? book.price) }}
+                @if (discount(book) > 0) {
+                  <s class="ms-3 text-lg opacity-60">{{ money(book.price) }}</s>
+                  <span class="badge ms-2 align-middle">
+                    {{ 'home.hero.discount' | transloco: { percent: discount(book) } }}
+                  </span>
+                }
+              </p>
+              <p class="mt-1 text-sm opacity-70">
+                {{ 'book.priceNote' | transloco: { vat: vat(book.vatRate) } }}
+              </p>
+              @if (book.fixedPrice) {
+                <p class="mt-1 text-sm opacity-70">{{ 'book.fixedPrice' | transloco }}</p>
               }
-              @if (book.format) {
-                <dt class="opacity-70">{{ 'book.format' | transloco }}</dt>
-                <!-- 13,5 x 21 cm is read left to right, also on an Arabic page. -->
-                <dd><span class="figures">{{ book.format }}</span></dd>
+
+              <p class="mt-4 flex items-center gap-2 text-sm font-medium">
+                <soz-icon [name]="book.availability === 'IN_STOCK' ? 'truck' : 'return'" [size]="18" />
+                {{ 'availability.' + book.availability | transloco }}
+              </p>
+
+              @if (book.orderable && book.availability === 'IN_STOCK') {
+                <form class="mt-5 flex flex-wrap items-end gap-3" (ngSubmit)="addToCart(book)">
+                  <label class="field-row">
+                    <span class="label">{{ 'book.quantity' | transloco }}</span>
+                    <input
+                      type="number"
+                      name="quantity"
+                      min="1"
+                      max="99"
+                      inputmode="numeric"
+                      [(ngModel)]="quantity"
+                      class="field numeric w-24"
+                    />
+                  </label>
+                  <button type="submit" class="btn btn-primary grow sm:grow-0">
+                    <soz-icon name="bag" [size]="18" />
+                    {{ 'book.addToCart' | transloco }}
+                  </button>
+                  <button
+                    type="button"
+                    class="btn-icon"
+                    [attr.aria-pressed]="kept(book.id)"
+                    [attr.aria-label]="(kept(book.id) ? 'book.favourite.remove' : 'book.favourite') | transloco"
+                    (click)="toggleFavourite(book)"
+                  >
+                    <soz-icon [name]="kept(book.id) ? 'heart-filled' : 'heart'" />
+                  </button>
+                </form>
+              } @else {
+                <a
+                  [routerLink]="['/', language.code(), 'contact']"
+                  [queryParams]="{ subject: book.title }"
+                  class="btn btn-outline mt-5 border-ink"
+                >{{ 'book.ask' | transloco }}</a>
               }
-              @if (book.binding) {
-                <dt class="opacity-70">{{ 'book.binding' | transloco }}</dt>
-                <dd>{{ 'binding.' + book.binding | transloco }}</dd>
-              }
-              @if (book.isbn) {
-                <dt class="opacity-70">{{ 'book.isbn' | transloco }}</dt>
-                <dd><span class="figures">{{ book.isbn }}</span></dd>
-              }
-              @if (book.publishedOn) {
-                <dt class="opacity-70">{{ 'book.published' | transloco }}</dt>
-                <dd>{{ date(book.publishedOn) }}</dd>
-              }
-              @if (book.genres.length > 0) {
-                <dt class="opacity-70">{{ 'book.genres' | transloco }}</dt>
-                <dd>
-                  @for (genre of book.genres; track genre.slug) {
-                    <a
-                      [routerLink]="['/', language.code(), 'books']"
-                      [queryParams]="{ genre: genre.slug }"
-                      class="underline"
-                    >{{ genre.name }}</a>
-                    @if (!$last) {
-                      <span>, </span>
-                    }
+            </div>
+
+            @if (showPreview() && book.previewPages.length > 0) {
+              <section id="soz-preview" class="mt-10">
+                <h2>{{ 'book.preview.title' | transloco }}</h2>
+                <p class="mt-2 text-sm opacity-70">{{ 'book.preview.note' | transloco }}</p>
+                <ul class="mt-4 flex gap-4 overflow-x-auto pb-2">
+                  @for (page of book.previewPages; track page) {
+                    <li class="shrink-0">
+                      <img
+                        [src]="previewUrl(book.slug, page)"
+                        [alt]="'book.preview.page' | transloco: { page: number(page) }"
+                        width="420"
+                        height="594"
+                        loading="lazy"
+                        decoding="async"
+                        class="h-auto w-[280px] border border-line bg-white"
+                      />
+                    </li>
                   }
-                </dd>
-              }
-            </dl>
-          </section>
+                </ul>
+              </section>
+            }
 
-          @if (signedIn()) {
-            <section class="mt-10 border-t border-line pt-6">
-              <div class="flex flex-wrap items-center gap-4">
-                <button
-                  type="button"
-                  class="min-h-[44px] border-2 border-ink px-5 py-2.5"
-                  (click)="addFavourite(book)"
-                >
-                  {{ 'book.favourite' | transloco }}
-                </button>
-                <button
-                  type="button"
-                  class="min-h-[44px] underline"
-                  (click)="writing.set(!writing())"
-                  [attr.aria-expanded]="writing()"
-                >
-                  {{ 'book.writeReview' | transloco }}
-                </button>
+            <!-- Three tabs: the book, its facts, and what readers wrote. -->
+            <div class="mt-12">
+              <div
+                class="flex flex-wrap gap-x-6 border-b border-line"
+                role="tablist"
+                [attr.aria-label]="'book.tabs' | transloco"
+              >
+                @for (name of tabs; track name) {
+                  <button
+                    type="button"
+                    role="tab"
+                    [id]="'soz-tab-' + name"
+                    [attr.aria-selected]="tab() === name"
+                    [attr.aria-controls]="'soz-panel-' + name"
+                    [attr.tabindex]="tab() === name ? 0 : -1"
+                    class="tab"
+                    [class.tab-on]="tab() === name"
+                    (click)="tab.set(name)"
+                    (keydown)="moveTab($event, name)"
+                  >{{ 'book.tab.' + name | transloco }}</button>
+                }
               </div>
 
-              @if (writing()) {
-                <form class="mt-6 flex max-w-xl flex-col gap-4" (ngSubmit)="saveReview(book)">
-                  @if (reviewProblem()) {
-                    <p class="border border-ink px-3 py-2 text-sm font-medium" role="alert">
-                      {{ reviewProblem() | transloco }}
-                    </p>
-                  }
-                  <label class="flex flex-col gap-1.5">
-                    <span class="text-sm font-medium">{{ 'book.yourRating' | transloco }}</span>
-                    <select
-                      name="rating"
-                      class="min-h-[44px] w-32 border border-line px-3 py-2"
-                      [(ngModel)]="review.rating"
-                    >
-                      @for (value of [5, 4, 3, 2, 1]; track value) {
-                        <option [value]="value">{{ 'book.reviewStars' | transloco: { rating: number(value) } }}</option>
-                      }
-                    </select>
-                  </label>
-                  <label class="flex flex-col gap-1.5">
-                    <span class="text-sm font-medium">{{ 'book.reviewTitle' | transloco }}</span>
-                    <input
-                      name="reviewTitle"
-                      maxlength="120"
-                      dir="auto"
-                      [(ngModel)]="review.title"
-                      class="min-h-[44px] w-full border border-line px-3 py-2"
-                    />
-                  </label>
-                  <label class="flex flex-col gap-1.5">
-                    <span class="text-sm font-medium">{{ 'book.reviewBody' | transloco }}</span>
-                    <textarea
-                      name="reviewBody"
-                      rows="5"
-                      maxlength="4000"
-                      dir="auto"
-                      [(ngModel)]="review.body"
-                      class="w-full border border-line px-3 py-2"
-                    ></textarea>
-                  </label>
-                  <button type="submit" class="min-h-[48px] self-start bg-cloth px-6 py-3 text-gold">
-                    {{ 'book.sendReview' | transloco }}
-                  </button>
-                  <p class="text-sm opacity-70">{{ 'book.reviewWaits' | transloco }}</p>
-                </form>
-              }
-            </section>
-          }
-
-          @if (book.reviews.length > 0) {
-            <section class="mt-10">
-              <h2>{{ 'book.reviews' | transloco }}</h2>
-              <ul class="mt-4 flex flex-col gap-6">
-                @for (review of book.reviews; track review.id) {
-                  <li class="border-t border-line pt-4">
-                    <p class="text-sm opacity-70">
-                      {{ 'book.reviewBy' | transloco: { reader: isolateText(review.reader), date: date(review.date) } }}
-                      · {{ 'book.reviewStars' | transloco: { rating: number(review.rating) } }}
-                    </p>
-                    @if (review.title) {
-                      <h3 class="mt-1 text-lg" dir="auto">{{ review.title }}</h3>
+              @switch (tab()) {
+                @case ('about') {
+                  <section
+                    id="soz-panel-about"
+                    role="tabpanel"
+                    aria-labelledby="soz-tab-about"
+                    tabindex="0"
+                    class="pt-6"
+                  >
+                    @if (book.summaryLong) {
+                      <div class="prose-soz whitespace-pre-line" dir="auto">{{ book.summaryLong }}</div>
+                    } @else {
+                      <p class="opacity-70">{{ 'book.noSummary' | transloco }}</p>
                     }
-                    @if (review.body) {
-                      <p class="mt-1 measure" dir="auto">{{ review.body }}</p>
-                    }
-                  </li>
+                  </section>
                 }
-              </ul>
-            </section>
-          }
-        </div>
-      </article>
+                @case ('details') {
+                  <section
+                    id="soz-panel-details"
+                    role="tabpanel"
+                    aria-labelledby="soz-tab-details"
+                    tabindex="0"
+                    class="pt-6"
+                  >
+                    <dl class="grid grid-cols-[auto_1fr] gap-x-8 gap-y-3 text-sm">
+                      <dt class="opacity-70">{{ 'book.language' | transloco }}</dt>
+                      <dd>{{ 'language.' + book.language | transloco }}</dd>
+                      @if (book.pages) {
+                        <dt class="opacity-70">{{ 'book.pages' | transloco }}</dt>
+                        <dd><span class="figures">{{ number(book.pages) }}</span></dd>
+                      }
+                      @if (book.format) {
+                        <dt class="opacity-70">{{ 'book.format' | transloco }}</dt>
+                        <!-- 13,5 x 21 cm is read left to right, also on an Arabic page. -->
+                        <dd><span class="figures">{{ book.format }}</span></dd>
+                      }
+                      @if (book.binding) {
+                        <dt class="opacity-70">{{ 'book.binding' | transloco }}</dt>
+                        <dd>{{ 'binding.' + book.binding | transloco }}</dd>
+                      }
+                      @if (book.isbn) {
+                        <dt class="opacity-70">{{ 'book.isbn' | transloco }}</dt>
+                        <dd><span class="figures">{{ book.isbn }}</span></dd>
+                      }
+                      @if (book.publishedOn) {
+                        <dt class="opacity-70">{{ 'book.published' | transloco }}</dt>
+                        <dd>{{ date(book.publishedOn) }}</dd>
+                      }
+                      @if (book.genres.length > 0) {
+                        <dt class="opacity-70">{{ 'book.genres' | transloco }}</dt>
+                        <dd>
+                          @for (genre of book.genres; track genre.slug) {
+                            <a
+                              [routerLink]="['/', language.code(), 'books']"
+                              [queryParams]="{ genre: genre.slug }"
+                              class="underline"
+                            >{{ genre.name }}</a>
+                            @if (!$last) {
+                              <span>, </span>
+                            }
+                          }
+                        </dd>
+                      }
+                    </dl>
+                  </section>
+                }
+                @case ('reviews') {
+                  <section
+                    id="soz-panel-reviews"
+                    role="tabpanel"
+                    aria-labelledby="soz-tab-reviews"
+                    tabindex="0"
+                    class="pt-6"
+                  >
+                    @if (signedIn()) {
+                      <button
+                        type="button"
+                        class="btn btn-outline btn-sm border-line"
+                        (click)="writing.set(!writing())"
+                        [attr.aria-expanded]="writing()"
+                      >{{ 'book.writeReview' | transloco }}</button>
+
+                      @if (writing()) {
+                        <form class="mt-6 flex max-w-xl flex-col gap-4" (ngSubmit)="saveReview(book)">
+                          @if (reviewProblem()) {
+                            <p class="border border-ink px-3 py-2 text-sm font-medium" role="alert">
+                              {{ reviewProblem() | transloco }}
+                            </p>
+                          }
+                          <label class="field-row">
+                            <span class="label">{{ 'book.yourRating' | transloco }}</span>
+                            <select name="rating" class="field w-40" [(ngModel)]="review.rating">
+                              @for (value of [5, 4, 3, 2, 1]; track value) {
+                                <option [value]="value">
+                                  {{ 'book.reviewStars' | transloco: { rating: number(value) } }}
+                                </option>
+                              }
+                            </select>
+                          </label>
+                          <label class="field-row">
+                            <span class="label">{{ 'book.reviewTitle' | transloco }}</span>
+                            <input
+                              name="reviewTitle"
+                              maxlength="120"
+                              dir="auto"
+                              [(ngModel)]="review.title"
+                              class="field"
+                            />
+                          </label>
+                          <label class="field-row">
+                            <span class="label">{{ 'book.reviewBody' | transloco }}</span>
+                            <textarea
+                              name="reviewBody"
+                              rows="5"
+                              maxlength="4000"
+                              dir="auto"
+                              [(ngModel)]="review.body"
+                              class="field"
+                            ></textarea>
+                          </label>
+                          <button type="submit" class="btn btn-primary self-start">
+                            {{ 'book.sendReview' | transloco }}
+                          </button>
+                          <p class="text-sm opacity-70">{{ 'book.reviewWaits' | transloco }}</p>
+                        </form>
+                      }
+                    }
+
+                    @if (book.reviews.length > 0) {
+                      <ul class="mt-6 flex flex-col gap-6">
+                        @for (item of book.reviews; track item.id) {
+                          <li class="border-t border-line pt-4">
+                            <p class="text-sm opacity-70">
+                              {{
+                                'book.reviewBy'
+                                  | transloco: { reader: isolateText(item.reader), date: date(item.date) }
+                              }}
+                              · {{ 'book.reviewStars' | transloco: { rating: number(item.rating) } }}
+                            </p>
+                            @if (item.title) {
+                              <h3 class="mt-1 text-lg" dir="auto">{{ item.title }}</h3>
+                            }
+                            @if (item.body) {
+                              <p class="measure mt-1" dir="auto">{{ item.body }}</p>
+                            }
+                          </li>
+                        }
+                      </ul>
+                    } @else {
+                      <p class="mt-6 opacity-70">{{ 'book.noReviews' | transloco }}</p>
+                    }
+                  </section>
+                }
+              }
+            </div>
+          </div>
+        </article>
+
+        <!-- Who wrote it. -->
+        @if (writer(); as person) {
+          <section class="panel mt-20 p-6 md:p-10">
+            <div class="grid gap-8 md:grid-cols-[9rem_1fr] md:items-start">
+              @if (person.photoUrl) {
+                <img
+                  [src]="person.photoUrl"
+                  alt=""
+                  width="144"
+                  height="144"
+                  loading="lazy"
+                  decoding="async"
+                  class="h-36 w-36 object-cover"
+                />
+              } @else {
+                <p
+                  class="on-cloth flex h-36 w-36 items-center justify-center font-[family-name:var(--font-display)] text-4xl"
+                  aria-hidden="true"
+                >{{ initials(person.name) }}</p>
+              }
+              <div>
+                <p class="eyebrow">{{ 'book.aboutAuthor' | transloco }}</p>
+                <h2 class="mt-2 text-2xl" dir="auto">{{ person.name }}</h2>
+                @if (person.bio) {
+                  <p class="measure mt-3 line-clamp-5 opacity-85" [attr.lang]="person.bioLanguage" dir="auto">
+                    {{ person.bio }}
+                  </p>
+                }
+                <a
+                  [routerLink]="['/', language.code(), 'authors', person.slug]"
+                  class="btn btn-outline btn-sm mt-5 border-line"
+                >
+                  {{ 'book.allByAuthor' | transloco }}
+                  <soz-icon name="arrow" [size]="16" />
+                </a>
+              </div>
+            </div>
+          </section>
+        }
+
+        <!-- Books from the same shelf. -->
+        @if (related().length > 0) {
+          <section class="section">
+            <div class="section-head"><h2>{{ 'book.related' | transloco }}</h2></div>
+            <ul class="grid-books mt-8">
+              @for (other of related(); track other.slug) {
+                <li>
+                  <soz-book-card
+                    [book]="card(other)"
+                    [link]="['/', language.code(), 'books', other.slug]"
+                  />
+                </li>
+              }
+            </ul>
+          </section>
+        }
+      </div>
     }
   `,
+  styles: [
+    `
+      .tab {
+        min-block-size: 2.75rem;
+        padding-block: 0.5rem;
+        border-block-end: 2px solid transparent;
+        margin-block-end: -1px;
+        font-weight: 500;
+        background: transparent;
+        cursor: pointer;
+      }
+
+      .tab-on {
+        border-block-end-color: var(--cloth);
+        font-weight: 600;
+      }
+    `,
+  ],
 })
 export class BookDetailPageComponent {
   protected readonly language = inject(LanguageService);
@@ -324,6 +487,7 @@ export class BookDetailPageComponent {
   private readonly api = inject(PublicApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly cart = inject(CartService);
+  private readonly favourites = inject(FavouritesService);
   private readonly toasts = inject(ToastService);
   private readonly seo = inject(SeoService);
   private readonly session = inject(SessionService);
@@ -332,14 +496,24 @@ export class BookDetailPageComponent {
   protected readonly showPreview = signal(false);
   protected readonly writing = signal(false);
   protected readonly reviewProblem = signal<string | null>(null);
+  protected readonly tab = signal<Tab>('about');
+  protected readonly tabs: readonly Tab[] = ['about', 'details', 'reviews'];
   protected quantity = 1;
   protected review = { rating: 5, title: '', body: '' };
+
+  protected readonly card = toCardData;
 
   protected readonly result = load(() =>
     this.route.paramMap.pipe(switchMap((params) => this.api.book(params.get('slug') ?? ''))),
   );
 
   private readonly book = computed(() => this.result.data());
+
+  /** Books from the same shelf, from the catalogue the site already has. */
+  protected readonly related = signal<readonly BookSummary[]>([]);
+
+  /** The writer of the book, read in full so the block can carry a portrait and a life. */
+  protected readonly writer = signal<AuthorDetail | null>(null);
 
   constructor() {
     effect(() => {
@@ -393,6 +567,35 @@ export class BookDetailPageComponent {
             : undefined,
       }, trail]);
     });
+
+    // Another book opens with its own tab, its own neighbours and its own writer.
+    effect(() => {
+      const book = this.book();
+      untracked(() => {
+        this.tab.set('about');
+        this.showPreview.set(false);
+        this.related.set([]);
+        this.writer.set(null);
+        if (!book) {
+          return;
+        }
+        const genre = book.genres[0]?.slug;
+        if (genre) {
+          this.api.books({ genre, page: 0 }).subscribe({
+            next: (page) =>
+              this.related.set(page.items.filter((other) => other.slug !== book.slug).slice(0, 5)),
+            error: () => this.related.set([]),
+          });
+        }
+        const author = book.authors[0]?.slug;
+        if (author) {
+          this.api.author(author).subscribe({
+            next: (person) => this.writer.set(person),
+            error: () => this.writer.set(null),
+          });
+        }
+      });
+    });
   }
 
   /** A book that is not there must answer 404, or a search engine keeps offering the address. */
@@ -414,12 +617,39 @@ export class BookDetailPageComponent {
 
   protected readonly signedIn = this.session.signedIn;
 
+  /** The tabs answer to the arrow keys, the way a row of tabs is expected to. */
+  protected moveTab(event: KeyboardEvent, current: Tab): void {
+    const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
+    if (step === 0) {
+      return;
+    }
+    event.preventDefault();
+    const index = (this.tabs.indexOf(current) + step + this.tabs.length) % this.tabs.length;
+    const next = this.tabs[index];
+    if (next) {
+      this.tab.set(next);
+      (event.currentTarget as HTMLElement).parentElement
+        ?.querySelector<HTMLElement>('#soz-tab-' + next)
+        ?.focus();
+    }
+  }
+
+  protected kept(bookId: number): boolean {
+    return this.favourites.has(bookId);
+  }
+
   /** Keeping a book in sight. The server checks who is asking; this only sends the id. */
-  protected addFavourite(book: BookDetail): void {
-    this.account.addFavourite(book.id).subscribe({
-      next: () => this.toasts.show(this.transloco.translate('book.favourited', { title: book.title })),
-      error: () => this.toasts.show(this.transloco.translate('state.error.title'), 'problem'),
-    });
+  protected toggleFavourite(book: BookDetail): void {
+    if (!this.session.signedIn()) {
+      this.toasts.show(this.transloco.translate('book.favourite.signIn'), 'problem');
+      return;
+    }
+    const added = this.favourites.toggle(book.id);
+    this.toasts.show(
+      this.transloco.translate(added ? 'book.favourited' : 'account.favourites.removed', {
+        title: book.title,
+      }),
+    );
   }
 
   /** A review is only accepted for a book this reader has paid for; the server decides. */
@@ -450,6 +680,22 @@ export class BookDetailPageComponent {
 
   protected authorNames(book: BookDetail): string {
     return book.authors.map((author) => author.name).join(', ');
+  }
+
+  protected initials(name: string): string {
+    return name
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part.charAt(0))
+      .join('');
+  }
+
+  protected discount(book: BookDetail): number {
+    if (book.salePrice === null || book.salePrice >= book.price || book.price <= 0) {
+      return 0;
+    }
+    return Math.round(((book.price - book.salePrice) / book.price) * 100);
   }
 
   protected previewUrl(slug: string, page: number): string {
