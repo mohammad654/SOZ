@@ -31,7 +31,7 @@ import { SeoService } from '../core/seo.service';
       @if (cart.isEmpty()) {
         <p class="mt-8 border border-ink px-4 py-3">{{ 'cart.empty.title' | transloco }}</p>
       } @else {
-        <form class="mt-8 flex flex-col gap-5" (ngSubmit)="submit()">
+        <form class="card-framed mt-8 flex flex-col gap-5 p-6 sm:p-8" (ngSubmit)="submit()">
           @if (problem()) {
             <p class="border border-ink px-3 py-2 text-sm font-medium" role="alert">
               {{ problem() | transloco }}

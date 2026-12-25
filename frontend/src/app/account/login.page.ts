@@ -17,7 +17,7 @@ import { SessionService } from '../core/session.service';
       <h1>{{ 'auth.signin.title' | transloco }}</h1>
       <p class="mt-3 opacity-80">{{ 'auth.signin.intro' | transloco }}</p>
 
-      <form class="mt-8 flex flex-col gap-5" (ngSubmit)="submit()">
+      <form class="card-framed mt-8 flex flex-col gap-5 p-6 sm:p-8" (ngSubmit)="submit()">
         @if (problem()) {
           <p class="border border-ink px-3 py-2 text-sm font-medium" role="alert">
             {{ problem() | transloco }}
@@ -49,7 +49,7 @@ import { SessionService } from '../core/session.service';
           />
         </label>
 
-        <button type="submit" class="btn btn-primary btn-sm" [disabled]="busy()">
+        <button type="submit" class="btn btn-primary" [disabled]="busy()">
           {{ 'auth.signin.submit' | transloco }}
         </button>
       </form>

@@ -65,7 +65,7 @@ import { ScrollAreaComponent } from '../ui/scroll-area';
             </table>
           </soz-scroll-area>
 
-          <form class="mt-8 flex flex-col gap-5" (ngSubmit)="confirm()">
+          <form class="card-framed mt-8 flex flex-col gap-5 p-6 sm:p-8" (ngSubmit)="confirm()">
             @if (problem()) {
               <p class="border border-ink px-3 py-2 text-sm font-medium" role="alert">
                 {{ problem() | transloco }}
@@ -94,7 +94,7 @@ import { ScrollAreaComponent } from '../ui/scroll-area';
           </form>
         </section>
       } @else {
-        <form class="mt-8 flex flex-col gap-5" (ngSubmit)="check()">
+        <form class="card-framed mt-8 flex flex-col gap-5 p-6 sm:p-8" (ngSubmit)="check()">
           @if (problem()) {
             <p class="border border-ink px-3 py-2 text-sm font-medium" role="alert">
               {{ problem() | transloco }}

@@ -43,6 +43,11 @@ export class FavouritesService {
     return adding;
   }
 
+  /** Notes that a book is off the list, when another screen did the taking off. */
+  forget(bookId: number): void {
+    this.write(bookId, false);
+  }
+
   private write(bookId: number, present: boolean): void {
     this.ids.update((current) => {
       const next = new Set(current);

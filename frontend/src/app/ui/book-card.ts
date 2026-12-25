@@ -71,9 +71,9 @@ export function toCardData(book: BookSummary): BookCardData {
             <a [routerLink]="link()" class="underline-offset-4 hover:underline">{{ book().title }}</a>
           </h3>
           <p class="text-sm opacity-80" dir="auto">{{ book().authors }}</p>
-          <ng-container *ngTemplateOutlet="priceRow" />
+          <ng-container *ngTemplateOutlet="priceRow"></ng-container>
           <div class="mt-auto flex flex-wrap items-center gap-2 pt-3">
-            <ng-container *ngTemplateOutlet="actions" />
+            <ng-container *ngTemplateOutlet="actions"></ng-container>
           </div>
         </div>
       </article>
@@ -99,9 +99,9 @@ export function toCardData(book: BookSummary): BookCardData {
             <a [routerLink]="link()" class="underline-offset-4 hover:underline">{{ book().title }}</a>
           </h3>
           <p class="line-clamp-1 text-sm opacity-80" dir="auto">{{ book().authors }}</p>
-          <ng-container *ngTemplateOutlet="priceRow" />
+          <ng-container *ngTemplateOutlet="priceRow"></ng-container>
           <div class="mt-auto flex items-center gap-2 pt-3">
-            <ng-container *ngTemplateOutlet="actions" />
+            <ng-container *ngTemplateOutlet="actions"></ng-container>
           </div>
         </div>
       </article>

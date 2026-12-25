@@ -22,7 +22,7 @@ import { SeoService } from '../core/seo.service';
       } @else {
         <p class="mt-3 opacity-80 measure">{{ 'auth.register.intro' | transloco }}</p>
 
-        <form class="mt-8 flex flex-col gap-5" (ngSubmit)="submit()">
+        <form class="card-framed mt-8 flex flex-col gap-5 p-6 sm:p-8" (ngSubmit)="submit()">
           @if (problem()) {
             <p class="border border-ink px-3 py-2 text-sm font-medium" role="alert">
               {{ problem() | transloco }}
@@ -111,7 +111,7 @@ import { SeoService } from '../core/seo.service';
             </span>
           </label>
 
-          <button type="submit" class="btn btn-primary btn-sm" [disabled]="busy()">
+          <button type="submit" class="btn btn-primary" [disabled]="busy()">
             {{ 'auth.register.submit' | transloco }}
           </button>
         </form>

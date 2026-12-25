@@ -53,7 +53,7 @@ interface SortOption {
         <aside class="hidden lg:block">
           <h2 class="eyebrow">{{ 'books.filters' | transloco }}</h2>
           <div class="mt-4">
-            <ng-container *ngTemplateOutlet="filters" />
+            <ng-container *ngTemplateOutlet="filters"></ng-container>
           </div>
         </aside>
 
@@ -176,7 +176,7 @@ interface SortOption {
           </button>
         </div>
         <div class="p-5">
-          <ng-container *ngTemplateOutlet="filters" />
+          <ng-container *ngTemplateOutlet="filters"></ng-container>
         </div>
       </div>
     }

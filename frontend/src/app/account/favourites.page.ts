@@ -2,6 +2,9 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { AccountApiService } from '../core/api/account-api.service';
+import { FavouriteBook } from '../core/api/account.models';
+import { CartService } from '../core/cart.service';
+import { FavouritesService } from '../core/favourites.service';
 import { formatMoney } from '../core/i18n/format';
 import { LanguageService } from '../core/i18n/language.service';
 import { load } from '../core/load';
@@ -65,9 +68,16 @@ import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../u
                 <p class="text-sm">{{ 'availability.' + book.availability | transloco }}</p>
               </div>
               <p class="numeric">{{ money(book.salePrice ?? book.price) }}</p>
-              <button type="button" class="btn btn-quiet" (click)="remove(book.bookId)">
-                {{ 'account.favourites.remove' | transloco }}
-              </button>
+              <div class="flex flex-wrap items-center gap-2">
+                @if (book.availability === 'IN_STOCK') {
+                  <button type="button" class="btn btn-primary btn-sm" (click)="add(book)">
+                    {{ 'book.addToCart' | transloco }}
+                  </button>
+                }
+                <button type="button" class="btn btn-quiet" (click)="remove(book.bookId)">
+                  {{ 'account.favourites.remove' | transloco }}
+                </button>
+              </div>
             </li>
           }
         </ul>
@@ -78,6 +88,8 @@ import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../u
 export class AccountFavouritesPageComponent {
   protected readonly language = inject(LanguageService);
   private readonly api = inject(AccountApiService);
+  private readonly cart = inject(CartService);
+  private readonly favourites = inject(FavouritesService);
   private readonly toasts = inject(ToastService);
   private readonly transloco = inject(TranslocoService);
 
@@ -94,9 +106,16 @@ export class AccountFavouritesPageComponent {
     );
   }
 
+  protected add(book: FavouriteBook): void {
+    this.cart.add(book.bookId, 1);
+    this.toasts.show(this.transloco.translate('book.added', { title: book.title }));
+  }
+
+  /** The hearts on the cards read from the same list, so both stay in step. */
   protected remove(bookId: number): void {
     this.api.removeFavourite(bookId).subscribe({
       next: () => {
+        this.favourites.forget(bookId);
         this.result.reload();
         this.toasts.show(this.transloco.translate('account.favourites.removed'));
       },
