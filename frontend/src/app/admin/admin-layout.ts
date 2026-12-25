@@ -24,7 +24,9 @@ interface AdminGroup {
 /**
  * The frame around the admin: a band across the top that says where you are and who you are, and
  * a column of work down the reading edge, grouped the way the work is grouped — the shop, the
- * books, the publishing house, the website, and what only the owner may see.
+ * books, the publishing house, the website, and what only the owner may see. The admin is a
+ * screen of its own: the website's header and footer are not above it, and "View the site" in
+ * the band is the way back (Phase 36).
  *
  * One frame for every admin screen. Under a laptop the column folds into the band and opens as a
  * menu, so a telephone keeps the whole width for the work itself.
@@ -116,9 +118,11 @@ interface AdminGroup {
           scroll itself, so a wide table never pushes the whole page sideways on a telephone
           (Phase 22).
         -->
-        <soz-scroll-area>
-          <router-outlet />
-        </soz-scroll-area>
+        <main id="main" tabindex="-1" class="min-w-0">
+          <soz-scroll-area>
+            <router-outlet />
+          </soz-scroll-area>
+        </main>
       </div>
     </div>
   `,
