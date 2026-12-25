@@ -191,6 +191,22 @@
   --bs-btn-hover-border-color: var(--cloth);
 }
 
+.btn-icon-info {
+  --bs-btn-color: var(--info);
+  --bs-btn-border-color: color-mix(in srgb, var(--info) 35%, transparent);
+  --bs-btn-hover-color: var(--info);
+  --bs-btn-hover-bg: color-mix(in srgb, var(--info) 8%, var(--paper));
+  --bs-btn-hover-border-color: var(--info);
+}
+
+.btn-icon-ok {
+  --bs-btn-color: var(--ok);
+  --bs-btn-border-color: color-mix(in srgb, var(--ok) 35%, transparent);
+  --bs-btn-hover-color: var(--ok);
+  --bs-btn-hover-bg: color-mix(in srgb, var(--ok) 8%, var(--paper));
+  --bs-btn-hover-border-color: var(--ok);
+}
+
 /* -- surfaces --------------------------------------------------------------- */
 
 /* A card lifts a little under the pointer and settles back; 300 ms, nothing more. */

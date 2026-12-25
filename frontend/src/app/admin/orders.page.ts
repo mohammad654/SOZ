@@ -2,14 +2,16 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { Observable, concat } from 'rxjs';
 import { AdminApiService } from '../core/api/admin-api.service';
 import { ApiError } from '../core/api/api-error';
-import { AdminOrderRow } from '../core/api/admin.models';
+import { AdminOrderDetail, AdminOrderRow } from '../core/api/admin.models';
 import { formatDate, formatMoney, formatTime } from '../core/i18n/format';
 import { LanguageService } from '../core/i18n/language.service';
 import { load } from '../core/load';
 import { SeoService } from '../core/seo.service';
 import { IconComponent, IconName } from '../ui/icon';
+import { ModalComponent } from '../ui/modal';
 import { PagerComponent } from '../ui/pager';
 import { StatusLabelComponent, StatusTone, orderStatusTone } from '../ui/status-label';
 import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../ui/states';
@@ -43,6 +45,7 @@ const TILE_ICONS: Readonly<Record<string, IconName>> = {
     RouterLink,
     TranslocoPipe,
     IconComponent,
+    ModalComponent,
     PagerComponent,
     StatusLabelComponent,
     LoadingComponent,
@@ -178,10 +181,27 @@ const TILE_ICONS: Readonly<Record<string, IconName>> = {
                     </span>
                   </td>
                   <td>
-                    <soz-status
-                      [label]="'orderStatus.' + order.status | transloco"
-                      [tone]="tone(order.status)"
-                    />
+                    @if (editing() === order.id) {
+                      <label class="visually-hidden" [for]="'row-status-' + order.id">
+                        {{ 'admin.order.newStatus' | transloco }}
+                      </label>
+                      <select
+                        [id]="'row-status-' + order.id"
+                        class="form-select form-select-sm"
+                        [ngModel]="draft().status"
+                        [ngModelOptions]="{ standalone: true }"
+                        (ngModelChange)="patch({ status: $event })"
+                      >
+                        @for (status of statuses; track status) {
+                          <option [value]="status">{{ 'orderStatus.' + status | transloco }}</option>
+                        }
+                      </select>
+                    } @else {
+                      <soz-status
+                        [label]="'orderStatus.' + order.status | transloco"
+                        [tone]="tone(order.status)"
+                      />
+                    }
                   </td>
                   <td class="text-nowrap">
                     <span class="d-block">{{ date(order.createdAt) }}</span>
@@ -190,7 +210,33 @@ const TILE_ICONS: Readonly<Record<string, IconName>> = {
                   <td class="numeric text-end fw-semibold">{{ money(order.total) }}</td>
                   <td class="numeric text-end">{{ order.items | num }}</td>
                   <td class="fs-sm">
-                    @if (order.carrier) {
+                    @if (editing() === order.id) {
+                      <span class="d-grid gap-1">
+                        <label class="visually-hidden" [for]="'row-carrier-' + order.id">
+                          {{ 'admin.order.carrier' | transloco }}
+                        </label>
+                        <input
+                          [id]="'row-carrier-' + order.id"
+                          class="form-control form-control-sm"
+                          [placeholder]="'admin.order.carrier' | transloco"
+                          [ngModel]="draft().carrier"
+                          [ngModelOptions]="{ standalone: true }"
+                          (ngModelChange)="patch({ carrier: $event })"
+                        />
+                        <label class="visually-hidden" [for]="'row-tracking-' + order.id">
+                          {{ 'admin.order.trackingCode' | transloco }}
+                        </label>
+                        <input
+                          [id]="'row-tracking-' + order.id"
+                          class="form-control form-control-sm"
+                          dir="ltr"
+                          [placeholder]="'admin.order.trackingCode' | transloco"
+                          [ngModel]="draft().trackingCode"
+                          [ngModelOptions]="{ standalone: true }"
+                          (ngModelChange)="patch({ trackingCode: $event })"
+                        />
+                      </span>
+                    } @else if (order.carrier) {
                       <span class="d-block">{{ order.carrier }}</span>
                       @if (order.trackingCode) {
                         <span class="d-block opacity-70" dir="ltr">{{ order.trackingCode }}</span>
@@ -201,42 +247,53 @@ const TILE_ICONS: Readonly<Record<string, IconName>> = {
                   </td>
                   <td>
                     <span class="d-flex align-items-center justify-content-end gap-1">
-                      @if (asked() === order.id) {
+                      @if (editing() === order.id) {
                         <button
                           type="button"
-                          class="btn btn-danger btn-sm"
+                          class="btn-icon btn-icon-ok"
                           [disabled]="busy()"
-                          (click)="cancel(order.id)"
+                          [attr.aria-label]="'action.save' | transloco"
+                          [title]="'action.save' | transloco"
+                          (click)="save(order)"
                         >
-                          {{ 'admin.order.cancelAsk' | transloco }}
+                          <soz-icon [name]="'check'" [size]="16" />
                         </button>
-                        <button type="button" class="btn btn-quiet btn-sm" (click)="asked.set(null)">
-                          {{ 'action.close' | transloco }}
+                        <button
+                          type="button"
+                          class="btn-icon"
+                          [disabled]="busy()"
+                          [attr.aria-label]="'action.cancel' | transloco"
+                          [title]="'action.cancel' | transloco"
+                          (click)="editing.set(null)"
+                        >
+                          <soz-icon [name]="'close'" [size]="16" />
                         </button>
                       } @else {
-                        <a
-                          [routerLink]="['/', language.code(), 'admin', 'orders', order.id]"
-                          class="btn-icon btn-icon-primary"
+                        <button
+                          type="button"
+                          class="btn-icon btn-icon-info"
                           [attr.aria-label]="'admin.order.details' | transloco"
                           [title]="'admin.order.details' | transloco"
+                          (click)="shown.set(order)"
                         >
                           <soz-icon [name]="'eye'" [size]="16" />
-                        </a>
-                        <a
-                          [routerLink]="['/', language.code(), 'admin', 'orders', order.id]"
-                          class="btn-icon"
+                        </button>
+                        <button
+                          type="button"
+                          class="btn-icon btn-icon-primary"
                           [attr.aria-label]="'action.edit' | transloco"
                           [title]="'action.edit' | transloco"
+                          (click)="edit(order)"
                         >
                           <soz-icon [name]="'edit'" [size]="16" />
-                        </a>
+                        </button>
                         <button
                           type="button"
                           class="btn-icon btn-icon-danger"
                           [disabled]="!canCancel(order) || busy()"
                           [attr.aria-label]="'admin.order.cancel' | transloco"
                           [title]="'admin.order.cancel' | transloco"
-                          (click)="asked.set(order.id)"
+                          (click)="asked.set(order)"
                         >
                           <soz-icon [name]="'delete'" [size]="16" />
                         </button>
@@ -263,6 +320,95 @@ const TILE_ICONS: Readonly<Record<string, IconName>> = {
         />
       }
     }
+
+    <!-- The order on one sheet, without leaving the list. -->
+    @if (shown(); as order) {
+      <soz-modal
+        [title]="'admin.order.details' | transloco"
+        [closeLabel]="'action.close' | transloco"
+        (closed)="shown.set(null)"
+      >
+        <dl class="mb-0 d-grid grid-2 gap-3">
+          <div>
+            <dt class="fs-sm opacity-70">{{ 'admin.order.number' | transloco }}</dt>
+            <dd class="mb-0 fw-semibold" dir="ltr">{{ order.number }}</dd>
+          </div>
+          <div>
+            <dt class="fs-sm opacity-70">{{ 'admin.order.status' | transloco }}</dt>
+            <dd class="mb-0">
+              <soz-status
+                [label]="'orderStatus.' + order.status | transloco"
+                [tone]="tone(order.status)"
+              />
+            </dd>
+          </div>
+          <div>
+            <dt class="fs-sm opacity-70">{{ 'admin.order.customer' | transloco }}</dt>
+            <dd class="mb-0">
+              <span class="d-block">{{ order.name }}</span>
+              <span class="d-block fs-sm opacity-70" dir="ltr">{{ order.email }}</span>
+            </dd>
+          </div>
+          <div>
+            <dt class="fs-sm opacity-70">{{ 'admin.order.date' | transloco }}</dt>
+            <dd class="mb-0">
+              <span class="d-block">{{ date(order.createdAt) }}</span>
+              <span class="d-block fs-sm opacity-70">{{ time(order.createdAt) }}</span>
+            </dd>
+          </div>
+          <div>
+            <dt class="fs-sm opacity-70">{{ 'admin.order.total' | transloco }}</dt>
+            <dd class="numeric mb-0 fw-semibold">{{ money(order.total) }}</dd>
+          </div>
+          <div>
+            <dt class="fs-sm opacity-70">{{ 'admin.order.itemsTotal' | transloco }}</dt>
+            <dd class="numeric mb-0">{{ order.items | num }}</dd>
+          </div>
+          <div>
+            <dt class="fs-sm opacity-70">{{ 'admin.order.shipping' | transloco }}</dt>
+            <dd class="mb-0" dir="ltr">{{ order.carrier ?? order.country }}</dd>
+          </div>
+          @if (order.trackingCode) {
+            <div>
+              <dt class="fs-sm opacity-70">{{ 'admin.order.trackingCode' | transloco }}</dt>
+              <dd class="mb-0" dir="ltr">{{ order.trackingCode }}</dd>
+            </div>
+          }
+        </dl>
+        <a
+          modalFooter
+          class="btn btn-secondary btn-sm"
+          [routerLink]="['/', language.code(), 'admin', 'orders', order.id]"
+          (click)="shown.set(null)"
+        >{{ 'admin.order.openFull' | transloco }}</a>
+        <button modalFooter type="button" class="btn btn-primary btn-sm" (click)="shown.set(null)">
+          {{ 'action.close' | transloco }}
+        </button>
+      </soz-modal>
+    }
+
+    <!-- An order is never removed; what the sign offers is the cancellation, after a question. -->
+    @if (asked(); as order) {
+      <soz-modal
+        [title]="'admin.order.cancel' | transloco"
+        [closeLabel]="'action.close' | transloco"
+        (closed)="asked.set(null)"
+      >
+        <p class="mb-0">{{ 'admin.order.cancelText' | transloco: { number: order.number } }}</p>
+        <button modalFooter type="button" class="btn btn-secondary btn-sm" (click)="asked.set(null)">
+          {{ 'action.close' | transloco }}
+        </button>
+        <button
+          modalFooter
+          type="button"
+          class="btn btn-danger btn-sm"
+          [disabled]="busy()"
+          (click)="cancel(order.id)"
+        >
+          {{ 'admin.order.cancelAsk' | transloco }}
+        </button>
+      </soz-modal>
+    }
   `,
 })
 export class AdminOrdersPageComponent {
@@ -270,7 +416,7 @@ export class AdminOrdersPageComponent {
   private readonly api = inject(AdminApiService);
   private readonly transloco = inject(TranslocoService);
 
-  private readonly statuses = [
+  protected readonly statuses = [
     'QUOTE',
     'PENDING_PAYMENT',
     'PAID',
@@ -285,7 +431,12 @@ export class AdminOrdersPageComponent {
   private readonly toasts = inject(ToastService);
 
   protected searchDraft = '';
-  protected readonly asked = signal<number | null>(null);
+  /** The order the detail sheet shows, the one whose cancellation is being asked for, and the
+      row being edited in place, with the values under the pointer. */
+  protected readonly shown = signal<AdminOrderRow | null>(null);
+  protected readonly asked = signal<AdminOrderRow | null>(null);
+  protected readonly editing = signal<number | null>(null);
+  protected readonly draft = signal({ status: '', carrier: '', trackingCode: '' });
   protected readonly busy = signal(false);
   protected readonly problem = signal<string | null>(null);
   private readonly page = signal(0);
@@ -410,6 +561,64 @@ export class AdminOrdersPageComponent {
       default:
         return '';
     }
+  }
+
+  /** The row opens where it stands: status and shipping become fields, the rest stays as it is. */
+  protected edit(order: AdminOrderRow): void {
+    this.problem.set(null);
+    this.draft.set({
+      status: order.status,
+      carrier: order.carrier ?? '',
+      trackingCode: order.trackingCode ?? '',
+    });
+    this.editing.set(order.id);
+  }
+
+  protected patch(part: Partial<{ status: string; carrier: string; trackingCode: string }>): void {
+    this.draft.set({ ...this.draft(), ...part });
+  }
+
+  /**
+   * What the row changed, and only that: the shipment first, so a status of SHIPPED is saved
+   * with its tracking already in place.
+   */
+  protected save(order: AdminOrderRow): void {
+    if (this.busy()) {
+      return;
+    }
+    const draft = this.draft();
+    const carrier = draft.carrier.trim();
+    const trackingCode = draft.trackingCode.trim();
+    const calls: Observable<AdminOrderDetail>[] = [];
+    if (carrier !== (order.carrier ?? '') || trackingCode !== (order.trackingCode ?? '')) {
+      if (carrier === '') {
+        this.problem.set('admin.order.carrierNeeded');
+        return;
+      }
+      calls.push(this.api.setTracking(order.id, carrier, trackingCode));
+    }
+    if (draft.status !== order.status) {
+      calls.push(this.api.changeOrderStatus(order.id, draft.status, null));
+    }
+    if (calls.length === 0) {
+      this.editing.set(null);
+      return;
+    }
+    this.busy.set(true);
+    this.problem.set(null);
+    concat(...calls).subscribe({
+      error: (error: unknown) => {
+        this.problem.set(ApiError.from(error).messageKey);
+        this.busy.set(false);
+        this.editing.set(null);
+      },
+      complete: () => {
+        this.busy.set(false);
+        this.editing.set(null);
+        this.toasts.show(this.transloco.translate('admin.saved'));
+        this.refresh();
+      },
+    });
   }
 
   /** An order that is already finished or undone is not cancelled a second time. */
