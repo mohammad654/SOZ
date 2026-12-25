@@ -57,7 +57,7 @@ interface Promise4 {
   template: `
     <!-- ------------------------------------------------------------ the window -->
     <section
-      class="on-cloth"
+      class="photo-band on-cloth"
       role="group"
       aria-roledescription="carousel"
       [attr.aria-label]="'home.hero.carousel' | transloco"
@@ -66,8 +66,22 @@ interface Promise4 {
       (focusin)="hold(true)"
       (focusout)="hold(false)"
     >
+      <!-- The reading room behind the window. It says nothing the words do not say, so it has
+           no alt text, and the cloth colour under it keeps the opening readable without it. -->
+      <img
+        class="photo photo-slow object-center"
+        src="/images/home-hero-1920.webp"
+        srcset="/images/home-hero-640.webp 640w, /images/home-hero-1280.webp 1280w, /images/home-hero-1920.webp 1920w"
+        sizes="100vw"
+        alt=""
+        width="1920"
+        height="1000"
+        fetchpriority="high"
+        decoding="async"
+      />
+      <div class="photo-veil"></div>
       @if (slide(); as book) {
-        <div class="shell section grid gap-12 md:grid-cols-[1.05fr_0.95fr] md:items-center md:">
+        <div class="photo-words shell section grid gap-12 md:grid-cols-[1.05fr_0.95fr] md:items-center md:">
           <div [attr.aria-live]="playing() ? 'off' : 'polite'">
             <p class="eyebrow">{{ 'home.hero.featured' | transloco }}</p>
             <h1
@@ -170,8 +184,9 @@ interface Promise4 {
           </div>
         </div>
       } @else {
-        <!-- No book to show: the house itself carries the opening, never a stock photograph. -->
-        <div class="shell section grid gap-10 md:grid-cols-[1.1fr_1fr] md:items-center md:py-28">
+        <!-- No book to show: the house itself carries the opening; the photograph only lies
+             behind it. -->
+        <div class="photo-words shell section grid gap-10 md:grid-cols-[1.1fr_1fr] md:items-center md:py-28">
           <div class="enter">
             <soz-logo [height]="110" [withSubtitle]="true" [label]="'home.hero.logoLabel' | transloco" />
             <p class="mt-8 font-[family-name:var(--font-display)] text-3xl leading-tight md:text-5xl">
@@ -231,9 +246,26 @@ interface Promise4 {
       <!-- ---------------------------------------------------------- the house -->
       <section class="panel">
         <div class="shell section grid items-center gap-12 md:grid-cols-2">
-          <div class="on-cloth flex aspect-[4/3] flex-col items-center justify-center gap-6 p-8">
-            <soz-logo [height]="96" [withSubtitle]="true" [label]="'home.hero.logoLabel' | transloco" />
-            <p class="text-center font-[family-name:var(--font-display)] text-xl leading-snug">
+          <div class="photo-band on-cloth flex aspect-[4/3] flex-col items-center justify-center gap-6 p-8">
+            <img
+              class="photo object-center"
+              src="/images/home-about-1280.webp"
+              srcset="/images/home-about-640.webp 640w, /images/home-about-1280.webp 1280w"
+              sizes="(min-width: 768px) 40vw, 100vw"
+              alt=""
+              width="1280"
+              height="960"
+              loading="lazy"
+              decoding="async"
+            />
+            <div class="photo-veil"></div>
+            <soz-logo
+              class="photo-words"
+              [height]="96"
+              [withSubtitle]="true"
+              [label]="'home.hero.logoLabel' | transloco"
+            />
+            <p class="photo-words text-center font-[family-name:var(--font-display)] text-xl leading-snug">
               {{ 'home.hero.slogan' | transloco }}
             </p>
           </div>
@@ -307,8 +339,20 @@ interface Promise4 {
       }
 
       <!-- ---------------------------------------------------------- for writers -->
-      <section class="on-cloth">
-        <div class="shell section grid items-center gap-10 md:grid-cols-[1fr_auto]">
+      <section class="photo-band on-cloth">
+        <img
+          class="photo object-center"
+          src="/images/home-writers-1920.webp"
+          srcset="/images/home-writers-640.webp 640w, /images/home-writers-1280.webp 1280w, /images/home-writers-1920.webp 1920w"
+          sizes="100vw"
+          alt=""
+          width="1920"
+          height="720"
+          loading="lazy"
+          decoding="async"
+        />
+        <div class="photo-veil"></div>
+        <div class="photo-words shell section grid items-center gap-10 md:grid-cols-[1fr_auto]">
           <div>
             <p class="eyebrow">{{ 'nav.publish' | transloco }}</p>
             <h2 class="mt-3">{{ 'home.writers.title' | transloco }}</h2>
