@@ -79,29 +79,51 @@ export function toCardData(book: BookSummary): BookCardData {
       </article>
     } @else {
       <article class="card card-framed flex h-full flex-col">
-        <a [routerLink]="link()" class="relative block" tabindex="-1" aria-hidden="true">
-          <soz-book-cover
-            class="w-full"
-            [title]="book().title"
-            [author]="book().authors"
-            [imageUrl]="book().coverUrl"
-            [language]="book().titleLanguage"
-            [eager]="eager()"
-          />
+        <div class="relative">
+          <a [routerLink]="link()" class="block" tabindex="-1" aria-hidden="true">
+            <soz-book-cover
+              class="w-full"
+              [title]="book().title"
+              [author]="book().authors"
+              [imageUrl]="book().coverUrl"
+              [language]="book().titleLanguage"
+              [eager]="eager()"
+            />
+          </a>
           @if (discount() > 0) {
-            <span class="badge absolute top-2 end-2">
+            <span class="badge absolute top-2 start-2">
               {{ 'home.hero.discount' | transloco: { percent: discount() } }}
             </span>
           }
-        </a>
+          <!-- The heart sits on the cover: a narrow card has no room for two buttons in a row. -->
+          <button
+            type="button"
+            class="btn-icon absolute top-2 end-2"
+            [attr.aria-pressed]="kept()"
+            [attr.aria-label]="(kept() ? 'book.favourite.remove' : 'book.favourite') | transloco"
+            [attr.title]="(kept() ? 'book.favourite.remove' : 'book.favourite') | transloco"
+            (click)="toggleFavourite()"
+          >
+            <soz-icon [name]="kept() ? 'heart-filled' : 'heart'" />
+          </button>
+        </div>
         <div class="flex grow flex-col gap-1 p-3">
           <h3 class="line-clamp-2 text-base leading-snug" [attr.lang]="book().titleLanguage" dir="auto">
             <a [routerLink]="link()" class="underline-offset-4 hover:underline">{{ book().title }}</a>
           </h3>
           <p class="line-clamp-1 text-sm opacity-80" dir="auto">{{ book().authors }}</p>
           <ng-container *ngTemplateOutlet="priceRow"></ng-container>
-          <div class="mt-auto flex items-center gap-2 pt-3">
-            <ng-container *ngTemplateOutlet="actions"></ng-container>
+          <div class="mt-auto pt-3">
+            @if (book().availability === 'IN_STOCK') {
+              <button type="button" class="btn btn-primary btn-sm w-full" (click)="addToCart()">
+                <soz-icon name="bag" [size]="16" />
+                {{ 'book.addToCart' | transloco }}
+              </button>
+            } @else {
+              <a [routerLink]="link()" class="btn btn-outline btn-sm w-full border-line">
+                {{ 'home.hero.details' | transloco }}
+              </a>
+            }
           </div>
         </div>
       </article>

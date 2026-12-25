@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DOCUMENT, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, ParamMap, Router } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
@@ -66,7 +66,7 @@ interface SortOption {
               }
             </p>
 
-            <button type="button" class="btn btn-outline btn-sm border-line lg:hidden" (click)="drawer.set(true)">
+            <button type="button" class="btn btn-outline btn-sm border-line lg:hidden" (click)="openDrawer()">
               <soz-icon name="filter" [size]="16" />
               {{ 'books.filters' | transloco }}
             </button>
@@ -167,10 +167,11 @@ interface SortOption {
         role="dialog"
         aria-modal="true"
         [attr.aria-label]="'books.filters' | transloco"
+        (keydown.escape)="drawer.set(false)"
       >
         <div class="flex items-center justify-between gap-4 border-b border-line px-5 py-3">
           <h2 class="text-xl">{{ 'books.filters' | transloco }}</h2>
-          <button type="button" class="btn-icon border-0" (click)="drawer.set(false)">
+          <button type="button" id="soz-filters-close" class="btn-icon border-0" (click)="drawer.set(false)">
             <soz-icon name="close" />
             <span class="sr-only">{{ 'action.close' | transloco }}</span>
           </button>
@@ -264,6 +265,7 @@ export class BooksPageComponent {
   private readonly api = inject(PublicApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly document = inject(DOCUMENT);
 
   protected readonly bookLanguages = LANGUAGES.map((language) => language.code);
 
@@ -317,6 +319,15 @@ export class BooksPageComponent {
         path: '/books',
       },
       this.language.code(),
+    );
+  }
+
+  /** The panel takes the focus with it, and gives it back to nothing when it closes. */
+  protected openDrawer(): void {
+    this.drawer.set(true);
+    this.document.defaultView?.setTimeout(
+      () => this.document.getElementById('soz-filters-close')?.focus(),
+      0,
     );
   }
 

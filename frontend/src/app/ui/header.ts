@@ -168,7 +168,7 @@ interface MenuItem {
             class="inline-flex min-h-[44px] items-center gap-2 px-2 text-sm lg:hidden"
             [attr.aria-expanded]="open()"
             aria-controls="soz-mobile-menu"
-            (click)="open.set(true)"
+            (click)="openMenu()"
           >
             <soz-icon name="menu" />
             <span class="sr-only">{{ 'nav.menu' | transloco }}</span>
@@ -232,7 +232,12 @@ interface MenuItem {
       >
         <div class="on-cloth flex items-center justify-between gap-4 px-5 py-3">
           <soz-logo [height]="36" />
-          <button type="button" class="inline-flex min-h-[44px] items-center gap-2 px-2" (click)="open.set(false)">
+          <button
+            type="button"
+            id="soz-drawer-close"
+            class="inline-flex min-h-[44px] items-center gap-2 px-2"
+            (click)="open.set(false)"
+          >
             <soz-icon name="close" />
             <span class="sr-only">{{ 'nav.close' | transloco }}</span>
           </button>
@@ -385,6 +390,16 @@ export class HeaderComponent {
       onScroll();
       view.addEventListener('scroll', onScroll, { passive: true });
     });
+  }
+
+  /** The panel takes the focus with it, so a keyboard is not left behind the scrim. */
+  protected openMenu(): void {
+    this.open.set(true);
+    this.focusLater('soz-drawer-close');
+  }
+
+  private focusLater(id: string): void {
+    this.document.defaultView?.setTimeout(() => this.document.getElementById(id)?.focus(), 0);
   }
 
   /** Escape closes whatever is open, wherever the focus happens to be. */
