@@ -16,6 +16,7 @@ import { IconComponent } from '../ui/icon';
 import { PagerComponent } from '../ui/pager';
 import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../ui/states';
 import { NumberPipe } from '../core/i18n/i18n.pipes';
+import { PageHeadComponent } from '../ui/page-head';
 
 /** A way of sorting, with the exact value the catalogue endpoint accepts. */
 interface SortOption {
@@ -39,17 +40,22 @@ interface SortOption {
     NumberPipe,
     IconComponent,
     BookCardComponent,
+    PageHeadComponent,
     PagerComponent,
     LoadingComponent,
     EmptyStateComponent,
     ErrorStateComponent,
   ],
   template: `
-    <div class="shell section-tight">
-      <h1>{{ 'books.title' | transloco }}</h1>
-      <p class="measure mt-3 opacity-80">{{ 'books.intro' | transloco }}</p>
+    <soz-page-head
+      [image]="'books-header'"
+      [heading]="'books.title' | transloco"
+      [intro]="'books.intro' | transloco"
+      [eager]="true"
+    />
 
-      <div class="mt-10 grid gap-10 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-12">
+    <div class="shell section-tight">
+      <div class="grid gap-10 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-12">
         <aside class="hidden lg:block">
           <h2 class="eyebrow">{{ 'books.filters' | transloco }}</h2>
           <div class="mt-4">

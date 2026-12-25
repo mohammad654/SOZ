@@ -9,6 +9,7 @@ import { LanguageService } from '../core/i18n/language.service';
 import { SeoService } from '../core/seo.service';
 import { FileUploadComponent } from '../ui/file-upload';
 import { ToastService } from '../ui/toast.service';
+import { PageHeadComponent } from '../ui/page-head';
 
 /**
  * Publish with Soz (R4.5): what the house does, in which order, and the form that sends a
@@ -18,14 +19,14 @@ import { ToastService } from '../ui/toast.service';
 @Component({
   selector: 'soz-publish-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, RouterLink, TranslocoPipe, FileUploadComponent],
+  imports: [FormsModule, RouterLink, TranslocoPipe, FileUploadComponent, PageHeadComponent],
   template: `
-    <section class="on-cloth">
-      <div class="shell section">
-        <h1 class="max-w-3xl">{{ 'publish.title' | transloco }}</h1>
-        <p class="mt-5 measure text-lg opacity-90">{{ 'publish.intro' | transloco }}</p>
-      </div>
-    </section>
+    <soz-page-head
+      [image]="'publish-header'"
+      [heading]="'publish.title' | transloco"
+      [intro]="'publish.intro' | transloco"
+      [eager]="true"
+    />
 
     <section class="shell section">
       <div class="section-head">

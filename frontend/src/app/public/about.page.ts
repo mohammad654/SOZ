@@ -5,22 +5,24 @@ import { LANGUAGES } from '../core/i18n/languages';
 import { LanguageService } from '../core/i18n/language.service';
 import { SeoService } from '../core/seo.service';
 import { LogoComponent } from '../ui/logo';
+import { PageHeadComponent } from '../ui/page-head';
 
 /** About Soz (R4.6): who the house is, what it stands for and in which languages it works. */
 @Component({
   selector: 'soz-about-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, TranslocoPipe, LogoComponent],
+  imports: [RouterLink, TranslocoPipe, LogoComponent, PageHeadComponent],
   template: `
-    <section class="on-cloth">
-      <div class="shell section grid gap-10 md:grid-cols-[1fr_auto] md:items-center">
-        <div>
-          <h1>{{ 'about.title' | transloco }}</h1>
-          <p class="mt-5 measure text-lg opacity-90">{{ 'about.lead' | transloco }}</p>
-        </div>
+    <soz-page-head
+      [image]="'about-header'"
+      [heading]="'about.title' | transloco"
+      [intro]="'about.lead' | transloco"
+      [eager]="true"
+    >
+      <div class="mt-8">
         <soz-logo [height]="90" [withSubtitle]="true" [label]="'about.logoLabel' | transloco" />
       </div>
-    </section>
+    </soz-page-head>
 
     <div class="shell section max-w-3xl">
       <div class="prose-soz whitespace-pre-line text-lg">{{ 'about.story' | transloco }}</div>

@@ -11,6 +11,7 @@ import { AuthorCardComponent } from '../ui/author-card';
 import { PagerComponent } from '../ui/pager';
 import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../ui/states';
 import { NumberPipe } from '../core/i18n/i18n.pipes';
+import { PageHeadComponent } from '../ui/page-head';
 
 /** The writers of the house (R4.4), with their own search and a shareable page number. */
 @Component({
@@ -22,12 +23,16 @@ import { NumberPipe } from '../core/i18n/i18n.pipes';
     PagerComponent,
     LoadingComponent,
     EmptyStateComponent,
-    ErrorStateComponent, NumberPipe],
+    ErrorStateComponent, NumberPipe, PageHeadComponent],
   template: `
-    <div class="shell section-tight">
-      <h1>{{ 'authors.title' | transloco }}</h1>
-      <p class="mt-3 measure opacity-80">{{ 'authors.intro' | transloco }}</p>
+    <soz-page-head
+      [image]="'authors-header'"
+      [heading]="'authors.title' | transloco"
+      [intro]="'authors.intro' | transloco"
+      [eager]="true"
+    />
 
+    <div class="shell section-tight">
       <form class="mt-8 flex flex-wrap items-end gap-4 border-y border-line py-6" (ngSubmit)="search()">
         <label class="field-row grow md:max-w-md">
           <span class="label">{{ 'authors.search' | transloco }}</span>

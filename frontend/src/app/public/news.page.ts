@@ -11,6 +11,7 @@ import { PagerComponent } from '../ui/pager';
 import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../ui/states';
 import { NumberPipe } from '../core/i18n/i18n.pipes';
 import { IconComponent } from '../ui/icon';
+import { PageHeadComponent } from '../ui/page-head';
 
 /**
  * News and events (R4.7). What is still to come stands first; a presentation nobody can attend
@@ -28,12 +29,17 @@ import { IconComponent } from '../ui/icon';
     ErrorStateComponent,
     NumberPipe,
     IconComponent,
+    PageHeadComponent,
   ],
   template: `
-    <div class="shell section-tight">
-      <h1>{{ 'news.title' | transloco }}</h1>
-      <p class="mt-3 measure opacity-80">{{ 'news.intro' | transloco }}</p>
+    <soz-page-head
+      [image]="'news-header'"
+      [heading]="'news.title' | transloco"
+      [intro]="'news.intro' | transloco"
+      [eager]="true"
+    />
 
+    <div class="shell section-tight">
       <nav class="mt-8 flex flex-wrap gap-2 border-y border-line py-5" [attr.aria-label]="'news.filter' | transloco">
         @for (type of types; track type) {
           <a

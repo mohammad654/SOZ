@@ -11,6 +11,7 @@ import { SeoService } from '../core/seo.service';
 import { BookCardComponent, toCardData } from '../ui/book-card';
 import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../ui/states';
 import { ScrollAreaComponent } from '../ui/scroll-area';
+import { PageHeadComponent } from '../ui/page-head';
 
 /**
  * The online store (R5.3): what can be ordered today. The books page shows everything, including
@@ -27,14 +28,18 @@ import { ScrollAreaComponent } from '../ui/scroll-area';
     EmptyStateComponent,
     ErrorStateComponent,
     ScrollAreaComponent,
+    PageHeadComponent,
   ],
   template: `
+    <soz-page-head
+      [image]="'store-header'"
+      [heading]="'store.title' | transloco"
+      [intro]="'store.intro' | transloco"
+      [eager]="true"
+    />
+
     <div class="shell section-tight">
-      <div class="section-head">
-        <div>
-          <h1>{{ 'store.title' | transloco }}</h1>
-          <p class="mt-3 measure opacity-85">{{ 'store.intro' | transloco }}</p>
-        </div>
+      <div class="rule-b flex justify-end pb-3.5">
         <a [routerLink]="['/', language.code(), 'cart']" class="btn btn-outline btn-sm border-line">
           {{ 'nav.cart' | transloco }} (<span class="numeric">{{ cart.count() }}</span>)
         </a>

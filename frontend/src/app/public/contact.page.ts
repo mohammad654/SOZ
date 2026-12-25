@@ -10,18 +10,23 @@ import { SeoService } from '../core/seo.service';
 import { IconComponent } from '../ui/icon';
 import { SocialLinksComponent } from '../ui/social';
 import { ToastService } from '../ui/toast.service';
+import { PageHeadComponent } from '../ui/page-head';
 
 /** Contact (R4.7). Readers and businesses use the same form; the kind is a choice, not a guess. */
 @Component({
   selector: 'soz-contact-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, TranslocoPipe, IconComponent, SocialLinksComponent],
+  imports: [FormsModule, TranslocoPipe, IconComponent, SocialLinksComponent, PageHeadComponent],
   template: `
+    <soz-page-head
+      [image]="'contact-header'"
+      [heading]="'contact.title' | transloco"
+      [intro]="'contact.intro' | transloco"
+      [eager]="true"
+    />
+
     <div class="shell section-tight grid gap-12 md:grid-cols-[1fr_1.2fr]">
       <div>
-        <h1>{{ 'contact.title' | transloco }}</h1>
-        <p class="mt-3 measure opacity-85">{{ 'contact.intro' | transloco }}</p>
-
         @if (config.data(); as site) {
           <dl class="mt-8 flex flex-col gap-4 text-sm">
             <div>
