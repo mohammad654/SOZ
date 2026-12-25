@@ -65,7 +65,7 @@ export function toCardData(book: BookSummary): BookCardData {
   host: { class: 'd-block h-100' },
   template: `
     @if (layout() === 'list') {
-      <article class="card media-card d-flex gap-5 p-4">
+      <article class="card media-card d-flex flex-row gap-5 p-4">
         <a [routerLink]="link()" class="media-shot w-24 flex-shrink-0 w-sm-28" tabindex="-1" aria-hidden="true">
           <soz-book-cover
             [title]="book().title"

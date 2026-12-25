@@ -489,7 +489,7 @@ interface Promise4 {
               <a
                 [routerLink]="['/', language.code(), 'books']"
                 [queryParams]="{ language: code }"
-                class="card no-grow d-flex align-items-center justify-content-between gap-3 p-5"
+                class="card no-grow d-flex flex-row align-items-center justify-content-between gap-3 p-5"
               >
                 <span class="font-display fs-2xl">
                   {{ 'home.languages.shelf' | transloco: { language: ('language.' + code | transloco) } }}

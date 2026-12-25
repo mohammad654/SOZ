@@ -39,7 +39,7 @@ import { IsolatePipe } from '../core/i18n/i18n.pipes';
       @if (overview.latestOrder; as order) {
         <section class="mt-12">
           <h2>{{ 'account.overview.latestOrder' | transloco }}</h2>
-          <div class="card mt-3 d-flex flex-wrap align-items-baseline justify-content-between gap-4 p-5">
+          <div class="card mt-3 d-flex flex-row flex-wrap align-items-baseline justify-content-between gap-4 p-5">
             <div>
               <p class="numeric" dir="ltr">{{ order.number }}</p>
               <p class="fs-sm opacity-70">{{ date(order.createdAt) }}</p>
