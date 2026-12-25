@@ -158,7 +158,7 @@ import { ToastService } from '../ui/toast.service';
                     {{ 'documentKind.' + document.kind | transloco }} · {{ date(document.createdAt) }}
                   </span>
                 </span>
-                <button type="button" class="min-h-[44px] underline" (click)="download(document.id, document.fileName)">
+                <button type="button" class="link min-h-[44px]" (click)="download(document.id, document.fileName)">
                   {{ 'action.download' | transloco }}
                 </button>
               </li>

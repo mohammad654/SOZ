@@ -30,7 +30,7 @@ import { LogoComponent } from './logo';
               <li>
                 <a
                   [routerLink]="['/', language.code(), ...item.path]"
-                  class="inline-flex min-h-[32px] items-center hover:underline"
+                  class="menu-link min-h-[32px]"
                 >{{ item.key | transloco }}</a>
               </li>
             }
@@ -43,14 +43,14 @@ import { LogoComponent } from './logo';
             <li>
               <a
                 [routerLink]="['/', language.code(), 'withdrawal']"
-                class="inline-flex min-h-[32px] items-center hover:underline"
+                class="menu-link min-h-[32px]"
               >{{ 'footer.withdrawal' | transloco }}</a>
             </li>
             @for (page of legalPages; track page) {
               <li>
                 <a
                   [routerLink]="['/', language.code(), 'pages', page]"
-                  class="inline-flex min-h-[32px] items-center hover:underline"
+                  class="menu-link min-h-[32px]"
                 >{{ 'page.' + page | transloco }}</a>
               </li>
             }
@@ -61,12 +61,12 @@ import { LogoComponent } from './logo';
           <h2 class="mb-4 text-lg">{{ 'footer.contact' | transloco }}</h2>
           <ul class="flex flex-col gap-2 text-sm">
             <li>
-              <a href="mailto:info@sozpublishing.nl" class="inline-flex min-h-[32px] items-center hover:underline">
+              <a href="mailto:info@sozpublishing.nl" class="menu-link min-h-[32px]">
                 info&#64;sozpublishing.nl
               </a>
             </li>
             <li>
-              <a href="tel:+31618255346" class="ltr-number inline-flex min-h-[32px] items-center hover:underline">
+              <a href="tel:+31618255346" class="ltr-number inline-flex min-h-[32px] items-center">
                 +31 6 18255346
               </a>
             </li>
@@ -75,7 +75,7 @@ import { LogoComponent } from './logo';
                 href="https://wa.me/31618255346"
                 rel="noopener noreferrer"
                 target="_blank"
-                class="inline-flex min-h-[32px] items-center hover:underline"
+                class="menu-link min-h-[32px]"
               >{{ 'footer.whatsapp' | transloco }}</a>
             </li>
           </ul>
@@ -85,7 +85,7 @@ import { LogoComponent } from './logo';
                 href="https://www.facebook.com/share/1K9tsdnD3W/"
                 rel="noopener noreferrer"
                 target="_blank"
-                class="inline-flex min-h-[44px] items-center gap-2 text-sm hover:underline"
+                class="inline-flex min-h-[44px] items-center gap-2 text-sm"
               >Facebook</a>
             </li>
             <li aria-hidden="true" class="opacity-50">·</li>
@@ -94,7 +94,7 @@ import { LogoComponent } from './logo';
                 href="https://www.instagram.com/sozpublishing"
                 rel="noopener noreferrer"
                 target="_blank"
-                class="inline-flex min-h-[44px] items-center gap-2 text-sm hover:underline"
+                class="inline-flex min-h-[44px] items-center gap-2 text-sm"
               >Instagram</a>
             </li>
           </ul>

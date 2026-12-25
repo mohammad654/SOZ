@@ -47,7 +47,7 @@ import { NumberPipe } from '../core/i18n/i18n.pipes';
                 <div>
                   <a
                     [routerLink]="['/', language.code(), 'writer', 'projects', project.id]"
-                    class="font-[family-name:var(--font-display)] text-xl underline"
+                    class="title-link font-[family-name:var(--font-display)] text-xl"
                   >{{ project.title }}</a>
                   <p class="mt-1 text-sm opacity-70">
                     {{ 'writer.projects.step' | transloco: { step: project.step | num, steps: project.steps | num } }}

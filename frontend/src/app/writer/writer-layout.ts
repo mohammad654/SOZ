@@ -23,14 +23,14 @@ import { ScrollAreaComponent } from '../ui/scroll-area';
             <li>
               <a
                 [routerLink]="link(item.path)"
-                routerLinkActive="font-semibold underline"
+                routerLinkActive="is-here-side"
                 [routerLinkActiveOptions]="{ exact: item.path === '' }"
                 class="flex min-h-[44px] items-center border-b border-line"
               >{{ 'writer.nav.' + item.key | transloco }}</a>
             </li>
           }
         </ul>
-        <button type="button" class="mt-6 min-h-[44px] underline" (click)="signOut()">
+        <button type="button" class="link mt-6 min-h-[44px]" (click)="signOut()">
           {{ 'action.signout' | transloco }}
         </button>
       </nav>

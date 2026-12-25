@@ -59,7 +59,7 @@ import { ToastService } from '../ui/toast.service';
               </td>
               <td>{{ (row.active ? 'admin.yes' : 'admin.no') | transloco }}</td>
               <td class="text-end">
-                <button type="button" class="min-h-[44px] underline" (click)="edit(row)">
+                <button type="button" class="link min-h-[44px]" (click)="edit(row)">
                   {{ 'action.edit' | transloco }}
                 </button>
               </td>
@@ -125,7 +125,7 @@ import { ToastService } from '../ui/toast.service';
             {{ 'action.save' | transloco }}
           </button>
           @if (editing() !== null) {
-            <button type="button" class="min-h-[44px] underline" (click)="reset()">
+            <button type="button" class="link min-h-[44px]" (click)="reset()">
               {{ 'action.cancel' | transloco }}
             </button>
           }

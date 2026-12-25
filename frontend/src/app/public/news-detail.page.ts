@@ -36,7 +36,7 @@ import { ErrorStateComponent, LoadingComponent } from '../ui/states';
     } @else if (result.data(); as post) {
       <article class="shell section-tight max-w-3xl">
         <p class="text-sm opacity-70">
-          <a [routerLink]="['/', language.code(), 'news']" class="underline">
+          <a [routerLink]="['/', language.code(), 'news']" class="link">
             {{ 'news.title' | transloco }}
           </a>
           · {{ 'news.type.' + post.type | transloco }}
@@ -81,7 +81,7 @@ import { ErrorStateComponent, LoadingComponent } from '../ui/states';
             <h2 class="text-lg">{{ 'news.aboutBook' | transloco }}</h2>
             <a
               [routerLink]="['/', language.code(), 'books', post.book.slug]"
-              class="mt-2 inline-block underline"
+              class="link mt-2"
               dir="auto"
             >{{ post.book.title }}</a>
           </aside>
@@ -91,7 +91,7 @@ import { ErrorStateComponent, LoadingComponent } from '../ui/states';
             <h2 class="text-lg">{{ 'news.aboutAuthor' | transloco }}</h2>
             <a
               [routerLink]="['/', language.code(), 'authors', post.author.slug]"
-              class="mt-2 inline-block underline"
+              class="link mt-2"
               dir="auto"
             >{{ post.author.name }}</a>
           </aside>

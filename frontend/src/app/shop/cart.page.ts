@@ -31,7 +31,7 @@ import { ScrollAreaComponent } from '../ui/scroll-area';
           [title]="'cart.empty.title' | transloco"
           [description]="'cart.empty.description' | transloco"
         />
-        <a [routerLink]="['/', language.code(), 'store']" class="mt-6 inline-block underline">
+        <a [routerLink]="['/', language.code(), 'store']" class="link mt-6">
           {{ 'cart.toStore' | transloco }}
         </a>
       } @else {
@@ -58,7 +58,7 @@ import { ScrollAreaComponent } from '../ui/scroll-area';
             <tr>
             <td>
             @if (line.slug) {
-            <a [routerLink]="['/', language.code(), 'books', line.slug]" class="underline" dir="auto">
+            <a [routerLink]="['/', language.code(), 'books', line.slug]" class="link" dir="auto">
             {{ line.title }}
             </a>
             } @else {

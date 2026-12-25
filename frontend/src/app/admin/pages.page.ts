@@ -49,7 +49,7 @@ import { ErrorStateComponent, LoadingComponent } from '../ui/states';
               <td>
                 <a
                   [routerLink]="['/', language.code(), 'admin', 'pages', page.id]"
-                  class="underline"
+                  class="link"
                 >{{ page.title }}</a>
                 <span class="block text-sm opacity-70" dir="ltr">{{ page.slug }}</span>
               </td>

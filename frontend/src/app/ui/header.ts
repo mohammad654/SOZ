@@ -147,7 +147,7 @@ interface MenuItem {
                     <li>
                       <a
                         [routerLink]="item.path"
-                        class="flex min-h-[44px] items-center px-2 text-sm hover:bg-paper-warm"
+                        class="menu-link no-grow min-h-[44px] gap-2 px-2 text-sm hover:bg-paper-warm"
                       >{{ item.key | transloco }}</a>
                     </li>
                   }
@@ -184,9 +184,9 @@ interface MenuItem {
                 <li>
                   <a
                     [routerLink]="link(item)"
-                    routerLinkActive="underline font-semibold"
+                    routerLinkActive="is-here"
                     [routerLinkActiveOptions]="{ exact: item.path.length === 0 }"
-                    class="inline-flex min-h-[44px] items-center text-sm"
+                    class="menu-link min-h-[44px] text-sm"
                   >{{ item.key | transloco }}</a>
                 </li>
               }
@@ -211,7 +211,7 @@ interface MenuItem {
                   <a
                     [routerLink]="['/', language.code(), 'books']"
                     [queryParams]="{ genre: option.slug }"
-                    class="inline-flex min-h-[36px] items-center text-sm opacity-85 hover:opacity-100 hover:underline"
+                    class="menu-link min-h-[36px] text-sm opacity-85 hover:opacity-100"
                   >{{ option.name }}</a>
                 </li>
               }
@@ -266,7 +266,7 @@ interface MenuItem {
               <li>
                 <a
                   [routerLink]="link(item)"
-                  class="block border-b border-line py-3"
+                  class="menu-link no-grow w-full border-b border-line py-3"
                   (click)="open.set(false)"
                 >{{ item.key | transloco }}</a>
               </li>
@@ -274,7 +274,7 @@ interface MenuItem {
             <li>
               <a
                 [routerLink]="['/', language.code(), 'account', 'favourites']"
-                class="block border-b border-line py-3"
+                class="menu-link no-grow w-full border-b border-line py-3"
                 (click)="open.set(false)"
               >{{ 'nav.wishlist' | transloco }}</a>
             </li>

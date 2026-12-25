@@ -87,7 +87,7 @@ import { ToastService } from '../ui/toast.service';
                 @if (!row.unsubscribed) {
                   <button
                     type="button"
-                    class="min-h-[44px] underline"
+                    class="link min-h-[44px]"
                     [disabled]="busy()"
                     (click)="unsubscribe(row.id)"
                   >{{ 'admin.subscriber.unsubscribe' | transloco }}</button>

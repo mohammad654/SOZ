@@ -77,7 +77,7 @@ import { TextTabsComponent } from './text-tabs';
           <button type="submit" class="min-h-[44px] bg-cloth px-5 py-2 text-paper" [disabled]="saving()">
             {{ 'action.save' | transloco }}
           </button>
-          <button type="button" class="min-h-[44px] underline" (click)="back()">
+          <button type="button" class="link min-h-[44px]" (click)="back()">
             {{ 'action.cancel' | transloco }}
           </button>
         </div>

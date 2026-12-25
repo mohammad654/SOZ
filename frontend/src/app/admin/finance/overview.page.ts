@@ -120,7 +120,7 @@ import { Period, thisYear } from './period';
               <td>
                 <a
                   [routerLink]="['/', language.code(), 'admin', 'finance', 'books', book.bookId]"
-                  class="underline"
+                  class="link"
                 >{{ book.title }}</a>
               </td>
               <td class="numeric text-end">{{ count(book.copies) }}</td>

@@ -93,7 +93,7 @@ import { NumberPipe } from '../core/i18n/i18n.pipes';
                   <h2 class="mt-1 text-xl" [attr.lang]="post.titleLanguage" dir="auto">
                     <a
                       [routerLink]="['/', language.code(), 'news', post.slug]"
-                      class="underline-offset-4 hover:underline"
+                      class="title-link"
                     >{{ post.title }}</a>
                   </h2>
                   <p class="mt-2 line-clamp-4 text-sm opacity-85" dir="auto">{{ post.intro }}</p>

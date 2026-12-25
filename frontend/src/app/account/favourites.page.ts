@@ -61,7 +61,7 @@ import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../u
               <div class="grow">
                 <a
                   [routerLink]="['/', language.code(), 'books', book.slug]"
-                  class="underline-offset-4 hover:underline"
+                  class="title-link"
                   dir="auto"
                 >{{ book.title }}</a>
                 <p class="text-sm opacity-70" dir="auto">{{ book.authors }}</p>

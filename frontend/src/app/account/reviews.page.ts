@@ -52,7 +52,7 @@ import { NumberPipe } from '../core/i18n/i18n.pipes';
               <div class="flex flex-wrap items-baseline justify-between gap-4">
                 <a
                   [routerLink]="['/', language.code(), 'books', review.bookSlug]"
-                  class="text-lg underline-offset-4 hover:underline"
+                  class="title-link text-lg"
                   dir="auto"
                 >{{ review.bookTitle }}</a>
                 <p class="text-sm">

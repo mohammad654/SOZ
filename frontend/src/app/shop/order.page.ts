@@ -103,7 +103,7 @@ const PAID_STATUSES: readonly string[] = ['PAID', 'PACKED', 'SHIPPED', 'DELIVERE
           <tr>
           <td>
           @if (line.slug) {
-          <a [routerLink]="['/', language.code(), 'books', line.slug]" class="underline" dir="auto">
+          <a [routerLink]="['/', language.code(), 'books', line.slug]" class="link" dir="auto">
           {{ line.title }}
           </a>
           } @else {

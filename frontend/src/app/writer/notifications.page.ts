@@ -27,7 +27,7 @@ import { NumberPipe } from '../core/i18n/i18n.pipes';
   template: `
     <div class="flex flex-wrap items-center justify-between gap-4">
       <h1>{{ 'writer.nav.notifications' | transloco }}</h1>
-      <button type="button" class="min-h-[44px] underline" (click)="markAllRead()">
+      <button type="button" class="link min-h-[44px]" (click)="markAllRead()">
         {{ 'writer.notifications.markAll' | transloco }}
       </button>
     </div>
@@ -58,11 +58,11 @@ import { NumberPipe } from '../core/i18n/i18n.pipes';
                 @if (item.projectId) {
                   <a
                     [routerLink]="['/', language.code(), 'writer', 'projects', item.projectId]"
-                    class="text-sm underline"
+                    class="link text-sm"
                   >{{ 'writer.notifications.openProject' | transloco }}</a>
                 }
                 @if (!item.read) {
-                  <button type="button" class="text-sm underline" (click)="markRead(item.id)">
+                  <button type="button" class="link text-sm" (click)="markRead(item.id)">
                     {{ 'writer.notifications.markRead' | transloco }}
                   </button>
                 }

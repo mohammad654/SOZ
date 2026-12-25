@@ -38,7 +38,7 @@ interface AdminGroup {
                 <li>
                   <a
                     [routerLink]="link(item.path)"
-                    routerLinkActive="font-semibold underline"
+                    routerLinkActive="is-here-side"
                     [routerLinkActiveOptions]="{ exact: item.path === '' }"
                     class="flex min-h-[40px] items-center border-b border-line text-sm"
                   >{{ 'admin.nav.' + item.key | transloco }}</a>
@@ -48,7 +48,7 @@ interface AdminGroup {
           </div>
         }
 
-        <button type="button" class="mt-8 min-h-[44px] underline" (click)="signOut()">
+        <button type="button" class="link mt-8 min-h-[44px]" (click)="signOut()">
           {{ 'action.signout' | transloco }}
         </button>
       </nav>

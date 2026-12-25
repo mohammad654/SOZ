@@ -17,7 +17,7 @@ import { ToastService } from './toast.service';
           <p class="text-sm">{{ toast.message }}</p>
           <button
             type="button"
-            class="ms-2 min-h-[24px] min-w-[24px] text-sm underline"
+            class="link ms-2 min-h-[24px] min-w-[24px] text-sm"
             [attr.aria-label]="closeLabel()"
             (click)="toasts.dismiss(toast.id)"
           >

@@ -214,7 +214,7 @@ interface Promise4 {
         <section class="shell section">
           <div class="section-head">
             <h2>{{ 'home.newest' | transloco }}</h2>
-            <a [routerLink]="['/', language.code(), 'books']" class="text-sm underline underline-offset-4">
+            <a [routerLink]="['/', language.code(), 'books']" class="link text-sm">
               {{ 'home.allBooks' | transloco }}
             </a>
           </div>
@@ -255,7 +255,7 @@ interface Promise4 {
               <h2>{{ 'home.featured' | transloco }}</h2>
               <p class="measure mt-2 text-sm opacity-80">{{ 'home.featured.intro' | transloco }}</p>
             </div>
-            <a [routerLink]="['/', language.code(), 'books']" class="text-sm underline underline-offset-4">
+            <a [routerLink]="['/', language.code(), 'books']" class="link text-sm">
               {{ 'home.allBooks' | transloco }}
             </a>
           </div>
@@ -331,7 +331,7 @@ interface Promise4 {
         <section class="shell section">
           <div class="section-head">
             <h2>{{ 'home.authors' | transloco }}</h2>
-            <a [routerLink]="['/', language.code(), 'authors']" class="text-sm underline underline-offset-4">
+            <a [routerLink]="['/', language.code(), 'authors']" class="link text-sm">
               {{ 'home.allAuthors' | transloco }}
             </a>
           </div>
@@ -354,7 +354,7 @@ interface Promise4 {
         <section class="shell section">
           <div class="section-head">
             <h2>{{ 'home.news' | transloco }}</h2>
-            <a [routerLink]="['/', language.code(), 'news']" class="text-sm underline underline-offset-4">
+            <a [routerLink]="['/', language.code(), 'news']" class="link text-sm">
               {{ 'home.allNews' | transloco }}
             </a>
           </div>
@@ -389,7 +389,7 @@ interface Promise4 {
                   <h3 class="text-xl" [attr.lang]="post.titleLanguage" dir="auto">
                     <a
                       [routerLink]="['/', language.code(), 'news', post.slug]"
-                      class="underline-offset-4 hover:underline"
+                      class="title-link"
                     >{{ post.title }}</a>
                   </h3>
                   <p class="line-clamp-3 text-sm opacity-85" dir="auto">{{ post.intro }}</p>

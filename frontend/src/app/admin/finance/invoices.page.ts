@@ -79,7 +79,7 @@ import { isoDay } from './period';
               <td>
                 <a
                   [routerLink]="['/', language.code(), 'admin', 'finance', 'invoices', row.id]"
-                  class="underline"
+                  class="link"
                   dir="ltr"
                 >{{ row.number }}</a>
                 <span class="block text-sm opacity-70">
@@ -202,7 +202,7 @@ import { isoDay } from './period';
           </div>
         }
         <div class="flex flex-wrap items-center gap-4">
-          <button type="button" class="min-h-[44px] underline" (click)="addLine()">
+          <button type="button" class="link min-h-[44px]" (click)="addLine()">
             {{ 'finance.invoice.addLine' | transloco }}
           </button>
           <button

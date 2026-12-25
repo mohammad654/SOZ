@@ -99,7 +99,7 @@ import { ToastService } from '../ui/toast.service';
               <td class="text-end">
                 <button
                   type="button"
-                  class="min-h-[44px] underline"
+                  class="link min-h-[44px]"
                   [disabled]="busy()"
                   (click)="setEnabled(row.id, !row.enabled)"
                 >

@@ -84,7 +84,7 @@ import { ErrorStateComponent, LoadingComponent } from '../ui/states';
               </div>
             }
             @if (author.website) {
-              <a [href]="author.website" rel="noopener noreferrer" target="_blank" class="mt-4 inline-block underline">
+              <a [href]="author.website" rel="noopener noreferrer" target="_blank" class="link mt-4">
                 {{ 'authors.website' | transloco }}
               </a>
             }
@@ -118,7 +118,7 @@ import { ErrorStateComponent, LoadingComponent } from '../ui/states';
                   </span>
                   <a
                     [routerLink]="['/', language.code(), 'news', post.slug]"
-                    class="underline-offset-4 hover:underline"
+                    class="title-link"
                     dir="auto"
                   >{{ post.title }}</a>
                   @if (post.place) {

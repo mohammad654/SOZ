@@ -19,7 +19,7 @@ import { ConsentService } from '../core/consent.service';
         <div class="shell flex flex-col gap-3 py-4 md:flex-row md:items-center md:justify-between">
           <p class="measure text-sm">
             {{ description() }}
-            <a [routerLink]="policyLink()" class="underline">{{ policyLabel() }}</a>
+            <a [routerLink]="policyLink()" class="link">{{ policyLabel() }}</a>
           </p>
           <div class="flex flex-wrap gap-3">
             <button

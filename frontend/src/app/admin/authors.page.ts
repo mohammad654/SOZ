@@ -62,7 +62,7 @@ import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../u
                 <td>
                   <a
                     [routerLink]="['/', language.code(), 'admin', 'authors', author.id]"
-                    class="underline"
+                    class="link"
                   >{{ author.name }}</a>
                   <span class="block text-sm opacity-70" dir="ltr">{{ author.slug }}</span>
                 </td>

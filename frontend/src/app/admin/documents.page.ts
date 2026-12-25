@@ -73,12 +73,12 @@ import { ToastService } from '../ui/toast.service';
               <td>{{ 'documentKind.' + row.kind | transloco }}</td>
               <td>{{ (row.visibleToAuthor ? 'admin.yes' : 'admin.no') | transloco }}</td>
               <td class="flex flex-wrap justify-end gap-3 text-end">
-                <button type="button" class="min-h-[44px] underline" (click)="download(row)">
+                <button type="button" class="link min-h-[44px]" (click)="download(row)">
                   {{ 'admin.document.download' | transloco }}
                 </button>
                 <button
                   type="button"
-                  class="min-h-[44px] underline"
+                  class="link min-h-[44px]"
                   [disabled]="busy()"
                   (click)="toggleVisible(row)"
                 >

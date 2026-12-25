@@ -74,7 +74,7 @@ import { isoDay } from './period';
               </td>
               <td class="text-end">
                 @if (row.endsOn === null) {
-                  <button type="button" class="min-h-[44px] underline" (click)="end(row.id)">
+                  <button type="button" class="link min-h-[44px]" (click)="end(row.id)">
                     {{ 'finance.agreement.end' | transloco }}
                   </button>
                 }

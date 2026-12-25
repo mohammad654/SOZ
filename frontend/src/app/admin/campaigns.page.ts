@@ -79,7 +79,7 @@ import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../u
               <td>
                 <a
                   [routerLink]="['/', language.code(), 'admin', 'campaigns', campaign.id]"
-                  class="underline"
+                  class="link"
                 >{{ campaign.subject.values[language.code()] || campaign.subject.values['nl'] || '–' }}</a>
               </td>
               <td>{{ 'interest.' + campaign.interest | transloco }}</td>

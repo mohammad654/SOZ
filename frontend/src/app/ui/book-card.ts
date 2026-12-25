@@ -55,8 +55,8 @@ export function toCardData(book: BookSummary): BookCardData {
   host: { class: 'block h-full' },
   template: `
     @if (layout() === 'list') {
-      <article class="card card-framed flex gap-5 p-4">
-        <a [routerLink]="link()" class="w-24 shrink-0 sm:w-28" tabindex="-1" aria-hidden="true">
+      <article class="card card-framed media-card flex gap-5 p-4">
+        <a [routerLink]="link()" class="media-shot w-24 shrink-0 sm:w-28" tabindex="-1" aria-hidden="true">
           <soz-book-cover
             [title]="book().title"
             [author]="book().authors"
@@ -68,7 +68,7 @@ export function toCardData(book: BookSummary): BookCardData {
         </a>
         <div class="flex min-w-0 grow flex-col gap-1">
           <h3 class="text-lg leading-snug" [attr.lang]="book().titleLanguage" dir="auto">
-            <a [routerLink]="link()" class="underline-offset-4 hover:underline">{{ book().title }}</a>
+            <a [routerLink]="link()" class="title-link">{{ book().title }}</a>
           </h3>
           <p class="text-sm opacity-80" dir="auto">{{ book().authors }}</p>
           <ng-container *ngTemplateOutlet="priceRow"></ng-container>
@@ -78,9 +78,9 @@ export function toCardData(book: BookSummary): BookCardData {
         </div>
       </article>
     } @else {
-      <article class="card card-framed flex h-full flex-col">
+      <article class="card card-framed media-card flex h-full flex-col">
         <div class="relative">
-          <a [routerLink]="link()" class="block" tabindex="-1" aria-hidden="true">
+          <a [routerLink]="link()" class="media-shot" tabindex="-1" aria-hidden="true">
             <soz-book-cover
               class="w-full"
               [title]="book().title"
@@ -109,7 +109,7 @@ export function toCardData(book: BookSummary): BookCardData {
         </div>
         <div class="flex grow flex-col gap-1 p-3">
           <h3 class="line-clamp-2 text-base leading-snug" [attr.lang]="book().titleLanguage" dir="auto">
-            <a [routerLink]="link()" class="underline-offset-4 hover:underline">{{ book().title }}</a>
+            <a [routerLink]="link()" class="title-link">{{ book().title }}</a>
           </h3>
           <p class="line-clamp-1 text-sm opacity-80" dir="auto">{{ book().authors }}</p>
           <ng-container *ngTemplateOutlet="priceRow"></ng-container>

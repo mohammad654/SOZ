@@ -22,7 +22,7 @@ import { LanguageService } from '../core/i18n/language.service';
               [attr.hreflang]="option.code"
               [attr.aria-current]="option.code === active() ? 'true' : null"
               class="inline-flex min-h-[32px] items-center px-2 py-1 text-sm"
-              [class.underline]="option.code === active()"
+              [class.is-here]="option.code === active()"
               [class.font-semibold]="option.code === active()"
               (click)="switch($event, option.code)"
             >{{ option.ownName }}</a>

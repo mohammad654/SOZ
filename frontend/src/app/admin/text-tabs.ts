@@ -33,7 +33,7 @@ import { LANGUAGES } from '../core/i18n/languages';
             [attr.aria-controls]="name() + '-field'"
             class="min-h-[44px] bg-paper px-3 py-2 text-sm"
             [class.font-semibold]="code === open()"
-            [class.underline]="code === open()"
+            [class.is-here]="code === open()"
             (click)="open.set(code)"
           >
             {{ 'language.' + code | transloco }}

@@ -228,10 +228,13 @@
   [dir="ltr"] { direction: ltr; }
   .ltr-number { direction: ltr; unicode-bidi: isolate; }
 
-  a {
+  /* No underline on any link, at rest or under the pointer. What a link is is carried by
+     its colour and weight in running text, and by the way it grows everywhere else. */
+  a,
+  a:hover,
+  a:focus {
     color: inherit;
-    text-underline-offset: 0.2em;
-    text-decoration-thickness: from-font;
+    text-decoration: none;
   }
 
   :focus-visible {
@@ -463,7 +466,8 @@
     font-weight: 400;
     background: transparent;
   }
-  .btn-quiet:hover:not(:disabled) { text-decoration: underline; text-underline-offset: 0.25em; }
+  .btn-quiet:hover:not(:disabled) { color: var(--cloth); }
+  .on-cloth .btn-quiet:hover:not(:disabled) { color: var(--gold); }
 
   .btn-sm { min-block-size: 2.5rem; padding-inline: 0.875rem; font-size: 0.875rem; }
 
@@ -637,10 +641,138 @@
   .prose-soz > * + * { margin-block-start: 1rem; }
   .prose-soz h2 { margin-block-start: 2.25rem; }
   .prose-soz h3 { margin-block-start: 1.75rem; }
-  .prose-soz a { text-decoration: underline; }
   .prose-soz ul { list-style: disc; padding-inline-start: 1.25rem; }
   .prose-soz ol { list-style: decimal; padding-inline-start: 1.25rem; }
 }
 
 /* In right-to-left the drawer comes in from the other side. */
 [dir="rtl"] .drawer { --soz-dir: -1; }
+
+
+/* ---------------------------------------------------------------- links, hover and focus
+   One hover language for the whole site, written here once and never repeated in a component.
+   Only `transform` is animated, so a link that grows never pushes its neighbours aside, and
+   growth starts at the reading edge, so a link at the edge of the screen is not cut off and no
+   page scrolls sideways because of it. */
+
+:root {
+  --grow: 1.05;
+  --grow-media: 1.04;
+  --grow-ms: 300ms;
+  --grow-media-ms: 400ms;
+  --grow-origin: left center;
+}
+
+[dir="rtl"] { --grow-origin: right center; }
+
+@layer components {
+  /* A standalone link: cloth on paper, gold on cloth, a touch heavier than the text. */
+  .link {
+    display: inline-block;
+    color: var(--cloth);
+    font-weight: 600;
+  }
+
+  /* A link inside running text keeps its place in the line and never grows; colour and weight
+     are enough to see it. */
+  .prose-soz a,
+  p a,
+  dd a,
+  .soz-table a {
+    color: var(--cloth);
+    font-weight: 600;
+  }
+
+  .on-cloth .link,
+  .on-cloth .prose-soz a,
+  .on-cloth p a,
+  .on-cloth dd a {
+    color: var(--gold);
+  }
+
+  /* A menu item, in the header, the footer and the portals. Scale alone would leave the page
+     you are on unmarked, so it also carries a hairline of its own weight. */
+  .menu-link {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .menu-link:hover { color: var(--cloth); }
+  .on-cloth .menu-link:hover { color: var(--gold); }
+
+  /* The page you are on, in a row of menu items or tabs: weight and a bar of its own colour.
+     A box-shadow marks it without taking a pixel of room, so nothing shifts. */
+  .is-here {
+    font-weight: 600;
+    box-shadow: inset 0 -2px 0 currentColor;
+  }
+
+  /* The same, in a column: the bar stands at the reading edge, clear of the hairline below. */
+  .is-here-side {
+    font-weight: 600;
+    color: var(--cloth);
+    box-shadow: inset 2px 0 0 currentColor;
+    padding-inline-start: 0.5rem;
+  }
+
+  [dir="rtl"] .is-here-side { box-shadow: inset -2px 0 0 currentColor; }
+
+  /* The title on a card: the card's own cover says enough, so the title only changes colour. */
+  .title-link:hover { color: var(--cloth); }
+
+  /* A card whose picture is the thing that moves: the frame stays put and only the cover or
+     the portrait grows, behind a window that clips it, so nothing spills over the border. */
+  .media-shot {
+    display: block;
+    overflow: hidden;
+  }
+
+  .media-card:hover,
+  .media-card:focus-within { transform: none; }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  a,
+  .btn,
+  .btn-icon,
+  .chip,
+  .grow {
+    transition:
+      color 200ms ease,
+      background-color 200ms ease,
+      border-color 200ms ease,
+      transform var(--grow-ms) ease-out;
+    transform-origin: var(--grow-origin);
+  }
+
+  a:hover,
+  .btn:hover:not(:disabled):not([aria-disabled="true"]),
+  .btn-icon:hover,
+  .chip:hover,
+  .grow:hover {
+    transform: scale(var(--grow));
+  }
+
+  /* What never grows: running text, a table cell, a card's own title, the skip link, and
+     anything asked to stay still. An icon inside a link or a button grows with it and is
+     never given a second scale of its own. */
+  .prose-soz a:hover,
+  p a:hover,
+  dd a:hover,
+  .soz-table a:hover,
+  .title-link:hover,
+  .skip-link:hover,
+  .no-grow:hover,
+  .media-card a:hover,
+  .media-card .btn:hover,
+  soz-icon:hover {
+    transform: none;
+  }
+
+  /* The picture inside such a card, and the soft shadow that comes with it. */
+  /* The soft shadow comes from .card, which such a card already carries; here only the
+     picture moves, and a touch more slowly than a link. */
+  .media-card { transition: box-shadow var(--grow-media-ms) ease-out; }
+  .media-shot > * { transition: transform var(--grow-media-ms) ease-out; }
+  .media-card:hover .media-shot > * { transform: scale(var(--grow-media)); }
+}

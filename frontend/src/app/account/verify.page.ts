@@ -25,7 +25,7 @@ import { SeoService } from '../core/seo.service';
         >{{ 'auth.signin.submit' | transloco }}</a>
       } @else {
         <p class="mt-4" role="alert">{{ problem() | transloco }}</p>
-        <a [routerLink]="['/', language.code(), 'account', 'register']" class="mt-6 inline-block underline">
+        <a [routerLink]="['/', language.code(), 'account', 'register']" class="link mt-6">
           {{ 'auth.register.link' | transloco }}
         </a>
       }

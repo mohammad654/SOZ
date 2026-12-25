@@ -61,7 +61,7 @@ import { ToastService } from '../ui/toast.service';
             <p class="font-medium">
               <a
                 [routerLink]="['/', language.code(), 'admin', 'orders', row.orderId]"
-                class="underline"
+                class="link"
                 dir="ltr"
               >{{ row.orderNumber }}</a>
             </p>

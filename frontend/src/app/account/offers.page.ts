@@ -58,7 +58,7 @@ import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../u
                 <div>
                   <a
                     [routerLink]="['/', language.code(), 'books', offer.bookSlug]"
-                    class="text-lg underline-offset-4 hover:underline"
+                    class="title-link text-lg"
                     dir="auto"
                   >{{ offer.bookTitle }}</a>
                   <p class="text-sm opacity-70">{{ 'account.offers.lowerPrice' | transloco }}</p>

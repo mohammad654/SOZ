@@ -70,7 +70,7 @@ import { ToastService } from '../ui/toast.service';
             <p class="font-medium">
               <a
                 [routerLink]="['/', language.code(), 'books', row.bookSlug]"
-                class="underline"
+                class="link"
               >{{ row.bookTitle }}</a>
             </p>
             <p class="mt-1 text-sm opacity-70">

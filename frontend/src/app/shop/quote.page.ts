@@ -127,14 +127,14 @@ import { ScrollAreaComponent } from '../ui/scroll-area';
               {{ 'quote.orderAndPay' | transloco }}
             </button>
           } @else if (quote.status !== 'QUOTE') {
-            <a [routerLink]="['/', language.code(), 'order', quote.token]" class="underline">
+            <a [routerLink]="['/', language.code(), 'order', quote.token]" class="link">
               {{ 'quote.toOrder' | transloco }}
             </a>
           }
           <button type="button" class="btn btn-outline border-ink" (click)="print()">
             {{ 'action.print' | transloco }}
           </button>
-          <a [routerLink]="['/', language.code(), 'cart']" class="underline">
+          <a [routerLink]="['/', language.code(), 'cart']" class="link">
             {{ 'quote.changeBasket' | transloco }}
           </a>
         </div>
@@ -143,7 +143,7 @@ import { ScrollAreaComponent } from '../ui/scroll-area';
           {{ 'quote.termsNotice' | transloco }}
           <a
             [routerLink]="['/', language.code(), 'pages', 'algemene-voorwaarden']"
-            class="underline"
+            class="link"
           >{{ 'page.algemene-voorwaarden' | transloco }}</a>
         </p>
 

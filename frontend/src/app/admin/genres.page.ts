@@ -54,7 +54,7 @@ import { TextTabsComponent } from './text-tabs';
               <td class="numeric text-end">{{ genre.sortOrder }}</td>
               <td class="numeric text-end">{{ genre.books }}</td>
               <td class="text-end">
-                <button type="button" class="min-h-[44px] underline" (click)="edit(genre)">
+                <button type="button" class="link min-h-[44px]" (click)="edit(genre)">
                   {{ 'action.edit' | transloco }}
                 </button>
               </td>
@@ -95,7 +95,7 @@ import { TextTabsComponent } from './text-tabs';
             {{ 'action.save' | transloco }}
           </button>
           @if (editing() !== null) {
-            <button type="button" class="min-h-[44px] underline" (click)="reset()">
+            <button type="button" class="link min-h-[44px]" (click)="reset()">
               {{ 'action.cancel' | transloco }}
             </button>
           }

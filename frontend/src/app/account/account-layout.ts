@@ -23,7 +23,7 @@ import { ScrollAreaComponent } from '../ui/scroll-area';
             <li>
               <a
                 [routerLink]="link(item.path)"
-                routerLinkActive="font-semibold underline"
+                routerLinkActive="is-here-side"
                 [routerLinkActiveOptions]="{ exact: item.path === '' }"
                 class="flex min-h-[44px] items-center border-b border-line"
               >{{ 'account.nav.' + item.key | transloco }}</a>

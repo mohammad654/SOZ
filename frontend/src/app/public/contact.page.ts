@@ -24,19 +24,19 @@ import { ToastService } from '../ui/toast.service';
           <dl class="mt-8 flex flex-col gap-4 text-sm">
             <div>
               <dt class="opacity-70">{{ 'contact.email' | transloco }}</dt>
-              <dd><a [href]="'mailto:' + site.contact.email" class="underline" dir="ltr">{{ site.contact.email }}</a></dd>
+              <dd><a [href]="'mailto:' + site.contact.email" class="link" dir="ltr">{{ site.contact.email }}</a></dd>
             </div>
             @if (site.contact.phone) {
               <div>
                 <dt class="opacity-70">{{ 'contact.phone' | transloco }}</dt>
-                <dd><a [href]="'tel:' + site.contact.phone" class="underline" dir="ltr">{{ site.contact.phone }}</a></dd>
+                <dd><a [href]="'tel:' + site.contact.phone" class="link" dir="ltr">{{ site.contact.phone }}</a></dd>
               </div>
             }
             @if (site.contact.facebook) {
               <div>
                 <dt class="opacity-70">{{ 'contact.facebook' | transloco }}</dt>
                 <dd>
-                  <a [href]="site.contact.facebook" rel="noopener noreferrer" target="_blank" class="underline">
+                  <a [href]="site.contact.facebook" rel="noopener noreferrer" target="_blank" class="link">
                     {{ 'contact.openProfile' | transloco }}
                   </a>
                 </dd>
@@ -46,7 +46,7 @@ import { ToastService } from '../ui/toast.service';
               <div>
                 <dt class="opacity-70">{{ 'contact.instagram' | transloco }}</dt>
                 <dd>
-                  <a [href]="site.contact.instagram" rel="noopener noreferrer" target="_blank" class="underline">
+                  <a [href]="site.contact.instagram" rel="noopener noreferrer" target="_blank" class="link">
                     {{ 'contact.openProfile' | transloco }}
                   </a>
                 </dd>

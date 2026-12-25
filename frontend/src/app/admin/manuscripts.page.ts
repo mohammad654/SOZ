@@ -89,7 +89,7 @@ import { ToastService } from '../ui/toast.service';
             }
             @if (row.fileId !== null) {
               <p class="mt-3">
-                <button type="button" class="min-h-[44px] underline" (click)="download(row.fileId)">
+                <button type="button" class="link min-h-[44px]" (click)="download(row.fileId)">
                   {{ 'admin.manuscript.download' | transloco }}
                 </button>
               </p>

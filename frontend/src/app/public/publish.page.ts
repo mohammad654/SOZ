@@ -94,7 +94,7 @@ import { ToastService } from '../ui/toast.service';
           <h2>{{ 'publish.form.title' | transloco }}</h2>
           <p class="mt-3 measure opacity-85">{{ 'publish.form.intro' | transloco }}</p>
           <p class="mt-4 measure text-sm opacity-70">{{ 'publish.form.privacy' | transloco }}</p>
-          <a [routerLink]="['/', language.code(), 'contact']" class="mt-4 inline-block underline">
+          <a [routerLink]="['/', language.code(), 'contact']" class="link mt-4">
             {{ 'publish.form.rather' | transloco }}
           </a>
         </div>

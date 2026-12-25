@@ -78,7 +78,7 @@ import { PHASES } from '../writer/phases';
               <td>
                 <a
                   [routerLink]="['/', language.code(), 'admin', 'projects', row.id]"
-                  class="underline"
+                  class="link"
                 >{{ row.title }}</a>
               </td>
               <td>{{ row.authorName }}</td>

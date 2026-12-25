@@ -55,10 +55,10 @@ import { SessionService } from '../core/session.service';
       </form>
 
       <div class="mt-8 flex flex-col gap-2 text-sm">
-        <a [routerLink]="['/', language.code(), 'account', 'forgot']" class="underline">
+        <a [routerLink]="['/', language.code(), 'account', 'forgot']" class="link">
           {{ 'auth.forgot.link' | transloco }}
         </a>
-        <a [routerLink]="['/', language.code(), 'account', 'register']" class="underline">
+        <a [routerLink]="['/', language.code(), 'account', 'register']" class="link">
           {{ 'auth.register.link' | transloco }}
         </a>
       </div>

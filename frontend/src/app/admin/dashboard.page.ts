@@ -59,7 +59,7 @@ import { ErrorStateComponent, LoadingComponent } from '../ui/states';
           <ul class="mt-4 flex flex-col gap-2">
             @for (book of board.lowStock; track book.bookId) {
               <li class="flex items-center justify-between gap-4 border-b border-line pb-2">
-                <a [routerLink]="to('/admin/books/' + book.bookId)" class="underline">
+                <a [routerLink]="to('/admin/books/' + book.bookId)" class="link">
                   {{ book.title }}
                 </a>
                 <span class="numeric">{{ count(book.stock) }}</span>
@@ -85,7 +85,7 @@ import { ErrorStateComponent, LoadingComponent } from '../ui/states';
             @for (order of board.latestOrders; track order.id) {
               <tr>
                 <td>
-                  <a [routerLink]="to('/admin/orders/' + order.id)" class="underline" dir="ltr">
+                  <a [routerLink]="to('/admin/orders/' + order.id)" class="link" dir="ltr">
                     {{ order.number }}
                   </a>
                 </td>

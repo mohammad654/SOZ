@@ -15,24 +15,26 @@ export interface AuthorCardData {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink],
   template: `
-    <a [routerLink]="link()" class="group flex items-start gap-4">
-      @if (author().photoUrl) {
-        <img
-          [src]="author().photoUrl"
-          alt=""
-          width="96"
-          height="96"
-          loading="lazy"
-          decoding="async"
-          class="h-24 w-24 flex-none object-cover"
-        />
-      } @else {
-        <span
-          class="on-cloth flex h-24 w-24 flex-none items-center justify-center
-                 font-[family-name:var(--font-display)] text-2xl"
-          aria-hidden="true"
-        >{{ initials() }}</span>
-      }
+    <a [routerLink]="link()" class="media-card no-grow flex items-start gap-4">
+      <span class="media-shot h-24 w-24 flex-none">
+        @if (author().photoUrl) {
+          <img
+            [src]="author().photoUrl"
+            alt=""
+            width="96"
+            height="96"
+            loading="lazy"
+            decoding="async"
+            class="h-24 w-24 object-cover"
+          />
+        } @else {
+          <span
+            class="on-cloth flex h-24 w-24 items-center justify-center
+                   font-[family-name:var(--font-display)] text-2xl"
+            aria-hidden="true"
+          >{{ initials() }}</span>
+        }
+      </span>
       <span class="flex flex-col gap-1">
         <span class="font-[family-name:var(--font-display)] text-xl" dir="auto">
           {{ author().name }}

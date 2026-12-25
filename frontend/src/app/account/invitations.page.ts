@@ -53,7 +53,7 @@ import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../u
               <h2 class="mt-1 text-xl" [attr.lang]="event.titleLanguage" dir="auto">
                 <a
                   [routerLink]="['/', language.code(), 'news', event.slug]"
-                  class="underline-offset-4 hover:underline"
+                  class="title-link"
                 >{{ event.title }}</a>
               </h2>
               <p class="mt-1 measure opacity-85" dir="auto">{{ event.intro }}</p>

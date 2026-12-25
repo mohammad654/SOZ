@@ -78,7 +78,7 @@ import { NumberPipe } from '../core/i18n/i18n.pipes';
                 <td>
                   <a
                     [routerLink]="['/', language.code(), 'admin', 'orders', order.id]"
-                    class="underline"
+                    class="link"
                     dir="ltr"
                   >{{ order.number }}</a>
                 </td>

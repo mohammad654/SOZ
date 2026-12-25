@@ -79,7 +79,7 @@ import { IsolatePipe } from '../core/i18n/i18n.pipes';
             <p class="mt-4">
               <a
                 [routerLink]="['/', language.code(), 'writer', 'projects', project.id]"
-                class="underline"
+                class="link"
               >{{ 'writer.overview.openProject' | transloco }}</a>
             </p>
           </section>
@@ -87,7 +87,7 @@ import { IsolatePipe } from '../core/i18n/i18n.pipes';
 
         @if (overview.unreadNotifications > 0) {
           <p class="mt-10">
-            <a [routerLink]="['/', language.code(), 'writer', 'notifications']" class="underline">
+            <a [routerLink]="['/', language.code(), 'writer', 'notifications']" class="link">
               {{
                 'writer.overview.unread'
                   | transloco: { count: count(overview.unreadNotifications) }

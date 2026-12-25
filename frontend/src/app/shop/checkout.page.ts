@@ -20,7 +20,7 @@ import { SeoService } from '../core/seo.service';
   template: `
     <div class="shell section-tight max-w-2xl">
       <p class="text-sm opacity-70">
-        <a [routerLink]="['/', language.code(), 'cart']" class="underline">
+        <a [routerLink]="['/', language.code(), 'cart']" class="link">
           {{ 'cart.title' | transloco }}
         </a>
         · {{ 'checkout.step' | transloco }}

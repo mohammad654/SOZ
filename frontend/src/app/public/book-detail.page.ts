@@ -71,9 +71,9 @@ type Tab = 'about' | 'details' | 'reviews';
     } @else if (result.data(); as book) {
       <div class="shell section-tight">
         <nav class="text-sm opacity-70" [attr.aria-label]="'book.trail' | transloco">
-          <a [routerLink]="['/', language.code()]" class="hover:underline">{{ 'nav.home' | transloco }}</a>
+          <a [routerLink]="['/', language.code()]" class="menu-link">{{ 'nav.home' | transloco }}</a>
           <span aria-hidden="true"> / </span>
-          <a [routerLink]="['/', language.code(), 'books']" class="hover:underline">
+          <a [routerLink]="['/', language.code(), 'books']" class="menu-link">
             {{ 'nav.books' | transloco }}
           </a>
         </nav>
@@ -103,7 +103,7 @@ type Tab = 'about' | 'details' | 'reviews';
           <div class="min-w-0">
             <p class="text-sm opacity-70">
               @for (author of book.authors; track author.slug) {
-                <a [routerLink]="['/', language.code(), 'authors', author.slug]" class="underline">
+                <a [routerLink]="['/', language.code(), 'authors', author.slug]" class="link">
                   {{ author.name }}
                 </a>
                 @if (!$last) {
@@ -309,7 +309,7 @@ type Tab = 'about' | 'details' | 'reviews';
                             <a
                               [routerLink]="['/', language.code(), 'books']"
                               [queryParams]="{ genre: genre.slug }"
-                              class="underline"
+                              class="link"
                             >{{ genre.name }}</a>
                             @if (!$last) {
                               <span>, </span>

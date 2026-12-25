@@ -198,7 +198,7 @@ import { PHASES } from '../writer/phases';
               <td class="text-end">
                 <button
                   type="button"
-                  class="min-h-[44px] underline"
+                  class="link min-h-[44px]"
                   [disabled]="busy()"
                   (click)="toggleVisible(document.id, !document.visibleToAuthor)"
                 >

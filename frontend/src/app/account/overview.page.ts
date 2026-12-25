@@ -46,7 +46,7 @@ import { IsolatePipe } from '../core/i18n/i18n.pipes';
             </div>
             <p>{{ 'orderStatus.' + order.status | transloco }}</p>
             <p class="numeric">{{ money(order.total) }}</p>
-            <a [routerLink]="['/', language.code(), 'order', order.token]" class="underline">
+            <a [routerLink]="['/', language.code(), 'order', order.token]" class="link">
               {{ 'account.overview.openOrder' | transloco }}
             </a>
           </div>
@@ -62,7 +62,7 @@ import { IsolatePipe } from '../core/i18n/i18n.pipes';
                 <span class="numeric w-44 shrink-0 opacity-70">{{ dateTime(event.eventAt) }}</span>
                 <a
                   [routerLink]="['/', language.code(), 'news', event.slug]"
-                  class="underline-offset-4 hover:underline"
+                  class="title-link"
                   dir="auto"
                 >{{ event.title }}</a>
                 @if (event.place) {

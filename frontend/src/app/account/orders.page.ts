@@ -66,7 +66,7 @@ import { NumberPipe } from '../core/i18n/i18n.pipes';
                 </td>
                 <td class="numeric text-end">{{ money(order.total) }}</td>
                 <td class="text-end">
-                  <a [routerLink]="['/', language.code(), 'order', order.token]" class="underline">
+                  <a [routerLink]="['/', language.code(), 'order', order.token]" class="link">
                     {{ 'action.open' | transloco }}
                   </a>
                 </td>

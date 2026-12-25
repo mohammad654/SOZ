@@ -57,7 +57,7 @@ import { ErrorStateComponent, LoadingComponent } from '../ui/states';
         @if (payment.orderToken) {
           <a
             [routerLink]="['/', language.code(), 'order', payment.orderToken]"
-            class="mt-8 inline-block underline"
+            class="link mt-8"
           >{{ 'testPayment.toOrder' | transloco }}</a>
         }
       }

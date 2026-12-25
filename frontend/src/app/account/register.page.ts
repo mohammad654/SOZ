@@ -105,7 +105,7 @@ import { SeoService } from '../core/seo.service';
             <input type="checkbox" name="terms" [(ngModel)]="acceptedTerms" class="mt-1" required />
             <span class="text-sm">
               {{ 'auth.register.terms' | transloco }}
-              <a [routerLink]="['/', language.code(), 'pages', 'algemene-voorwaarden']" class="underline">
+              <a [routerLink]="['/', language.code(), 'pages', 'algemene-voorwaarden']" class="link">
                 {{ 'page.algemene-voorwaarden' | transloco }}
               </a>
             </span>
