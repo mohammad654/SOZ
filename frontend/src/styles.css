@@ -572,14 +572,13 @@
 
   /* -- grids and rails ------------------------------------------------- */
 
-  /* The one grid every list of books uses: two across on a phone, up to four on a wide screen. */
+  /* The one grid every list of books uses: two across on a phone, up to three on a wide screen. */
   .grid-books {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 2.5rem 1.5rem;
   }
   @media (min-width: 640px) { .grid-books { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-  @media (min-width: 1024px) { .grid-books { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
   @media (min-width: 1280px) { .grid-books { gap: 3rem 2rem; } }
 
   /* A row of books that scrolls sideways and stops at a whole card. */
