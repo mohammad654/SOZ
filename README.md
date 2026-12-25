@@ -116,7 +116,12 @@ every other book alone.
   It matches on `sku` and updates what is already there, copies no picture twice, and does not
   touch the stock of a book that is already in the catalogue, so an order is never undone.
 - Another folder: `SOZ_DEMO_BOOKS_DIR`, relative to `backend/` (`../soz-demo-books` by default).
-- One unusable book stops the import with a message naming its `sku`; nothing is half-written.
+- All sixty are read and checked before the first one is written. One unusable book stops the
+  import with a message naming its `sku` and the field, and nothing is saved at all.
+- Each book gets three pictures, in gallery order: the front cover, the book as it is printed,
+  and the back cover. Beside every picture a 400 px and an 800 px version is written for the
+  lists and the gallery; a picture that is already that narrow keeps only its own size.
+- Nothing in `soz-demo-books/` is ever written to; the importer only reads it.
 
 Removing only these 60 books, with the API stopped:
 
@@ -124,7 +129,7 @@ Removing only these 60 books, with the API stopped:
 DELETE FROM books WHERE sku LIKE 'SOZ-DEMO-%';
 DELETE FROM authors a WHERE a.is_demo_data
   AND NOT EXISTS (SELECT 1 FROM book_authors ba WHERE ba.author_id = a.id);
-DELETE FROM stored_files WHERE storage_name LIKE 'demo-books/%';
+DELETE FROM stored_files WHERE storage_name LIKE 'demo-books/%';  -- all three sizes
 ```
 
 Then remove the pictures from the disk: `rm -rf backend/var/storage/demo-books`
