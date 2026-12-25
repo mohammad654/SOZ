@@ -64,7 +64,7 @@ interface AccountItem extends MenuItem {
 
         <!-- Search over the whole catalogue: a genre and a word, both optional. -->
         <form
-          class="hidden min-w-0 flex-1 items-stretch md:flex"
+          class="header-search hidden min-w-0 flex-1 items-stretch md:flex"
           [attr.aria-label]="'books.filter.search' | transloco"
           (ngSubmit)="search()"
         >
@@ -72,7 +72,7 @@ interface AccountItem extends MenuItem {
           <select
             id="soz-search-genre"
             name="genre"
-            class="field max-w-[11rem] rounded-e-none text-sm"
+            class="field max-w-[9rem] rounded-e-none lg:max-w-[12rem]"
             [ngModel]="genre()"
             (ngModelChange)="genre.set($event)"
           >
@@ -87,13 +87,13 @@ interface AccountItem extends MenuItem {
             id="soz-search-q"
             name="q"
             type="search"
-            class="field rounded-none border-s-0 text-sm"
+            class="field rounded-none border-s-0"
             [attr.placeholder]="'books.filter.searchHint' | transloco"
             [ngModel]="term()"
             (ngModelChange)="term.set($event)"
           />
-          <button type="submit" class="btn btn-gold shrink-0 rounded-s-none px-4">
-            <soz-icon name="search" [size]="18" />
+          <button type="submit" class="btn btn-gold shrink-0 rounded-s-none px-5">
+            <soz-icon name="search" [size]="20" />
             <span class="sr-only lg:not-sr-only">{{ 'action.search' | transloco }}</span>
           </button>
         </form>
