@@ -26,6 +26,17 @@ import { ScrollAreaComponent } from '../ui/scroll-area';
       <h1>{{ 'cart.title' | transloco }}</h1>
 
       @if (cart.isEmpty()) {
+        <img
+          class="photo-plate mt-8 aspect-[16/9]"
+          src="/images/cart-empty-1280.webp"
+          srcset="/images/cart-empty-640.webp 640w, /images/cart-empty-1280.webp 1280w"
+          sizes="(min-width: 1024px) 56rem, 100vw"
+          alt=""
+          width="1280"
+          height="960"
+          loading="lazy"
+          decoding="async"
+        />
         <soz-empty-state
           class="mt-8 block"
           [title]="'cart.empty.title' | transloco"

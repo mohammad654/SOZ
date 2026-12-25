@@ -14,7 +14,8 @@ import { RevealComponent } from '../ui/reveal';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FormsModule, RouterLink, TranslocoPipe, RevealComponent],
   template: `
-    <div class="shell section max-w-xl">
+    <div class="shell section grid gap-12 lg:grid-cols-[minmax(0,34rem)_20rem] lg:items-start">
+      <div class="max-w-xl">
       <h1>{{ 'auth.signin.title' | transloco }}</h1>
       <p class="mt-3 opacity-80">{{ 'auth.signin.intro' | transloco }}</p>
 
@@ -67,6 +68,20 @@ import { RevealComponent } from '../ui/reveal';
           {{ 'auth.register.link' | transloco }}
         </a>
       </div>
+      </div>
+
+      <!-- Decoration beside the form; nothing here is needed to sign in. -->
+      <img
+        class="photo-plate hidden aspect-[3/4] lg:block"
+        src="/images/signin-aside-960.webp"
+        srcset="/images/signin-aside-480.webp 480w, /images/signin-aside-960.webp 960w"
+        sizes="20rem"
+        alt=""
+        width="960"
+        height="1280"
+        loading="lazy"
+        decoding="async"
+      />
     </div>
   `,
 })

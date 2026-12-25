@@ -15,7 +15,8 @@ import { RevealComponent } from '../ui/reveal';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FormsModule, RouterLink, TranslocoPipe, RevealComponent],
   template: `
-    <div class="shell section max-w-xl">
+    <div class="shell section grid gap-12 lg:grid-cols-[minmax(0,34rem)_20rem] lg:items-start">
+      <div class="max-w-xl">
       <h1>{{ 'auth.register.title' | transloco }}</h1>
 
       @if (done()) {
@@ -121,6 +122,20 @@ import { RevealComponent } from '../ui/reveal';
           </button>
         </form>
       }
+      </div>
+
+      <!-- Decoration beside the form; nothing here is needed to open an account. -->
+      <img
+        class="photo-plate hidden aspect-[3/4] lg:block"
+        src="/images/register-aside-960.webp"
+        srcset="/images/register-aside-480.webp 480w, /images/register-aside-960.webp 960w"
+        sizes="20rem"
+        alt=""
+        width="960"
+        height="1280"
+        loading="lazy"
+        decoding="async"
+      />
     </div>
   `,
 })
