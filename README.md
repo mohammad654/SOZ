@@ -101,6 +101,36 @@ switched on in production.
 Demo sign-ins exist only with `SOZ_DEMO_DATA=true`; the addresses and passwords are in
 `backend/src/main/resources/db/demo/demo-data.sql`.
 
+## Demo catalogue (60 books)
+
+`soz-demo-books/` holds 60 **fictional** books with 180 pictures. Every title, writer, ISBN,
+price, stock figure, rating and cover in it is invented and no copy of it may be sold. Switch it
+off (`SOZ_DEMO_DATA=false`) or replace it with the real catalogue before go-live; the demo ISBNs
+in particular must never reach a shop or a library.
+
+`DemoBookImporter` reads `soz-demo-books/books.json` at startup when `soz.demo-data` is true, and
+only then. It writes `SOZ-DEMO-001` to `SOZ-DEMO-060`, each marked `is_demo_data`, and leaves
+every other book alone.
+
+- Run it again: start the API with the switch on — `SOZ_DEMO_DATA=true ./scripts/dev.sh api`.
+  It matches on `sku` and updates what is already there, copies no picture twice, and does not
+  touch the stock of a book that is already in the catalogue, so an order is never undone.
+- Another folder: `SOZ_DEMO_BOOKS_DIR`, relative to `backend/` (`../soz-demo-books` by default).
+- One unusable book stops the import with a message naming its `sku`; nothing is half-written.
+
+Removing only these 60 books, with the API stopped:
+
+```sql
+DELETE FROM books WHERE sku LIKE 'SOZ-DEMO-%';
+DELETE FROM authors a WHERE a.is_demo_data
+  AND NOT EXISTS (SELECT 1 FROM book_authors ba WHERE ba.author_id = a.id);
+DELETE FROM stored_files WHERE storage_name LIKE 'demo-books/%';
+```
+
+Then remove the pictures from the disk: `rm -rf backend/var/storage/demo-books`
+(or `$SOZ_STORAGE_DIR/demo-books`). A demo book that has been ordered is kept by the order it is
+on; empty those orders first, or leave the book.
+
 ## Ownership
 
 The client owns everything: the domain, the hosting, the files, the data and the full
