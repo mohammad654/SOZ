@@ -503,13 +503,21 @@ Tokens
 
 Token                                 Kurdish                                  Dutch            Arabic         English
 
---cloth (main)                        #6B0000 (from the logo)                  #14284B          #0F3D2E        #2B2724
+--cloth (main)                        #6B0000 (from the logo)                  #14284B          #0F3D2E        #6B0000
 
---cloth-deep (hover)                  #4F0000                                  #0C1A33          #092A1F        #1A1715
+--cloth-deep (hover)                  #4F0000                                  #0C1A33          #092A1F        #4F0000
 
 
 Same for all: --gold #E9DDB0, --ink #14110F, --paper #FFFFFF, --paper-warm #FAF7EE, --line = ink at 14%.
 The colour is set by data-theme on <html>, from the active language.
+
+English carries the Kurdish cloth (phase 30): --cloth #6B0000 and --cloth-deep #4F0000, so the English
+site reads as the house reads. Dutch, Kurdish and Arabic keep their own cloth.
+
+Two small accents, same for all: --sun #E0A526 and --leaf #1F5C3A. --sun is for a badge or a small
+highlight and always carries ink on it; it is never text on paper, because it cannot be read there.
+--leaf is the quiet second mark and always carries paper on it. Both live in :root in styles.css, with
+--color-sun and --color-leaf in @theme; no component writes a colour of its own.
 
 Meaning is never carried by colour alone. Status and errors use an icon and words, in ink. This keeps
 R2.3 true in the portals too.
@@ -546,6 +554,48 @@ Rules
 
 
 
+
+Links and hover (phase 30)
+
+The whole hover language is written once in styles.css and never repeated in a component. Only
+transform is animated, never font-size, width or margin, so nothing around a thing moves when it grows.
+Growth starts at the reading edge (--grow-origin, mirrored in right-to-left), so nothing is cut off at
+the edge of the screen and no page scrolls sideways.
+
+       No link carries an underline, at rest or under the pointer.
+       A link, a button, an icon button and a chip grow to scale(1.05) in 300 ms, ease-out, and shrink
+       back just as slowly. The classes are .link, .btn, .btn-icon, .chip and .grow; .no-grow holds one
+       still.
+       A link inside running text (p a, dd a, .prose-soz a, .soz-table a, .link) does not grow: it is
+       --cloth and semi-bold, --gold on cloth.
+       A menu item is .menu-link: --cloth on a light ground, --gold on a dark one. The page you are on
+       is marked by .is-here (weight and an inset bar below) in a row, and .is-here-side (weight, cloth
+       and an inset bar at the reading edge) in a column.
+       A book card or an author card is .media-card: the frame stays put and only the picture inside
+       .media-shot grows, to scale(1.04) in 400 ms, behind a window that clips it, with the soft shadow
+       of .card. The title only changes colour (.title-link).
+       An icon inside a link or a button grows with it and is never given a scale of its own.
+       Only on a device with a pointer: @media (hover: hover) and (pointer: fine), and off under
+       prefers-reduced-motion. The focus outline of :focus-visible is untouched.
+
+Icons (phase 30)
+
+One component, soz-icon in ui/icon.ts, with Lucide outline geometry written out as plain paths: one
+family, one stroke weight of 1.5, one grid of 24, always currentColor. No icon font, no library, and
+nothing fetched from another website. Only the icons the site uses are in the file.
+
+       Sizes: 16 in small text, 20 in a button or a menu, 24 in the header and a feature block.
+       An icon next to a word is aria-hidden; a control with only an icon carries an aria-label of its
+       own. Meaning is never carried by an icon alone.
+       Arrows for back, next and more mirror in right-to-left (the MIRRORED set in icon.ts). A logo
+       never mirrors, which is why the house marks are not in this file.
+       Icons are put where they help: the header, the account panel, the actions on a button, the
+       filters and views of the books page, the facts of a book, what the shop promises, contact, news
+       and events, and the forms. Never one per heading or text line.
+       The house marks live in ui/social.ts: Facebook, Instagram and WhatsApp as the official shapes,
+       one filled path each, in round targets of 40 px — --gold on burgundy, --cloth on white — opened
+       in a new tab with rel="noopener noreferrer". The three links are written there once and nowhere
+       else. No other account is added, because Soz has given none.
 
 ## 8. Data model
 

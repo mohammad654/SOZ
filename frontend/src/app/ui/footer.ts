@@ -4,6 +4,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { LanguageService } from '../core/i18n/language.service';
 import { IconComponent } from './icon';
 import { LogoComponent } from './logo';
+import { SocialLinksComponent } from './social';
 
 /**
  * The footer: who Soz is, the way around the site, customer service, and how to reach the house.
@@ -13,7 +14,7 @@ import { LogoComponent } from './logo';
 @Component({
   selector: 'soz-footer',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, TranslocoPipe, IconComponent, LogoComponent],
+  imports: [RouterLink, TranslocoPipe, IconComponent, LogoComponent, SocialLinksComponent],
   template: `
     <footer class="on-cloth no-print mt-24">
       <div class="shell grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-4 lg:gap-12">
@@ -72,34 +73,8 @@ import { LogoComponent } from './logo';
                 <span class="ltr-number">+31 6 18255346</span>
               </a>
             </li>
-            <li>
-              <a
-                href="https://wa.me/31618255346"
-                rel="noopener noreferrer"
-                target="_blank"
-                class="menu-link min-h-[32px]"
-              >{{ 'footer.whatsapp' | transloco }}</a>
-            </li>
           </ul>
-          <ul class="mt-4 flex items-center gap-3">
-            <li>
-              <a
-                href="https://www.facebook.com/share/1K9tsdnD3W/"
-                rel="noopener noreferrer"
-                target="_blank"
-                class="inline-flex min-h-[44px] items-center gap-2 text-sm"
-              >Facebook</a>
-            </li>
-            <li aria-hidden="true" class="opacity-50">·</li>
-            <li>
-              <a
-                href="https://www.instagram.com/sozpublishing"
-                rel="noopener noreferrer"
-                target="_blank"
-                class="inline-flex min-h-[44px] items-center gap-2 text-sm"
-              >Instagram</a>
-            </li>
-          </ul>
+          <soz-social-links class="mt-5 block" />
           <a
             [routerLink]="['/', language.code(), 'contact']"
             class="btn btn-outline btn-sm mt-4"

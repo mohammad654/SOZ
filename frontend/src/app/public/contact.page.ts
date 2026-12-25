@@ -8,13 +8,14 @@ import { LanguageService } from '../core/i18n/language.service';
 import { load } from '../core/load';
 import { SeoService } from '../core/seo.service';
 import { IconComponent } from '../ui/icon';
+import { SocialLinksComponent } from '../ui/social';
 import { ToastService } from '../ui/toast.service';
 
 /** Contact (R4.7). Readers and businesses use the same form; the kind is a choice, not a guess. */
 @Component({
   selector: 'soz-contact-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, TranslocoPipe, IconComponent],
+  imports: [FormsModule, TranslocoPipe, IconComponent, SocialLinksComponent],
   template: `
     <div class="shell section-tight grid gap-12 md:grid-cols-[1fr_1.2fr]">
       <div>
@@ -39,27 +40,8 @@ import { ToastService } from '../ui/toast.service';
                 <dd><a [href]="'tel:' + site.contact.phone" class="link" dir="ltr">{{ site.contact.phone }}</a></dd>
               </div>
             }
-            @if (site.contact.facebook) {
-              <div>
-                <dt class="opacity-70">{{ 'contact.facebook' | transloco }}</dt>
-                <dd>
-                  <a [href]="site.contact.facebook" rel="noopener noreferrer" target="_blank" class="link">
-                    {{ 'contact.openProfile' | transloco }}
-                  </a>
-                </dd>
-              </div>
-            }
-            @if (site.contact.instagram) {
-              <div>
-                <dt class="opacity-70">{{ 'contact.instagram' | transloco }}</dt>
-                <dd>
-                  <a [href]="site.contact.instagram" rel="noopener noreferrer" target="_blank" class="link">
-                    {{ 'contact.openProfile' | transloco }}
-                  </a>
-                </dd>
-              </div>
-            }
           </dl>
+          <soz-social-links class="mt-6 block" />
           <p class="mt-6 measure text-sm opacity-70">{{ 'contact.answerTime' | transloco }}</p>
         }
       </div>
