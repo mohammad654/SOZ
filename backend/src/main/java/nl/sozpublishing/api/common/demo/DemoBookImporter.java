@@ -542,11 +542,12 @@ public class DemoBookImporter {
 
     /**
      * The address of a book. The older demo rows of {@code demo-data.sql} share the shop with these
-     * sixty, and one slug is in both; then the sku keeps the two apart. The row of this sku is left
-     * out of the question, so importing a second time gives the same address again.
+     * sixty, and one slug is in both; then the sku keeps the two apart. Only the row of this very
+     * sku is left out of the question, and those older rows carry no sku at all, so importing a
+     * second time gives the same address again.
      */
     private String bookSlug(String wanted, String sku) {
-        Boolean taken = db.sql("SELECT EXISTS (SELECT 1 FROM books WHERE slug = :slug AND sku <> :sku)")
+        Boolean taken = db.sql("SELECT EXISTS (SELECT 1 FROM books WHERE slug = :slug AND sku IS DISTINCT FROM :sku)")
                 .param("slug", wanted)
                 .param("sku", sku)
                 .query(Boolean.class)
