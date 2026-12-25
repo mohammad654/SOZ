@@ -1,0 +1,228 @@
+// Bootstrap's utility map, bent to the house rules. Two things happen here:
+//
+// 1. Everything that points to a side becomes a logical property, so one stylesheet serves a
+//    page that reads left to right and a page that reads right to left (§13). `ms-4` is a
+//    margin at the reading edge in Dutch and in Arabic; no second, mirrored sheet is loaded.
+// 2. The values the design needs are added to the ladders Bootstrap ships: the opacities, the
+//    type sizes, the fixed widths and heights, and the small offsets a badge is placed with.
+
+$soz-font-sizes: (
+  xs: 0.75rem,
+  sm: 0.875rem,
+  base: 1.0625rem,
+  lg: 1.125rem,
+  xl: 1.25rem,
+  2xl: 1.5rem,
+  3xl: 1.875rem,
+  4xl: 2.25rem,
+  5xl: 3rem,
+  6xl: 3.75rem,
+);
+
+$soz-sizes: (
+  0: 0,
+  1: 0.25rem,
+  2: 0.5rem,
+  "2\\.5": 0.625rem,
+  4: 1rem,
+  5: 1.25rem,
+  8: 2rem,
+  12: 3rem,
+  20: 5rem,
+  24: 6rem,
+  32: 8rem,
+  36: 9rem,
+  40: 10rem,
+  44: 11rem,
+  56: 14rem,
+);
+
+$utilities: map-merge(
+  $utilities,
+  (
+    // -- sides that follow the reading direction ---------------------------
+    "margin-start":
+      map-merge(
+        map-get($utilities, "margin-start"),
+        (property: margin-inline-start)
+      ),
+    "margin-end":
+      map-merge(
+        map-get($utilities, "margin-end"),
+        (property: margin-inline-end)
+      ),
+    "negative-margin-start":
+      map-merge(
+        map-get($utilities, "negative-margin-start"),
+        (property: margin-inline-start)
+      ),
+    "negative-margin-end":
+      map-merge(
+        map-get($utilities, "negative-margin-end"),
+        (property: margin-inline-end)
+      ),
+    "padding-start":
+      map-merge(
+        map-get($utilities, "padding-start"),
+        (property: padding-inline-start)
+      ),
+    "padding-end":
+      map-merge(
+        map-get($utilities, "padding-end"),
+        (property: padding-inline-end)
+      ),
+    "border-start":
+      map-merge(
+        map-get($utilities, "border-start"),
+        (property: border-inline-start)
+      ),
+    "border-end":
+      map-merge(
+        map-get($utilities, "border-end"),
+        (property: border-inline-end)
+      ),
+    "rounded-start":
+      map-merge(
+        map-get($utilities, "rounded-start"),
+        (property: border-start-start-radius border-end-start-radius)
+      ),
+    "rounded-end":
+      map-merge(
+        map-get($utilities, "rounded-end"),
+        (property: border-start-end-radius border-end-end-radius)
+      ),
+    "text-align":
+      map-merge(
+        map-get($utilities, "text-align"),
+        (values: (start: start, end: end, center: center))
+      ),
+    "float":
+      map-merge(
+        map-get($utilities, "float"),
+        (values: (start: inline-start, end: inline-end, none: none))
+      ),
+    "start":
+      map-merge(
+        map-get($utilities, "start"),
+        (
+          property: inset-inline-start,
+          values: map-merge($position-values, $spacers),
+        )
+      ),
+    "end":
+      map-merge(
+        map-get($utilities, "end"),
+        (
+          property: inset-inline-end,
+          values: map-merge($position-values, $spacers),
+        )
+      ),
+    "top":
+      map-merge(
+        map-get($utilities, "top"),
+        (values: map-merge($position-values, $spacers))
+      ),
+    "bottom":
+      map-merge(
+        map-get($utilities, "bottom"),
+        (values: map-merge($position-values, $spacers))
+      ),
+    // -- the ladders the design asks for ------------------------------------
+    "opacity":
+      map-merge(
+        map-get($utilities, "opacity"),
+        (
+          values: (0: 0, 25: 0.25, 50: 0.5, 60: 0.6, 70: 0.7, 75: 0.75, 80: 0.8, 85: 0.85, 90: 0.9, 100: 1),
+        )
+      ),
+    "font-size":
+      map-merge(
+        map-get($utilities, "font-size"),
+        (responsive: true, values: $soz-font-sizes)
+      ),
+    "width":
+      map-merge(
+        map-get($utilities, "width"),
+        (values: map-merge(map-get(map-get($utilities, "width"), "values"), $soz-sizes))
+      ),
+    "height":
+      map-merge(
+        map-get($utilities, "height"),
+        (values: map-merge(map-get(map-get($utilities, "height"), "values"), $soz-sizes))
+      ),
+    "max-width":
+      map-merge(
+        map-get($utilities, "max-width"),
+        (
+          responsive: true,
+          values: (
+            100: 100%,
+            xs: 20rem,
+            sm: 24rem,
+            md: 28rem,
+            lg: 32rem,
+            xl: 36rem,
+            2xl: 42rem,
+            3xl: 48rem,
+            4xl: 56rem,
+            9r: 9rem,
+            10r: 10rem,
+            16r: 16rem,
+            17r: 17rem,
+            prose: var(--measure),
+          ),
+        )
+      ),
+    "z-index":
+      map-merge(
+        map-get($utilities, "z-index"),
+        (values: (n1: -1, 0: 0, 1: 1, 2: 2, 3: 3, 30: 30, 40: 40, 50: 50))
+      ),
+    // -- what Bootstrap has no ladder for at all ----------------------------
+    "size": (
+      property: inline-size block-size,
+      class: size,
+      values: $soz-sizes,
+    ),
+    "min-height": (
+      property: min-block-size,
+      class: min-h,
+      values: (0: 0, 24: 1.5rem, 32: 2rem, 36: 2.25rem, 40: 2.5rem, 44: 2.75rem, 56: 3.5rem, dvh: 100dvh),
+    ),
+    "min-width": (
+      property: min-inline-size,
+      class: min-w,
+      values: (0: 0, 24: 1.5rem, 44: 2.75rem, 8r: 8rem, 9r: 9rem, 11r: 11rem),
+    ),
+    "aspect-ratio": (
+      property: aspect-ratio,
+      class: aspect,
+      values: (1x1: 1, 16x9: 16 / 9, 4x3: 4 / 3, 3x4: 3 / 4, 2x3: 2 / 3),
+    ),
+    "object-position": (
+      property: object-position,
+      class: object,
+      values: (center: center, top: top, bottom: bottom),
+    ),
+    "place-items": (
+      property: place-items,
+      class: place-items,
+      values: (center: center, start: start, end: end),
+    ),
+    "white-space": (
+      property: white-space,
+      class: text,
+      values: (preline: pre-line, prewrap: pre-wrap),
+    ),
+    "letter-spacing": (
+      property: letter-spacing,
+      class: ls,
+      values: (tight: -0.01em, normal: normal, wide: 0.18em),
+    ),
+    "cursor": (
+      property: cursor,
+      class: cursor,
+      values: (pointer: pointer, zoom-in: zoom-in, default: default),
+    ),
+  )
+);

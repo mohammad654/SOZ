@@ -1,0 +1,198 @@
+// Soz into Bootstrap, while the page runs.
+//
+// Sass had to settle the colours when the stylesheet was built, but the cloth changes with the
+// language (R2.2). Everything that must follow the language is bound here to the tokens, through
+// Bootstrap's own custom properties, so one stylesheet serves every language.
+
+:root {
+  --bs-body-bg: var(--paper);
+  --bs-body-color: var(--ink);
+  --bs-body-font-family: var(--font-body);
+  --bs-emphasis-color: var(--ink);
+  --bs-secondary-bg: var(--paper-warm);
+  --bs-tertiary-bg: var(--paper-warm);
+  --bs-border-color: var(--line);
+  --bs-link-color: var(--cloth-text);
+  --bs-link-hover-color: var(--cloth-text);
+  --bs-focus-ring-color: var(--focus);
+  --bs-heading-color: inherit;
+}
+
+/* The colour utilities that carry the cloth: Sass wrote them in burgundy, the language decides. */
+.text-primary,
+.text-cloth,
+.text-cloth-text { color: var(--cloth-text) !important; }
+
+.bg-primary,
+.bg-cloth { background-color: var(--cloth) !important; }
+
+.bg-cloth-deep { background-color: var(--cloth-deep) !important; }
+
+.border-primary,
+.border-cloth { border-color: var(--cloth) !important; }
+
+.text-gold { color: var(--gold) !important; }
+.bg-gold { background-color: var(--gold) !important; }
+.text-ink { color: var(--ink) !important; }
+.bg-paper { background-color: var(--paper) !important; }
+.bg-paper-warm { background-color: var(--paper-warm) !important; }
+.bg-line { background-color: var(--line) !important; }
+.border-line { border-color: var(--line) !important; }
+.border-ink { border-color: var(--ink) !important; }
+.border-bad { border-color: var(--bad) !important; }
+
+/* -- buttons ---------------------------------------------------------------
+   Bootstrap's button, in Soz clothing: the house gives it its colours, its height and the
+   growth it shares with every other thing one can press. */
+
+.btn {
+  --bs-btn-border-radius: var(--radius-sheet);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-block-size: 2.75rem;
+  cursor: pointer;
+}
+
+.btn-primary {
+  --bs-btn-color: var(--gold);
+  --bs-btn-bg: var(--cloth);
+  --bs-btn-border-color: var(--cloth);
+  --bs-btn-hover-color: var(--gold);
+  --bs-btn-hover-bg: var(--cloth-deep);
+  --bs-btn-hover-border-color: var(--cloth-deep);
+  --bs-btn-active-color: var(--gold);
+  --bs-btn-active-bg: var(--cloth-deep);
+  --bs-btn-active-border-color: var(--cloth-deep);
+  --bs-btn-disabled-color: var(--gold);
+  --bs-btn-disabled-bg: var(--cloth);
+  --bs-btn-disabled-border-color: var(--cloth);
+}
+
+/* The quiet twin of the filled button: paper with a hairline, for what stands beside the one
+   thing a screen is for. */
+.btn-secondary {
+  --bs-btn-color: var(--ink);
+  --bs-btn-bg: var(--paper);
+  --bs-btn-border-color: var(--line);
+  --bs-btn-hover-color: var(--ink);
+  --bs-btn-hover-bg: var(--paper-warm);
+  --bs-btn-hover-border-color: color-mix(in srgb, var(--ink) 30%, transparent);
+  --bs-btn-active-color: var(--ink);
+  --bs-btn-active-bg: var(--paper-warm);
+  --bs-btn-active-border-color: color-mix(in srgb, var(--ink) 30%, transparent);
+  --bs-btn-disabled-color: var(--ink);
+  --bs-btn-disabled-bg: var(--paper);
+  --bs-btn-disabled-border-color: var(--line);
+}
+
+/* What cannot be undone: refunding, cancelling, deleting. */
+.btn-danger {
+  --bs-btn-color: var(--paper);
+  --bs-btn-bg: var(--bad);
+  --bs-btn-border-color: var(--bad);
+  --bs-btn-hover-color: var(--paper);
+  --bs-btn-hover-bg: color-mix(in srgb, var(--bad) 85%, var(--ink));
+  --bs-btn-hover-border-color: color-mix(in srgb, var(--bad) 85%, var(--ink));
+  --bs-btn-active-color: var(--paper);
+  --bs-btn-active-bg: color-mix(in srgb, var(--bad) 85%, var(--ink));
+  --bs-btn-disabled-color: var(--paper);
+  --bs-btn-disabled-bg: var(--bad);
+  --bs-btn-disabled-border-color: var(--bad);
+}
+
+/* On a cloth surface the filled button turns around: gold ground, cloth letters. */
+.btn-gold {
+  --bs-btn-color: var(--cloth);
+  --bs-btn-bg: var(--gold);
+  --bs-btn-border-color: var(--gold);
+  --bs-btn-hover-color: var(--cloth);
+  --bs-btn-hover-bg: var(--paper);
+  --bs-btn-hover-border-color: var(--paper);
+  --bs-btn-active-color: var(--cloth);
+  --bs-btn-active-bg: var(--paper);
+  --bs-btn-disabled-color: var(--cloth);
+  --bs-btn-disabled-bg: var(--gold);
+  --bs-btn-disabled-border-color: var(--gold);
+}
+
+/* A button that borrows the colour of the text around it: on the cloth band it is gold, on
+   paper it is ink, and it never has to be told which. */
+.btn-outline {
+  --bs-btn-color: inherit;
+  --bs-btn-bg: transparent;
+  --bs-btn-border-color: currentcolor;
+  --bs-btn-hover-color: inherit;
+  --bs-btn-hover-bg: color-mix(in srgb, currentcolor 10%, transparent);
+  --bs-btn-hover-border-color: currentcolor;
+  --bs-btn-active-color: inherit;
+  --bs-btn-active-bg: color-mix(in srgb, currentcolor 10%, transparent);
+  --bs-btn-active-border-color: currentcolor;
+}
+
+/* The third weight: no ground and no border, for a step back or a cancel. */
+.btn-quiet {
+  --bs-btn-color: inherit;
+  --bs-btn-bg: transparent;
+  --bs-btn-border-color: transparent;
+  --bs-btn-hover-color: var(--cloth-text);
+  --bs-btn-hover-bg: transparent;
+  --bs-btn-hover-border-color: transparent;
+  --bs-btn-active-color: var(--cloth-text);
+  --bs-btn-active-bg: transparent;
+  --bs-btn-font-weight: 400;
+  --bs-btn-padding-x: 0.75rem;
+}
+
+.on-cloth .btn-quiet { --bs-btn-hover-color: var(--gold); }
+
+.btn-sm { min-block-size: 2.5rem; }
+
+/* -- surfaces --------------------------------------------------------------- */
+
+/* A card lifts a little under the pointer and settles back; 300 ms, nothing more. */
+.card {
+  --bs-card-bg: var(--paper);
+  --bs-card-border-color: var(--line);
+  box-shadow: var(--shadow-soft);
+  transition: transform 300ms cubic-bezier(0.22, 0.61, 0.36, 1), box-shadow 300ms ease;
+}
+
+.card:hover,
+.card:focus-within { transform: translateY(-3px); box-shadow: var(--shadow-lift); }
+
+/* A block on a board is read, not opened, and a board of them lifting at once is noise. It
+   keeps still under the pointer and only its shadow deepens. */
+.card-still:hover,
+.card-still:focus-within { transform: none; box-shadow: var(--shadow-lift); }
+
+/* What a sale takes off. Words and a figure, never colour alone (§7). */
+.badge {
+  --bs-badge-color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  background: var(--sun);
+  letter-spacing: 0.04em;
+}
+
+/* The second accent, for a mark that says something is good: paper on leaf. */
+.badge-leaf { --bs-badge-color: var(--paper); background: var(--leaf); }
+
+/* The cloth badge stays for a mark on a light surface that must not shout. */
+.badge-cloth { --bs-badge-color: var(--gold); background: var(--cloth); }
+
+/* -- fields ----------------------------------------------------------------
+   Every control is at least 44 px tall, so a thumb reaches it (WCAG 2.2). */
+
+.form-control,
+.form-select {
+  min-block-size: 2.75rem;
+  min-inline-size: 0;
+}
+
+.form-control:hover,
+.form-select:hover { border-color: color-mix(in srgb, var(--ink) 30%, transparent); }
+
+.form-label { font-size: 0.875rem; font-weight: 500; margin-bottom: 0; }
