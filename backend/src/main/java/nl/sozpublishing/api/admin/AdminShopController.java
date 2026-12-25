@@ -39,6 +39,11 @@ public class AdminShopController {
         return shop.orders(status, search, PageQuery.of(page, size, sort));
     }
 
+    @GetMapping("/orders/counts")
+    public List<AdminDtos.StatusCount> orderCounts() {
+        return shop.ordersByStatus();
+    }
+
     @GetMapping("/orders/{id}")
     public AdminDtos.OrderDetail order(@PathVariable @Min(1) long id) {
         return shop.order(id);

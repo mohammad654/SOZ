@@ -76,6 +76,11 @@ public class AdminShopService {
         return PagedResult.of(shop.orders(wantedStatus, wantedSearch, paging), paging, total);
     }
 
+    /** How many orders stand in each status, for the row of counts above the list. */
+    public List<AdminDtos.StatusCount> ordersByStatus() {
+        return shop.ordersByStatus();
+    }
+
     public AdminDtos.OrderDetail order(long id) {
         AdminDtos.OrderRow row = shop.order(id).orElseThrow(ApiException::notFound);
         AdminShopRepository.OrderExtras extras = shop.orderExtras(id).orElseThrow(ApiException::notFound);

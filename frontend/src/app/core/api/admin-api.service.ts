@@ -35,6 +35,7 @@ import {
   ShippingForm,
   ShippingRow,
   StockMovementRow,
+  StatusCount,
   StockRow,
   SubscriberRow,
   WithdrawalRow,
@@ -158,6 +159,11 @@ export class AdminApiService {
     page: number,
   ): Observable<Paged<AdminOrderRow>> {
     return this.api.get<Paged<AdminOrderRow>>('/admin/orders', { status, search, page });
+  }
+
+  /** How many orders stand in each status: the row of counts above the list. */
+  orderCounts(): Observable<StatusCount[]> {
+    return this.api.get<StatusCount[]>('/admin/orders/counts');
   }
 
   order(id: number): Observable<AdminOrderDetail> {
