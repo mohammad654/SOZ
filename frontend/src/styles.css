@@ -729,6 +729,53 @@
     overflow: hidden;
   }
 
+  /* A photograph behind a cloth-coloured band: the picture lies under a burgundy veil and the
+     words lie on it. When the picture does not load the cloth colour stays, so the words stay
+     readable (§7, D-05: never gold on white). */
+  .photo-band {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+  }
+
+  .photo-band > .photo {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  .photo-band > .photo-veil {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--cloth-deep) 84%, transparent),
+      color-mix(in srgb, var(--cloth-deep) 66%, transparent)
+    );
+  }
+
+  /* Positioned after the picture, so it paints over it without a z-index of its own. */
+  .photo-band > .photo-words { position: relative; }
+
+  /* The opening picture breathes, slower than the eye follows. Reduced motion stops it. */
+  .photo-slow { animation: photo-breathe 40s ease-in-out infinite alternate; }
+
+  @keyframes photo-breathe {
+    from { transform: scale(1); }
+    to { transform: scale(1.05); }
+  }
+
+  /* A photograph in a block of its own: one frame, one set of corners, everywhere. */
+  .photo-plate {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    border-radius: var(--radius-sheet);
+  }
+
   .media-card:hover,
   .media-card:focus-within { transform: none; }
 }
