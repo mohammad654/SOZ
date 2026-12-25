@@ -1,60 +1,196 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { NgTemplateOutlet } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { Availability, BookSummary } from '../core/api/public.models';
+import { CartService } from '../core/cart.service';
+import { FavouritesService } from '../core/favourites.service';
+import { formatMoney } from '../core/i18n/format';
+import { LanguageService } from '../core/i18n/language.service';
+import { SessionService } from '../core/session.service';
 import { BookCoverComponent } from './book-cover';
+import { IconComponent } from './icon';
+import { ToastService } from './toast.service';
 
 export interface BookCardData {
+  readonly id: number;
   readonly slug: string;
   readonly title: string;
   readonly titleLanguage: string;
   readonly authors: string;
   readonly coverUrl: string | null;
-  readonly price: string | null;
-  readonly availability: 'IN_STOCK' | 'SOLD_OUT' | 'COMING_SOON';
+  readonly price: number;
+  readonly salePrice: number | null;
+  readonly availability: Availability;
+}
+
+/** Everything a list of books shows, from the shape the public API answers with. */
+export function toCardData(book: BookSummary): BookCardData {
+  return {
+    id: book.id,
+    slug: book.slug,
+    title: book.title,
+    titleLanguage: book.titleLanguage,
+    authors: book.authors.map((author) => author.name).join(', '),
+    coverUrl: book.coverUrl,
+    price: book.price,
+    salePrice: book.salePrice,
+    availability: book.availability,
+  };
 }
 
 /**
- * A book in a list: cover, title, author, price and what the visitor can do with it. The whole
- * card is one link, so one tab stop reaches the book.
+ * One book in a list, and the only such card on the site: cover in a fixed 2:3, title over at
+ * most two lines, the writer, the price with the old price beside it, and the two things a
+ * visitor wants to do — keep it, or put it in the basket. The buttons are real buttons and are
+ * there on a telephone too; they are never revealed by hovering alone.
+ *
+ * The cover is a link without a tab stop of its own, so the card is one stop and a screen
+ * reader hears the title once.
  */
 @Component({
   selector: 'soz-book-card',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, BookCoverComponent],
+  imports: [NgTemplateOutlet, RouterLink, TranslocoPipe, BookCoverComponent, IconComponent],
+  host: { class: 'block h-full' },
   template: `
-    <a
-      [routerLink]="link()"
-      class="group flex h-full flex-col gap-3 focus-visible:outline-offset-4"
-    >
-      <soz-book-cover
-        class="w-full transition-transform duration-300 group-hover:-translate-y-1"
-        [title]="book().title"
-        [author]="book().authors"
-        [imageUrl]="book().coverUrl"
-        [language]="book().titleLanguage"
-        [eager]="eager()"
-      />
-      <div class="flex flex-col gap-0.5">
-        <h3
-          class="text-base leading-snug"
-          [attr.lang]="book().titleLanguage"
-          dir="auto"
-        >{{ book().title }}</h3>
-        <p class="text-sm opacity-80" dir="auto">{{ book().authors }}</p>
-        <p class="mt-1 flex items-baseline gap-2 text-sm">
-          @if (book().price) {
-            <span class="numeric font-medium">{{ book().price }}</span>
+    @if (layout() === 'list') {
+      <article class="card card-framed flex gap-5 p-4">
+        <a [routerLink]="link()" class="w-24 shrink-0 sm:w-28" tabindex="-1" aria-hidden="true">
+          <soz-book-cover
+            [title]="book().title"
+            [author]="book().authors"
+            [imageUrl]="book().coverUrl"
+            [language]="book().titleLanguage"
+            [width]="112"
+            [height]="168"
+          />
+        </a>
+        <div class="flex min-w-0 grow flex-col gap-1">
+          <h3 class="text-lg leading-snug" [attr.lang]="book().titleLanguage" dir="auto">
+            <a [routerLink]="link()" class="underline-offset-4 hover:underline">{{ book().title }}</a>
+          </h3>
+          <p class="text-sm opacity-80" dir="auto">{{ book().authors }}</p>
+          <ng-container *ngTemplateOutlet="priceRow" />
+          <div class="mt-auto flex flex-wrap items-center gap-2 pt-3">
+            <ng-container *ngTemplateOutlet="actions" />
+          </div>
+        </div>
+      </article>
+    } @else {
+      <article class="card card-framed flex h-full flex-col">
+        <a [routerLink]="link()" class="relative block" tabindex="-1" aria-hidden="true">
+          <soz-book-cover
+            class="w-full"
+            [title]="book().title"
+            [author]="book().authors"
+            [imageUrl]="book().coverUrl"
+            [language]="book().titleLanguage"
+            [eager]="eager()"
+          />
+          @if (discount() > 0) {
+            <span class="badge absolute top-2 end-2">
+              {{ 'home.hero.discount' | transloco: { percent: discount() } }}
+            </span>
           }
-          @if (book().availability !== 'IN_STOCK') {
-            <span class="opacity-80">{{ availabilityLabel() }}</span>
-          }
-        </p>
-      </div>
-    </a>
+        </a>
+        <div class="flex grow flex-col gap-1 p-3">
+          <h3 class="line-clamp-2 text-base leading-snug" [attr.lang]="book().titleLanguage" dir="auto">
+            <a [routerLink]="link()" class="underline-offset-4 hover:underline">{{ book().title }}</a>
+          </h3>
+          <p class="line-clamp-1 text-sm opacity-80" dir="auto">{{ book().authors }}</p>
+          <ng-container *ngTemplateOutlet="priceRow" />
+          <div class="mt-auto flex items-center gap-2 pt-3">
+            <ng-container *ngTemplateOutlet="actions" />
+          </div>
+        </div>
+      </article>
+    }
+
+    <ng-template #priceRow>
+      <p class="mt-1 flex flex-wrap items-baseline gap-2 text-sm">
+        <span class="numeric font-semibold">{{ money(book().salePrice ?? book().price) }}</span>
+        @if (discount() > 0) {
+          <s class="numeric opacity-60">{{ money(book().price) }}</s>
+        }
+        @if (book().availability !== 'IN_STOCK') {
+          <span class="opacity-80">{{ 'availability.' + book().availability | transloco }}</span>
+        }
+      </p>
+    </ng-template>
+
+    <ng-template #actions>
+      @if (book().availability === 'IN_STOCK') {
+        <button type="button" class="btn btn-primary btn-sm grow" (click)="addToCart()">
+          <soz-icon name="bag" [size]="16" />
+          {{ 'book.addToCart' | transloco }}
+        </button>
+      } @else {
+        <a [routerLink]="link()" class="btn btn-outline btn-sm grow border-line">
+          {{ 'home.hero.details' | transloco }}
+        </a>
+      }
+      <button
+        type="button"
+        class="btn-icon shrink-0"
+        [attr.aria-pressed]="kept()"
+        [attr.aria-label]="(kept() ? 'book.favourite.remove' : 'book.favourite') | transloco"
+        [attr.title]="(kept() ? 'book.favourite.remove' : 'book.favourite') | transloco"
+        (click)="toggleFavourite()"
+      >
+        <soz-icon [name]="kept() ? 'heart-filled' : 'heart'" />
+      </button>
+    </ng-template>
   `,
 })
 export class BookCardComponent {
   readonly book = input.required<BookCardData>();
   readonly link = input.required<unknown[]>();
-  readonly availabilityLabel = input('');
+  readonly layout = input<'grid' | 'list'>('grid');
   readonly eager = input(false);
+
+  private readonly language = inject(LanguageService);
+  private readonly transloco = inject(TranslocoService);
+  private readonly cart = inject(CartService);
+  private readonly favourites = inject(FavouritesService);
+  private readonly session = inject(SessionService);
+  private readonly toasts = inject(ToastService);
+  private readonly router = inject(Router);
+
+  protected readonly kept = computed(() => this.favourites.has(this.book().id));
+
+  /** What the sale takes off, rounded to a whole percent, the way a shelf label reads. */
+  protected readonly discount = computed(() => {
+    const book = this.book();
+    if (book.salePrice === null || book.salePrice >= book.price || book.price <= 0) {
+      return 0;
+    }
+    return Math.round(((book.price - book.salePrice) / book.price) * 100);
+  });
+
+  protected addToCart(): void {
+    this.cart.add(this.book().id, 1);
+    this.toasts.show(this.transloco.translate('book.added', { title: this.book().title }));
+  }
+
+  /** Keeping a book needs a reader: without a session there is nowhere to keep it. */
+  protected toggleFavourite(): void {
+    const book = this.book();
+    if (!this.session.signedIn()) {
+      void this.router.navigate(['/', this.language.code(), 'account', 'login'], {
+        queryParams: { returnTo: this.router.url },
+      });
+      return;
+    }
+    const added = this.favourites.toggle(book.id);
+    this.toasts.show(
+      this.transloco.translate(added ? 'book.favourited' : 'account.favourites.removed', {
+        title: book.title,
+      }),
+    );
+  }
+
+  protected money(value: number): string {
+    return formatMoney(value, this.language.locale());
+  }
 }

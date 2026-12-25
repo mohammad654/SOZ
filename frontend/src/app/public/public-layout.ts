@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, afterNextRender, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { FavouritesService } from '../core/favourites.service';
 import { SessionService } from '../core/session.service';
 import { FooterComponent } from '../ui/footer';
 import { HeaderComponent } from '../ui/header';
@@ -23,10 +24,13 @@ import { HeaderComponent } from '../ui/header';
 })
 export class PublicLayoutComponent {
   private readonly session = inject(SessionService);
+  private readonly favourites = inject(FavouritesService);
 
   constructor() {
-    afterNextRender(() => {
-      void this.session.ensureLoaded();
+    afterNextRender(async () => {
+      await this.session.ensureLoaded();
+      // Which books this reader keeps: read once, so every heart on the page knows its state.
+      this.favourites.load();
     });
   }
 }

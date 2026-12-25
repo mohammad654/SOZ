@@ -9,7 +9,7 @@ import { LanguageService } from '../core/i18n/language.service';
 import { load } from '../core/load';
 import { SeoService } from '../core/seo.service';
 import { organizationData } from '../core/structured-data';
-import { BookCardComponent } from '../ui/book-card';
+import { BookCardComponent, toCardData } from '../ui/book-card';
 import { BookCoverComponent } from '../ui/book-cover';
 import { AuthorCardComponent } from '../ui/author-card';
 import { LogoComponent } from '../ui/logo';
@@ -186,7 +186,6 @@ import { ErrorStateComponent, LoadingComponent } from '../ui/states';
                 <soz-book-card
                   [book]="card(book)"
                   [link]="['/', language.code(), 'books', book.slug]"
-                  [availabilityLabel]="availability(book.availability)"
                   [eager]="index < 2"
                 />
               </li>
@@ -206,7 +205,6 @@ import { ErrorStateComponent, LoadingComponent } from '../ui/states';
                 <soz-book-card
                   [book]="card(book)"
                   [link]="['/', language.code(), 'books', book.slug]"
-                  [availabilityLabel]="availability(book.availability)"
                 />
               </li>
             }
@@ -357,26 +355,7 @@ export class HomePageComponent {
     });
   }
 
-  protected card(book: {
-    slug: string;
-    title: string;
-    titleLanguage: string;
-    authors: readonly { name: string }[];
-    coverUrl: string | null;
-    price: number;
-    salePrice: number | null;
-    availability: string;
-  }) {
-    return {
-      slug: book.slug,
-      title: book.title,
-      titleLanguage: book.titleLanguage,
-      authors: book.authors.map((author) => author.name).join(', '),
-      coverUrl: book.coverUrl,
-      price: formatMoney(book.salePrice ?? book.price, this.locale()),
-      availability: book.availability as 'IN_STOCK' | 'SOLD_OUT' | 'COMING_SOON',
-    };
-  }
+  protected readonly card = toCardData;
 
   protected names(book: BookSummary): string {
     return book.authors.map((author) => author.name).join(', ');
@@ -397,10 +376,6 @@ export class HomePageComponent {
   protected buy(book: BookSummary): void {
     this.cart.add(book.id);
     void this.router.navigate(['/', this.language.code(), 'cart']);
-  }
-
-  protected availability(value: string): string {
-    return value === 'IN_STOCK' ? '' : this.transloco.translate('availability.' + value);
   }
 
   protected date(value: string | null): string {

@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { BookSummary } from '../core/api/public.models';
 import { PublicApiService } from '../core/api/public-api.service';
 import { ShopApiService } from '../core/api/shop-api.service';
 import { CartService } from '../core/cart.service';
@@ -9,8 +8,7 @@ import { formatMoney } from '../core/i18n/format';
 import { LanguageService } from '../core/i18n/language.service';
 import { load } from '../core/load';
 import { SeoService } from '../core/seo.service';
-import { BookCardComponent } from '../ui/book-card';
-import { ToastService } from '../ui/toast.service';
+import { BookCardComponent, toCardData } from '../ui/book-card';
 import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../ui/states';
 import { ScrollAreaComponent } from '../ui/scroll-area';
 
@@ -32,13 +30,13 @@ import { ScrollAreaComponent } from '../ui/scroll-area';
   ],
   template: `
     <div class="shell py-12">
-      <div class="rule flex flex-wrap items-end justify-between gap-4 pb-4">
+      <div class="section-head">
         <div>
           <h1>{{ 'store.title' | transloco }}</h1>
           <p class="mt-3 measure opacity-85">{{ 'store.intro' | transloco }}</p>
         </div>
-        <a [routerLink]="['/', language.code(), 'cart']" class="underline">
-          {{ 'nav.cart' | transloco }} ({{ cart.count() }})
+        <a [routerLink]="['/', language.code(), 'cart']" class="btn btn-outline btn-sm border-line">
+          {{ 'nav.cart' | transloco }} (<span class="numeric">{{ cart.count() }}</span>)
         </a>
       </div>
 
@@ -58,29 +56,22 @@ import { ScrollAreaComponent } from '../ui/scroll-area';
             [description]="'store.empty.description' | transloco"
           />
         } @else {
-          <ul class="mt-8 grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-3 lg:grid-cols-4">
+          <ul class="grid-books mt-8">
             @for (book of page.items; track book.slug; let index = $index) {
-              <li class="flex flex-col gap-3">
+              <li>
                 <soz-book-card
                   [book]="card(book)"
                   [link]="['/', language.code(), 'books', book.slug]"
-                  [eager]="index < 4"
+                  [eager]="index < 5"
                 />
-                <button
-                  type="button"
-                  class="min-h-[44px] border-2 border-ink px-4 py-2"
-                  (click)="add(book)"
-                >
-                  {{ 'book.addToCart' | transloco }}
-                </button>
               </li>
             }
           </ul>
         }
       }
 
-      <section class="mt-16 border-t border-line pt-8">
-        <h2>{{ 'store.shipping.title' | transloco }}</h2>
+      <section class="mt-20">
+        <div class="section-head"><h2>{{ 'store.shipping.title' | transloco }}</h2></div>
         @if (rates.data(); as list) {
           <soz-scroll-area>
             <table class="soz-table mt-4 w-full max-w-2xl">
@@ -119,10 +110,9 @@ export class StorePageComponent {
   protected readonly cart = inject(CartService);
   private readonly publicApi = inject(PublicApiService);
   private readonly shop = inject(ShopApiService);
-  private readonly toasts = inject(ToastService);
   private readonly transloco = inject(TranslocoService);
 
-  protected readonly books = load(() => this.publicApi.books({ orderable: true, sort: 'newest' }));
+  protected readonly books = load(() => this.publicApi.books({ orderable: true, sort: 'newest,desc' }));
   protected readonly rates = load(() => this.shop.shippingRates());
 
   constructor() {
@@ -136,22 +126,7 @@ export class StorePageComponent {
     );
   }
 
-  protected add(book: BookSummary): void {
-    this.cart.add(book.id, 1);
-    this.toasts.show(this.transloco.translate('book.added', { title: book.title }));
-  }
-
-  protected card(book: BookSummary) {
-    return {
-      slug: book.slug,
-      title: book.title,
-      titleLanguage: book.titleLanguage,
-      authors: book.authors.map((author) => author.name).join(', '),
-      coverUrl: book.coverUrl,
-      price: formatMoney(book.salePrice ?? book.price, this.language.locale()),
-      availability: book.availability,
-    };
-  }
+  protected readonly card = toCardData;
 
   protected toConfirm(rates: readonly { toConfirm: boolean }[]): boolean {
     return rates.some((rate) => rate.toConfirm);

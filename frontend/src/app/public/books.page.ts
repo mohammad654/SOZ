@@ -7,11 +7,10 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { BookFilters, BookSummary } from '../core/api/public.models';
 import { PublicApiService } from '../core/api/public-api.service';
 import { LANGUAGES } from '../core/i18n/languages';
-import { formatMoney } from '../core/i18n/format';
 import { LanguageService } from '../core/i18n/language.service';
 import { load } from '../core/load';
 import { SeoService } from '../core/seo.service';
-import { BookCardComponent } from '../ui/book-card';
+import { BookCardComponent, toCardData } from '../ui/book-card';
 import { PagerComponent } from '../ui/pager';
 import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../ui/states';
 import { NumberPipe } from '../core/i18n/i18n.pipes';
@@ -140,7 +139,6 @@ import { NumberPipe } from '../core/i18n/i18n.pipes';
                 <soz-book-card
                   [book]="card(book)"
                   [link]="['/', language.code(), 'books', book.slug]"
-                  [availabilityLabel]="availability(book.availability)"
                   [eager]="index < 4"
                 />
               </li>
@@ -235,21 +233,7 @@ export class BooksPageComponent {
     });
   }
 
-  protected card(book: BookSummary) {
-    return {
-      slug: book.slug,
-      title: book.title,
-      titleLanguage: book.titleLanguage,
-      authors: book.authors.map((author) => author.name).join(', '),
-      coverUrl: book.coverUrl,
-      price: formatMoney(book.salePrice ?? book.price, this.language.locale()),
-      availability: book.availability,
-    };
-  }
-
-  protected availability(value: string): string {
-    return value === 'IN_STOCK' ? '' : this.transloco.translate('availability.' + value);
-  }
+  protected readonly card = toCardData;
 
   private read(params: ParamMap): BookFilters {
     const page = Number(params.get('page') ?? 0);

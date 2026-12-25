@@ -2,14 +2,13 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject } from '@a
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { switchMap } from 'rxjs';
-import { BookSummary } from '../core/api/public.models';
 import { PublicApiService } from '../core/api/public-api.service';
-import { formatDate, formatMoney } from '../core/i18n/format';
+import { formatDate } from '../core/i18n/format';
 import { LanguageService } from '../core/i18n/language.service';
 import { load } from '../core/load';
 import { SeoService } from '../core/seo.service';
 import { breadcrumbData } from '../core/structured-data';
-import { BookCardComponent } from '../ui/book-card';
+import { BookCardComponent, toCardData } from '../ui/book-card';
 import { ErrorStateComponent, LoadingComponent } from '../ui/states';
 
 /** One writer (R4.4): portrait, life, books, and what is coming up. */
@@ -77,7 +76,7 @@ import { ErrorStateComponent, LoadingComponent } from '../ui/states';
             </p>
             @if (author.bio) {
               <div
-                class="mt-5 measure whitespace-pre-line"
+                class="prose-soz mt-5 whitespace-pre-line"
                 [attr.lang]="author.bioLanguage"
                 dir="auto"
               >
@@ -93,15 +92,14 @@ import { ErrorStateComponent, LoadingComponent } from '../ui/states';
         </header>
 
         @if (author.books.length > 0) {
-          <section class="mt-14">
-            <h2>{{ 'authors.theirBooks' | transloco }}</h2>
-            <ul class="mt-6 grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-4">
+          <section class="mt-16">
+            <div class="section-head"><h2>{{ 'authors.theirBooks' | transloco }}</h2></div>
+            <ul class="grid-books mt-8">
               @for (book of author.books; track book.slug) {
                 <li>
                   <soz-book-card
                     [book]="card(book)"
                     [link]="['/', language.code(), 'books', book.slug]"
-                    [availabilityLabel]="availability(book.availability)"
                   />
                 </li>
               }
@@ -110,8 +108,8 @@ import { ErrorStateComponent, LoadingComponent } from '../ui/states';
         }
 
         @if (author.events.length > 0 || author.news.length > 0) {
-          <section class="mt-14">
-            <h2>{{ 'authors.agenda' | transloco }}</h2>
+          <section class="mt-16">
+            <div class="section-head"><h2>{{ 'authors.agenda' | transloco }}</h2></div>
             <ul class="mt-6 flex flex-col">
               @for (post of [...author.events, ...author.news]; track post.slug) {
                 <li class="flex flex-wrap gap-x-6 gap-y-1 border-b border-line py-3">
@@ -206,21 +204,7 @@ export class AuthorDetailPageComponent {
     );
   }
 
-  protected card(book: BookSummary) {
-    return {
-      slug: book.slug,
-      title: book.title,
-      titleLanguage: book.titleLanguage,
-      authors: book.authors.map((author) => author.name).join(', '),
-      coverUrl: book.coverUrl,
-      price: formatMoney(book.salePrice ?? book.price, this.language.locale()),
-      availability: book.availability,
-    };
-  }
-
-  protected availability(value: string): string {
-    return value === 'IN_STOCK' ? '' : this.transloco.translate('availability.' + value);
-  }
+  protected readonly card = toCardData;
 
   protected date(value: string | null): string {
     return formatDate(value, this.language.locale());

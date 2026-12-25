@@ -470,6 +470,7 @@
   "book.binding": "Binding",
   "book.details": "Details",
   "book.favourite": "Keep in favourites",
+  "book.favourite.remove": "Take out of favourites",
   "book.favourited": "{{title}} is in your favourites.",
   "book.fixedPrice": "The fixed book price applies to this title.",
   "book.format": "Size",
