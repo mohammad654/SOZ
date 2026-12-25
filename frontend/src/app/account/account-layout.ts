@@ -4,6 +4,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { LanguageService } from '../core/i18n/language.service';
 import { SessionService } from '../core/session.service';
 import { ScrollAreaComponent } from '../ui/scroll-area';
+import { IconComponent, IconName } from '../ui/icon';
 
 /**
  * The frame around the reader portal: one list of its own pages, so the visitor always knows
@@ -12,7 +13,7 @@ import { ScrollAreaComponent } from '../ui/scroll-area';
 @Component({
   selector: 'soz-account-layout',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, RouterLinkActive, RouterOutlet, TranslocoPipe, ScrollAreaComponent],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet, TranslocoPipe, ScrollAreaComponent, IconComponent],
   template: `
     <div class="shell section-tight grid gap-10 md:grid-cols-[220px_1fr]">
       <nav [attr.aria-label]="'account.menu' | transloco">
@@ -25,12 +26,16 @@ import { ScrollAreaComponent } from '../ui/scroll-area';
                 [routerLink]="link(item.path)"
                 routerLinkActive="is-here-side"
                 [routerLinkActiveOptions]="{ exact: item.path === '' }"
-                class="flex min-h-[44px] items-center border-b border-line"
-              >{{ 'account.nav.' + item.key | transloco }}</a>
+                class="menu-link no-grow min-h-[44px] gap-2 border-b border-line"
+              >
+                <soz-icon [name]="item.icon" [size]="20" />
+                {{ 'account.nav.' + item.key | transloco }}
+              </a>
             </li>
           }
         </ul>
         <button type="button" class="btn btn-quiet mt-6" (click)="signOut()">
+          <soz-icon name="sign-out" [size]="20" />
           {{ 'action.signout' | transloco }}
         </button>
       </nav>
@@ -51,14 +56,14 @@ export class AccountLayoutComponent {
   protected readonly session = inject(SessionService);
   private readonly router = inject(Router);
 
-  protected readonly items = [
-    { key: 'overview', path: '' },
-    { key: 'orders', path: 'orders' },
-    { key: 'favourites', path: 'favourites' },
-    { key: 'offers', path: 'offers' },
-    { key: 'reviews', path: 'reviews' },
-    { key: 'invitations', path: 'invitations' },
-    { key: 'profile', path: 'profile' },
+  protected readonly items: readonly { key: string; path: string; icon: IconName }[] = [
+    { key: 'overview', path: '', icon: 'dashboard' },
+    { key: 'orders', path: 'orders', icon: 'package' },
+    { key: 'favourites', path: 'favourites', icon: 'heart' },
+    { key: 'offers', path: 'offers', icon: 'card' },
+    { key: 'reviews', path: 'reviews', icon: 'star' },
+    { key: 'invitations', path: 'invitations', icon: 'mail' },
+    { key: 'profile', path: 'profile', icon: 'user' },
   ];
 
   protected link(path: string): unknown[] {

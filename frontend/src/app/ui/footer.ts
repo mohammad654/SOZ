@@ -61,13 +61,15 @@ import { LogoComponent } from './logo';
           <h2 class="mb-4 text-lg">{{ 'footer.contact' | transloco }}</h2>
           <ul class="flex flex-col gap-2 text-sm">
             <li>
-              <a href="mailto:info@sozpublishing.nl" class="menu-link min-h-[32px]">
+              <a href="mailto:info@sozpublishing.nl" class="menu-link min-h-[32px] gap-2">
+                <soz-icon name="mail" [size]="16" />
                 info&#64;sozpublishing.nl
               </a>
             </li>
             <li>
-              <a href="tel:+31618255346" class="ltr-number inline-flex min-h-[32px] items-center">
-                +31 6 18255346
+              <a href="tel:+31618255346" class="menu-link min-h-[32px] gap-2">
+                <soz-icon name="phone" [size]="16" />
+                <span class="ltr-number">+31 6 18255346</span>
               </a>
             </li>
             <li>
@@ -103,7 +105,7 @@ import { LogoComponent } from './logo';
             class="btn btn-outline btn-sm mt-4"
           >
             {{ 'nav.contact' | transloco }}
-            <soz-icon name="arrow" [size]="16" />
+            <soz-icon name="arrow-right" [size]="16" />
           </a>
         </div>
       </div>

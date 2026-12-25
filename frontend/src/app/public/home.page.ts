@@ -126,7 +126,7 @@ interface Promise4 {
             @if (slides().length > 1) {
               <div class="flex items-center gap-2">
                 <button type="button" class="btn-icon border-current/40 bg-transparent" (click)="step(-1)">
-                  <span class="rtl-flip"><soz-icon name="arrow" /></span>
+                  <soz-icon name="arrow-left" />
                   <span class="sr-only">{{ 'action.previous' | transloco }}</span>
                 </button>
 
@@ -149,7 +149,7 @@ interface Promise4 {
                 </ul>
 
                 <button type="button" class="btn-icon border-current/40 bg-transparent" (click)="step(1)">
-                  <span class="rtl-flip-end"><soz-icon name="arrow" /></span>
+                  <soz-icon name="arrow-right" />
                   <span class="sr-only">{{ 'action.next' | transloco }}</span>
                 </button>
 
@@ -214,8 +214,9 @@ interface Promise4 {
         <section class="shell section">
           <div class="section-head">
             <h2>{{ 'home.newest' | transloco }}</h2>
-            <a [routerLink]="['/', language.code(), 'books']" class="link text-sm">
+            <a [routerLink]="['/', language.code(), 'books']" class="link gap-1.5 text-sm">
               {{ 'home.allBooks' | transloco }}
+              <soz-icon name="arrow-right" [size]="16" />
             </a>
           </div>
           <ul class="grid-books mt-8">
@@ -241,7 +242,7 @@ interface Promise4 {
             <p class="measure mt-4 opacity-85">{{ 'home.about.text' | transloco }}</p>
             <a [routerLink]="['/', language.code(), 'about']" class="btn btn-primary mt-7">
               {{ 'home.about.cta' | transloco }}
-              <soz-icon name="arrow" [size]="16" />
+              <soz-icon name="arrow-right" [size]="16" />
             </a>
           </div>
         </div>
@@ -255,8 +256,9 @@ interface Promise4 {
               <h2>{{ 'home.featured' | transloco }}</h2>
               <p class="measure mt-2 text-sm opacity-80">{{ 'home.featured.intro' | transloco }}</p>
             </div>
-            <a [routerLink]="['/', language.code(), 'books']" class="link text-sm">
+            <a [routerLink]="['/', language.code(), 'books']" class="link gap-1.5 text-sm">
               {{ 'home.allBooks' | transloco }}
+              <soz-icon name="arrow-right" [size]="16" />
             </a>
           </div>
           <ul class="rail mt-8" [attr.aria-label]="'home.featured' | transloco">
@@ -273,7 +275,7 @@ interface Promise4 {
           @for (promise of promises; track promise.key) {
             <li class="flex items-start gap-4 py-6 lg:px-5">
               <span class="mt-0.5 text-cloth" aria-hidden="true">
-                <soz-icon [name]="promise.icon" [size]="26" />
+                <soz-icon [name]="promise.icon" [size]="24" />
               </span>
               <span>
                 <span class="block font-semibold">{{ 'home.promise.' + promise.key | transloco }}</span>
@@ -320,7 +322,7 @@ interface Promise4 {
             </ol>
           </div>
           <a [routerLink]="['/', language.code(), 'publish']" fragment="manuscript" class="btn btn-gold">
-            <soz-icon name="quill" [size]="18" />
+            <soz-icon name="feather" [size]="18" />
             {{ 'home.writers.cta' | transloco }}
           </a>
         </div>
@@ -354,8 +356,9 @@ interface Promise4 {
         <section class="shell section">
           <div class="section-head">
             <h2>{{ 'home.news' | transloco }}</h2>
-            <a [routerLink]="['/', language.code(), 'news']" class="link text-sm">
+            <a [routerLink]="['/', language.code(), 'news']" class="link gap-1.5 text-sm">
               {{ 'home.allNews' | transloco }}
+              <soz-icon name="arrow-right" [size]="16" />
             </a>
           </div>
           <ul class="mt-8 grid gap-8 md:grid-cols-3">
@@ -452,21 +455,6 @@ interface Promise4 {
       .dot-on {
         background: currentColor;
       }
-
-      /* The arrow that means "back" points the other way in a right-to-left page. */
-      .rtl-flip {
-        display: inline-flex;
-        transform: scaleX(-1);
-      }
-
-      [dir='rtl'] .rtl-flip {
-        transform: none;
-      }
-
-      [dir='rtl'] .rtl-flip-end {
-        display: inline-flex;
-        transform: scaleX(-1);
-      }
     `,
   ],
 })
@@ -487,8 +475,8 @@ export class HomePageComponent {
   /** What the shop promises. Every line is a fact the site can stand behind. */
   protected readonly promises: readonly Promise4[] = [
     { key: 'delivery', icon: 'truck' },
-    { key: 'payment', icon: 'card' },
-    { key: 'quality', icon: 'quill' },
+    { key: 'payment', icon: 'shield' },
+    { key: 'quality', icon: 'award' },
     { key: 'returns', icon: 'return' },
   ];
 

@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, input, output, signal } from '@angular/core';
+import { IconComponent } from './icon';
 
 /**
  * Choosing a file. The browser check is only for comfort: the server decides the type from the
@@ -7,9 +8,13 @@ import { ChangeDetectionStrategy, Component, input, output, signal } from '@angu
 @Component({
   selector: 'soz-file-upload',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [IconComponent],
   template: `
     <div class="flex flex-col gap-2">
-      <label [attr.for]="id" class="text-sm font-medium">{{ label() }}</label>
+      <label [attr.for]="id" class="flex items-center gap-2 text-sm font-medium">
+        <soz-icon name="upload" [size]="16" />
+        {{ label() }}
+      </label>
       <p class="text-sm opacity-75">{{ hint() }}</p>
       <input
         [id]="id"
@@ -25,7 +30,10 @@ import { ChangeDetectionStrategy, Component, input, output, signal } from '@angu
         <p class="text-sm">{{ chosenName() }} ({{ chosenSize() }})</p>
       }
       @if (error()) {
-        <p [id]="id + '-error'" class="text-sm font-medium" role="alert">{{ error() }}</p>
+        <p [id]="id + '-error'" class="flex items-center gap-2 text-sm font-medium" role="alert">
+          <soz-icon name="error" [size]="16" />
+          {{ error() }}
+        </p>
       }
     </div>
   `,

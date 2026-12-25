@@ -6,12 +6,13 @@ import { ApiError } from '../core/api/api-error';
 import { LanguageService } from '../core/i18n/language.service';
 import { SeoService } from '../core/seo.service';
 import { SessionService } from '../core/session.service';
+import { RevealComponent } from '../ui/reveal';
 
 /** Signing in. One message for every failure, so no answer says whether an account exists. */
 @Component({
   selector: 'soz-login-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, RouterLink, TranslocoPipe],
+  imports: [FormsModule, RouterLink, TranslocoPipe, RevealComponent],
   template: `
     <div class="shell section max-w-xl">
       <h1>{{ 'auth.signin.title' | transloco }}</h1>
@@ -39,14 +40,18 @@ import { SessionService } from '../core/session.service';
 
         <label class="field-row">
           <span class="label">{{ 'form.password' | transloco }}</span>
-          <input
-            type="password"
-            name="password"
-            required
-            autocomplete="current-password"
-            [(ngModel)]="password"
-            class="field"
-          />
+          <span class="relative flex">
+            <input
+              #pwField
+              type="password"
+              name="password"
+              required
+              autocomplete="current-password"
+              [(ngModel)]="password"
+              class="field pe-12"
+            />
+            <soz-reveal [field]="pwField" />
+          </span>
         </label>
 
         <button type="submit" class="btn btn-primary" [disabled]="busy()">

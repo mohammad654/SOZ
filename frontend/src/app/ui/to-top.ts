@@ -27,19 +27,13 @@ import { IconComponent } from './icon';
         class="to-top btn-icon no-print fixed bottom-20 end-4 z-30 shadow-[var(--shadow-lift)]"
         (click)="toTop()"
       >
-        <span class="to-top-arrow"><soz-icon name="arrow" /></span>
+        <soz-icon name="arrow-up" [size]="20" />
         <span class="sr-only">{{ 'nav.toTop' | transloco }}</span>
       </button>
     }
   `,
   styles: [
     `
-      .to-top-arrow {
-        display: inline-flex;
-        /* The arrow points up, whichever way the page reads. */
-        transform: rotate(-90deg);
-      }
-
       .to-top {
         animation: soz-fade 200ms ease both;
       }

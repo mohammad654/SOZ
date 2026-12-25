@@ -10,12 +10,13 @@ import { load } from '../core/load';
 import { SeoService } from '../core/seo.service';
 import { ErrorStateComponent, LoadingComponent } from '../ui/states';
 import { ToastService } from '../ui/toast.service';
+import { IconComponent } from '../ui/icon';
 
 /** Discount codes. A fixed-price book never joins a discount (D-09), which the server enforces. */
 @Component({
   selector: 'soz-admin-discounts-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, TranslocoPipe, LoadingComponent, ErrorStateComponent],
+  imports: [FormsModule, TranslocoPipe, LoadingComponent, ErrorStateComponent, IconComponent],
   template: `
     <h1>{{ 'admin.nav.discounts' | transloco }}</h1>
     <p class="mt-3 max-w-prose opacity-80">{{ 'admin.discount.intro' | transloco }}</p>
@@ -60,6 +61,7 @@ import { ToastService } from '../ui/toast.service';
               <td>{{ (row.active ? 'admin.yes' : 'admin.no') | transloco }}</td>
               <td class="text-end">
                 <button type="button" class="link min-h-[44px]" (click)="edit(row)">
+                  <soz-icon name="edit" [size]="16" />
                   {{ 'action.edit' | transloco }}
                 </button>
               </td>

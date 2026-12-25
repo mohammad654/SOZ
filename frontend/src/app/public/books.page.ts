@@ -72,7 +72,10 @@ interface SortOption {
             </button>
 
             <label class="flex items-center gap-2">
-              <span class="label whitespace-nowrap">{{ 'books.filter.sort' | transloco }}</span>
+              <span class="label flex items-center gap-1.5 whitespace-nowrap">
+                <soz-icon name="sort" [size]="16" />
+                {{ 'books.filter.sort' | transloco }}
+              </span>
               <select
                 name="sort"
                 class="field min-w-[11rem]"

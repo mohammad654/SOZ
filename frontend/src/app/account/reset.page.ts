@@ -8,12 +8,13 @@ import { ApiService } from '../core/api/api.service';
 import { LanguageService } from '../core/i18n/language.service';
 import { SeoService } from '../core/seo.service';
 import { SessionService } from '../core/session.service';
+import { RevealComponent } from '../ui/reveal';
 
 /** Setting a new password with the link from the mail. The link works once. */
 @Component({
   selector: 'soz-reset-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, RouterLink, TranslocoPipe],
+  imports: [FormsModule, RouterLink, TranslocoPipe, RevealComponent],
   template: `
     <div class="shell section max-w-xl">
       <h1>{{ 'auth.reset.title' | transloco }}</h1>
@@ -33,15 +34,19 @@ import { SessionService } from '../core/session.service';
           }
           <label class="field-row">
             <span class="label">{{ 'auth.reset.newPassword' | transloco }}</span>
-            <input
-              type="password"
-              name="password"
-              required
-              minlength="10"
-              autocomplete="new-password"
-              [(ngModel)]="password"
-              class="field"
-            />
+            <span class="relative flex">
+              <input
+                #pwField
+                type="password"
+                name="password"
+                required
+                minlength="10"
+                autocomplete="new-password"
+                [(ngModel)]="password"
+                class="field pe-12"
+              />
+              <soz-reveal [field]="pwField" />
+            </span>
             <span class="text-sm opacity-75">{{ 'auth.password.rule' | transloco }}</span>
           </label>
           <button type="submit" class="btn btn-primary" [disabled]="busy()">

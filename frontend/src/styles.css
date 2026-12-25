@@ -668,7 +668,9 @@
 @layer components {
   /* A standalone link: cloth on paper, gold on cloth, a touch heavier than the text. */
   .link {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
     color: var(--cloth);
     font-weight: 600;
   }

@@ -95,6 +95,7 @@ type Tab = 'about' | 'details' | 'reviews';
                 [attr.aria-expanded]="showPreview()"
                 aria-controls="soz-preview"
               >
+                <soz-icon [name]="showPreview() ? 'eye-off' : 'book-open'" [size]="20" />
                 {{ (showPreview() ? 'book.preview.hide' : 'book.preview.show') | transloco }}
               </button>
             }
@@ -279,31 +280,52 @@ type Tab = 'about' | 'details' | 'reviews';
                     class="pt-6"
                   >
                     <dl class="grid grid-cols-[auto_1fr] gap-x-8 gap-y-3 text-sm">
-                      <dt class="opacity-70">{{ 'book.language' | transloco }}</dt>
+                      <dt class="flex items-center gap-2 opacity-70">
+                          <soz-icon name="language" [size]="16" />
+                          {{ 'book.language' | transloco }}
+                        </dt>
                       <dd>{{ 'language.' + book.language | transloco }}</dd>
                       @if (book.pages) {
-                        <dt class="opacity-70">{{ 'book.pages' | transloco }}</dt>
+                        <dt class="flex items-center gap-2 opacity-70">
+                          <soz-icon name="pages" [size]="16" />
+                          {{ 'book.pages' | transloco }}
+                        </dt>
                         <dd><span class="figures">{{ number(book.pages) }}</span></dd>
                       }
                       @if (book.format) {
-                        <dt class="opacity-70">{{ 'book.format' | transloco }}</dt>
+                        <dt class="flex items-center gap-2 opacity-70">
+                          <soz-icon name="book" [size]="16" />
+                          {{ 'book.format' | transloco }}
+                        </dt>
                         <!-- 13,5 x 21 cm is read left to right, also on an Arabic page. -->
                         <dd><span class="figures">{{ book.format }}</span></dd>
                       }
                       @if (book.binding) {
-                        <dt class="opacity-70">{{ 'book.binding' | transloco }}</dt>
+                        <dt class="flex items-center gap-2 opacity-70">
+                          <soz-icon name="package" [size]="16" />
+                          {{ 'book.binding' | transloco }}
+                        </dt>
                         <dd>{{ 'binding.' + book.binding | transloco }}</dd>
                       }
                       @if (book.isbn) {
-                        <dt class="opacity-70">{{ 'book.isbn' | transloco }}</dt>
+                        <dt class="flex items-center gap-2 opacity-70">
+                          <soz-icon name="hash" [size]="16" />
+                          {{ 'book.isbn' | transloco }}
+                        </dt>
                         <dd><span class="figures">{{ book.isbn }}</span></dd>
                       }
                       @if (book.publishedOn) {
-                        <dt class="opacity-70">{{ 'book.published' | transloco }}</dt>
+                        <dt class="flex items-center gap-2 opacity-70">
+                          <soz-icon name="calendar" [size]="16" />
+                          {{ 'book.published' | transloco }}
+                        </dt>
                         <dd>{{ date(book.publishedOn) }}</dd>
                       }
                       @if (book.genres.length > 0) {
-                        <dt class="opacity-70">{{ 'book.genres' | transloco }}</dt>
+                        <dt class="flex items-center gap-2 opacity-70">
+                          <soz-icon name="list" [size]="16" />
+                          {{ 'book.genres' | transloco }}
+                        </dt>
                         <dd>
                           @for (genre of book.genres; track genre.slug) {
                             <a
@@ -334,7 +356,10 @@ type Tab = 'about' | 'details' | 'reviews';
                         class="btn btn-outline btn-sm border-line"
                         (click)="writing.set(!writing())"
                         [attr.aria-expanded]="writing()"
-                      >{{ 'book.writeReview' | transloco }}</button>
+                      >
+                        <soz-icon name="edit" [size]="16" />
+                        {{ 'book.writeReview' | transloco }}
+                      </button>
 
                       @if (writing()) {
                         <form class="mt-6 flex max-w-xl flex-col gap-4" (ngSubmit)="saveReview(book)">
@@ -445,7 +470,7 @@ type Tab = 'about' | 'details' | 'reviews';
                   class="btn btn-outline btn-sm mt-5 border-line"
                 >
                   {{ 'book.allByAuthor' | transloco }}
-                  <soz-icon name="arrow" [size]="16" />
+                  <soz-icon name="arrow-right" [size]="16" />
                 </a>
               </div>
             </div>

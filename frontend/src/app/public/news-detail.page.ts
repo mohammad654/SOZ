@@ -9,12 +9,13 @@ import { load } from '../core/load';
 import { SeoService } from '../core/seo.service';
 import { breadcrumbData } from '../core/structured-data';
 import { ErrorStateComponent, LoadingComponent } from '../ui/states';
+import { IconComponent } from '../ui/icon';
 
 /** One news item or event (R4.7), with the book or the writer it belongs to. */
 @Component({
   selector: 'soz-news-detail-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, TranslocoPipe, LoadingComponent, ErrorStateComponent],
+  imports: [RouterLink, TranslocoPipe, LoadingComponent, ErrorStateComponent, IconComponent],
   template: `
     @if (result.loading()) {
       <div class="shell section"><soz-loading [label]="'state.loading' | transloco" /></div>
@@ -45,7 +46,10 @@ import { ErrorStateComponent, LoadingComponent } from '../ui/states';
 
         @if (post.eventAt) {
           <dl class="mt-5 grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 border-y border-line py-4 text-sm">
-            <dt class="opacity-70">{{ 'news.when' | transloco }}</dt>
+            <dt class="flex items-center gap-2 opacity-70">
+              <soz-icon name="clock" [size]="16" />
+              {{ 'news.when' | transloco }}
+            </dt>
             <dd>
               {{ dateTime(post.eventAt) }}
               @if (post.eventEndAt) {
@@ -53,12 +57,18 @@ import { ErrorStateComponent, LoadingComponent } from '../ui/states';
               }
             </dd>
             @if (post.place) {
-              <dt class="opacity-70">{{ 'news.where' | transloco }}</dt>
+              <dt class="flex items-center gap-2 opacity-70">
+                <soz-icon name="pin" [size]="16" />
+                {{ 'news.where' | transloco }}
+              </dt>
               <dd dir="auto">{{ post.place }}</dd>
             }
           </dl>
         } @else {
-          <p class="mt-3 text-sm opacity-70">{{ date(post.publishedAt) }}</p>
+          <p class="mt-3 flex items-center gap-2 text-sm opacity-70">
+            <soz-icon name="calendar" [size]="16" />
+            {{ date(post.publishedAt) }}
+          </p>
         }
 
         @if (post.imageUrl) {

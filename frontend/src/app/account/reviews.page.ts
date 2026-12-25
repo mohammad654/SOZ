@@ -11,6 +11,7 @@ import { SeoService } from '../core/seo.service';
 import { ToastService } from '../ui/toast.service';
 import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../ui/states';
 import { NumberPipe } from '../core/i18n/i18n.pipes';
+import { IconComponent } from '../ui/icon';
 
 /**
  * My reviews (R8.2). A review waits for the office to read it before it appears on the book page,
@@ -24,7 +25,7 @@ import { NumberPipe } from '../core/i18n/i18n.pipes';
     TranslocoPipe,
     LoadingComponent,
     EmptyStateComponent,
-    ErrorStateComponent, NumberPipe],
+    ErrorStateComponent, NumberPipe, IconComponent],
   template: `
     <h1>{{ 'account.nav.reviews' | transloco }}</h1>
     <p class="mt-3 measure opacity-85">{{ 'account.reviews.intro' | transloco }}</p>
@@ -69,6 +70,7 @@ import { NumberPipe } from '../core/i18n/i18n.pipes';
               <div class="mt-2 flex flex-wrap items-center gap-4 text-sm">
                 <span class="opacity-70">{{ date(review.createdAt) }}</span>
                 <button type="button" class="btn btn-quiet" (click)="remove(review.id)">
+                  <soz-icon name="delete" [size]="16" />
                   {{ 'action.delete' | transloco }}
                 </button>
               </div>

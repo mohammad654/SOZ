@@ -14,6 +14,7 @@ import { PHASES } from './phases';
 import { PhaseTrackComponent } from '../ui/phase-track';
 import { ErrorStateComponent, LoadingComponent } from '../ui/states';
 import { ToastService } from '../ui/toast.service';
+import { IconComponent } from '../ui/icon';
 
 /**
  * One book project: where it stands, what happened and what was said. In AUTHOR_APPROVAL the
@@ -28,7 +29,7 @@ import { ToastService } from '../ui/toast.service';
     PhaseTrackComponent,
     LoadingComponent,
     ErrorStateComponent,
-  ],
+  , IconComponent],
   template: `
     @if (result.loading()) {
       <soz-loading [label]="'state.loading' | transloco" />
@@ -159,6 +160,7 @@ import { ToastService } from '../ui/toast.service';
                   </span>
                 </span>
                 <button type="button" class="link min-h-[44px]" (click)="download(document.id, document.fileName)">
+                  <soz-icon name="download" [size]="16" />
                   {{ 'action.download' | transloco }}
                 </button>
               </li>

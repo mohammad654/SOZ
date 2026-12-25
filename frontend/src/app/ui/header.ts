@@ -17,13 +17,18 @@ import { GenreRef } from '../core/api/public.models';
 import { CartService } from '../core/cart.service';
 import { LanguageService } from '../core/i18n/language.service';
 import { SessionService } from '../core/session.service';
-import { IconComponent } from './icon';
+import { IconComponent, IconName } from './icon';
 import { LanguageSwitchComponent } from './language-switch';
 import { LogoComponent } from './logo';
 
 interface MenuItem {
   readonly key: string;
   readonly path: readonly string[];
+}
+
+/** A line in the account panel: it always says, in a word and a mark, what it opens. */
+interface AccountItem extends MenuItem {
+  readonly icon: IconName;
 }
 
 /**
@@ -100,7 +105,7 @@ interface MenuItem {
             [routerLink]="['/', language.code(), 'account', 'favourites']"
             class="hidden min-h-[44px] items-center gap-2 px-2 text-sm sm:inline-flex"
           >
-            <soz-icon name="heart" />
+            <soz-icon name="heart" [size]="24" />
             <span class="hidden xl:inline">{{ 'nav.wishlist' | transloco }}</span>
           </a>
 
@@ -109,7 +114,7 @@ interface MenuItem {
             class="inline-flex min-h-[44px] items-center gap-2 px-2 text-sm"
           >
             <span class="relative">
-              <soz-icon name="bag" />
+              <soz-icon name="bag" [size]="24" />
               @if (cart.count() > 0) {
                 <span
                   class="numeric absolute -top-1.5 -end-2 min-w-[1.1rem] bg-gold px-1 text-[0.65rem]
@@ -133,7 +138,7 @@ interface MenuItem {
               aria-controls="soz-account-menu"
               (click)="accountOpen.set(!accountOpen())"
             >
-              <soz-icon name="user" />
+              <soz-icon name="user" [size]="24" />
               <span class="hidden max-w-[10rem] truncate lg:inline">{{ accountLabel() }}</span>
             </button>
 
@@ -148,16 +153,22 @@ interface MenuItem {
                       <a
                         [routerLink]="item.path"
                         class="menu-link no-grow min-h-[44px] gap-2 px-2 text-sm hover:bg-paper-warm"
-                      >{{ item.key | transloco }}</a>
+                      >
+                        <soz-icon [name]="item.icon" [size]="20" />
+                        {{ item.key | transloco }}
+                      </a>
                     </li>
                   }
                 </ul>
                 @if (session.signedIn()) {
                   <button
                     type="button"
-                    class="mt-1 flex min-h-[44px] w-full items-center border-t border-line px-2 text-start text-sm hover:bg-paper-warm"
+                    class="mt-1 flex min-h-[44px] w-full items-center gap-2 border-t border-line px-2 text-start text-sm hover:bg-paper-warm"
                     (click)="signOut()"
-                  >{{ 'action.signout' | transloco }}</button>
+                  >
+                    <soz-icon name="sign-out" [size]="20" />
+                    {{ 'action.signout' | transloco }}
+                  </button>
                 }
               </div>
             }
@@ -170,7 +181,7 @@ interface MenuItem {
             aria-controls="soz-mobile-menu"
             (click)="openMenu()"
           >
-            <soz-icon name="menu" />
+            <soz-icon name="menu" [size]="24" />
             <span class="sr-only">{{ 'nav.menu' | transloco }}</span>
           </button>
         </div>
@@ -238,7 +249,7 @@ interface MenuItem {
             class="inline-flex min-h-[44px] items-center gap-2 px-2"
             (click)="open.set(false)"
           >
-            <soz-icon name="close" />
+            <soz-icon name="close" [size]="24" />
             <span class="sr-only">{{ 'nav.close' | transloco }}</span>
           </button>
         </div>
@@ -341,25 +352,25 @@ export class HeaderComponent {
   });
 
   /** Where the account button leads, by role. The server still decides what may be read (§11). */
-  protected readonly accountMenu = computed<readonly MenuItem[]>(() => {
+  protected readonly accountMenu = computed<readonly AccountItem[]>(() => {
     const code = this.language.code();
     if (!this.session.signedIn()) {
       return [
-        { key: 'nav.signin', path: ['/', code, 'account', 'login'] },
-        { key: 'nav.register', path: ['/', code, 'account', 'register'] },
+        { key: 'nav.signin', path: ['/', code, 'account', 'login'], icon: 'user' },
+        { key: 'nav.register', path: ['/', code, 'account', 'register'], icon: 'edit' },
       ];
     }
-    const home: MenuItem =
+    const home: AccountItem =
       this.session.role() === 'WRITER'
-        ? { key: 'nav.writerPortal', path: ['/', code, 'writer'] }
+        ? { key: 'nav.writerPortal', path: ['/', code, 'writer'], icon: 'feather' }
         : this.session.role() === 'STAFF' || this.session.role() === 'OWNER'
-          ? { key: 'nav.adminPortal', path: ['/', code, 'admin'] }
-          : { key: 'nav.account', path: ['/', code, 'account'] };
+          ? { key: 'nav.adminPortal', path: ['/', code, 'admin'], icon: 'dashboard' }
+          : { key: 'nav.account', path: ['/', code, 'account'], icon: 'user' };
     return [
       home,
-      { key: 'account.nav.orders', path: ['/', code, 'account', 'orders'] },
-      { key: 'nav.wishlist', path: ['/', code, 'account', 'favourites'] },
-      { key: 'account.nav.profile', path: ['/', code, 'account', 'profile'] },
+      { key: 'account.nav.orders', path: ['/', code, 'account', 'orders'], icon: 'package' },
+      { key: 'nav.wishlist', path: ['/', code, 'account', 'favourites'], icon: 'heart' },
+      { key: 'account.nav.profile', path: ['/', code, 'account', 'profile'], icon: 'user' },
     ];
   });
 

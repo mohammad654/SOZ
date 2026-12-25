@@ -3,11 +3,13 @@ import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/rou
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LanguageService } from '../core/i18n/language.service';
 import { SessionService } from '../core/session.service';
+import { IconComponent, IconName } from '../ui/icon';
 import { ScrollAreaComponent } from '../ui/scroll-area';
 
 interface AdminLink {
   readonly key: string;
   readonly path: string;
+  readonly icon: IconName;
   readonly ownerOnly?: boolean;
 }
 
@@ -23,7 +25,7 @@ interface AdminGroup {
 @Component({
   selector: 'soz-admin-layout',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, RouterLinkActive, RouterOutlet, TranslocoPipe, ScrollAreaComponent],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet, TranslocoPipe, ScrollAreaComponent, IconComponent],
   template: `
     <div class="shell grid gap-10 py-10 lg:grid-cols-[230px_1fr]">
       <nav [attr.aria-label]="'admin.menu' | transloco">
@@ -40,8 +42,11 @@ interface AdminGroup {
                     [routerLink]="link(item.path)"
                     routerLinkActive="is-here-side"
                     [routerLinkActiveOptions]="{ exact: item.path === '' }"
-                    class="flex min-h-[40px] items-center border-b border-line text-sm"
-                  >{{ 'admin.nav.' + item.key | transloco }}</a>
+                    class="menu-link no-grow min-h-[40px] gap-2 border-b border-line text-sm"
+                  >
+                    <soz-icon [name]="item.icon" [size]="16" />
+                    {{ 'admin.nav.' + item.key | transloco }}
+                  </a>
                 </li>
               }
             </ul>
@@ -72,63 +77,63 @@ export class AdminLayoutComponent {
   private readonly groups: readonly AdminGroup[] = [
     {
       key: 'work',
-      links: [{ key: 'dashboard', path: '' }],
+      links: [{ key: 'dashboard', path: '', icon: 'dashboard' }],
     },
     {
       key: 'shop',
       links: [
-        { key: 'orders', path: 'orders' },
-        { key: 'stock', path: 'stock' },
-        { key: 'discounts', path: 'discounts' },
-        { key: 'shipping', path: 'shipping' },
-        { key: 'withdrawals', path: 'withdrawals' },
+        { key: 'orders', path: 'orders' , icon: 'package' },
+        { key: 'stock', path: 'stock' , icon: 'package' },
+        { key: 'discounts', path: 'discounts' , icon: 'card' },
+        { key: 'shipping', path: 'shipping' , icon: 'truck' },
+        { key: 'withdrawals', path: 'withdrawals' , icon: 'return' },
       ],
     },
     {
       key: 'catalogue',
       links: [
-        { key: 'books', path: 'books' },
-        { key: 'authors', path: 'authors' },
-        { key: 'genres', path: 'genres' },
-        { key: 'reviews', path: 'reviews' },
+        { key: 'books', path: 'books' , icon: 'book' },
+        { key: 'authors', path: 'authors' , icon: 'users' },
+        { key: 'genres', path: 'genres' , icon: 'list' },
+        { key: 'reviews', path: 'reviews' , icon: 'star' },
       ],
     },
     {
       key: 'publishing',
       links: [
-        { key: 'projects', path: 'projects' },
-        { key: 'manuscripts', path: 'manuscripts' },
-        { key: 'documents', path: 'documents' },
+        { key: 'projects', path: 'projects' , icon: 'feather' },
+        { key: 'manuscripts', path: 'manuscripts' , icon: 'pages' },
+        { key: 'documents', path: 'documents' , icon: 'pages' },
       ],
     },
     {
       key: 'website',
       links: [
-        { key: 'posts', path: 'posts' },
-        { key: 'pages', path: 'pages' },
-        { key: 'messages', path: 'messages' },
-        { key: 'newsletter', path: 'newsletter' },
-        { key: 'campaigns', path: 'campaigns' },
-        { key: 'mail', path: 'mail' },
+        { key: 'posts', path: 'posts' , icon: 'calendar' },
+        { key: 'pages', path: 'pages' , icon: 'pages' },
+        { key: 'messages', path: 'messages' , icon: 'mail' },
+        { key: 'newsletter', path: 'newsletter' , icon: 'send' },
+        { key: 'campaigns', path: 'campaigns' , icon: 'send' },
+        { key: 'mail', path: 'mail' , icon: 'mail' },
       ],
     },
     {
       key: 'finance',
       links: [
-        { key: 'finance', path: 'finance', ownerOnly: true },
-        { key: 'agreements', path: 'finance/agreements', ownerOnly: true },
-        { key: 'costs', path: 'finance/costs', ownerOnly: true },
-        { key: 'sales', path: 'finance/sales', ownerOnly: true },
-        { key: 'payouts', path: 'finance/payouts', ownerOnly: true },
-        { key: 'invoices', path: 'finance/invoices', ownerOnly: true },
-        { key: 'reports', path: 'finance/reports', ownerOnly: true },
+        { key: 'finance', path: 'finance', ownerOnly: true, icon: 'card' },
+        { key: 'agreements', path: 'finance/agreements', ownerOnly: true, icon: 'pages' },
+        { key: 'costs', path: 'finance/costs', ownerOnly: true, icon: 'card' },
+        { key: 'sales', path: 'finance/sales', ownerOnly: true, icon: 'package' },
+        { key: 'payouts', path: 'finance/payouts', ownerOnly: true, icon: 'card' },
+        { key: 'invoices', path: 'finance/invoices', ownerOnly: true, icon: 'pages' },
+        { key: 'reports', path: 'finance/reports', ownerOnly: true, icon: 'dashboard' },
       ],
     },
     {
       key: 'owner',
       links: [
-        { key: 'users', path: 'users', ownerOnly: true },
-        { key: 'audit', path: 'audit', ownerOnly: true },
+        { key: 'users', path: 'users', ownerOnly: true, icon: 'users' },
+        { key: 'audit', path: 'audit', ownerOnly: true, icon: 'shield' },
       ],
     },
   ];

@@ -15,6 +15,7 @@ import { SeoService } from '../core/seo.service';
 import { SessionService } from '../core/session.service';
 import { ToastService } from '../ui/toast.service';
 import { ErrorStateComponent, LoadingComponent } from '../ui/states';
+import { RevealComponent } from '../ui/reveal';
 
 /**
  * Profile, mail choices, password, and the two things the law gives every reader: a copy of their
@@ -23,7 +24,7 @@ import { ErrorStateComponent, LoadingComponent } from '../ui/states';
 @Component({
   selector: 'soz-account-profile-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, TranslocoPipe, LoadingComponent, ErrorStateComponent],
+  imports: [FormsModule, TranslocoPipe, LoadingComponent, ErrorStateComponent, RevealComponent],
   template: `
     <h1>{{ 'account.nav.profile' | transloco }}</h1>
 
@@ -192,23 +193,31 @@ import { ErrorStateComponent, LoadingComponent } from '../ui/states';
           }
           <label class="field-row">
             <span class="label">{{ 'account.profile.currentPassword' | transloco }}</span>
-            <input
-              type="password"
-              name="currentPassword"
-              autocomplete="current-password"
-              [(ngModel)]="passwords.current"
-              class="field"
-            />
+            <span class="relative flex">
+              <input
+                #pwCurrent
+                type="password"
+                name="currentPassword"
+                autocomplete="current-password"
+                [(ngModel)]="passwords.current"
+                class="field pe-12"
+              />
+              <soz-reveal [field]="pwCurrent" />
+            </span>
           </label>
           <label class="field-row">
             <span class="label">{{ 'auth.reset.newPassword' | transloco }}</span>
-            <input
-              type="password"
-              name="newPassword"
-              autocomplete="new-password"
-              [(ngModel)]="passwords.next"
-              class="field"
-            />
+            <span class="relative flex">
+              <input
+                #pwNext
+                type="password"
+                name="newPassword"
+                autocomplete="new-password"
+                [(ngModel)]="passwords.next"
+                class="field pe-12"
+              />
+              <soz-reveal [field]="pwNext" />
+            </span>
           </label>
           <p class="text-sm opacity-70">{{ 'auth.password.rule' | transloco }}</p>
           <button type="submit" class="btn btn-outline border-ink self-start">
@@ -236,13 +245,17 @@ import { ErrorStateComponent, LoadingComponent } from '../ui/states';
           }
           <label class="field-row">
             <span class="label">{{ 'account.profile.deletePassword' | transloco }}</span>
-            <input
-              type="password"
-              name="deletePassword"
-              autocomplete="current-password"
-              [(ngModel)]="deletePassword"
-              class="field"
-            />
+            <span class="relative flex">
+              <input
+                #pwDelete
+                type="password"
+                name="deletePassword"
+                autocomplete="current-password"
+                [(ngModel)]="deletePassword"
+                class="field pe-12"
+              />
+              <soz-reveal [field]="pwDelete" />
+            </span>
           </label>
           <label class="flex items-start gap-3">
             <input type="checkbox" class="mt-1 size-5" name="sure" [(ngModel)]="sure" />

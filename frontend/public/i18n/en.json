@@ -771,6 +771,8 @@
   "form.name": "Name",
   "form.optional": "Optional",
   "form.password": "Password",
+  "form.password.hide": "Hide password",
+  "form.password.show": "Show password",
   "form.phone": "Telephone number",
   "form.subject": "Subject",
   "form.trap": "Leave this field empty",

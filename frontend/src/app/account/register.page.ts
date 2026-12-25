@@ -7,12 +7,13 @@ import { ApiError } from '../core/api/api-error';
 import { ApiService } from '../core/api/api.service';
 import { LanguageService } from '../core/i18n/language.service';
 import { SeoService } from '../core/seo.service';
+import { RevealComponent } from '../ui/reveal';
 
 /** Registering as a reader or as a writer. Only these two roles can ever be created here. */
 @Component({
   selector: 'soz-register-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, RouterLink, TranslocoPipe],
+  imports: [FormsModule, RouterLink, TranslocoPipe, RevealComponent],
   template: `
     <div class="shell section max-w-xl">
       <h1>{{ 'auth.register.title' | transloco }}</h1>
@@ -67,15 +68,19 @@ import { SeoService } from '../core/seo.service';
 
           <label class="field-row">
             <span class="label">{{ 'form.password' | transloco }}</span>
-            <input
-              type="password"
-              name="password"
-              required
-              minlength="10"
-              autocomplete="new-password"
-              [(ngModel)]="password"
-              class="field"
-            />
+            <span class="relative flex">
+              <input
+                #pwField
+                type="password"
+                name="password"
+                required
+                minlength="10"
+                autocomplete="new-password"
+                [(ngModel)]="password"
+                class="field pe-12"
+              />
+              <soz-reveal [field]="pwField" />
+            </span>
             <span class="text-sm opacity-75">{{ 'auth.password.rule' | transloco }}</span>
           </label>
 

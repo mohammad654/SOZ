@@ -10,6 +10,7 @@ import { SeoService } from '../core/seo.service';
 import { PagerComponent } from '../ui/pager';
 import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../ui/states';
 import { NumberPipe } from '../core/i18n/i18n.pipes';
+import { IconComponent } from '../ui/icon';
 
 /**
  * News and events (R4.7). What is still to come stands first; a presentation nobody can attend
@@ -18,12 +19,16 @@ import { NumberPipe } from '../core/i18n/i18n.pipes';
 @Component({
   selector: 'soz-news-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink,
+  imports: [
+    RouterLink,
     TranslocoPipe,
     PagerComponent,
     LoadingComponent,
     EmptyStateComponent,
-    ErrorStateComponent, NumberPipe],
+    ErrorStateComponent,
+    NumberPipe,
+    IconComponent,
+  ],
   template: `
     <div class="shell section-tight">
       <h1>{{ 'news.title' | transloco }}</h1>
@@ -77,17 +82,26 @@ import { NumberPipe } from '../core/i18n/i18n.pipes';
                   </p>
                 }
                 <div class="flex grow flex-col p-5">
-                  <p class="text-sm opacity-70">
+                  <p class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm opacity-70">
                     @if (post.eventAt) {
-                      {{ dateTime(post.eventAt) }}
+                      <span class="inline-flex items-center gap-1.5">
+                        <soz-icon name="clock" [size]="16" />
+                        {{ dateTime(post.eventAt) }}
+                      </span>
                       @if (post.place) {
-                        · {{ post.place }}
+                        <span class="inline-flex items-center gap-1.5" dir="auto">
+                          <soz-icon name="pin" [size]="16" />
+                          {{ post.place }}
+                        </span>
                       }
                       @if (post.upcoming) {
-                        · <span class="font-medium">{{ 'news.upcoming' | transloco }}</span>
+                        <span class="badge">{{ 'news.upcoming' | transloco }}</span>
                       }
                     } @else {
-                      {{ date(post.publishedAt) }}
+                      <span class="inline-flex items-center gap-1.5">
+                        <soz-icon name="calendar" [size]="16" />
+                        {{ date(post.publishedAt) }}
+                      </span>
                     }
                   </p>
                   <h2 class="mt-1 text-xl" [attr.lang]="post.titleLanguage" dir="auto">

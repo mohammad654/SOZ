@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { IconComponent } from './icon';
 
 /**
  * Every list has a loading, an empty and an error state (§7). An empty state says what to do
@@ -60,16 +61,17 @@ export class LoadingComponent {
 @Component({
   selector: 'soz-error-state',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [IconComponent],
   template: `
     <div class="rule flex flex-col items-start gap-3 py-12" role="alert">
-      <p class="font-[family-name:var(--font-display)] text-xl">{{ title() }}</p>
+      <p class="flex items-center gap-2 font-[family-name:var(--font-display)] text-xl">
+        <soz-icon name="alert" [size]="24" />
+        {{ title() }}
+      </p>
       <p class="opacity-80">{{ description() }}</p>
       @if (retryLabel()) {
-        <button
-          type="button"
-          class="min-h-[44px] border border-cloth px-4 py-2"
-          (click)="retry.emit()"
-        >
+        <button type="button" class="btn btn-outline btn-sm border-cloth" (click)="retry.emit()">
+          <soz-icon name="return" [size]="16" />
           {{ retryLabel() }}
         </button>
       }

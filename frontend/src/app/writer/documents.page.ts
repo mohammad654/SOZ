@@ -8,12 +8,13 @@ import { load } from '../core/load';
 import { SeoService } from '../core/seo.service';
 import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../ui/states';
 import { ToastService } from '../ui/toast.service';
+import { IconComponent } from '../ui/icon';
 
 /** Contracts, proofs and reports that Soz shared with this writer (R6.1, §11). */
 @Component({
   selector: 'soz-writer-documents-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslocoPipe, LoadingComponent, EmptyStateComponent, ErrorStateComponent],
+  imports: [TranslocoPipe, LoadingComponent, EmptyStateComponent, ErrorStateComponent, IconComponent],
   template: `
     <h1>{{ 'writer.nav.documents' | transloco }}</h1>
     <p class="mt-2 opacity-80">{{ 'writer.documents.intro' | transloco }}</p>
@@ -54,6 +55,7 @@ import { ToastService } from '../ui/toast.service';
                 class="min-h-[44px] border border-cloth px-4 py-2"
                 (click)="download(document.id, document.fileName)"
               >
+                <soz-icon name="download" [size]="16" />
                 {{ 'action.download' | transloco }}
               </button>
             </li>

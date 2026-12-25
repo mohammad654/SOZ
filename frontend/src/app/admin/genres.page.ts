@@ -10,12 +10,13 @@ import { SeoService } from '../core/seo.service';
 import { ErrorStateComponent, LoadingComponent } from '../ui/states';
 import { ToastService } from '../ui/toast.service';
 import { TextTabsComponent } from './text-tabs';
+import { IconComponent } from '../ui/icon';
 
 /** The genres a book can sit in. Small enough to edit in the list itself. */
 @Component({
   selector: 'soz-admin-genres-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, TranslocoPipe, TextTabsComponent, LoadingComponent, ErrorStateComponent],
+  imports: [FormsModule, TranslocoPipe, TextTabsComponent, LoadingComponent, ErrorStateComponent, IconComponent],
   template: `
     <h1>{{ 'admin.nav.genres' | transloco }}</h1>
 
@@ -55,6 +56,7 @@ import { TextTabsComponent } from './text-tabs';
               <td class="numeric text-end">{{ genre.books }}</td>
               <td class="text-end">
                 <button type="button" class="link min-h-[44px]" (click)="edit(genre)">
+                  <soz-icon name="edit" [size]="16" />
                   {{ 'action.edit' | transloco }}
                 </button>
               </td>

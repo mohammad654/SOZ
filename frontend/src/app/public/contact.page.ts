@@ -7,13 +7,14 @@ import { PublicApiService } from '../core/api/public-api.service';
 import { LanguageService } from '../core/i18n/language.service';
 import { load } from '../core/load';
 import { SeoService } from '../core/seo.service';
+import { IconComponent } from '../ui/icon';
 import { ToastService } from '../ui/toast.service';
 
 /** Contact (R4.7). Readers and businesses use the same form; the kind is a choice, not a guess. */
 @Component({
   selector: 'soz-contact-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, TranslocoPipe],
+  imports: [FormsModule, TranslocoPipe, IconComponent],
   template: `
     <div class="shell section-tight grid gap-12 md:grid-cols-[1fr_1.2fr]">
       <div>
@@ -23,12 +24,18 @@ import { ToastService } from '../ui/toast.service';
         @if (config.data(); as site) {
           <dl class="mt-8 flex flex-col gap-4 text-sm">
             <div>
-              <dt class="opacity-70">{{ 'contact.email' | transloco }}</dt>
+              <dt class="flex items-center gap-2 opacity-70">
+                <soz-icon name="mail" [size]="16" />
+                {{ 'contact.email' | transloco }}
+              </dt>
               <dd><a [href]="'mailto:' + site.contact.email" class="link" dir="ltr">{{ site.contact.email }}</a></dd>
             </div>
             @if (site.contact.phone) {
               <div>
-                <dt class="opacity-70">{{ 'contact.phone' | transloco }}</dt>
+                <dt class="flex items-center gap-2 opacity-70">
+                  <soz-icon name="phone" [size]="16" />
+                  {{ 'contact.phone' | transloco }}
+                </dt>
                 <dd><a [href]="'tel:' + site.contact.phone" class="link" dir="ltr">{{ site.contact.phone }}</a></dd>
               </div>
             }
@@ -58,12 +65,16 @@ import { ToastService } from '../ui/toast.service';
       </div>
 
       @if (sent()) {
-        <p class="border-2 border-ink p-6" role="status">{{ 'contact.sent' | transloco }}</p>
+        <p class="flex items-start gap-3 border-2 border-ink p-6" role="status">
+          <soz-icon name="check" [size]="20" />
+          <span>{{ 'contact.sent' | transloco }}</span>
+        </p>
       } @else {
         <form class="flex flex-col gap-5" (ngSubmit)="submit()">
           @if (problem()) {
-            <p class="border border-ink px-3 py-2 text-sm font-medium" role="alert">
-              {{ problem() | transloco }}
+            <p class="flex items-start gap-2 border border-ink px-3 py-2 text-sm font-medium" role="alert">
+              <soz-icon name="error" [size]="16" />
+              <span>{{ problem() | transloco }}</span>
             </p>
           }
 
@@ -146,6 +157,7 @@ import { ToastService } from '../ui/toast.service';
           <p class="measure text-sm opacity-70">{{ 'contact.privacy' | transloco }}</p>
 
           <button type="submit" class="btn btn-primary" [disabled]="busy()">
+            <soz-icon name="send" [size]="20" />
             {{ 'contact.submit' | transloco }}
           </button>
         </form>
