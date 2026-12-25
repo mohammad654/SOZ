@@ -31,3 +31,6 @@ npm-debug.log*
 
 # knowledge graph output
 graphify-out/
+
+# local development database (PostgreSQL unpacked and run inside this folder, never committed)
+.localdb/

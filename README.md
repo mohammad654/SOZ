@@ -29,6 +29,12 @@ JDK 21, Maven 3.9+, Node 22.22+ or 24, PostgreSQL 16 or newer. Docker is optiona
    CREATE DATABASE soz OWNER soz ENCODING 'UTF8' TEMPLATE template0;
    ```
 
+   On a machine without PostgreSQL, and without root, `./scripts/localdb.sh start` does all of
+   this: it runs a PostgreSQL 16 of its own inside `.localdb/`, on the port of `SOZ_DB_URL`, and
+   makes the user and the database the first time. `stop`, `status` and `psql` do what they say.
+   The script's own comment says how to unpack PostgreSQL there in two commands. It is for
+   development only; production runs the PostgreSQL of `docker-compose.yml`.
+
 2. Copy `.env.example` to `.env` and fill in the values. At least `SOZ_DB_PASSWORD`,
    `SOZ_OWNER_EMAIL` and `SOZ_OWNER_PASSWORD`.
 
