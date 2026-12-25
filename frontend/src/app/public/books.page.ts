@@ -1,56 +1,205 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, ParamMap, Router } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { map, switchMap, tap } from 'rxjs';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { BookFilters, BookSummary } from '../core/api/public.models';
+import { BookFilters } from '../core/api/public.models';
 import { PublicApiService } from '../core/api/public-api.service';
 import { LANGUAGES } from '../core/i18n/languages';
 import { LanguageService } from '../core/i18n/language.service';
 import { load } from '../core/load';
 import { SeoService } from '../core/seo.service';
 import { BookCardComponent, toCardData } from '../ui/book-card';
+import { IconComponent } from '../ui/icon';
 import { PagerComponent } from '../ui/pager';
 import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../ui/states';
 import { NumberPipe } from '../core/i18n/i18n.pipes';
 
+/** A way of sorting, with the exact value the catalogue endpoint accepts. */
+interface SortOption {
+  readonly key: string;
+  readonly value: string;
+}
+
 /**
- * The catalogue (R4.2). Every filter lives in the address, so a filtered list can be shared,
- * bookmarked and rendered on the server exactly as the visitor sees it.
+ * The catalogue (R4.2). The filters stand beside the list on a wide screen and slide in as a
+ * panel on a telephone, but they are one and the same form: written once, shown twice. Every
+ * filter lives in the address, so a filtered list can be shared, bookmarked and rendered on the
+ * server exactly as the visitor sees it.
  */
 @Component({
   selector: 'soz-books-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule,
+  imports: [
+    NgTemplateOutlet,
+    FormsModule,
     TranslocoPipe,
+    NumberPipe,
+    IconComponent,
     BookCardComponent,
     PagerComponent,
     LoadingComponent,
     EmptyStateComponent,
-    ErrorStateComponent, NumberPipe],
+    ErrorStateComponent,
+  ],
   template: `
-    <div class="shell py-12">
+    <div class="shell section-tight">
       <h1>{{ 'books.title' | transloco }}</h1>
-      <p class="mt-3 measure opacity-80">{{ 'books.intro' | transloco }}</p>
+      <p class="measure mt-3 opacity-80">{{ 'books.intro' | transloco }}</p>
 
-      <form class="mt-8 grid gap-4 border-y border-line py-6 md:grid-cols-4" (ngSubmit)="search()">
-        <label class="flex flex-col gap-1.5 md:col-span-2">
-          <span class="text-sm font-medium">{{ 'books.filter.search' | transloco }}</span>
+      <div class="mt-10 grid gap-10 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-12">
+        <aside class="hidden lg:block">
+          <h2 class="eyebrow">{{ 'books.filters' | transloco }}</h2>
+          <div class="mt-4">
+            <ng-container *ngTemplateOutlet="filters" />
+          </div>
+        </aside>
+
+        <div class="min-w-0">
+          <!-- What the list is, how it is sorted and how it is shown. -->
+          <div class="flex flex-wrap items-center gap-3 border-b border-line pb-4">
+            <p class="me-auto text-sm opacity-70" aria-live="polite">
+              @if (result.data(); as page) {
+                {{ 'state.results' | transloco: { count: page.total | num } }}
+              }
+            </p>
+
+            <button type="button" class="btn btn-outline btn-sm border-line lg:hidden" (click)="drawer.set(true)">
+              <soz-icon name="filter" [size]="16" />
+              {{ 'books.filters' | transloco }}
+            </button>
+
+            <label class="flex items-center gap-2">
+              <span class="label whitespace-nowrap">{{ 'books.filter.sort' | transloco }}</span>
+              <select
+                name="sort"
+                class="field min-w-[11rem]"
+                [ngModel]="chosen().sort ?? sortOptions[0].value"
+                (ngModelChange)="apply({ sort: $event, page: 0 })"
+              >
+                @for (option of sortOptions; track option.value) {
+                  <option [value]="option.value">{{ 'books.sort.' + option.key | transloco }}</option>
+                }
+              </select>
+            </label>
+
+            <div class="flex items-center gap-1" role="group" [attr.aria-label]="'books.view' | transloco">
+              <button
+                type="button"
+                class="btn-icon"
+                [attr.aria-pressed]="view() === 'grid'"
+                (click)="view.set('grid')"
+              >
+                <soz-icon name="grid" />
+                <span class="sr-only">{{ 'books.view.grid' | transloco }}</span>
+              </button>
+              <button
+                type="button"
+                class="btn-icon"
+                [attr.aria-pressed]="view() === 'list'"
+                (click)="view.set('list')"
+              >
+                <soz-icon name="list" />
+                <span class="sr-only">{{ 'books.view.list' | transloco }}</span>
+              </button>
+            </div>
+          </div>
+
+          @if (result.loading() || busy()) {
+            <soz-loading [label]="'state.loading' | transloco" />
+          } @else if (result.error()) {
+            <soz-error-state
+              [title]="'state.error.title' | transloco"
+              [description]="'state.error.description' | transloco"
+              [retryLabel]="'action.retry' | transloco"
+              (retry)="result.reload()"
+            />
+          } @else if (result.data(); as page) {
+            @if (page.items.length === 0) {
+              <soz-empty-state
+                [title]="'books.empty.title' | transloco"
+                [description]="'books.empty.description' | transloco"
+              >
+                @if (hasFilters()) {
+                  <button type="button" class="btn btn-primary" (click)="clear()">
+                    {{ 'books.filter.clear' | transloco }}
+                  </button>
+                }
+              </soz-empty-state>
+            } @else {
+              <ul [class]="view() === 'list' ? 'mt-8 flex flex-col gap-4' : 'grid-books mt-8'">
+                @for (book of page.items; track book.slug; let index = $index) {
+                  <li>
+                    <soz-book-card
+                      [book]="card(book)"
+                      [link]="['/', language.code(), 'books', book.slug]"
+                      [layout]="view()"
+                      [eager]="index < 5"
+                    />
+                  </li>
+                }
+              </ul>
+
+              <soz-pager
+                class="block"
+                [page]="page.page"
+                [totalPages]="page.totalPages"
+                [label]="'state.pager' | transloco"
+                [previousLabel]="'action.previous' | transloco"
+                [nextLabel]="'action.next' | transloco"
+                [positionLabel]="
+                  'state.pagePosition' | transloco: { page: page.page + 1 | num, total: page.totalPages | num }
+                "
+                (goTo)="apply({ page: $event })"
+              />
+            }
+          }
+        </div>
+      </div>
+    </div>
+
+    @if (drawer()) {
+      <div class="drawer-scrim lg:hidden" (click)="drawer.set(false)" aria-hidden="true"></div>
+      <div
+        class="drawer lg:hidden"
+        role="dialog"
+        aria-modal="true"
+        [attr.aria-label]="'books.filters' | transloco"
+      >
+        <div class="flex items-center justify-between gap-4 border-b border-line px-5 py-3">
+          <h2 class="text-xl">{{ 'books.filters' | transloco }}</h2>
+          <button type="button" class="btn-icon border-0" (click)="drawer.set(false)">
+            <soz-icon name="close" />
+            <span class="sr-only">{{ 'action.close' | transloco }}</span>
+          </button>
+        </div>
+        <div class="p-5">
+          <ng-container *ngTemplateOutlet="filters" />
+        </div>
+      </div>
+    }
+
+    <!-- One form, used beside the list and inside the panel. -->
+    <ng-template #filters>
+      <form class="flex flex-col gap-5" (ngSubmit)="search()">
+        <label class="field-row">
+          <span class="label">{{ 'books.filter.search' | transloco }}</span>
           <input
             type="search"
             name="q"
             [(ngModel)]="term"
             [attr.placeholder]="'books.filter.searchHint' | transloco"
-            class="min-h-[44px] w-full border border-line px-3 py-2"
+            class="field"
           />
         </label>
 
-        <label class="flex flex-col gap-1.5">
-          <span class="text-sm font-medium">{{ 'books.filter.language' | transloco }}</span>
+        <label class="field-row">
+          <span class="label">{{ 'books.filter.language' | transloco }}</span>
           <select
             name="language"
-            class="min-h-[44px] w-full border border-line px-3 py-2"
+            class="field"
             [ngModel]="chosen().language ?? ''"
             (ngModelChange)="apply({ language: $event || undefined, page: 0 })"
           >
@@ -62,106 +211,51 @@ import { NumberPipe } from '../core/i18n/i18n.pipes';
           </select>
         </label>
 
-        <label class="flex flex-col gap-1.5">
-          <span class="text-sm font-medium">{{ 'books.filter.genre' | transloco }}</span>
-          <select
-            name="genre"
-            class="min-h-[44px] w-full border border-line px-3 py-2"
-            [ngModel]="chosen().genre ?? ''"
-            (ngModelChange)="apply({ genre: $event || undefined, page: 0 })"
-          >
-            <option value="">{{ 'books.filter.allGenres' | transloco }}</option>
+        <div class="field-row">
+          <span class="label">{{ 'books.filter.genre' | transloco }}</span>
+          <ul class="flex flex-wrap gap-2">
+            <li>
+              <button
+                type="button"
+                class="chip"
+                [class.chip-on]="!chosen().genre"
+                (click)="apply({ genre: undefined, page: 0 })"
+              >{{ 'books.filter.allGenres' | transloco }}</button>
+            </li>
             @for (genre of genres.data() ?? []; track genre.slug) {
-              <option [value]="genre.slug">{{ genre.name }}</option>
+              <li>
+                <button
+                  type="button"
+                  class="chip"
+                  [class.chip-on]="chosen().genre === genre.slug"
+                  (click)="apply({ genre: genre.slug, page: 0 })"
+                >{{ genre.name }}</button>
+              </li>
             }
-          </select>
-        </label>
+          </ul>
+        </div>
 
-        <label class="flex flex-col gap-1.5">
-          <span class="text-sm font-medium">{{ 'books.filter.sort' | transloco }}</span>
-          <select
-            name="sort"
-            class="min-h-[44px] w-full border border-line px-3 py-2"
-            [ngModel]="chosen().sort ?? 'newest'"
-            (ngModelChange)="apply({ sort: $event, page: 0 })"
-          >
-            @for (option of sortOptions; track option) {
-              <option [value]="option">{{ 'books.sort.' + option | transloco }}</option>
-            }
-          </select>
-        </label>
-
-        <label class="flex items-end gap-2 md:col-span-2">
+        <label class="flex items-start gap-2">
           <input
             type="checkbox"
             name="orderable"
-            class="size-5"
+            class="mt-1 size-4"
             [ngModel]="chosen().orderable ?? false"
             (ngModelChange)="apply({ orderable: $event || undefined, page: 0 })"
           />
           <span>{{ 'books.filter.orderable' | transloco }}</span>
         </label>
 
-        <div class="flex items-end gap-4 md:col-span-2 md:justify-end">
-          <button type="submit" class="min-h-[44px] bg-cloth px-5 py-2.5 text-gold">
-            {{ 'books.filter.apply' | transloco }}
-          </button>
+        <div class="flex flex-wrap items-center gap-3 border-t border-line pt-5">
+          <button type="submit" class="btn btn-primary grow">{{ 'books.filter.apply' | transloco }}</button>
           @if (hasFilters()) {
-            <button type="button" class="min-h-[44px] underline" (click)="clear()">
+            <button type="button" class="btn btn-quiet" (click)="clear()">
               {{ 'books.filter.clear' | transloco }}
             </button>
           }
         </div>
       </form>
-
-      @if (result.loading() || busy()) {
-        <soz-loading [label]="'state.loading' | transloco" />
-      } @else if (result.error()) {
-        <soz-error-state
-          [title]="'state.error.title' | transloco"
-          [description]="'state.error.description' | transloco"
-          [retryLabel]="'action.retry' | transloco"
-          (retry)="result.reload()"
-        />
-      } @else if (result.data(); as page) {
-        @if (page.items.length === 0) {
-          <soz-empty-state
-            [title]="'books.empty.title' | transloco"
-            [description]="'books.empty.description' | transloco"
-          />
-        } @else {
-          <p class="mt-6 text-sm opacity-70" aria-live="polite">
-            {{ 'state.results' | transloco: { count: page.total | num } }}
-          </p>
-          <ul class="mt-6 grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-3 lg:grid-cols-4">
-            @for (book of page.items; track book.slug; let index = $index) {
-              <li>
-                <soz-book-card
-                  [book]="card(book)"
-                  [link]="['/', language.code(), 'books', book.slug]"
-                  [eager]="index < 4"
-                />
-              </li>
-            }
-          </ul>
-
-          @if (page.totalPages > 1) {
-            <soz-pager
-              class="mt-12 block"
-              [page]="page.page"
-              [totalPages]="page.totalPages"
-              [label]="'state.pager' | transloco"
-              [previousLabel]="'action.previous' | transloco"
-              [nextLabel]="'action.next' | transloco"
-              [positionLabel]="
-                'state.pagePosition' | transloco: { page: page.page + 1 | num, total: page.totalPages | num }
-              "
-              (goTo)="apply({ page: $event })"
-            />
-          }
-        }
-      }
-    </div>
+    </ng-template>
   `,
 })
 export class BooksPageComponent {
@@ -172,9 +266,25 @@ export class BooksPageComponent {
   private readonly router = inject(Router);
 
   protected readonly bookLanguages = LANGUAGES.map((language) => language.code);
-  protected readonly sortOptions = ['newest', 'title', 'price-asc', 'price-desc'];
+
+  /**
+   * The value beside each name is what the endpoint takes: a column from its own list and a
+   * direction. "Newest first" without a direction would read the oldest book first (§14).
+   */
+  protected readonly sortOptions: readonly SortOption[] = [
+    { key: 'newest', value: 'newest,desc' },
+    { key: 'oldest', value: 'newest,asc' },
+    { key: 'title', value: 'title,asc' },
+    { key: 'price-asc', value: 'price,asc' },
+    { key: 'price-desc', value: 'price,desc' },
+  ];
+
   protected readonly busy = signal(false);
+  protected readonly drawer = signal(false);
+  protected readonly view = signal<'grid' | 'list'>('grid');
   protected term = '';
+
+  protected readonly card = toCardData;
 
   protected readonly chosen = toSignal(
     this.route.queryParamMap.pipe(map((params) => this.read(params))),
@@ -215,6 +325,7 @@ export class BooksPageComponent {
   }
 
   protected clear(): void {
+    this.drawer.set(false);
     void this.router.navigate([], { relativeTo: this.route, queryParams: {} });
   }
 
@@ -232,8 +343,6 @@ export class BooksPageComponent {
       queryParamsHandling: 'merge',
     });
   }
-
-  protected readonly card = toCardData;
 
   private read(params: ParamMap): BookFilters {
     const page = Number(params.get('page') ?? 0);
