@@ -5,6 +5,7 @@ import nl.sozpublishing.api.common.config.SozProperties;
 import nl.sozpublishing.api.common.db.Json;
 import nl.sozpublishing.api.common.storage.ContentTypes;
 import nl.sozpublishing.api.common.storage.FileStorage;
+import nl.sozpublishing.api.common.storage.ImageSizes;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
@@ -24,9 +25,11 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.HashSet;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * Reads the 60 demo books of {@code soz-demo-books/books.json} into the catalogue, with their
@@ -34,7 +37,8 @@ import java.util.Optional;
  * {@code soz.demo-data} is true, and only over the books it owns: every row it writes carries a
  * {@code sku} of its own and {@code is_demo_data}. Running it again updates those rows and makes
  * no second copy of anything; the stock of a book is written once, when the book is first added,
- * so an order that lowered it is never undone. One unusable book stops the whole import.
+ * so an order that lowered it is never undone. All sixty are read and checked before the
+ * first one is written, and one unusable book stops the whole import without saving anything.
  */
 @Component
 public class DemoBookImporter {
@@ -43,6 +47,13 @@ public class DemoBookImporter {
 
     /** Where the pictures live inside the storage folder, so they can be found and removed. */
     private static final String STORAGE_PREFIX = "demo-books/";
+
+    /**
+     * The gallery of a book, in the order a buyer wants to see it: the cover first, then the
+     * book as it is printed, and the back with the blurb last.
+     */
+    private static final String[] IMAGE_KINDS = {"FRONT_COVER", "MOCKUP", "BACK_COVER"};
+    private static final String[] IMAGE_FIELDS = {"cover_image", "mockup_image", "back_cover_image"};
 
     /**
      * The shelf each genre of the demo data belongs on. The slugs are the ones V2 and V6 already
@@ -118,15 +129,13 @@ public class DemoBookImporter {
         if (!books.isArray() || books.isEmpty()) {
             throw new IllegalStateException("The demo books file holds no books: " + source);
         }
+        check(books, folder);
         int added = 0;
         for (JsonNode book : books) {
-            String sku = text(book, "sku");
             try {
                 added += importBook(book, folder) ? 1 : 0;
             } catch (Exception e) {
-                throw new IllegalStateException(
-                        "Demo book " + (sku == null ? "without a sku" : sku) + " could not be imported: "
-                                + e.getMessage(), e);
+                throw new IllegalStateException(problem(book, e.getMessage()), e);
             }
         }
         log.info("Demo books: {} read, {} added, the rest updated. Everything in them is invented.",
@@ -139,6 +148,45 @@ public class DemoBookImporter {
         } catch (Exception e) {
             throw new IllegalStateException("Could not read the demo books of " + source, e);
         }
+    }
+
+    /**
+     * Reads every book before any of them is written: a missing field, an unknown genre or a
+     * picture that is not on the disk is found here, and the database is never touched. The
+     * message names the book and the field, so the demo data can be mended in one go.
+     */
+    private void check(JsonNode books, Path folder) {
+        Set<String> skus = new HashSet<>();
+        for (JsonNode book : books) {
+            try {
+                String sku = require(book, "sku");
+                if (!skus.add(sku)) {
+                    throw new IllegalStateException("sku appears twice in the file");
+                }
+                require(book, "slug");
+                require(book, "language_code");
+                require(book, "title");
+                require(book, "author");
+                binding(require(book, "format"));
+                shelfOf(require(book, "genre"));
+                if (decimal(book, "price_eur") == null) {
+                    throw new IllegalStateException("price_eur is missing");
+                }
+                for (String field : IMAGE_FIELDS) {
+                    String relative = text(book, field);
+                    if (relative != null && !relative.isBlank() && !Files.isRegularFile(picture(folder, relative))) {
+                        throw new IllegalStateException(field + " points at a picture that is not there");
+                    }
+                }
+            } catch (Exception e) {
+                throw new IllegalStateException(problem(book, e.getMessage()), e);
+            }
+        }
+    }
+
+    private String problem(JsonNode book, String message) {
+        String sku = text(book, "sku");
+        return "Demo book " + (sku == null || sku.isBlank() ? "without a sku" : sku) + ": " + message;
     }
 
     /** @return true when this book was new, false when it was already there and was updated. */
@@ -313,11 +361,17 @@ public class DemoBookImporter {
                 .single();
     }
 
-    private long genreOf(String label) {
+    /** The shelf a genre of the demo data belongs on, without asking the database. */
+    private String shelfOf(String label) {
         String slug = GENRE_SLUGS.get(label);
         if (slug == null) {
-            throw new IllegalStateException("No shelf for the genre \"" + label + "\"");
+            throw new IllegalStateException("genre \"" + label + "\" has no shelf");
         }
+        return slug;
+    }
+
+    private long genreOf(String label) {
+        String slug = shelfOf(label);
         return db.sql("SELECT id FROM genres WHERE slug = :slug")
                 .param("slug", slug)
                 .query(Long.class)
@@ -326,59 +380,89 @@ public class DemoBookImporter {
     }
 
     /**
-     * The three pictures of a book: front cover, back cover and mockup. Each one is copied into
-     * the storage folder under its own name, so a second run finds it and copies nothing.
+     * The three pictures of a book, in gallery order. Each one is copied into the storage folder
+     * under its own name, so a second run finds it and copies nothing, and each one gets a 400 px
+     * and an 800 px version beside it for the lists and the gallery.
      */
     private void addImages(long bookId, JsonNode book, Path folder) {
-        String alt = text(book, "cover_alt_text");
-        List<Long> fileIds = new ArrayList<>();
-        String[] kinds = {"FRONT_COVER", "BACK_COVER", "MOCKUP"};
-        String[] fields = {"cover_image", "back_cover_image", "mockup_image"};
-        for (int index = 0; index < kinds.length; index++) {
-            String relative = text(book, fields[index]);
+        String title = require(book, "title");
+        Long cover = null;
+        for (int index = 0; index < IMAGE_KINDS.length; index++) {
+            String relative = text(book, IMAGE_FIELDS[index]);
             if (relative == null || relative.isBlank()) {
                 continue;
             }
-            long fileId = storedFile(folder, relative);
-            fileIds.add(fileId);
+            Picture picture = storedFile(folder, relative);
+            if (cover == null) {
+                cover = picture.fileId();
+            }
             db.sql("""
-                            INSERT INTO book_images (book_id, kind, file_id, alt_text, sort_order)
-                            VALUES (:book, :kind, :file, :alt, :sort)
+                            INSERT INTO book_images (book_id, kind, file_id, small_file_id, medium_file_id,
+                                                     alt_text, sort_order)
+                            VALUES (:book, :kind, :file, :small, :medium, :alt, :sort)
                             ON CONFLICT (book_id, kind)
-                            DO UPDATE SET file_id = excluded.file_id, alt_text = excluded.alt_text,
-                                          sort_order = excluded.sort_order
+                            DO UPDATE SET file_id = excluded.file_id, small_file_id = excluded.small_file_id,
+                                          medium_file_id = excluded.medium_file_id,
+                                          alt_text = excluded.alt_text, sort_order = excluded.sort_order
                             """)
                     .param("book", bookId)
-                    .param("kind", kinds[index])
-                    .param("file", fileId)
-                    .param("alt", alt)
+                    .param("kind", IMAGE_KINDS[index])
+                    .param("file", picture.fileId())
+                    .param("small", picture.smallFileId())
+                    .param("medium", picture.mediumFileId())
+                    .param("alt", altText(IMAGE_KINDS[index], book, title))
                     .param("sort", index)
                     .update();
         }
-        if (!fileIds.isEmpty()) {
+        if (cover != null) {
             db.sql("UPDATE books SET cover_file_id = :file WHERE id = :id")
-                    .param("file", fileIds.get(0))
+                    .param("file", cover)
                     .param("id", bookId)
                     .update();
         }
     }
 
+    /** What a reader hears instead of the picture. The front carries the text of the demo data. */
+    private String altText(String kind, JsonNode book, String title) {
+        return switch (kind) {
+            case "BACK_COVER" -> "Back cover of " + title;
+            case "MOCKUP" -> title + " shown as a printed book";
+            default -> {
+                String written = text(book, "cover_alt_text");
+                yield written == null || written.isBlank() ? "Cover of " + title : written;
+            }
+        };
+    }
+
+    /** One picture of the gallery, with the two smaller versions that hang beside it. */
+    private record Picture(long fileId, Long smallFileId, Long mediumFileId) {
+    }
+
     /**
      * One picture in the storage folder, with the name it has in the demo data. The row is the
-     * key: when it is already there the bytes are left alone.
+     * key: when it is already there the bytes are left alone and the smaller versions with them.
      */
-    private long storedFile(Path folder, String relative) {
+    private Picture storedFile(Path folder, String relative) {
         String storageName = STORAGE_PREFIX + relative;
-        Optional<Long> known = db.sql("SELECT id FROM stored_files WHERE storage_name = :name")
+        Optional<Picture> known = db.sql("""
+                        SELECT f.id,
+                               (SELECT s.id FROM stored_files s WHERE s.storage_name = :small)  AS small_id,
+                               (SELECT m.id FROM stored_files m WHERE m.storage_name = :medium) AS medium_id
+                        FROM stored_files f WHERE f.storage_name = :name
+                        """)
                 .param("name", storageName)
-                .query(Long.class)
+                .param("small", ImageSizes.nameFor(storageName, ImageSizes.SMALL_WIDTH))
+                .param("medium", ImageSizes.nameFor(storageName, ImageSizes.MEDIUM_WIDTH))
+                .query((rs, rowNum) -> new Picture(rs.getLong("id"),
+                        rs.getObject("small_id", Long.class),
+                        rs.getObject("medium_id", Long.class)))
                 .optional();
         if (known.isPresent()) {
             return known.get();
         }
-        Path source = folder.resolve(relative).normalize();
-        if (!source.startsWith(folder) || !Files.isRegularFile(source)) {
-            throw new IllegalStateException("The picture " + relative + " is not there");
+        Path source = picture(folder, relative);
+        if (!Files.isRegularFile(source)) {
+            throw new IllegalStateException("the picture " + relative + " is not there");
         }
         try {
             byte[] head;
@@ -387,28 +471,62 @@ public class DemoBookImporter {
             }
             String contentType = ContentTypes.sniff(head, source.getFileName().toString());
             if (contentType == null || !ContentTypes.IMAGES.contains(contentType)) {
-                throw new IllegalStateException("The picture " + relative + " is not an image");
+                throw new IllegalStateException("the picture " + relative + " is not an image");
             }
             Path target = files.pathOf(storageName);
             Files.createDirectories(target.getParent());
             Files.copy(source, target, StandardCopyOption.REPLACE_EXISTING);
-            return db.sql("""
-                            INSERT INTO stored_files (storage_name, original_name, content_type, size_bytes,
-                                                      visibility)
-                            VALUES (:name, :original, :type, :size, 'PUBLIC')
-                            RETURNING id
-                            """)
-                    .param("name", storageName)
-                    .param("original", source.getFileName().toString())
-                    .param("type", contentType)
-                    .param("size", Files.size(target))
-                    .query(Long.class)
-                    .single();
+            long fileId = saveRow(storageName, source.getFileName().toString(), contentType, Files.size(target));
+            return new Picture(fileId,
+                    smallerVersion(source, storageName, ImageSizes.SMALL_WIDTH),
+                    smallerVersion(source, storageName, ImageSizes.MEDIUM_WIDTH));
         } catch (IllegalStateException e) {
             throw e;
         } catch (Exception e) {
-            throw new IllegalStateException("Could not store the picture " + relative, e);
+            throw new IllegalStateException("could not store the picture " + relative, e);
         }
+    }
+
+    /**
+     * A smaller version of a picture beside it. A picture that is already that narrow keeps only
+     * its own size: nothing is ever enlarged, and the gallery then points at the original.
+     */
+    private Long smallerVersion(Path source, String storageName, int width) {
+        Optional<byte[]> bytes = ImageSizes.scaled(source, width);
+        if (bytes.isEmpty()) {
+            return null;
+        }
+        String name = ImageSizes.nameFor(storageName, width);
+        try {
+            long size = ImageSizes.writeTo(files.pathOf(name), bytes.get());
+            return saveRow(name, java.nio.file.Path.of(name).getFileName().toString(), "image/png", size);
+        } catch (Exception e) {
+            throw new IllegalStateException("could not store the " + width + " px version of " + storageName, e);
+        }
+    }
+
+    private long saveRow(String storageName, String originalName, String contentType, long size) {
+        return db.sql("""
+                        INSERT INTO stored_files (storage_name, original_name, content_type, size_bytes,
+                                                  visibility)
+                        VALUES (:name, :original, :type, :size, 'PUBLIC')
+                        RETURNING id
+                        """)
+                .param("name", storageName)
+                .param("original", originalName)
+                .param("type", contentType)
+                .param("size", size)
+                .query(Long.class)
+                .single();
+    }
+
+    /** A picture of the demo folder, and never a path that climbs out of it. */
+    private Path picture(Path folder, String relative) {
+        Path source = folder.resolve(relative).normalize();
+        if (!source.startsWith(folder)) {
+            throw new IllegalStateException("the picture " + relative + " lies outside the demo folder");
+        }
+        return source;
     }
 
     /** A web address for a name that may be written in Arabic; then the sku keeps it unique. */

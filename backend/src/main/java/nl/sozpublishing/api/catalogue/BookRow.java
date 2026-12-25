@@ -10,6 +10,8 @@ import java.util.List;
 public record BookRow(
         long id,
         String slug,
+        /** The key the demo catalogue is kept by; null for a book that was entered by hand. */
+        String sku,
         String language,
         LocalizedText title,
         LocalizedText subtitle,

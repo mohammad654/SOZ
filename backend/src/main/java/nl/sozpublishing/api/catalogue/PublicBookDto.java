@@ -13,8 +13,15 @@ public final class PublicBookDto {
     public record AuthorRef(String slug, String name, String nameLatin) {
     }
 
-    /** One picture of a book: its kind, where it is served and what it shows. */
-    public record Image(String kind, String url, String alt) {
+    /**
+     * One picture of a book: its kind, where it is served, the two smaller versions beside it
+     * (null when the picture was already that small) and what it shows.
+     */
+    public record Image(String kind, String url, String smallUrl, String mediumUrl, String alt) {
+    }
+
+    /** The two rows under a book: more by the same writer, and books like this one. */
+    public record Related(List<Summary> byAuthor, List<Summary> similar) {
     }
 
     public record GenreRef(String slug, String name) {
@@ -30,10 +37,13 @@ public final class PublicBookDto {
             List<AuthorRef> authors,
             String coverUrl,
             String coverAlt,
+            /** The book as a printed object; a card fades to it under the mouse. */
+            String mockupUrl,
             BigDecimal price,
             BigDecimal salePrice,
             String availability,
             boolean featured,
+            boolean isNew,
             /** The title and the writer of this book are written right to left. */
             boolean rtl,
             LocalDate publishedOn) {
@@ -42,6 +52,8 @@ public final class PublicBookDto {
     public record Detail(
             long id,
             String slug,
+            /** The number this book is kept by in the catalogue. */
+            String sku,
             String language,
             String title,
             String titleLanguage,

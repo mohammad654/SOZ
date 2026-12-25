@@ -27,7 +27,7 @@ public class BookRepository {
             "newest");
 
     private static final String COLUMNS = """
-            b.id, b.slug, b.language, b.title::text AS title, b.subtitle::text AS subtitle,
+            b.id, b.slug, b.sku, b.language, b.title::text AS title, b.subtitle::text AS subtitle,
             b.summary_short::text AS summary_short, b.summary_long::text AS summary_long,
             b.meta_description::text AS meta_description, b.pages, b.format, b.binding, b.isbn,
             b.published_on, b.price, b.sale_price, b.vat_rate, b.fixed_price, b.stock,
@@ -116,6 +116,55 @@ public class BookRepository {
                 .list();
     }
 
+    /** The books that cost less today than their own price (R4.1). */
+    public List<BookRow> onSale(int limit) {
+        return db.sql("SELECT " + COLUMNS + """
+                         FROM books b
+                         WHERE b.status = 'PUBLISHED' AND b.sale_price IS NOT NULL
+                         ORDER BY b.published_on DESC NULLS LAST, b.id DESC
+                         LIMIT :limit
+                        """)
+                .param("limit", limit)
+                .query(this::map)
+                .list();
+    }
+
+    /** More by the writer of this book, this book itself left out. */
+    public List<BookRow> moreByAuthorOf(long bookId, int limit) {
+        return db.sql("SELECT " + COLUMNS + """
+                         FROM books b
+                         WHERE b.id <> :book AND b.status IN ('PUBLISHED', 'COMING_SOON')
+                           AND EXISTS (SELECT 1 FROM book_authors mine
+                                       JOIN book_authors theirs ON theirs.author_id = mine.author_id
+                                       WHERE mine.book_id = :book AND theirs.book_id = b.id)
+                         ORDER BY b.published_on DESC NULLS LAST, b.id DESC
+                         LIMIT :limit
+                        """)
+                .param("book", bookId)
+                .param("limit", limit)
+                .query(this::map)
+                .list();
+    }
+
+    /** Books on the same shelf and in the same language, this book itself left out. */
+    public List<BookRow> similarTo(long bookId, String language, int limit) {
+        return db.sql("SELECT " + COLUMNS + """
+                         FROM books b
+                         WHERE b.id <> :book AND b.status IN ('PUBLISHED', 'COMING_SOON')
+                           AND b.language = :language
+                           AND EXISTS (SELECT 1 FROM book_genres mine
+                                       JOIN book_genres theirs ON theirs.genre_id = mine.genre_id
+                                       WHERE mine.book_id = :book AND theirs.book_id = b.id)
+                         ORDER BY b.published_on DESC NULLS LAST, b.id DESC
+                         LIMIT :limit
+                        """)
+                .param("book", bookId)
+                .param("language", language)
+                .param("limit", limit)
+                .query(this::map)
+                .list();
+    }
+
     public List<BookRow> byAuthor(long authorId, boolean publishedOnly) {
         return db.sql("SELECT " + COLUMNS + """
                          FROM books b
@@ -151,6 +200,27 @@ public class BookRepository {
         return result;
     }
 
+    /**
+     * The mockup of a set of books, in one query, for the card that fades to it under the mouse.
+     * A book without one is simply not in the answer.
+     */
+    public Map<Long, String> mockupsOf(List<Long> bookIds) {
+        Map<Long, String> result = new LinkedHashMap<>();
+        if (bookIds.isEmpty()) {
+            return result;
+        }
+        db.sql("""
+                        SELECT book_id, COALESCE(medium_file_id, file_id) AS file_id
+                        FROM book_images
+                        WHERE kind = 'MOCKUP' AND book_id = ANY (:ids)
+                        """)
+                .param("ids", bookIds.toArray(Long[]::new))
+                .query((rs, rowNum) -> Map.entry(rs.getLong("book_id"), rs.getLong("file_id")))
+                .list()
+                .forEach(entry -> result.put(entry.getKey(), FileUrls.publicFile(entry.getValue())));
+        return result;
+    }
+
     public List<PublicBookDto.GenreRef> genresOf(long bookId, String language) {
         return db.sql("""
                         SELECT g.slug, g.name::text AS name
@@ -168,7 +238,7 @@ public class BookRepository {
     /** The gallery of one book: front cover, back cover and mockup, in that order. */
     public List<PublicBookDto.Image> imagesOf(long bookId) {
         return db.sql("""
-                        SELECT kind, file_id, alt_text
+                        SELECT kind, file_id, small_file_id, medium_file_id, alt_text
                         FROM book_images
                         WHERE book_id = :bookId
                         ORDER BY sort_order, id
@@ -177,6 +247,8 @@ public class BookRepository {
                 .query((rs, rowNum) -> new PublicBookDto.Image(
                         rs.getString("kind"),
                         FileUrls.publicFile(rs.getLong("file_id")),
+                        FileUrls.publicFile(rs.getObject("small_file_id", Long.class)),
+                        FileUrls.publicFile(rs.getObject("medium_file_id", Long.class)),
                         rs.getString("alt_text")))
                 .list();
     }
@@ -213,6 +285,16 @@ public class BookRepository {
             sql.append(" AND EXISTS (SELECT 1 FROM book_authors ba JOIN authors a ON a.id = ba.author_id"
                     + " WHERE ba.book_id = b.id AND a.slug = :author)");
         }
+        if (query.binding() != null) {
+            sql.append(" AND b.binding = :binding");
+        }
+        // The price a visitor filters on is the price they would pay today, sale included.
+        if (query.minPrice() != null) {
+            sql.append(" AND COALESCE(b.sale_price, b.price) >= :minPrice");
+        }
+        if (query.maxPrice() != null) {
+            sql.append(" AND COALESCE(b.sale_price, b.price) <= :maxPrice");
+        }
         if (query.normalisedSearch() != null && !query.normalisedSearch().isBlank()) {
             sql.append(" AND b.search_text LIKE :search");
         }
@@ -233,6 +315,15 @@ public class BookRepository {
         if (query.authorSlug() != null) {
             parameters.put("author", query.authorSlug());
         }
+        if (query.binding() != null) {
+            parameters.put("binding", query.binding());
+        }
+        if (query.minPrice() != null) {
+            parameters.put("minPrice", query.minPrice());
+        }
+        if (query.maxPrice() != null) {
+            parameters.put("maxPrice", query.maxPrice());
+        }
         if (query.normalisedSearch() != null && !query.normalisedSearch().isBlank()) {
             parameters.put("search", "%" + query.normalisedSearch() + "%");
         }
@@ -247,6 +338,7 @@ public class BookRepository {
         return new BookRow(
                 rs.getLong("id"),
                 rs.getString("slug"),
+                rs.getString("sku"),
                 rs.getString("language"),
                 json.readText(rs.getString("title")),
                 json.readText(rs.getString("subtitle")),

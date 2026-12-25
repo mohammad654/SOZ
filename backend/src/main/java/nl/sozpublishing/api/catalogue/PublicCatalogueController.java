@@ -1,6 +1,7 @@
 package nl.sozpublishing.api.catalogue;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Size;
@@ -22,6 +23,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.math.BigDecimal;
 import java.time.Duration;
 import java.util.List;
 
@@ -50,15 +52,19 @@ public class PublicCatalogueController {
             @RequestParam(required = false) @Size(max = 10) String language,
             @RequestParam(required = false) @Size(max = 80) String genre,
             @RequestParam(required = false) @Size(max = 120) String author,
+            @RequestParam(required = false) @Size(max = 20) String binding,
+            @RequestParam(required = false) @DecimalMin("0") BigDecimal minPrice,
+            @RequestParam(required = false) @DecimalMin("0") BigDecimal maxPrice,
             @RequestParam(required = false, defaultValue = "false") boolean orderable,
             @RequestParam(required = false) @Size(max = 20) String sort,
             @RequestParam(required = false) @Min(0) Integer page,
             @RequestParam(required = false) @Min(1) @Max(100) Integer size,
             @RequestParam(required = false) String lang,
             HttpServletRequest request) {
+        String wanted = BookQuery.binding(binding);
         BookQuery query = orderable
-                ? BookQuery.store(q, language, genre)
-                : BookQuery.publicCatalogue(q, language, genre, author);
+                ? BookQuery.store(q, language, genre, wanted, minPrice, maxPrice)
+                : BookQuery.publicCatalogue(q, language, genre, author, wanted, minPrice, maxPrice);
         return catalogue.findBooks(query, PageQuery.of(page, size, sort),
                 requestLanguage.of(lang, request));
     }
@@ -68,6 +74,14 @@ public class PublicCatalogueController {
                                      @RequestParam(required = false) String lang,
                                      HttpServletRequest request) {
         return catalogue.findBook(slug, requestLanguage.of(lang, request));
+    }
+
+    /** What stands under a book: more by its writer, and books like it. */
+    @GetMapping("/books/{slug}/related")
+    public PublicBookDto.Related related(@PathVariable @Size(max = 160) String slug,
+                                         @RequestParam(required = false) String lang,
+                                         HttpServletRequest request) {
+        return catalogue.findRelated(slug, requestLanguage.of(lang, request));
     }
 
     /** One chosen page of the look inside, as a watermarked image. The PDF is never served. */

@@ -70,8 +70,9 @@ public class PublicSiteController {
                         FileUrls.publicFile(row.photoFileId()), shorten(row.bio().in(language)), 0))
                 .toList();
         return new HomeResponse(
-                catalogue.toSummaries(books.featured(HOME_BOOKS), language),
-                catalogue.toSummaries(books.newest(HOME_BOOKS), language),
+                catalogue.toSummaries(CatalogueService.mixLanguages(books.featured(HOME_BOOKS)), language),
+                catalogue.toSummaries(CatalogueService.mixLanguages(books.newest(HOME_BOOKS)), language),
+                catalogue.toSummaries(CatalogueService.mixLanguages(books.onSale(HOME_BOOKS)), language),
                 authorSummaries,
                 posts.upcomingEvents(3).stream().map(post -> catalogue.toPostSummary(post, language)).toList(),
                 posts.latestNews(3).stream().map(post -> catalogue.toPostSummary(post, language)).toList());
@@ -105,6 +106,8 @@ public class PublicSiteController {
     public record HomeResponse(
             List<PublicBookDto.Summary> featured,
             List<PublicBookDto.Summary> newest,
+            /** The books that cost less today than their own price. */
+            List<PublicBookDto.Summary> sale,
             List<PublicAuthorDto.Summary> authors,
             List<PublicPostDto.Summary> events,
             List<PublicPostDto.Summary> news) {
