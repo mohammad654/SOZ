@@ -137,6 +137,10 @@
   --paper: #ffffff;
   --paper-warm: #faf7ee;
   --line: color-mix(in srgb, var(--ink) 14%, transparent);
+  /* Two small accents from the Kurdish palette: sun for a badge or a highlight, always with ink
+     on it, never as text on paper; leaf as a quiet second mark, always with paper on it. */
+  --sun: #e0a526;
+  --leaf: #1f5c3a;
   --focus: var(--cloth);
   --measure: 68ch;
 }
@@ -146,7 +150,7 @@
 [data-theme="ku"] { --cloth: #6b0000; --cloth-deep: #4f0000; }
 [data-theme="nl"] { --cloth: #14284b; --cloth-deep: #0c1a33; }
 [data-theme="ar"] { --cloth: #0f3d2e; --cloth-deep: #092a1f; }
-[data-theme="en"] { --cloth: #2b2724; --cloth-deep: #1a1715; }
+[data-theme="en"] { --cloth: #6b0000; --cloth-deep: #4f0000; }
 
 @theme inline {
   --color-cloth: var(--cloth);
@@ -156,6 +160,8 @@
   --color-paper: var(--paper);
   --color-paper-warm: var(--paper-warm);
   --color-line: var(--line);
+  --color-sun: var(--sun);
+  --color-leaf: var(--leaf);
 
   --font-display: "Bodoni Moda", "Times New Roman", Georgia, serif;
   --font-body: "Open Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -241,7 +247,7 @@
     color: var(--gold);
   }
 
-  .on-cloth a:hover { color: #ffffff; }
+  .on-cloth a:hover { color: var(--paper); }
 
   ::selection {
     background-color: var(--cloth);
@@ -446,7 +452,7 @@
 
   /* On a cloth surface the filled button turns around: gold ground, cloth letters. */
   .btn-gold { background: var(--gold); color: var(--cloth); }
-  .btn-gold:hover:not(:disabled) { background: #ffffff; }
+  .btn-gold:hover:not(:disabled) { background: var(--paper); }
 
   .btn-outline { border-color: currentColor; background: transparent; color: inherit; }
   .btn-outline:hover:not(:disabled) { background: color-mix(in srgb, currentColor 10%, transparent); }
@@ -534,13 +540,20 @@
   .badge {
     display: inline-flex;
     align-items: center;
+    gap: 0.25rem;
     padding: 0.125rem 0.5rem;
-    background: var(--cloth);
-    color: var(--gold);
+    background: var(--sun);
+    color: var(--ink);
     font-size: 0.75rem;
     font-weight: 600;
     letter-spacing: 0.04em;
   }
+
+  /* The second accent, for a mark that says something is good: paper on leaf. */
+  .badge-leaf { background: var(--leaf); color: var(--paper); }
+
+  /* The cloth badge stays for a mark on a light surface that must not shout. */
+  .badge-cloth { background: var(--cloth); color: var(--gold); }
 
   /* -- grids and rails ------------------------------------------------- */
 

@@ -158,9 +158,18 @@ type Tab = 'about' | 'details' | 'reviews';
                 <p class="mt-1 text-sm opacity-70">{{ 'book.fixedPrice' | transloco }}</p>
               }
 
-              <p class="mt-4 flex items-center gap-2 text-sm font-medium">
-                <soz-icon [name]="book.availability === 'IN_STOCK' ? 'truck' : 'return'" [size]="18" />
-                {{ 'availability.' + book.availability | transloco }}
+              <p class="mt-4">
+                <span
+                  class="badge gap-1.5 px-2.5 py-1 text-sm"
+                  [class.badge-leaf]="book.availability === 'IN_STOCK'"
+                  [class.badge-cloth]="book.availability !== 'IN_STOCK'"
+                >
+                  <soz-icon
+                    [name]="book.availability === 'IN_STOCK' ? 'truck' : 'return'"
+                    [size]="16"
+                  />
+                  {{ 'availability.' + book.availability | transloco }}
+                </span>
               </p>
 
               @if (book.orderable && book.availability === 'IN_STOCK') {
@@ -214,7 +223,7 @@ type Tab = 'about' | 'details' | 'reviews';
                         height="594"
                         loading="lazy"
                         decoding="async"
-                        class="h-auto w-[280px] border border-line bg-white"
+                        class="h-auto w-[280px] border border-line bg-paper"
                       />
                     </li>
                   }
