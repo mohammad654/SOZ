@@ -64,6 +64,7 @@ interface AccountItem extends MenuItem {
 
         <!-- Search over the whole catalogue: a genre and a word, both optional. -->
         <form
+          role="search"
           class="header-search hidden min-w-0 flex-1 items-stretch md:flex"
           [attr.aria-label]="'books.filter.search' | transloco"
           (ngSubmit)="search()"
@@ -138,6 +139,7 @@ interface AccountItem extends MenuItem {
             <button
               type="button"
               class="inline-flex min-h-[44px] items-center gap-2 px-2 text-sm"
+              aria-haspopup="menu"
               [attr.aria-expanded]="accountOpen()"
               aria-controls="soz-account-menu"
               (click)="accountOpen.set(!accountOpen())"
@@ -258,7 +260,12 @@ interface AccountItem extends MenuItem {
           </button>
         </div>
 
-        <form class="flex items-stretch px-5 pt-5" (ngSubmit)="search()">
+        <form
+          role="search"
+          class="flex items-stretch px-5 pt-5"
+          [attr.aria-label]="'books.filter.search' | transloco"
+          (ngSubmit)="search()"
+        >
           <label class="sr-only" for="soz-search-q-small">{{ 'books.filter.search' | transloco }}</label>
           <input
             id="soz-search-q-small"

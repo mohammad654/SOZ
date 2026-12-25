@@ -5,6 +5,12 @@ https://github.com/mosh-hamedani/spring-api-finished/commits/main/?before=9ad5b5
 # 1. Build the project (downloads deps, compiles, tests, packages)
 mvn clean install 
 
+./scripts/dev.sh web
+./scripts/localdb.sh start      # PostgreSQL on 127.0.0.1:55432 (only if it isn't up)
+./scripts/dev.sh api            # Spring Boot on 8081
+./scripts/dev.sh web            # Angular on 4200 -> http://localhost:4200/en
+
+
 cd backend ./mvnw spring-boot:run
 cd backend
 DB_PORT=3307 ./mvnw spring-boot:run

@@ -6,17 +6,41 @@ When this file and the brief disagree, §6 of the instructions decides.
 
 ## Rules for every code change (always follow)
 
-- Before touching code, look in `graphify-out`. Start with `GRAPH_REPORT.md` to find the related
+### 1. Graphify first, every time
+- Before every change, look in `graphify-out`. Start with `GRAPH_REPORT.md` to find the related
   files, classes and functions, then use `graph.json` to see what calls or depends on them.
-  Search `graph.json` for the names you need, don't read it whole. Don't open `graph.html`.
+- Search `graph.json` for the names you need, don't read it whole. Don't open `graph.html`.
 - Read only the exact files and lines the graph points to. Do NOT scan the repo or read whole folders.
 - Before changing something, check in the graph what else uses it, so nothing else breaks.
+- After a change, run `graphify update .` so the graph is right for the next one.
+
+### 2. English only for now
+- Work only on the English version. Don't add, change, translate or check other languages.
+- Keep the languages that already exist. Never delete their files, settings or code.
+- New text goes only in the English file. Mohammad does the other languages later.
+- Books in other languages stay visible in the shop. This rule is about the website's own text.
+
+### 3. Changing code
 - Do NOT write, run or build tests, and do NOT start the app. Mohammad tests it himself.
 - Make the smallest change that does the job. When asked to remove something, also remove its dead code.
+- Reuse what exists. Don't make a second version of a component, style or function.
 - Keep security and performance in mind; don't weaken validation, auth or role checks.
-- Keep token and storage use low.
-- Reply in max 3 lines: what was done, files changed, anything to check. Only an audit report
-  may be longer.
+- Keep token and storage use low. No subagents.
+
+### 4. Commit and push every change to GitHub
+- When a change is finished, commit it with a short, clear message and push it right away.
+- Push to the branch you are on. Don't switch branches or merge into `main` unless Mohammad asks.
+- Before each commit, check `git status` and add only the files of this change. Never commit
+  `.env`, passwords, keys, `graphify-out/`, `node_modules/` or build output.
+- Never force-push and never rewrite history. If a push is refused, run `git pull --rebase` once.
+  If there is a conflict, stop and tell Mohammad.
+- If there is no GitHub remote or sign-in, commit only and tell Mohammad.
+
+### 5. Reply
+- Max 3 lines: what was done, files changed and whether it was pushed, anything to check.
+  Only an audit report may be longer.
+
+These rules overrule SOZ-INSTRUCTIONS.md and older prompts where they differ.
 
 ## Language: English only for now
 

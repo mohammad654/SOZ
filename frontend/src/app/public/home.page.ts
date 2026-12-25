@@ -82,7 +82,7 @@ interface Promise4 {
       />
       <div class="photo-veil"></div>
       @if (slide(); as book) {
-        <div class="photo-words shell section grid gap-12 md:grid-cols-[1.05fr_0.95fr] md:items-center md:">
+        <div class="photo-words shell section grid gap-12 md:grid-cols-[1.05fr_0.95fr] md:items-center">
           <div [attr.aria-live]="playing() ? 'off' : 'polite'">
             <p class="eyebrow">{{ 'home.hero.featured' | transloco }}</p>
             <h1
@@ -252,7 +252,7 @@ interface Promise4 {
             </a>
           </div>
           <ul class="grid-books mt-8">
-            @for (book of home.newest.slice(0, 5); track book.slug; let index = $index) {
+            @for (book of home.newest.slice(0, 6); track book.slug; let index = $index) {
               <li><soz-book-card [book]="card(book)" [link]="bookLink(book)" [eager]="index < 2" /></li>
             }
           </ul>
@@ -489,12 +489,12 @@ interface Promise4 {
               <a
                 [routerLink]="['/', language.code(), 'books']"
                 [queryParams]="{ language: code }"
-                class="card card-framed no-grow block p-5"
+                class="card card-framed no-grow flex items-center justify-between gap-3 p-5"
               >
-                <span class="eyebrow">{{ 'language.' + code | transloco }}</span>
-                <span class="mt-2 block font-[family-name:var(--font-display)] text-2xl">
+                <span class="font-[family-name:var(--font-display)] text-2xl">
                   {{ 'home.languages.shelf' | transloco: { language: ('language.' + code | transloco) } }}
                 </span>
+                <soz-icon class="shrink-0 text-cloth-text" name="arrow-right" [size]="20" />
               </a>
             </li>
           }
@@ -530,16 +530,25 @@ interface Promise4 {
   styles: [
     `
       .dot {
-        inline-size: 0.6rem;
-        block-size: 0.6rem;
-        margin: 0.5rem 0.25rem;
-        border: 1px solid currentColor;
-        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        inline-size: 2.75rem;
+        block-size: 2.75rem;
+        border: 0;
         background: transparent;
         cursor: pointer;
       }
 
-      .dot-on {
+      .dot::before {
+        content: "";
+        inline-size: 0.6rem;
+        block-size: 0.6rem;
+        border: 1px solid currentColor;
+        border-radius: 50%;
+        transition: background-color 200ms ease;
+      }
+
+      .dot-on::before {
         background: currentColor;
       }
     `,
