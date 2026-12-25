@@ -10,7 +10,11 @@ public final class PublicBookDto {
     private PublicBookDto() {
     }
 
-    public record AuthorRef(String slug, String name) {
+    public record AuthorRef(String slug, String name, String nameLatin) {
+    }
+
+    /** One picture of a book: its kind, where it is served and what it shows. */
+    public record Image(String kind, String url, String alt) {
     }
 
     public record GenreRef(String slug, String name) {
@@ -25,10 +29,13 @@ public final class PublicBookDto {
             String titleLanguage,
             List<AuthorRef> authors,
             String coverUrl,
+            String coverAlt,
             BigDecimal price,
             BigDecimal salePrice,
             String availability,
             boolean featured,
+            /** The title and the writer of this book are written right to left. */
+            boolean rtl,
             LocalDate publishedOn) {
     }
 
@@ -38,6 +45,7 @@ public final class PublicBookDto {
             String language,
             String title,
             String titleLanguage,
+            String titleLatin,
             String subtitle,
             String summaryShort,
             String summaryLong,
@@ -56,6 +64,22 @@ public final class PublicBookDto {
             String availability,
             boolean orderable,
             String coverUrl,
+            String coverAlt,
+            List<Image> images,
+            boolean rtl,
+            String publisher,
+            String edition,
+            String ageGroup,
+            List<String> tags,
+            /** Width by height, as it is printed on the back cover. */
+            String size,
+            int weightGrams,
+            String shippingInfo,
+            /** How many copies are on the shelf, so a reader sees what is left. */
+            int stock,
+            /** Demo figures of the demo catalogue; null when the book is not demo data. */
+            BigDecimal demoRating,
+            Integer demoReviewsCount,
             List<Integer> previewPages,
             Rating rating,
             List<Review> reviews) {

@@ -4,6 +4,7 @@ import nl.sozpublishing.api.common.text.LocalizedText;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 
 /** A book as it comes out of the database, with every text still in all its languages. */
 public record BookRow(
@@ -29,7 +30,24 @@ public record BookRow(
         String status,
         boolean featured,
         Long coverFileId,
-        Long previewPdfFileId) {
+        Long previewPdfFileId,
+        /** The title in Latin letters, for a title that is written in another script. */
+        String titleLatin,
+        String publisher,
+        String edition,
+        String ageGroup,
+        /** The script of this book runs right to left; the page around it does not. */
+        boolean rtl,
+        List<String> tags,
+        Integer widthMm,
+        Integer heightMm,
+        Integer spineMm,
+        String shippingInfo,
+        String coverAltText,
+        boolean isNew,
+        /** Demo figures from the demo catalogue. They are not made from real reviews. */
+        BigDecimal demoRating,
+        Integer demoReviewsCount) {
 
     /** What the visitor may pay today: the sale price when there is one. */
     public BigDecimal effectivePrice() {
@@ -42,6 +60,20 @@ public record BookRow(
 
     public boolean isOrderable() {
         return isPublished() && stock > 0;
+    }
+
+    /** The size on the shelf, as a reader reads it: width by height. */
+    public String size() {
+        if (widthMm == null || heightMm == null) {
+            return null;
+        }
+        return centimetres(widthMm) + " \u00d7 " + centimetres(heightMm) + " cm";
+    }
+
+    private String centimetres(int millimetres) {
+        return millimetres % 10 == 0
+                ? String.valueOf(millimetres / 10)
+                : millimetres / 10 + "." + millimetres % 10;
     }
 
     public String availability() {

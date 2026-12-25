@@ -3,6 +3,7 @@ package nl.sozpublishing.api.catalogue;
 import nl.sozpublishing.api.common.db.Json;
 import nl.sozpublishing.api.common.db.SortColumns;
 import nl.sozpublishing.api.common.page.PageQuery;
+import nl.sozpublishing.api.common.storage.FileUrls;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
@@ -30,7 +31,10 @@ public class BookRepository {
             b.summary_short::text AS summary_short, b.summary_long::text AS summary_long,
             b.meta_description::text AS meta_description, b.pages, b.format, b.binding, b.isbn,
             b.published_on, b.price, b.sale_price, b.vat_rate, b.fixed_price, b.stock,
-            b.weight_grams, b.status, b.featured, b.cover_file_id, b.preview_pdf_file_id
+            b.weight_grams, b.status, b.featured, b.cover_file_id, b.preview_pdf_file_id,
+            b.title_latin, b.publisher, b.edition, b.age_group, b.rtl, b.tags, b.width_mm,
+            b.height_mm, b.spine_mm, b.shipping_info, b.cover_alt_text, b.is_new, b.demo_rating,
+            b.demo_reviews_count
             """;
 
     private final JdbcClient db;
@@ -99,10 +103,11 @@ public class BookRepository {
                 .list();
     }
 
+    /** The books the catalogue marks as new, newest first (R4.1). */
     public List<BookRow> newest(int limit) {
         return db.sql("SELECT " + COLUMNS + """
                          FROM books b
-                         WHERE b.status IN ('PUBLISHED', 'COMING_SOON')
+                         WHERE b.status = 'PUBLISHED' AND b.is_new
                          ORDER BY b.published_on DESC NULLS LAST, b.id DESC
                          LIMIT :limit
                         """)
@@ -130,7 +135,7 @@ public class BookRepository {
             return result;
         }
         db.sql("""
-                        SELECT ba.book_id, a.slug, a.name
+                        SELECT ba.book_id, a.slug, a.name, a.name_latin
                         FROM book_authors ba
                         JOIN authors a ON a.id = ba.author_id
                         WHERE ba.book_id = ANY (:ids)
@@ -138,7 +143,8 @@ public class BookRepository {
                         """)
                 .param("ids", bookIds.toArray(Long[]::new))
                 .query((rs, rowNum) -> Map.entry(rs.getLong("book_id"),
-                        new PublicBookDto.AuthorRef(rs.getString("slug"), rs.getString("name"))))
+                        new PublicBookDto.AuthorRef(rs.getString("slug"), rs.getString("name"),
+                                rs.getString("name_latin"))))
                 .list()
                 .forEach(entry -> result.computeIfAbsent(entry.getKey(), key -> new ArrayList<>())
                         .add(entry.getValue()));
@@ -156,6 +162,22 @@ public class BookRepository {
                 .param("bookId", bookId)
                 .query((rs, rowNum) -> new PublicBookDto.GenreRef(rs.getString("slug"),
                         json.readText(rs.getString("name")).in(language)))
+                .list();
+    }
+
+    /** The gallery of one book: front cover, back cover and mockup, in that order. */
+    public List<PublicBookDto.Image> imagesOf(long bookId) {
+        return db.sql("""
+                        SELECT kind, file_id, alt_text
+                        FROM book_images
+                        WHERE book_id = :bookId
+                        ORDER BY sort_order, id
+                        """)
+                .param("bookId", bookId)
+                .query((rs, rowNum) -> new PublicBookDto.Image(
+                        rs.getString("kind"),
+                        FileUrls.publicFile(rs.getLong("file_id")),
+                        rs.getString("alt_text")))
                 .list();
     }
 
@@ -178,9 +200,9 @@ public class BookRepository {
             sql.append(" AND b.status = :status");
         }
         if (query.language() != null) {
-            // "other" means: not one of the three languages Soz publishes in.
+            // "other" means: not one of the four languages Soz publishes in (D-01).
             sql.append("other".equals(query.language())
-                    ? " AND b.language NOT IN ('ku', 'ar', 'nl')"
+                    ? " AND b.language NOT IN ('ku', 'ar', 'nl', 'en')"
                     : " AND b.language = :language");
         }
         if (query.genreSlug() != null) {
@@ -245,6 +267,24 @@ public class BookRepository {
                 rs.getString("status"),
                 rs.getBoolean("featured"),
                 rs.getObject("cover_file_id", Long.class),
-                rs.getObject("preview_pdf_file_id", Long.class));
+                rs.getObject("preview_pdf_file_id", Long.class),
+                rs.getString("title_latin"),
+                rs.getString("publisher"),
+                rs.getString("edition"),
+                rs.getString("age_group"),
+                rs.getBoolean("rtl"),
+                textArray(rs.getArray("tags")),
+                rs.getObject("width_mm", Integer.class),
+                rs.getObject("height_mm", Integer.class),
+                rs.getObject("spine_mm", Integer.class),
+                rs.getString("shipping_info"),
+                rs.getString("cover_alt_text"),
+                rs.getBoolean("is_new"),
+                rs.getBigDecimal("demo_rating"),
+                rs.getObject("demo_reviews_count", Integer.class));
+    }
+
+    private List<String> textArray(java.sql.Array array) throws SQLException {
+        return array == null ? List.of() : List.of((String[]) array.getArray());
     }
 }
