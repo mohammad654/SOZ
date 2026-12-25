@@ -113,12 +113,13 @@ export const SOCIAL_LINKS: readonly SocialLink[] = [
         color: var(--paper);
       }
 
-      /* On the burgundy band the mark is gold, and turns the ground gold under the pointer. */
-      .on-cloth .social {
+      /* On the burgundy band the mark is gold, and turns the ground gold under the pointer.
+         The band is outside this component, so the ancestor is matched with :host-context. */
+      :host-context(.on-cloth) .social {
         color: var(--gold);
       }
 
-      .on-cloth .social:hover {
+      :host-context(.on-cloth) .social:hover {
         background: var(--gold);
         color: var(--cloth);
       }
