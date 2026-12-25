@@ -4,6 +4,7 @@ import { FavouritesService } from '../core/favourites.service';
 import { SessionService } from '../core/session.service';
 import { FooterComponent } from '../ui/footer';
 import { HeaderComponent } from '../ui/header';
+import { ToTopComponent } from '../ui/to-top';
 
 /**
  * The frame of every public page: header, the page itself, footer. Who is signed in is asked once
@@ -13,13 +14,14 @@ import { HeaderComponent } from '../ui/header';
 @Component({
   selector: 'soz-public-layout',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterOutlet, HeaderComponent, FooterComponent],
+  imports: [RouterOutlet, HeaderComponent, FooterComponent, ToTopComponent],
   template: `
     <soz-header />
     <main id="main" tabindex="-1">
       <router-outlet />
     </main>
     <soz-footer />
+    <soz-to-top />
   `,
 })
 export class PublicLayoutComponent {
