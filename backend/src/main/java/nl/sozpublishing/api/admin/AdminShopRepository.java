@@ -1,5 +1,6 @@
 package nl.sozpublishing.api.admin;
 
+import nl.sozpublishing.api.common.db.Json;
 import nl.sozpublishing.api.common.db.SortColumns;
 import nl.sozpublishing.api.common.error.ApiException;
 import nl.sozpublishing.api.common.page.PageQuery;
@@ -9,6 +10,7 @@ import org.springframework.stereotype.Repository;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -26,9 +28,11 @@ public class AdminShopRepository {
             "status", "o.status"), "created");
 
     private final JdbcClient db;
+    private final Json json;
 
-    public AdminShopRepository(JdbcClient db) {
+    public AdminShopRepository(JdbcClient db, Json json) {
         this.db = db;
+        this.json = json;
     }
 
     // ---------------------------------------------------------------- orders
@@ -148,6 +152,71 @@ public class AdminShopRepository {
                         rs.getString("status"),
                         rs.getBigDecimal("amount"),
                         rs.getTimestamp("created_at").toInstant()))
+                .list();
+    }
+
+    /**
+     * The shop's pipeline: how many orders stand in each status. A quotation is not an order yet,
+     * so it is left out; the counts are made in the database, never by reading the rows.
+     */
+    public List<AdminDtos.StatusCount> ordersByStatus() {
+        return db.sql("""
+                        SELECT status, count(*) AS orders
+                        FROM orders
+                        WHERE status <> 'QUOTE'
+                        GROUP BY status
+                        ORDER BY count(*) DESC, status
+                        """)
+                .query((ResultSet rs, int rowNum) ->
+                        new AdminDtos.StatusCount(rs.getString("status"), rs.getInt("orders")))
+                .list();
+    }
+
+    /**
+     * Orders per day over a window, counted on the Dutch calendar day (§1) and with the empty days
+     * in the list, so the chart keeps its shape when a day is quiet.
+     */
+    public List<AdminDtos.DayCount> ordersPerDay(LocalDate from, LocalDate to) {
+        return db.sql("""
+                        SELECT g.day::date AS day, count(o.id) AS orders
+                        FROM generate_series(CAST(:from AS date), CAST(:to AS date),
+                                             interval '1 day') AS g(day)
+                        LEFT JOIN orders o
+                               ON (o.created_at AT TIME ZONE 'Europe/Amsterdam')::date = g.day::date
+                              AND o.status <> 'QUOTE'
+                        GROUP BY g.day
+                        ORDER BY g.day
+                        """)
+                .param("from", from)
+                .param("to", to)
+                .query((ResultSet rs, int rowNum) ->
+                        new AdminDtos.DayCount(rs.getObject("day", LocalDate.class), rs.getInt("orders")))
+                .list();
+    }
+
+    /**
+     * The titles that sell, in copies, over a window. Only orders that were really paid count, and
+     * the sum is made in the database so the list stays short however many orders there are.
+     */
+    public List<AdminDtos.TopBookRow> topBooks(LocalDate from, int limit, String language) {
+        return db.sql("""
+                        SELECT i.book_id, b.slug, b.title, SUM(i.quantity) AS copies
+                        FROM order_items i
+                        JOIN orders o ON o.id = i.order_id
+                        JOIN books b ON b.id = i.book_id
+                        WHERE o.status IN ('PAID', 'PACKED', 'SHIPPED', 'DELIVERED')
+                          AND (o.created_at AT TIME ZONE 'Europe/Amsterdam')::date >= CAST(:from AS date)
+                        GROUP BY i.book_id, b.slug, b.title
+                        ORDER BY copies DESC, b.slug
+                        LIMIT :limit
+                        """)
+                .param("from", from)
+                .param("limit", limit)
+                .query((ResultSet rs, int rowNum) -> new AdminDtos.TopBookRow(
+                        rs.getLong("book_id"),
+                        rs.getString("slug"),
+                        json.readText(rs.getString("title")).in(language),
+                        rs.getInt("copies")))
                 .list();
     }
 

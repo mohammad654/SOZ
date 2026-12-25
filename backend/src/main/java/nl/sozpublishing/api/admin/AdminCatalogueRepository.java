@@ -349,6 +349,13 @@ public class AdminCatalogueRepository {
 
     // ---------------------------------------------------------------- authors
 
+    /** How many authors the house carries. One count, so the first screen asks the table once. */
+    public int countAuthors() {
+        return db.sql("SELECT count(*) FROM authors")
+                .query(Integer.class)
+                .single();
+    }
+
     public List<AdminDtos.AuthorRow> authors(String language) {
         return db.sql("""
                         SELECT a.id, a.slug, a.name, u.email, a.published, a.updated_at,

@@ -1,9 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { filter } from 'rxjs';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LanguageService } from '../core/i18n/language.service';
 import { SessionService } from '../core/session.service';
 import { IconComponent, IconName } from '../ui/icon';
+import { LogoComponent } from '../ui/logo';
 import { ScrollAreaComponent } from '../ui/scroll-area';
 
 interface AdminLink {
@@ -19,53 +22,104 @@ interface AdminGroup {
 }
 
 /**
- * The frame around the admin. The menu is grouped the way the work is grouped: the shop, the
+ * The frame around the admin: a band across the top that says where you are and who you are, and
+ * a column of work down the reading edge, grouped the way the work is grouped — the shop, the
  * books, the publishing house, the website, and what only the owner may see.
+ *
+ * One frame for every admin screen. Under a laptop the column folds into the band and opens as a
+ * menu, so a telephone keeps the whole width for the work itself.
  */
 @Component({
   selector: 'soz-admin-layout',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, RouterLinkActive, RouterOutlet, TranslocoPipe, ScrollAreaComponent, IconComponent],
+  imports: [
+    RouterLink,
+    RouterLinkActive,
+    RouterOutlet,
+    TranslocoPipe,
+    ScrollAreaComponent,
+    IconComponent,
+    LogoComponent,
+  ],
   template: `
-    <div class="shell grid gap-10 py-10 lg:grid-cols-[230px_1fr]">
-      <nav [attr.aria-label]="'admin.menu' | transloco">
-        <p class="font-[family-name:var(--font-display)] text-xl">{{ 'admin.menu' | transloco }}</p>
-        <p class="mt-1 text-sm break-words opacity-70" dir="ltr">{{ session.me().email }}</p>
+    <div class="min-h-dvh bg-paper-warm">
+      <header
+        class="on-cloth no-print sticky top-0 z-30 flex min-h-[56px] items-center gap-3 px-4"
+      >
+        <button
+          type="button"
+          class="grid min-h-[44px] min-w-[44px] place-items-center lg:hidden"
+          [attr.aria-label]="'admin.menu' | transloco"
+          [attr.aria-expanded]="menuOpen()"
+          (click)="toggleMenu()"
+        >
+          <soz-icon [name]="menuOpen() ? 'close' : 'menu'" [size]="20" />
+        </button>
 
-        @for (group of visibleGroups(); track group.key) {
-          <div class="mt-6">
-            <p class="text-sm font-medium opacity-70">{{ 'admin.group.' + group.key | transloco }}</p>
-            <ul class="mt-1 flex flex-col">
-              @for (item of group.links; track item.path) {
-                <li>
-                  <a
-                    [routerLink]="link(item.path)"
-                    routerLinkActive="is-here-side"
-                    [routerLinkActiveOptions]="{ exact: item.path === '' }"
-                    class="menu-link no-grow min-h-[40px] gap-2 border-b border-line text-sm"
-                  >
-                    <soz-icon [name]="item.icon" [size]="16" />
-                    {{ 'admin.nav.' + item.key | transloco }}
-                  </a>
-                </li>
-              }
-            </ul>
-          </div>
-        }
+        <a [routerLink]="link('')" class="no-grow flex items-center gap-3">
+          <soz-logo [height]="26" />
+          <span class="sr-only">{{ 'admin.menu' | transloco }}</span>
+        </a>
 
-        <button type="button" class="link mt-8 min-h-[44px]" (click)="signOut()">
+        <span class="ms-2 hidden text-sm opacity-80 sm:inline">{{ 'admin.menu' | transloco }}</span>
+
+        <span class="flex-1"></span>
+
+        <a
+          [routerLink]="['/', language.code()]"
+          class="no-grow hidden min-h-[40px] items-center gap-2 px-2 text-sm sm:flex"
+        >
+          <soz-icon [name]="'eye'" [size]="16" />
+          {{ 'admin.viewSite' | transloco }}
+        </a>
+        <span class="hidden max-w-[16rem] truncate text-sm opacity-80 md:inline" dir="ltr">
+          {{ session.me().email }}
+        </span>
+        <button type="button" class="no-grow min-h-[40px] px-2 text-sm" (click)="signOut()">
           {{ 'action.signout' | transloco }}
         </button>
-      </nav>
+      </header>
 
-      <!--
-        The work column is allowed to be narrower than its content and carries the sideways
-        scroll itself, so a wide table never pushes the whole page sideways on a telephone
-        (Phase 22).
-      -->
-      <soz-scroll-area>
-        <router-outlet />
-      </soz-scroll-area>
+      <div class="shell grid gap-8 py-8 lg:grid-cols-[15rem_1fr]">
+        <nav
+          [attr.aria-label]="'admin.menu' | transloco"
+          class="lg:sticky lg:top-[72px] lg:self-start"
+          [class]="menuOpen() ? '' : 'hidden lg:block'"
+        >
+          @for (group of visibleGroups(); track group.key) {
+            <div class="mb-6">
+              <p class="text-sm font-medium opacity-70">
+                {{ 'admin.group.' + group.key | transloco }}
+              </p>
+              <ul class="mt-1 flex flex-col">
+                @for (item of group.links; track item.path) {
+                  <li>
+                    <a
+                      [routerLink]="link(item.path)"
+                      routerLinkActive="is-here-side"
+                      [routerLinkActiveOptions]="{ exact: item.path === '' }"
+                      class="menu-link no-grow min-h-[40px] gap-2 border-b border-line text-sm"
+                      (click)="closeMenu()"
+                    >
+                      <soz-icon [name]="item.icon" [size]="16" />
+                      {{ 'admin.nav.' + item.key | transloco }}
+                    </a>
+                  </li>
+                }
+              </ul>
+            </div>
+          }
+        </nav>
+
+        <!--
+          The work column is allowed to be narrower than its content and carries the sideways
+          scroll itself, so a wide table never pushes the whole page sideways on a telephone
+          (Phase 22).
+        -->
+        <soz-scroll-area>
+          <router-outlet />
+        </soz-scroll-area>
+      </div>
     </div>
   `,
 })
@@ -137,6 +191,26 @@ export class AdminLayoutComponent {
       ],
     },
   ];
+
+  /** Shut on a telephone, open on a laptop, where the column is always there. */
+  protected readonly menuOpen = signal(false);
+
+  constructor() {
+    this.router.events
+      .pipe(
+        filter((event) => event instanceof NavigationEnd),
+        takeUntilDestroyed(),
+      )
+      .subscribe(() => this.menuOpen.set(false));
+  }
+
+  protected toggleMenu(): void {
+    this.menuOpen.update((open) => !open);
+  }
+
+  protected closeMenu(): void {
+    this.menuOpen.set(false);
+  }
 
   protected readonly visibleGroups = computed(() => {
     const owner = this.session.isOwner();

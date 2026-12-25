@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { formatMoney } from '../core/i18n/format';
+import { formatMoney, formatNumber } from '../core/i18n/format';
 
 export interface BarPoint {
   readonly label: string;
@@ -8,6 +8,7 @@ export interface BarPoint {
 
 interface Bar {
   readonly label: string;
+  readonly short: string;
   readonly amount: number;
   readonly text: string;
   readonly up: number;
@@ -15,17 +16,22 @@ interface Bar {
 }
 
 /**
- * A bar per month, in cloth, on the paper the rest of the page uses. A month that cost more than it
- * brought in hangs under the line, so a loss is visible instead of missing. The numbers stay in the
- * table beside the chart, which is what a screen reader reads.
+ * A bar per month or per day, in cloth, on the paper the rest of the page uses. A bar that hangs
+ * under the line is a loss, so a negative month is visible instead of missing. The same figures
+ * stand once more in a table only a screen reader reads, which is the chart's text version (§7).
  */
 @Component({
   selector: 'soz-bar-chart',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <figure class="m-0">
-      <figcaption class="text-sm font-medium">{{ label() }}</figcaption>
-      <div class="mt-3 flex items-stretch gap-1" [style.height.rem]="12" role="presentation">
+      <figcaption class="text-sm font-medium">
+        {{ label() }}
+        @if (unit()) {
+          <span class="opacity-70">· {{ unit() }}</span>
+        }
+      </figcaption>
+      <div class="mt-3 flex items-stretch gap-1" [style.height.rem]="height()" role="presentation">
         @for (bar of bars(); track bar.label) {
           <div class="flex min-w-0 flex-1 flex-col justify-end" [title]="bar.label + ': ' + bar.text">
             <div class="flex flex-1 flex-col justify-end">
@@ -38,11 +44,24 @@ interface Bar {
           </div>
         }
       </div>
-      <ol class="mt-2 flex gap-1 text-xs opacity-70">
+      <ol class="mt-2 flex gap-1 text-xs opacity-70" aria-hidden="true">
         @for (bar of bars(); track bar.label) {
-          <li class="min-w-0 flex-1 truncate text-center" dir="ltr">{{ short(bar.label) }}</li>
+          <li class="min-w-0 flex-1 truncate text-center" dir="ltr">{{ bar.short }}</li>
         }
       </ol>
+      <table class="sr-only">
+        <caption>
+          {{ label() }}
+        </caption>
+        <tbody>
+          @for (bar of bars(); track bar.label) {
+            <tr>
+              <th scope="row">{{ bar.label }}</th>
+              <td>{{ bar.text }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
     </figure>
   `,
 })
@@ -50,25 +69,37 @@ export class BarChartComponent {
   readonly points = input.required<readonly BarPoint[]>();
   readonly label = input('');
   readonly locale = input('nl-NL');
+  /** Money by default; a count of orders or copies is not money and is written as a plain number. */
+  readonly kind = input<'money' | 'count'>('money');
+  /** What the figures are, written beside the title: euros, orders, copies. */
+  readonly unit = input('');
+  readonly height = input(12);
 
   protected readonly bars = computed<Bar[]>(() => {
     const points = this.points();
+    const money = this.kind() === 'money';
     const largest = points.reduce((most, point) => Math.max(most, Math.abs(point.amount)), 0);
     return points.map((point) => {
       const share = largest === 0 ? 0 : (Math.abs(point.amount) / largest) * 100;
       return {
         label: point.label,
+        short: short(point.label),
         amount: point.amount,
-        text: formatMoney(point.amount, this.locale()),
+        text: money
+          ? formatMoney(point.amount, this.locale())
+          : formatNumber(point.amount, this.locale()),
         up: point.amount >= 0 ? share : 0,
         down: point.amount < 0 ? share : 0,
       };
     });
   });
+}
 
-  /** A month reads as 2027-03; on a narrow screen the year is the part that can go. */
-  protected short(label: string): string {
-    const parts = label.split('-');
-    return parts.length === 2 ? parts[1] : label;
+/** A month reads as 2027-03 and a day as 2027-03-18; the year is the part that can go. */
+function short(label: string): string {
+  const parts = label.split('-');
+  if (parts.length === 3) {
+    return parts[2];
   }
+  return parts.length === 2 ? parts[1] : label;
 }

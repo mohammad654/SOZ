@@ -155,6 +155,15 @@ public class AdminCatalogueService {
         return catalogue.allStock(languages.resolve(language));
     }
 
+    /** The size of the house for the first screen: titles published and authors carried. */
+    public int countPublished() {
+        return (int) catalogue.countBooks("PUBLISHED", null);
+    }
+
+    public int countAuthors() {
+        return catalogue.countAuthors();
+    }
+
     public List<AdminDtos.StockRow> lowStock(String language) {
         return catalogue.stock(languages.resolve(language), LOW_STOCK, 20);
     }

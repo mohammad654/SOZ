@@ -262,7 +262,7 @@ public class AdminContentRepository {
 
     // ---------------------------------------------------------------- reviews
 
-    public List<AdminDtos.ReviewRow> reviews(String status, String language) {
+    public List<AdminDtos.ReviewRow> reviews(String status, String language, int limit) {
         return db.sql("""
                         SELECT r.id, r.book_id, b.title AS book_title, b.slug AS book_slug,
                                COALESCE(NULLIF(trim(concat_ws(' ', u.first_name, u.last_name)), ''),
@@ -273,9 +273,10 @@ public class AdminContentRepository {
                         JOIN users u ON u.id = r.user_id
                         WHERE CAST(:status AS text) IS NULL OR r.status = :status
                         ORDER BY r.created_at DESC
-                        LIMIT 200
+                        LIMIT :limit
                         """)
                 .param("status", status)
+                .param("limit", limit)
                 .query((ResultSet rs, int rowNum) -> new AdminDtos.ReviewRow(
                         rs.getLong("id"),
                         rs.getLong("book_id"),

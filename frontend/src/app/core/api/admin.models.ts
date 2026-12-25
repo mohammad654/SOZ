@@ -24,11 +24,34 @@ export interface StockRow {
   readonly status: string;
 }
 
+export interface StatusCount {
+  readonly status: string;
+  readonly count: number;
+}
+
+export interface DayCount {
+  readonly day: string;
+  readonly count: number;
+}
+
+export interface TopBookRow {
+  readonly bookId: number;
+  readonly slug: string;
+  readonly title: string;
+  readonly copies: number;
+}
+
+/** The whole first screen in one answer. It carries no amount of money: that is the owner's. */
 export interface Dashboard {
   readonly work: readonly DashboardCount[];
+  readonly house: readonly DashboardCount[];
   readonly projectsPerPhase: readonly PhaseCount[];
+  readonly ordersByStatus: readonly StatusCount[];
+  readonly ordersPerDay: readonly DayCount[];
+  readonly topBooks: readonly TopBookRow[];
   readonly lowStock: readonly StockRow[];
   readonly latestOrders: readonly AdminOrderRow[];
+  readonly latestReviews: readonly AdminReviewRow[];
 }
 
 export interface AdminBookRow {

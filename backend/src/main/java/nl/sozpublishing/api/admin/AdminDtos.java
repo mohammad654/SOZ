@@ -30,14 +30,36 @@ public final class AdminDtos {
     public record DashboardCount(String key, int count, String link) {
     }
 
+    /**
+     * The whole first screen in one answer, so it cannot render half-filled and the tiles and the
+     * lists are two readings of the same rows. Not a single amount of money is in here: what the
+     * house earns, costs and owes is the owner's and comes from the finance endpoint (R7.8, §11).
+     */
     public record Dashboard(
             List<DashboardCount> work,
+            List<DashboardCount> house,
             List<PhaseCount> projectsPerPhase,
+            List<StatusCount> ordersByStatus,
+            List<DayCount> ordersPerDay,
+            List<TopBookRow> topBooks,
             List<StockRow> lowStock,
-            List<OrderRow> latestOrders) {
+            List<OrderRow> latestOrders,
+            List<ReviewRow> latestReviews) {
     }
 
     public record PhaseCount(String phase, int count) {
+    }
+
+    /** How many orders stand in each status right now: the shop's pipeline, without amounts. */
+    public record StatusCount(String status, int count) {
+    }
+
+    /** One day of the orders chart. Days without an order are in the list with a zero. */
+    public record DayCount(LocalDate day, int count) {
+    }
+
+    /** A title that sells, counted in copies. Money per title is finance, so it is not here. */
+    public record TopBookRow(long bookId, String slug, String title, int copies) {
     }
 
     // ---------------------------------------------------------------- catalogue

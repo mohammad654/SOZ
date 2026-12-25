@@ -138,7 +138,7 @@ public class AdminContentService {
     // ---------------------------------------------------------------- reviews
 
     public List<AdminDtos.ReviewRow> reviews(String status, String language) {
-        return content.reviews(blankToNull(status), languages.resolve(language));
+        return content.reviews(blankToNull(status), languages.resolve(language), 200);
     }
 
     /** A review is read before it reaches a book page; what is refused keeps its reason in the log. */

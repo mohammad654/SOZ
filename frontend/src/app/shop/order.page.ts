@@ -10,7 +10,7 @@ import { formatDateTime, formatMoney } from '../core/i18n/format';
 import { LanguageService } from '../core/i18n/language.service';
 import { load } from '../core/load';
 import { SeoService } from '../core/seo.service';
-import { StatusLabelComponent, StatusTone } from '../ui/status-label';
+import { StatusLabelComponent, StatusTone, orderStatusTone } from '../ui/status-label';
 import { ErrorStateComponent, LoadingComponent } from '../ui/states';
 import { ScrollAreaComponent } from '../ui/scroll-area';
 
@@ -226,21 +226,7 @@ export class OrderPageComponent {
   }
 
   protected tone(status: string): StatusTone {
-    switch (status) {
-      case 'PAID':
-      case 'DELIVERED':
-        return 'done';
-      case 'PENDING_PAYMENT':
-      case 'PACKED':
-      case 'SHIPPED':
-        return 'progress';
-      case 'CANCELLED':
-      case 'EXPIRED':
-      case 'REFUNDED':
-        return 'attention';
-      default:
-        return 'neutral';
-    }
+    return orderStatusTone(status);
   }
 
   protected address(order: Order): string {

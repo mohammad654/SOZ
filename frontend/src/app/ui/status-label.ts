@@ -41,3 +41,25 @@ export class StatusLabelComponent {
       : `${base} border-line`;
   });
 }
+
+/**
+ * The tone an order's status reads in. It lives here, beside the label, because the shop, the
+ * account and the admin all show the same status and must not disagree about it.
+ */
+export function orderStatusTone(status: string): StatusTone {
+  switch (status) {
+    case 'PAID':
+    case 'DELIVERED':
+      return 'done';
+    case 'PENDING_PAYMENT':
+    case 'PACKED':
+    case 'SHIPPED':
+      return 'progress';
+    case 'CANCELLED':
+    case 'EXPIRED':
+    case 'REFUNDED':
+      return 'attention';
+    default:
+      return 'neutral';
+  }
+}
