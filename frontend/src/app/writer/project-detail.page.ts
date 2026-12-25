@@ -29,7 +29,8 @@ import { IconComponent } from '../ui/icon';
     PhaseTrackComponent,
     LoadingComponent,
     ErrorStateComponent,
-  , IconComponent],
+    IconComponent,
+  ],
   template: `
     @if (result.loading()) {
       <soz-loading [label]="'state.loading' | transloco" />
