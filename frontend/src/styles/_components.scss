@@ -351,6 +351,7 @@
 /* The search is the main way into the catalogue, so in the header it stands a size above an
    ordinary field. Once the page scrolls the header draws itself in and the search with it. */
 .header-search .form-control,
+.header-search .form-select,
 .header-search .btn {
   min-block-size: 3.25rem;
   font-size: 1rem;
@@ -360,6 +361,7 @@
 .header-search .form-control { padding-inline: 1rem; }
 
 .header-row-compact .header-search .form-control,
+.header-row-compact .header-search .form-select,
 .header-row-compact .header-search .btn { min-block-size: 2.75rem; }
 
 /* -- drawers --------------------------------------------------------- */

@@ -149,6 +149,48 @@
 
 .btn-sm { min-block-size: 2.5rem; }
 
+/* A square target for an icon-only control; 44 px, so a thumb reaches it (WCAG 2.2). */
+.btn-icon {
+  --bs-btn-color: inherit;
+  --bs-btn-bg: var(--paper);
+  --bs-btn-border-color: var(--line);
+  --bs-btn-hover-color: inherit;
+  --bs-btn-hover-bg: var(--paper-warm);
+  --bs-btn-hover-border-color: color-mix(in srgb, var(--ink) 30%, transparent);
+  --bs-btn-active-color: inherit;
+  --bs-btn-active-bg: var(--paper-warm);
+  --bs-btn-padding-x: 0;
+  --bs-btn-padding-y: 0;
+  --bs-btn-disabled-opacity: 0.4;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+}
+
+.btn-icon[aria-pressed="true"] {
+  --bs-btn-bg: var(--cloth);
+  --bs-btn-border-color: var(--cloth);
+  --bs-btn-color: var(--gold);
+  --bs-btn-hover-bg: var(--cloth-deep);
+  --bs-btn-hover-color: var(--gold);
+}
+
+/* The one action in a row that cannot be undone, and the one that opens it. */
+.btn-icon-danger {
+  --bs-btn-color: var(--bad);
+  --bs-btn-border-color: color-mix(in srgb, var(--bad) 35%, transparent);
+  --bs-btn-hover-color: var(--bad);
+  --bs-btn-hover-bg: color-mix(in srgb, var(--bad) 8%, var(--paper));
+  --bs-btn-hover-border-color: var(--bad);
+}
+
+.btn-icon-primary {
+  --bs-btn-color: var(--cloth);
+  --bs-btn-border-color: color-mix(in srgb, var(--cloth) 35%, transparent);
+  --bs-btn-hover-color: var(--cloth);
+  --bs-btn-hover-bg: color-mix(in srgb, var(--cloth) 8%, var(--paper));
+  --bs-btn-hover-border-color: var(--cloth);
+}
+
 /* -- surfaces --------------------------------------------------------------- */
 
 /* A card lifts a little under the pointer and settles back; 300 ms, nothing more. */

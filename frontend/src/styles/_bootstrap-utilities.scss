@@ -216,11 +216,11 @@ $utilities: map-merge(
       class: place-items,
       values: (center: center, start: start, end: end),
     ),
-    "white-space": (
-      property: white-space,
-      class: text,
-      values: (preline: pre-line, prewrap: pre-wrap),
-    ),
+    "white-space":
+      map-merge(
+        map-get($utilities, "white-space"),
+        (values: (wrap: normal, nowrap: nowrap, preline: pre-line, prewrap: pre-wrap))
+      ),
     "letter-spacing": (
       property: letter-spacing,
       class: ls,
