@@ -68,7 +68,7 @@ import { NumberPipe } from '../core/i18n/i18n.pipes';
               }
               <div class="mt-2 flex flex-wrap items-center gap-4 text-sm">
                 <span class="opacity-70">{{ date(review.createdAt) }}</span>
-                <button type="button" class="min-h-[44px] underline" (click)="remove(review.id)">
+                <button type="button" class="btn btn-quiet" (click)="remove(review.id)">
                   {{ 'action.delete' | transloco }}
                 </button>
               </div>

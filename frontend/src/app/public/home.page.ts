@@ -67,7 +67,7 @@ interface Promise4 {
       (focusout)="hold(false)"
     >
       @if (slide(); as book) {
-        <div class="shell grid gap-12 py-14 md:grid-cols-[1.05fr_0.95fr] md:items-center md:py-20">
+        <div class="shell section grid gap-12 md:grid-cols-[1.05fr_0.95fr] md:items-center md:">
           <div [attr.aria-live]="playing() ? 'off' : 'polite'">
             <p class="eyebrow">{{ 'home.hero.featured' | transloco }}</p>
             <h1
@@ -170,7 +170,7 @@ interface Promise4 {
         </div>
       } @else {
         <!-- No book to show: the house itself carries the opening, never a stock photograph. -->
-        <div class="shell grid gap-10 py-20 md:grid-cols-[1.1fr_1fr] md:items-center md:py-28">
+        <div class="shell section grid gap-10 md:grid-cols-[1.1fr_1fr] md:items-center md:py-28">
           <div class="enter">
             <soz-logo [height]="110" [withSubtitle]="true" [label]="'home.hero.logoLabel' | transloco" />
             <p class="mt-8 font-[family-name:var(--font-display)] text-3xl leading-tight md:text-5xl">

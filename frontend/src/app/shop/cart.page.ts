@@ -22,7 +22,7 @@ import { ScrollAreaComponent } from '../ui/scroll-area';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FormsModule, RouterLink, TranslocoPipe, EmptyStateComponent, ScrollAreaComponent],
   template: `
-    <div class="shell max-w-4xl py-12">
+    <div class="shell section-tight max-w-4xl">
       <h1>{{ 'cart.title' | transloco }}</h1>
 
       @if (cart.isEmpty()) {
@@ -74,7 +74,7 @@ import { ScrollAreaComponent } from '../ui/scroll-area';
             min="1"
             max="99"
             inputmode="numeric"
-            class="numeric min-h-[44px] w-20 border border-line px-2 py-1"
+            class="field numeric w-20"
             [ngModel]="line.quantity"
             [ngModelOptions]="{ standalone: true }"
             (ngModelChange)="setQuantity(index, $event)"
@@ -83,7 +83,7 @@ import { ScrollAreaComponent } from '../ui/scroll-area';
             </td>
             <td class="numeric text-end">{{ money(line.lineTotal) }}</td>
             <td class="text-end">
-            <button type="button" class="min-h-[44px] underline" (click)="remove(index)">
+            <button type="button" class="btn btn-quiet" (click)="remove(index)">
             {{ 'cart.remove' | transloco }}
             </button>
             </td>
@@ -95,10 +95,10 @@ import { ScrollAreaComponent } from '../ui/scroll-area';
 
           <div class="mt-8 grid gap-8 md:grid-cols-2">
             <form class="flex flex-col gap-4" (ngSubmit)="refresh()">
-              <label class="flex flex-col gap-1.5">
-                <span class="text-sm font-medium">{{ 'cart.country' | transloco }}</span>
+              <label class="field-row">
+                <span class="label">{{ 'cart.country' | transloco }}</span>
                 <select
-                  class="min-h-[44px] w-full border border-line px-3 py-2"
+                  class="field"
                   [(ngModel)]="country"
                   [ngModelOptions]="{ standalone: true }"
                   (ngModelChange)="refresh()"
@@ -109,16 +109,16 @@ import { ScrollAreaComponent } from '../ui/scroll-area';
                 </select>
               </label>
 
-              <label class="flex flex-col gap-1.5">
-                <span class="text-sm font-medium">{{ 'cart.discount' | transloco }}</span>
+              <label class="field-row">
+                <span class="label">{{ 'cart.discount' | transloco }}</span>
                 <input
-                  class="min-h-[44px] w-full border border-line px-3 py-2"
+                  class="field"
                   [(ngModel)]="discountCode"
                   [ngModelOptions]="{ standalone: true }"
                   dir="ltr"
                 />
               </label>
-              <button type="submit" class="min-h-[44px] self-start border-2 border-ink px-5 py-2.5">
+              <button type="submit" class="btn btn-outline btn-sm border-ink self-start">
                 {{ 'cart.recalculate' | transloco }}
               </button>
             </form>
@@ -147,7 +147,7 @@ import { ScrollAreaComponent } from '../ui/scroll-area';
               </p>
               <a
                 [routerLink]="['/', language.code(), 'checkout']"
-                class="mt-4 inline-flex min-h-[48px] items-center justify-center bg-cloth px-6 py-3 text-gold"
+                class="btn btn-primary mt-4"
               >{{ 'cart.toCheckout' | transloco }}</a>
               <p class="text-sm opacity-70">{{ 'cart.quoteFirst' | transloco }}</p>
             </dl>

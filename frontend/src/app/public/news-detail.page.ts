@@ -17,9 +17,9 @@ import { ErrorStateComponent, LoadingComponent } from '../ui/states';
   imports: [RouterLink, TranslocoPipe, LoadingComponent, ErrorStateComponent],
   template: `
     @if (result.loading()) {
-      <div class="shell py-16"><soz-loading [label]="'state.loading' | transloco" /></div>
+      <div class="shell section"><soz-loading [label]="'state.loading' | transloco" /></div>
     } @else if (result.error(); as problem) {
-      <div class="shell py-16">
+      <div class="shell section">
         <soz-error-state
           [title]="
             problem.status === 404 ? ('news.gone.title' | transloco) : ('state.error.title' | transloco)
@@ -34,7 +34,7 @@ import { ErrorStateComponent, LoadingComponent } from '../ui/states';
         />
       </div>
     } @else if (result.data(); as post) {
-      <article class="shell max-w-3xl py-12">
+      <article class="shell section-tight max-w-3xl">
         <p class="text-sm opacity-70">
           <a [routerLink]="['/', language.code(), 'news']" class="underline">
             {{ 'news.title' | transloco }}
@@ -77,7 +77,7 @@ import { ErrorStateComponent, LoadingComponent } from '../ui/states';
         <div class="mt-6 measure whitespace-pre-line" dir="auto">{{ post.body }}</div>
 
         @if (post.book) {
-          <aside class="mt-10 border border-line p-5">
+          <aside class="card-framed mt-10 p-5">
             <h2 class="text-lg">{{ 'news.aboutBook' | transloco }}</h2>
             <a
               [routerLink]="['/', language.code(), 'books', post.book.slug]"
@@ -87,7 +87,7 @@ import { ErrorStateComponent, LoadingComponent } from '../ui/states';
           </aside>
         }
         @if (post.author) {
-          <aside class="mt-6 border border-line p-5">
+          <aside class="card-framed mt-6 p-5">
             <h2 class="text-lg">{{ 'news.aboutAuthor' | transloco }}</h2>
             <a
               [routerLink]="['/', language.code(), 'authors', post.author.slug]"

@@ -18,7 +18,7 @@ import { ErrorStateComponent, LoadingComponent } from '../ui/states';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, TranslocoPipe, LoadingComponent, ErrorStateComponent],
   template: `
-    <div class="shell max-w-xl py-12">
+    <div class="shell section-tight max-w-xl">
       <p class="border-2 border-ink px-4 py-3 text-sm font-medium">
         {{ 'testPayment.warning' | transloco }}
       </p>
@@ -45,7 +45,7 @@ import { ErrorStateComponent, LoadingComponent } from '../ui/states';
           @for (outcome of outcomes; track outcome) {
             <button
               type="button"
-              class="min-h-[48px] border-2 border-ink px-6 py-3"
+              class="btn btn-outline border-ink"
               [disabled]="busy()"
               (click)="decide(payment.paymentId, outcome)"
             >

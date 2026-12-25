@@ -14,7 +14,7 @@ import { SeoService } from '../core/seo.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FormsModule, RouterLink, TranslocoPipe],
   template: `
-    <div class="shell max-w-xl py-14">
+    <div class="shell section max-w-xl">
       <h1>{{ 'auth.register.title' | transloco }}</h1>
 
       @if (done()) {
@@ -30,30 +30,30 @@ import { SeoService } from '../core/seo.service';
           }
 
           <div class="grid gap-5 sm:grid-cols-2">
-            <label class="flex flex-col gap-1.5">
-              <span class="text-sm font-medium">{{ 'form.firstName' | transloco }}</span>
+            <label class="field-row">
+              <span class="label">{{ 'form.firstName' | transloco }}</span>
               <input
                 name="firstName"
                 autocomplete="given-name"
                 maxlength="100"
                 [(ngModel)]="firstName"
-                class="min-h-[44px] w-full border border-line px-3 py-2"
+                class="field"
               />
             </label>
-            <label class="flex flex-col gap-1.5">
-              <span class="text-sm font-medium">{{ 'form.lastName' | transloco }}</span>
+            <label class="field-row">
+              <span class="label">{{ 'form.lastName' | transloco }}</span>
               <input
                 name="lastName"
                 autocomplete="family-name"
                 maxlength="100"
                 [(ngModel)]="lastName"
-                class="min-h-[44px] w-full border border-line px-3 py-2"
+                class="field"
               />
             </label>
           </div>
 
-          <label class="flex flex-col gap-1.5">
-            <span class="text-sm font-medium">{{ 'form.email' | transloco }}</span>
+          <label class="field-row">
+            <span class="label">{{ 'form.email' | transloco }}</span>
             <input
               type="email"
               name="email"
@@ -61,12 +61,12 @@ import { SeoService } from '../core/seo.service';
               dir="ltr"
               autocomplete="email"
               [(ngModel)]="email"
-              class="min-h-[44px] w-full border border-line px-3 py-2"
+              class="field"
             />
           </label>
 
-          <label class="flex flex-col gap-1.5">
-            <span class="text-sm font-medium">{{ 'form.password' | transloco }}</span>
+          <label class="field-row">
+            <span class="label">{{ 'form.password' | transloco }}</span>
             <input
               type="password"
               name="password"
@@ -74,7 +74,7 @@ import { SeoService } from '../core/seo.service';
               minlength="10"
               autocomplete="new-password"
               [(ngModel)]="password"
-              class="min-h-[44px] w-full border border-line px-3 py-2"
+              class="field"
             />
             <span class="text-sm opacity-75">{{ 'auth.password.rule' | transloco }}</span>
           </label>
@@ -111,7 +111,7 @@ import { SeoService } from '../core/seo.service';
             </span>
           </label>
 
-          <button type="submit" class="min-h-[44px] bg-cloth px-5 py-2.5 text-gold" [disabled]="busy()">
+          <button type="submit" class="btn btn-primary btn-sm" [disabled]="busy()">
             {{ 'auth.register.submit' | transloco }}
           </button>
         </form>

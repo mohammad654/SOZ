@@ -19,7 +19,7 @@ import { ScrollAreaComponent } from '../ui/scroll-area';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FormsModule, TranslocoPipe, ScrollAreaComponent],
   template: `
-    <div class="shell max-w-2xl py-12">
+    <div class="shell section-tight max-w-2xl">
       <h1>{{ 'withdrawal.title' | transloco }}</h1>
       <p class="mt-3 measure opacity-85">{{ 'withdrawal.intro' | transloco }}</p>
 
@@ -71,8 +71,8 @@ import { ScrollAreaComponent } from '../ui/scroll-area';
                 {{ problem() | transloco }}
               </p>
             }
-            <label class="flex flex-col gap-1.5">
-              <span class="text-sm font-medium">
+            <label class="field-row">
+              <span class="label">
                 {{ 'withdrawal.reason' | transloco }} ({{ 'form.optional' | transloco }})
               </span>
               <textarea
@@ -81,14 +81,14 @@ import { ScrollAreaComponent } from '../ui/scroll-area';
                 maxlength="500"
                 dir="auto"
                 [(ngModel)]="reason"
-                class="w-full border border-line px-3 py-2"
+                class="field"
               ></textarea>
             </label>
             <p class="measure text-sm opacity-80">{{ 'withdrawal.confirmText' | transloco }}</p>
-            <button type="submit" class="min-h-[48px] bg-cloth px-6 py-3 text-gold" [disabled]="busy()">
+            <button type="submit" class="btn btn-primary" [disabled]="busy()">
               {{ 'withdrawal.confirm' | transloco }}
             </button>
-            <button type="button" class="min-h-[44px] self-start underline" (click)="startOver()">
+            <button type="button" class="btn btn-quiet self-start" (click)="startOver()">
               {{ 'action.cancel' | transloco }}
             </button>
           </form>
@@ -100,29 +100,29 @@ import { ScrollAreaComponent } from '../ui/scroll-area';
               {{ problem() | transloco }}
             </p>
           }
-          <label class="flex flex-col gap-1.5">
-            <span class="text-sm font-medium">{{ 'withdrawal.orderNumber' | transloco }}</span>
+          <label class="field-row">
+            <span class="label">{{ 'withdrawal.orderNumber' | transloco }}</span>
             <input
               name="orderNumber"
               required
               dir="ltr"
-              class="numeric min-h-[44px] w-full border border-line px-3 py-2"
+              class="field numeric"
               [(ngModel)]="orderNumber"
             />
           </label>
-          <label class="flex flex-col gap-1.5">
-            <span class="text-sm font-medium">{{ 'form.email' | transloco }}</span>
+          <label class="field-row">
+            <span class="label">{{ 'form.email' | transloco }}</span>
             <input
               type="email"
               name="email"
               required
               dir="ltr"
               autocomplete="email"
-              class="min-h-[44px] w-full border border-line px-3 py-2"
+              class="field"
               [(ngModel)]="email"
             />
           </label>
-          <button type="submit" class="min-h-[48px] bg-cloth px-6 py-3 text-gold" [disabled]="busy()">
+          <button type="submit" class="btn btn-primary" [disabled]="busy()">
             {{ 'withdrawal.find' | transloco }}
           </button>
         </form>

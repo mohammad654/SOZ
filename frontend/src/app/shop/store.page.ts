@@ -29,7 +29,7 @@ import { ScrollAreaComponent } from '../ui/scroll-area';
     ScrollAreaComponent,
   ],
   template: `
-    <div class="shell py-12">
+    <div class="shell section-tight">
       <div class="section-head">
         <div>
           <h1>{{ 'store.title' | transloco }}</h1>

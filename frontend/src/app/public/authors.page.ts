@@ -24,22 +24,22 @@ import { NumberPipe } from '../core/i18n/i18n.pipes';
     EmptyStateComponent,
     ErrorStateComponent, NumberPipe],
   template: `
-    <div class="shell py-12">
+    <div class="shell section-tight">
       <h1>{{ 'authors.title' | transloco }}</h1>
       <p class="mt-3 measure opacity-80">{{ 'authors.intro' | transloco }}</p>
 
       <form class="mt-8 flex flex-wrap items-end gap-4 border-y border-line py-6" (ngSubmit)="search()">
-        <label class="flex grow flex-col gap-1.5 md:max-w-md">
-          <span class="text-sm font-medium">{{ 'authors.search' | transloco }}</span>
+        <label class="field-row grow md:max-w-md">
+          <span class="label">{{ 'authors.search' | transloco }}</span>
           <input
             type="search"
             name="q"
             [(ngModel)]="term"
-            class="min-h-[44px] w-full border border-line px-3 py-2"
+            class="field"
           />
         </label>
-        <button type="submit" class="min-h-[44px] bg-cloth px-5 py-2.5 text-gold">
-          {{ 'books.filter.apply' | transloco }}
+        <button type="submit" class="btn btn-primary btn-sm shrink-0">
+          {{ 'action.search' | transloco }}
         </button>
       </form>
 
@@ -59,9 +59,9 @@ import { NumberPipe } from '../core/i18n/i18n.pipes';
             [description]="'authors.empty.description' | transloco"
           />
         } @else {
-          <ul class="mt-8 grid gap-8 md:grid-cols-2">
+          <ul class="mt-10 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
             @for (author of page.items; track author.slug) {
-              <li>
+              <li class="card card-framed p-5">
                 <soz-author-card
                   [author]="author"
                   [link]="['/', language.code(), 'authors', author.slug]"

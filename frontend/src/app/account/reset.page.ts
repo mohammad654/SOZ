@@ -15,14 +15,14 @@ import { SessionService } from '../core/session.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FormsModule, RouterLink, TranslocoPipe],
   template: `
-    <div class="shell max-w-xl py-14">
+    <div class="shell section max-w-xl">
       <h1>{{ 'auth.reset.title' | transloco }}</h1>
 
       @if (done()) {
         <p class="mt-6 border border-ink px-4 py-3">{{ 'auth.reset.done' | transloco }}</p>
         <a
           [routerLink]="['/', language.code(), 'account', 'login']"
-          class="mt-6 inline-flex min-h-[44px] items-center bg-cloth px-5 py-2.5 text-gold"
+          class="btn btn-primary btn-sm mt-6"
         >{{ 'auth.signin.submit' | transloco }}</a>
       } @else {
         <form class="mt-8 flex flex-col gap-5" (ngSubmit)="submit()">
@@ -31,8 +31,8 @@ import { SessionService } from '../core/session.service';
               {{ problem() | transloco }}
             </p>
           }
-          <label class="flex flex-col gap-1.5">
-            <span class="text-sm font-medium">{{ 'auth.reset.newPassword' | transloco }}</span>
+          <label class="field-row">
+            <span class="label">{{ 'auth.reset.newPassword' | transloco }}</span>
             <input
               type="password"
               name="password"
@@ -40,11 +40,11 @@ import { SessionService } from '../core/session.service';
               minlength="10"
               autocomplete="new-password"
               [(ngModel)]="password"
-              class="min-h-[44px] w-full border border-line px-3 py-2"
+              class="field"
             />
             <span class="text-sm opacity-75">{{ 'auth.password.rule' | transloco }}</span>
           </label>
-          <button type="submit" class="min-h-[44px] bg-cloth px-5 py-2.5 text-gold" [disabled]="busy()">
+          <button type="submit" class="btn btn-primary btn-sm" [disabled]="busy()">
             {{ 'auth.reset.submit' | transloco }}
           </button>
         </form>

@@ -14,7 +14,7 @@ import { ScrollAreaComponent } from '../ui/scroll-area';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, RouterLinkActive, RouterOutlet, TranslocoPipe, ScrollAreaComponent],
   template: `
-    <div class="shell grid gap-10 py-12 md:grid-cols-[220px_1fr]">
+    <div class="shell section-tight grid gap-10 md:grid-cols-[220px_1fr]">
       <nav [attr.aria-label]="'account.menu' | transloco">
         <p class="text-sm opacity-70">{{ 'account.signedInAs' | transloco }}</p>
         <p class="font-medium break-words" dir="ltr">{{ session.me()?.email }}</p>
@@ -30,7 +30,7 @@ import { ScrollAreaComponent } from '../ui/scroll-area';
             </li>
           }
         </ul>
-        <button type="button" class="mt-6 min-h-[44px] underline" (click)="signOut()">
+        <button type="button" class="btn btn-quiet mt-6" (click)="signOut()">
           {{ 'action.signout' | transloco }}
         </button>
       </nav>

@@ -22,16 +22,16 @@ import { ScrollAreaComponent } from '../ui/scroll-area';
   imports: [RouterLink, TranslocoPipe, LoadingComponent, ErrorStateComponent, ScrollAreaComponent],
   template: `
     @if (result.loading()) {
-      <div class="shell py-16"><soz-loading [label]="'state.loading' | transloco" /></div>
+      <div class="shell section"><soz-loading [label]="'state.loading' | transloco" /></div>
     } @else if (result.error()) {
-      <div class="shell py-16">
+      <div class="shell section">
         <soz-error-state
           [title]="'quote.gone.title' | transloco"
           [description]="'quote.gone.description' | transloco"
         />
       </div>
     } @else if (result.data(); as quote) {
-      <article class="shell max-w-3xl py-12">
+      <article class="shell section-tight max-w-3xl">
         <header class="rule flex flex-wrap items-baseline justify-between gap-4 pb-4">
           <div>
             <h1>{{ 'quote.title' | transloco }}</h1>
@@ -120,7 +120,7 @@ import { ScrollAreaComponent } from '../ui/scroll-area';
           @if (quote.status === 'QUOTE' && !expired(quote.quoteExpiresAt)) {
             <button
               type="button"
-              class="min-h-[48px] bg-cloth px-6 py-3 text-gold"
+              class="btn btn-primary"
               [disabled]="busy()"
               (click)="orderAndPay(quote.token!)"
             >
@@ -131,7 +131,7 @@ import { ScrollAreaComponent } from '../ui/scroll-area';
               {{ 'quote.toOrder' | transloco }}
             </a>
           }
-          <button type="button" class="min-h-[48px] border-2 border-ink px-6 py-3" (click)="print()">
+          <button type="button" class="btn btn-outline border-ink" (click)="print()">
             {{ 'action.print' | transloco }}
           </button>
           <a [routerLink]="['/', language.code(), 'cart']" class="underline">

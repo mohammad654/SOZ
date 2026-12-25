@@ -18,9 +18,9 @@ import { ErrorStateComponent, LoadingComponent } from '../ui/states';
   imports: [RouterLink, TranslocoPipe, BookCardComponent, LoadingComponent, ErrorStateComponent],
   template: `
     @if (result.loading()) {
-      <div class="shell py-16"><soz-loading [label]="'state.loading' | transloco" /></div>
+      <div class="shell section"><soz-loading [label]="'state.loading' | transloco" /></div>
     } @else if (result.error(); as problem) {
-      <div class="shell py-16">
+      <div class="shell section">
         <soz-error-state
           [title]="
             problem.status === 404
@@ -37,7 +37,7 @@ import { ErrorStateComponent, LoadingComponent } from '../ui/states';
         />
       </div>
     } @else if (result.data(); as author) {
-      <article class="shell py-12">
+      <article class="shell section-tight">
         <header class="grid gap-8 md:grid-cols-[220px_1fr] md:items-start">
           @if (author.photoUrl) {
             <img

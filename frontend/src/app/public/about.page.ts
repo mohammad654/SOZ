@@ -13,7 +13,7 @@ import { LogoComponent } from '../ui/logo';
   imports: [RouterLink, TranslocoPipe, LogoComponent],
   template: `
     <section class="on-cloth">
-      <div class="shell grid gap-10 py-16 md:grid-cols-[1fr_auto] md:items-center">
+      <div class="shell section grid gap-10 md:grid-cols-[1fr_auto] md:items-center">
         <div>
           <h1>{{ 'about.title' | transloco }}</h1>
           <p class="mt-5 measure text-lg opacity-90">{{ 'about.lead' | transloco }}</p>
@@ -22,14 +22,14 @@ import { LogoComponent } from '../ui/logo';
       </div>
     </section>
 
-    <div class="shell max-w-3xl py-16">
-      <div class="measure whitespace-pre-line text-lg">{{ 'about.story' | transloco }}</div>
+    <div class="shell section max-w-3xl">
+      <div class="prose-soz whitespace-pre-line text-lg">{{ 'about.story' | transloco }}</div>
 
-      <section class="mt-14">
-        <h2>{{ 'about.values.title' | transloco }}</h2>
+      <section class="mt-16">
+        <div class="section-head"><h2>{{ 'about.values.title' | transloco }}</h2></div>
         <ul class="mt-6 flex flex-col">
           @for (value of values; track value) {
-            <li class="border-t border-line py-5">
+            <li class="border-b border-line py-5">
               <h3 class="text-xl">{{ 'about.value.' + value | transloco }}</h3>
               <p class="mt-2 opacity-85">{{ 'about.value.' + value + '.text' | transloco }}</p>
             </li>
@@ -37,29 +37,29 @@ import { LogoComponent } from '../ui/logo';
         </ul>
       </section>
 
-      <section class="mt-14">
-        <h2>{{ 'about.languages.title' | transloco }}</h2>
-        <p class="mt-3 opacity-85">{{ 'about.languages.text' | transloco }}</p>
+      <section class="mt-16">
+        <div class="section-head"><h2>{{ 'about.languages.title' | transloco }}</h2></div>
+        <p class="mt-4 opacity-85">{{ 'about.languages.text' | transloco }}</p>
         <ul class="mt-4 flex flex-wrap gap-3">
           @for (option of languages; track option.code) {
-            <li class="border border-line px-4 py-2" [attr.lang]="option.code">
+            <li class="chip" [attr.lang]="option.code">
               {{ 'language.' + option.code | transloco }}
             </li>
           }
         </ul>
       </section>
 
-      <section class="mt-14">
-        <h2>{{ 'about.work.title' | transloco }}</h2>
-        <p class="mt-3 measure opacity-85">{{ 'about.work.text' | transloco }}</p>
+      <section class="mt-16">
+        <div class="section-head"><h2>{{ 'about.work.title' | transloco }}</h2></div>
+        <p class="measure mt-4 opacity-85">{{ 'about.work.text' | transloco }}</p>
         <div class="mt-6 flex flex-wrap gap-4">
           <a
             [routerLink]="['/', language.code(), 'publish']"
-            class="inline-flex min-h-[48px] items-center bg-cloth px-6 py-3 text-gold"
+            class="btn btn-primary"
           >{{ 'about.work.publish' | transloco }}</a>
           <a
             [routerLink]="['/', language.code(), 'contact']"
-            class="inline-flex min-h-[48px] items-center border-2 border-ink px-6 py-3"
+            class="btn btn-outline border-ink"
           >{{ 'about.work.contact' | transloco }}</a>
         </div>
       </section>

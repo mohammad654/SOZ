@@ -14,7 +14,7 @@ import { SeoService } from '../core/seo.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, TranslocoPipe],
   template: `
-    <div class="shell max-w-xl py-14">
+    <div class="shell section max-w-xl">
       <h1>{{ 'newsletter.confirm.title' | transloco }}</h1>
       @if (state() === 'busy') {
         <p class="mt-4">{{ 'state.loading' | transloco }}</p>
@@ -36,7 +36,7 @@ import { SeoService } from '../core/seo.service';
         <p class="mt-6 measure text-sm opacity-80">{{ 'newsletter.leaveAnyTime' | transloco }}</p>
         <a
           [routerLink]="['/', language.code()]"
-          class="mt-6 inline-flex min-h-[44px] items-center bg-cloth px-5 py-2.5 text-gold"
+          class="btn btn-primary btn-sm mt-6"
         >{{ 'newsletter.toHome' | transloco }}</a>
       } @else {
         <p class="mt-4" role="alert">{{ problem() | transloco }}</p>

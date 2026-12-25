@@ -18,7 +18,7 @@ import { SeoService } from '../core/seo.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FormsModule, RouterLink, TranslocoPipe],
   template: `
-    <div class="shell max-w-2xl py-12">
+    <div class="shell section-tight max-w-2xl">
       <p class="text-sm opacity-70">
         <a [routerLink]="['/', language.code(), 'cart']" class="underline">
           {{ 'cart.title' | transloco }}
@@ -38,8 +38,8 @@ import { SeoService } from '../core/seo.service';
             </p>
           }
 
-          <label class="flex flex-col gap-1.5">
-            <span class="text-sm font-medium">{{ 'form.email' | transloco }}</span>
+          <label class="field-row">
+            <span class="label">{{ 'form.email' | transloco }}</span>
             <input
               type="email"
               name="email"
@@ -47,95 +47,95 @@ import { SeoService } from '../core/seo.service';
               dir="ltr"
               autocomplete="email"
               [(ngModel)]="form.email"
-              class="min-h-[44px] w-full border border-line px-3 py-2"
+              class="field"
             />
           </label>
 
           <div class="grid gap-5 md:grid-cols-2">
-            <label class="flex flex-col gap-1.5">
-              <span class="text-sm font-medium">{{ 'form.firstName' | transloco }}</span>
+            <label class="field-row">
+              <span class="label">{{ 'form.firstName' | transloco }}</span>
               <input
                 name="firstName"
                 required
                 autocomplete="given-name"
                 [(ngModel)]="form.firstName"
-                class="min-h-[44px] w-full border border-line px-3 py-2"
+                class="field"
               />
             </label>
-            <label class="flex flex-col gap-1.5">
-              <span class="text-sm font-medium">{{ 'form.lastName' | transloco }}</span>
+            <label class="field-row">
+              <span class="label">{{ 'form.lastName' | transloco }}</span>
               <input
                 name="lastName"
                 required
                 autocomplete="family-name"
                 [(ngModel)]="form.lastName"
-                class="min-h-[44px] w-full border border-line px-3 py-2"
+                class="field"
               />
             </label>
           </div>
 
-          <label class="flex flex-col gap-1.5">
-            <span class="text-sm font-medium">{{ 'checkout.address' | transloco }}</span>
+          <label class="field-row">
+            <span class="label">{{ 'checkout.address' | transloco }}</span>
             <input
               name="addressLine1"
               required
               autocomplete="street-address"
               [(ngModel)]="form.addressLine1"
-              class="min-h-[44px] w-full border border-line px-3 py-2"
+              class="field"
             />
           </label>
 
-          <label class="flex flex-col gap-1.5">
-            <span class="text-sm font-medium">
+          <label class="field-row">
+            <span class="label">
               {{ 'checkout.address2' | transloco }} ({{ 'form.optional' | transloco }})
             </span>
             <input
               name="addressLine2"
               autocomplete="address-line2"
               [(ngModel)]="form.addressLine2"
-              class="min-h-[44px] w-full border border-line px-3 py-2"
+              class="field"
             />
           </label>
 
           <div class="grid gap-5 md:grid-cols-[1fr_2fr]">
-            <label class="flex flex-col gap-1.5">
-              <span class="text-sm font-medium">{{ 'checkout.postalCode' | transloco }}</span>
+            <label class="field-row">
+              <span class="label">{{ 'checkout.postalCode' | transloco }}</span>
               <input
                 name="postalCode"
                 required
                 autocomplete="postal-code"
                 dir="ltr"
                 [(ngModel)]="form.postalCode"
-                class="min-h-[44px] w-full border border-line px-3 py-2"
+                class="field"
               />
             </label>
-            <label class="flex flex-col gap-1.5">
-              <span class="text-sm font-medium">{{ 'checkout.city' | transloco }}</span>
+            <label class="field-row">
+              <span class="label">{{ 'checkout.city' | transloco }}</span>
               <input
                 name="city"
                 required
                 autocomplete="address-level2"
                 [(ngModel)]="form.city"
-                class="min-h-[44px] w-full border border-line px-3 py-2"
+                class="field"
               />
             </label>
           </div>
 
           <div class="grid gap-5 md:grid-cols-2">
-            <label class="flex flex-col gap-1.5">
-              <span class="text-sm font-medium">{{ 'cart.country' | transloco }}</span>
+            <label class="field-row">
+              <span class="label">{{ 'cart.country' | transloco }}</span>
               <select
                 name="country"
                 [(ngModel)]="form.country"
-                class="min-h-[44px] w-full border border-line px-3 py-2"
+                class="field"
               >
                 @for (option of countries; track option.code) {
                   <option [value]="option.code">{{ 'country.' + option.code | transloco }}</option>
                 }
               </select>
             </label>
-            <label class="flex flex-col gap-1.5">
-              <span class="text-sm font-medium">
+            <label class="field-row">
+              <span class="label">
                 {{ 'form.phone' | transloco }} ({{ 'form.optional' | transloco }})
               </span>
               <input
@@ -144,23 +144,23 @@ import { SeoService } from '../core/seo.service';
                 dir="ltr"
                 autocomplete="tel"
                 [(ngModel)]="form.phone"
-                class="min-h-[44px] w-full border border-line px-3 py-2"
+                class="field"
               />
             </label>
           </div>
 
-          <label class="flex flex-col gap-1.5">
-            <span class="text-sm font-medium">{{ 'cart.discount' | transloco }}</span>
+          <label class="field-row">
+            <span class="label">{{ 'cart.discount' | transloco }}</span>
             <input
               name="discountCode"
               dir="ltr"
               [(ngModel)]="form.discountCode"
-              class="min-h-[44px] w-full border border-line px-3 py-2"
+              class="field"
             />
           </label>
 
-          <label class="flex flex-col gap-1.5">
-            <span class="text-sm font-medium">
+          <label class="field-row">
+            <span class="label">
               {{ 'checkout.note' | transloco }} ({{ 'form.optional' | transloco }})
             </span>
             <textarea
@@ -169,7 +169,7 @@ import { SeoService } from '../core/seo.service';
               maxlength="500"
               dir="auto"
               [(ngModel)]="form.note"
-              class="w-full border border-line px-3 py-2"
+              class="field"
             ></textarea>
           </label>
 
@@ -178,7 +178,7 @@ import { SeoService } from '../core/seo.service';
             <input name="website" tabindex="-1" autocomplete="off" [(ngModel)]="form.website" />
           </label>
 
-          <button type="submit" class="min-h-[48px] bg-cloth px-6 py-3 text-gold" [disabled]="busy()">
+          <button type="submit" class="btn btn-primary" [disabled]="busy()">
             {{ 'checkout.submit' | transloco }}
           </button>
           <p class="text-sm opacity-70">{{ 'checkout.noPaymentYet' | transloco }}</p>

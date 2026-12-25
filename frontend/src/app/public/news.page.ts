@@ -25,19 +25,18 @@ import { NumberPipe } from '../core/i18n/i18n.pipes';
     EmptyStateComponent,
     ErrorStateComponent, NumberPipe],
   template: `
-    <div class="shell py-12">
+    <div class="shell section-tight">
       <h1>{{ 'news.title' | transloco }}</h1>
       <p class="mt-3 measure opacity-80">{{ 'news.intro' | transloco }}</p>
 
-      <nav class="mt-8 flex flex-wrap gap-3 border-y border-line py-4" [attr.aria-label]="'news.filter' | transloco">
+      <nav class="mt-8 flex flex-wrap gap-2 border-y border-line py-5" [attr.aria-label]="'news.filter' | transloco">
         @for (type of types; track type) {
           <a
             [routerLink]="[]"
             [queryParams]="{ type: type === 'all' ? null : type, page: null }"
             queryParamsHandling="merge"
-            class="min-h-[40px] border px-4 py-2"
-            [class.border-ink]="active() === type"
-            [class.border-line]="active() !== type"
+            class="chip"
+            [class.chip-on]="active() === type"
             [attr.aria-current]="active() === type ? 'page' : null"
           >{{ 'news.type.' + type | transloco }}</a>
         }
@@ -59,25 +58,25 @@ import { NumberPipe } from '../core/i18n/i18n.pipes';
             [description]="'news.empty.description' | transloco"
           />
         } @else {
-          <ul class="mt-10 flex flex-col gap-10">
-            @for (post of page.items; track post.slug) {
-              <li class="grid gap-6 border-b border-line pb-10 md:grid-cols-[200px_1fr]">
+          <ul class="mt-10 grid gap-8 md:grid-cols-2 xl:grid-cols-3">
+            @for (post of page.items; track post.slug; let index = $index) {
+              <li class="card card-framed flex flex-col">
                 @if (post.imageUrl) {
                   <img
                     [src]="post.imageUrl"
                     alt=""
-                    width="200"
-                    height="140"
-                    loading="lazy"
+                    width="400"
+                    height="225"
+                    [attr.loading]="index < 3 ? 'eager' : 'lazy'"
                     decoding="async"
-                    class="h-[140px] w-full object-cover"
+                    class="aspect-video w-full object-cover"
                   />
                 } @else {
-                  <p class="on-cloth flex h-[140px] items-center justify-center text-sm">
+                  <p class="on-cloth flex aspect-video items-center justify-center text-sm">
                     {{ 'news.type.' + post.type | transloco }}
                   </p>
                 }
-                <div>
+                <div class="flex grow flex-col p-5">
                   <p class="text-sm opacity-70">
                     @if (post.eventAt) {
                       {{ dateTime(post.eventAt) }}
@@ -91,13 +90,13 @@ import { NumberPipe } from '../core/i18n/i18n.pipes';
                       {{ date(post.publishedAt) }}
                     }
                   </p>
-                  <h2 class="mt-1 text-2xl" [attr.lang]="post.titleLanguage" dir="auto">
+                  <h2 class="mt-1 text-xl" [attr.lang]="post.titleLanguage" dir="auto">
                     <a
                       [routerLink]="['/', language.code(), 'news', post.slug]"
                       class="underline-offset-4 hover:underline"
                     >{{ post.title }}</a>
                   </h2>
-                  <p class="mt-2 measure opacity-85" dir="auto">{{ post.intro }}</p>
+                  <p class="mt-2 line-clamp-4 text-sm opacity-85" dir="auto">{{ post.intro }}</p>
                 </div>
               </li>
             }

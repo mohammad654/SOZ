@@ -54,65 +54,65 @@ import { ErrorStateComponent, LoadingComponent } from '../ui/states';
             </p>
           }
           <div class="grid gap-5 md:grid-cols-2">
-            <label class="flex flex-col gap-1.5">
-              <span class="text-sm font-medium">{{ 'form.firstName' | transloco }}</span>
+            <label class="field-row">
+              <span class="label">{{ 'form.firstName' | transloco }}</span>
               <input
                 name="firstName"
                 autocomplete="given-name"
                 [(ngModel)]="form.firstName"
-                class="min-h-[44px] w-full border border-line px-3 py-2"
+                class="field"
               />
             </label>
-            <label class="flex flex-col gap-1.5">
-              <span class="text-sm font-medium">{{ 'form.lastName' | transloco }}</span>
+            <label class="field-row">
+              <span class="label">{{ 'form.lastName' | transloco }}</span>
               <input
                 name="lastName"
                 autocomplete="family-name"
                 [(ngModel)]="form.lastName"
-                class="min-h-[44px] w-full border border-line px-3 py-2"
+                class="field"
               />
             </label>
           </div>
 
-          <label class="flex flex-col gap-1.5">
-            <span class="text-sm font-medium">{{ 'checkout.address' | transloco }}</span>
+          <label class="field-row">
+            <span class="label">{{ 'checkout.address' | transloco }}</span>
             <input
               name="addressLine1"
               autocomplete="street-address"
               [(ngModel)]="form.addressLine1"
-              class="min-h-[44px] w-full border border-line px-3 py-2"
+              class="field"
             />
           </label>
 
           <div class="grid gap-5 md:grid-cols-[1fr_2fr]">
-            <label class="flex flex-col gap-1.5">
-              <span class="text-sm font-medium">{{ 'checkout.postalCode' | transloco }}</span>
+            <label class="field-row">
+              <span class="label">{{ 'checkout.postalCode' | transloco }}</span>
               <input
                 name="postalCode"
                 dir="ltr"
                 autocomplete="postal-code"
                 [(ngModel)]="form.postalCode"
-                class="min-h-[44px] w-full border border-line px-3 py-2"
+                class="field"
               />
             </label>
-            <label class="flex flex-col gap-1.5">
-              <span class="text-sm font-medium">{{ 'checkout.city' | transloco }}</span>
+            <label class="field-row">
+              <span class="label">{{ 'checkout.city' | transloco }}</span>
               <input
                 name="city"
                 autocomplete="address-level2"
                 [(ngModel)]="form.city"
-                class="min-h-[44px] w-full border border-line px-3 py-2"
+                class="field"
               />
             </label>
           </div>
 
           <div class="grid gap-5 md:grid-cols-2">
-            <label class="flex flex-col gap-1.5">
-              <span class="text-sm font-medium">{{ 'cart.country' | transloco }}</span>
+            <label class="field-row">
+              <span class="label">{{ 'cart.country' | transloco }}</span>
               <select
                 name="country"
                 [(ngModel)]="form.country"
-                class="min-h-[44px] w-full border border-line px-3 py-2"
+                class="field"
               >
                 <option value="">{{ 'form.optional' | transloco }}</option>
                 @for (option of countries; track option.code) {
@@ -120,25 +120,25 @@ import { ErrorStateComponent, LoadingComponent } from '../ui/states';
                 }
               </select>
             </label>
-            <label class="flex flex-col gap-1.5">
-              <span class="text-sm font-medium">{{ 'form.phone' | transloco }}</span>
+            <label class="field-row">
+              <span class="label">{{ 'form.phone' | transloco }}</span>
               <input
                 type="tel"
                 name="phone"
                 dir="ltr"
                 autocomplete="tel"
                 [(ngModel)]="form.phone"
-                class="min-h-[44px] w-full border border-line px-3 py-2"
+                class="field"
               />
             </label>
           </div>
 
-          <label class="flex flex-col gap-1.5">
-            <span class="text-sm font-medium">{{ 'account.profile.language' | transloco }}</span>
+          <label class="field-row">
+            <span class="label">{{ 'account.profile.language' | transloco }}</span>
             <select
               name="locale"
               [(ngModel)]="form.locale"
-              class="min-h-[44px] w-full border border-line px-3 py-2"
+              class="field"
             >
               @for (option of languages; track option.code) {
                 <option [value]="option.code">{{ 'language.' + option.code | transloco }}</option>
@@ -146,7 +146,7 @@ import { ErrorStateComponent, LoadingComponent } from '../ui/states';
             </select>
           </label>
 
-          <button type="submit" class="min-h-[48px] self-start bg-cloth px-6 py-3 text-gold">
+          <button type="submit" class="btn btn-primary self-start">
             {{ 'action.save' | transloco }}
           </button>
         </form>
@@ -176,7 +176,7 @@ import { ErrorStateComponent, LoadingComponent } from '../ui/states';
             />
             <span>{{ 'account.profile.mail.consent' | transloco }}</span>
           </label>
-          <button type="submit" class="min-h-[48px] self-start border-2 border-ink px-6 py-3">
+          <button type="submit" class="btn btn-outline border-ink self-start">
             {{ 'action.save' | transloco }}
           </button>
         </form>
@@ -190,28 +190,28 @@ import { ErrorStateComponent, LoadingComponent } from '../ui/states';
               {{ passwordProblem() | transloco }}
             </p>
           }
-          <label class="flex flex-col gap-1.5">
-            <span class="text-sm font-medium">{{ 'account.profile.currentPassword' | transloco }}</span>
+          <label class="field-row">
+            <span class="label">{{ 'account.profile.currentPassword' | transloco }}</span>
             <input
               type="password"
               name="currentPassword"
               autocomplete="current-password"
               [(ngModel)]="passwords.current"
-              class="min-h-[44px] w-full border border-line px-3 py-2"
+              class="field"
             />
           </label>
-          <label class="flex flex-col gap-1.5">
-            <span class="text-sm font-medium">{{ 'auth.reset.newPassword' | transloco }}</span>
+          <label class="field-row">
+            <span class="label">{{ 'auth.reset.newPassword' | transloco }}</span>
             <input
               type="password"
               name="newPassword"
               autocomplete="new-password"
               [(ngModel)]="passwords.next"
-              class="min-h-[44px] w-full border border-line px-3 py-2"
+              class="field"
             />
           </label>
           <p class="text-sm opacity-70">{{ 'auth.password.rule' | transloco }}</p>
-          <button type="submit" class="min-h-[48px] self-start border-2 border-ink px-6 py-3">
+          <button type="submit" class="btn btn-outline border-ink self-start">
             {{ 'account.profile.changePassword' | transloco }}
           </button>
         </form>
@@ -220,7 +220,7 @@ import { ErrorStateComponent, LoadingComponent } from '../ui/states';
       <section class="mt-14">
         <h2>{{ 'account.profile.data' | transloco }}</h2>
         <p class="mt-2 measure opacity-85">{{ 'account.profile.export.text' | transloco }}</p>
-        <button type="button" class="mt-4 min-h-[48px] border-2 border-ink px-6 py-3" (click)="exportData()">
+        <button type="button" class="btn btn-outline border-ink mt-4" (click)="exportData()">
           {{ 'account.profile.export' | transloco }}
         </button>
       </section>
@@ -234,14 +234,14 @@ import { ErrorStateComponent, LoadingComponent } from '../ui/states';
               {{ deleteProblem() | transloco }}
             </p>
           }
-          <label class="flex flex-col gap-1.5">
-            <span class="text-sm font-medium">{{ 'account.profile.deletePassword' | transloco }}</span>
+          <label class="field-row">
+            <span class="label">{{ 'account.profile.deletePassword' | transloco }}</span>
             <input
               type="password"
               name="deletePassword"
               autocomplete="current-password"
               [(ngModel)]="deletePassword"
-              class="min-h-[44px] w-full border border-line px-3 py-2"
+              class="field"
             />
           </label>
           <label class="flex items-start gap-3">
@@ -250,7 +250,7 @@ import { ErrorStateComponent, LoadingComponent } from '../ui/states';
           </label>
           <button
             type="submit"
-            class="min-h-[48px] self-start border-2 border-ink px-6 py-3"
+            class="btn btn-outline border-ink self-start"
             [disabled]="!sure || busy()"
           >
             {{ 'account.profile.deleteButton' | transloco }}

@@ -34,16 +34,16 @@ const PAID_STATUSES: readonly string[] = ['PAID', 'PACKED', 'SHIPPED', 'DELIVERE
   ],
   template: `
     @if (result.loading()) {
-      <div class="shell py-16"><soz-loading [label]="'state.loading' | transloco" /></div>
+      <div class="shell section"><soz-loading [label]="'state.loading' | transloco" /></div>
     } @else if (result.error()) {
-      <div class="shell py-16">
+      <div class="shell section">
         <soz-error-state
           [title]="'order.gone.title' | transloco"
           [description]="'order.gone.description' | transloco"
         />
       </div>
     } @else if (result.data(); as order) {
-      <article class="shell max-w-3xl py-12">
+      <article class="shell section-tight max-w-3xl">
         <header class="rule flex flex-wrap items-baseline justify-between gap-4 pb-4">
           <div>
             <h1>{{ 'order.title' | transloco }}</h1>
@@ -58,7 +58,7 @@ const PAID_STATUSES: readonly string[] = ['PAID', 'PACKED', 'SHIPPED', 'DELIVERE
           <div class="mt-6 flex flex-wrap items-center gap-4">
             <button
               type="button"
-              class="min-h-[48px] bg-cloth px-6 py-3 text-gold"
+              class="btn btn-primary"
               [disabled]="busy()"
               (click)="payAgain(order)"
             >
@@ -79,7 +79,7 @@ const PAID_STATUSES: readonly string[] = ['PAID', 'PACKED', 'SHIPPED', 'DELIVERE
         }
 
         @if (order.trackingCode) {
-          <section class="mt-8 border border-line p-5">
+          <section class="card-framed mt-8 p-5">
             <h2 class="text-lg">{{ 'order.tracking' | transloco }}</h2>
             <p class="mt-2">
               {{ order.carrier }} ·
@@ -161,7 +161,7 @@ const PAID_STATUSES: readonly string[] = ['PAID', 'PACKED', 'SHIPPED', 'DELIVERE
             <a
               [routerLink]="['/', language.code(), 'withdrawal']"
               [queryParams]="{ number: order.number }"
-              class="mt-4 inline-flex min-h-[48px] items-center border-2 border-ink px-6 py-3"
+              class="btn btn-outline border-ink mt-4"
             >{{ 'withdrawal.start' | transloco }}</a>
           </section>
         }

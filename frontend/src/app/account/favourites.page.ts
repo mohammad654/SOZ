@@ -65,7 +65,7 @@ import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../u
                 <p class="text-sm">{{ 'availability.' + book.availability | transloco }}</p>
               </div>
               <p class="numeric">{{ money(book.salePrice ?? book.price) }}</p>
-              <button type="button" class="min-h-[44px] underline" (click)="remove(book.bookId)">
+              <button type="button" class="btn btn-quiet" (click)="remove(book.bookId)">
                 {{ 'account.favourites.remove' | transloco }}
               </button>
             </li>

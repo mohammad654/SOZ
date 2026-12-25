@@ -21,18 +21,22 @@ import { ToastService } from '../ui/toast.service';
   imports: [FormsModule, RouterLink, TranslocoPipe, FileUploadComponent],
   template: `
     <section class="on-cloth">
-      <div class="shell py-16">
+      <div class="shell section">
         <h1 class="max-w-3xl">{{ 'publish.title' | transloco }}</h1>
         <p class="mt-5 measure text-lg opacity-90">{{ 'publish.intro' | transloco }}</p>
       </div>
     </section>
 
-    <section class="shell py-16">
-      <h2>{{ 'publish.services.title' | transloco }}</h2>
-      <p class="mt-3 measure opacity-85">{{ 'publish.services.intro' | transloco }}</p>
+    <section class="shell section">
+      <div class="section-head">
+        <div>
+          <h2>{{ 'publish.services.title' | transloco }}</h2>
+          <p class="measure mt-2 opacity-85">{{ 'publish.services.intro' | transloco }}</p>
+        </div>
+      </div>
       <ul class="mt-8 grid gap-x-10 gap-y-8 md:grid-cols-2">
         @for (service of services; track service) {
-          <li class="border-t border-line pt-4">
+          <li class="card card-framed p-5">
             <h3 class="text-xl">{{ 'service.' + service | transloco }}</h3>
             <p class="mt-2 measure opacity-85">{{ 'service.' + service + '.text' | transloco }}</p>
           </li>
@@ -40,10 +44,14 @@ import { ToastService } from '../ui/toast.service';
       </ul>
     </section>
 
-    <section class="bg-paper-warm">
-      <div class="shell py-16">
-        <h2>{{ 'publish.path.title' | transloco }}</h2>
-        <p class="mt-3 measure opacity-85">{{ 'publish.path.intro' | transloco }}</p>
+    <section class="panel">
+      <div class="shell section">
+        <div class="section-head">
+          <div>
+            <h2>{{ 'publish.path.title' | transloco }}</h2>
+            <p class="measure mt-2 opacity-85">{{ 'publish.path.intro' | transloco }}</p>
+          </div>
+        </div>
         <ol class="mt-8 grid gap-x-10 gap-y-6 md:grid-cols-3">
           @for (step of steps; track step; let index = $index) {
             <li class="border-t-2 border-ink pt-4">
@@ -56,12 +64,16 @@ import { ToastService } from '../ui/toast.service';
       </div>
     </section>
 
-    <section class="shell py-16">
-      <h2>{{ 'publish.packages.title' | transloco }}</h2>
-      <p class="mt-3 measure opacity-85">{{ 'publish.packages.intro' | transloco }}</p>
+    <section class="shell section">
+      <div class="section-head">
+        <div>
+          <h2>{{ 'publish.packages.title' | transloco }}</h2>
+          <p class="measure mt-2 opacity-85">{{ 'publish.packages.intro' | transloco }}</p>
+        </div>
+      </div>
       <div class="mt-8 grid gap-8 md:grid-cols-3">
         @for (bundle of packages; track bundle.key) {
-          <article class="flex flex-col border border-line p-6">
+          <article class="card card-framed flex flex-col p-6">
             <h3 class="text-2xl">{{ 'package.' + bundle.key | transloco }}</h3>
             <p class="mt-2 opacity-85">{{ 'package.' + bundle.key + '.text' | transloco }}</p>
             <ul class="mt-4 flex grow flex-col gap-2 text-sm">
@@ -76,8 +88,8 @@ import { ToastService } from '../ui/toast.service';
       <p class="mt-6 measure text-sm opacity-70">{{ 'publish.packages.note' | transloco }}</p>
     </section>
 
-    <section class="bg-paper-warm" id="manuscript">
-      <div class="shell grid gap-12 py-16 md:grid-cols-[1fr_1.2fr]">
+    <section class="panel" id="manuscript">
+      <div class="shell section grid gap-12 md:grid-cols-[1fr_1.2fr]">
         <div>
           <h2>{{ 'publish.form.title' | transloco }}</h2>
           <p class="mt-3 measure opacity-85">{{ 'publish.form.intro' | transloco }}</p>
@@ -97,21 +109,21 @@ import { ToastService } from '../ui/toast.service';
               </p>
             }
 
-            <label class="flex flex-col gap-1.5">
-              <span class="text-sm font-medium">{{ 'form.name' | transloco }}</span>
+            <label class="field-row">
+              <span class="label">{{ 'form.name' | transloco }}</span>
               <input
                 name="name"
                 required
                 maxlength="120"
                 autocomplete="name"
                 [(ngModel)]="form.name"
-                class="min-h-[44px] w-full border border-line px-3 py-2"
+                class="field"
               />
             </label>
 
             <div class="grid gap-5 md:grid-cols-2">
-              <label class="flex flex-col gap-1.5">
-                <span class="text-sm font-medium">{{ 'form.email' | transloco }}</span>
+              <label class="field-row">
+                <span class="label">{{ 'form.email' | transloco }}</span>
                 <input
                   type="email"
                   name="email"
@@ -119,40 +131,40 @@ import { ToastService } from '../ui/toast.service';
                   dir="ltr"
                   autocomplete="email"
                   [(ngModel)]="form.email"
-                  class="min-h-[44px] w-full border border-line px-3 py-2"
+                  class="field"
                 />
               </label>
-              <label class="flex flex-col gap-1.5">
-                <span class="text-sm font-medium">{{ 'form.phone' | transloco }}</span>
+              <label class="field-row">
+                <span class="label">{{ 'form.phone' | transloco }}</span>
                 <input
                   type="tel"
                   name="phone"
                   dir="ltr"
                   autocomplete="tel"
                   [(ngModel)]="form.phone"
-                  class="min-h-[44px] w-full border border-line px-3 py-2"
+                  class="field"
                 />
               </label>
             </div>
 
-            <label class="flex flex-col gap-1.5">
-              <span class="text-sm font-medium">{{ 'publish.form.bookTitle' | transloco }}</span>
+            <label class="field-row">
+              <span class="label">{{ 'publish.form.bookTitle' | transloco }}</span>
               <input
                 name="title"
                 required
                 maxlength="200"
                 [(ngModel)]="form.title"
-                class="min-h-[44px] w-full border border-line px-3 py-2"
+                class="field"
               />
             </label>
 
             <div class="grid gap-5 md:grid-cols-2">
-              <label class="flex flex-col gap-1.5">
-                <span class="text-sm font-medium">{{ 'publish.form.bookLanguage' | transloco }}</span>
+              <label class="field-row">
+                <span class="label">{{ 'publish.form.bookLanguage' | transloco }}</span>
                 <select
                   name="bookLanguage"
                   [(ngModel)]="form.bookLanguage"
-                  class="min-h-[44px] w-full border border-line px-3 py-2"
+                  class="field"
                 >
                   @for (option of bookLanguages; track option) {
                     <option [value]="option">{{ 'language.' + option | transloco }}</option>
@@ -160,26 +172,26 @@ import { ToastService } from '../ui/toast.service';
                   <option value="other">{{ 'language.other' | transloco }}</option>
                 </select>
               </label>
-              <label class="flex flex-col gap-1.5">
-                <span class="text-sm font-medium">{{ 'publish.form.genre' | transloco }}</span>
+              <label class="field-row">
+                <span class="label">{{ 'publish.form.genre' | transloco }}</span>
                 <input
                   name="genre"
                   maxlength="80"
                   [(ngModel)]="form.genre"
-                  class="min-h-[44px] w-full border border-line px-3 py-2"
+                  class="field"
                 />
               </label>
             </div>
 
-            <label class="flex flex-col gap-1.5">
-              <span class="text-sm font-medium">{{ 'publish.form.summary' | transloco }}</span>
+            <label class="field-row">
+              <span class="label">{{ 'publish.form.summary' | transloco }}</span>
               <textarea
                 name="summary"
                 rows="6"
                 maxlength="4000"
                 dir="auto"
                 [(ngModel)]="form.summary"
-                class="w-full border border-line px-3 py-2"
+                class="field"
               ></textarea>
             </label>
 
@@ -201,7 +213,7 @@ import { ToastService } from '../ui/toast.service';
 
             <button
               type="submit"
-              class="min-h-[48px] bg-cloth px-6 py-3 text-gold"
+              class="btn btn-primary"
               [disabled]="busy()"
             >
               {{ 'publish.form.submit' | transloco }}

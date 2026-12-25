@@ -10,17 +10,17 @@ import { SeoService } from '../core/seo.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, TranslocoPipe],
   template: `
-    <div class="shell max-w-2xl py-20">
+    <div class="shell section max-w-2xl">
       <h1>{{ 'notfound.title' | transloco }}</h1>
       <p class="mt-4 measure opacity-80">{{ 'notfound.description' | transloco }}</p>
       <div class="mt-8 flex flex-wrap gap-4">
         <a
           [routerLink]="['/', language.code()]"
-          class="inline-flex min-h-[44px] items-center bg-cloth px-5 py-2.5 text-gold"
+          class="btn btn-primary btn-sm"
         >{{ 'notfound.home' | transloco }}</a>
         <a
           [routerLink]="['/', language.code(), 'books']"
-          class="inline-flex min-h-[44px] items-center border border-cloth px-5 py-2.5"
+          class="btn btn-outline btn-sm border-cloth"
         >{{ 'nav.books' | transloco }}</a>
       </div>
     </div>

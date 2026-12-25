@@ -21,9 +21,9 @@ import { ErrorStateComponent, LoadingComponent } from '../ui/states';
   imports: [TranslocoPipe, LoadingComponent, ErrorStateComponent],
   template: `
     @if (result.loading()) {
-      <div class="shell py-16"><soz-loading [label]="'state.loading' | transloco" /></div>
+      <div class="shell section"><soz-loading [label]="'state.loading' | transloco" /></div>
     } @else if (result.error(); as problem) {
-      <div class="shell py-16">
+      <div class="shell section">
         <soz-error-state
           [title]="
             problem.status === 404 ? ('page.gone.title' | transloco) : ('state.error.title' | transloco)
@@ -38,7 +38,7 @@ import { ErrorStateComponent, LoadingComponent } from '../ui/states';
         />
       </div>
     } @else if (result.data(); as page) {
-      <article class="shell max-w-3xl py-12">
+      <article class="shell section-tight max-w-3xl">
         <h1 dir="auto">{{ page.title }}</h1>
         @if (page.concept) {
           <p class="mt-4 border-2 border-ink px-4 py-3 text-sm font-medium">
@@ -62,7 +62,7 @@ import { ErrorStateComponent, LoadingComponent } from '../ui/states';
             </p>
             <button
               type="button"
-              class="mt-4 min-h-[44px] border-2 border-ink px-5 py-2"
+              class="btn btn-outline btn-sm border-ink mt-4"
               (click)="askAgain()"
             >{{ 'cookie.choice.reset' | transloco }}</button>
           </section>

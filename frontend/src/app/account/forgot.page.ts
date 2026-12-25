@@ -13,7 +13,7 @@ import { SeoService } from '../core/seo.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FormsModule, TranslocoPipe],
   template: `
-    <div class="shell max-w-xl py-14">
+    <div class="shell section max-w-xl">
       <h1>{{ 'auth.forgot.title' | transloco }}</h1>
 
       @if (done()) {
@@ -26,8 +26,8 @@ import { SeoService } from '../core/seo.service';
               {{ problem() | transloco }}
             </p>
           }
-          <label class="flex flex-col gap-1.5">
-            <span class="text-sm font-medium">{{ 'form.email' | transloco }}</span>
+          <label class="field-row">
+            <span class="label">{{ 'form.email' | transloco }}</span>
             <input
               type="email"
               name="email"
@@ -35,7 +35,7 @@ import { SeoService } from '../core/seo.service';
               dir="ltr"
               autocomplete="email"
               [(ngModel)]="email"
-              class="min-h-[44px] w-full border border-line px-3 py-2"
+              class="field"
             />
           </label>
           <input
@@ -47,7 +47,7 @@ import { SeoService } from '../core/seo.service';
             [(ngModel)]="website"
             class="hidden"
           />
-          <button type="submit" class="min-h-[44px] bg-cloth px-5 py-2.5 text-gold" [disabled]="busy()">
+          <button type="submit" class="btn btn-primary btn-sm" [disabled]="busy()">
             {{ 'auth.forgot.submit' | transloco }}
           </button>
         </form>

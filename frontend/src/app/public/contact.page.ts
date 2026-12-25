@@ -15,7 +15,7 @@ import { ToastService } from '../ui/toast.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FormsModule, TranslocoPipe],
   template: `
-    <div class="shell grid gap-12 py-12 md:grid-cols-[1fr_1.2fr]">
+    <div class="shell section-tight grid gap-12 md:grid-cols-[1fr_1.2fr]">
       <div>
         <h1>{{ 'contact.title' | transloco }}</h1>
         <p class="mt-3 measure opacity-85">{{ 'contact.intro' | transloco }}</p>
@@ -77,21 +77,21 @@ import { ToastService } from '../ui/toast.service';
             }
           </fieldset>
 
-          <label class="flex flex-col gap-1.5">
-            <span class="text-sm font-medium">{{ 'form.name' | transloco }}</span>
+          <label class="field-row">
+            <span class="label">{{ 'form.name' | transloco }}</span>
             <input
               name="name"
               required
               maxlength="120"
               autocomplete="name"
               [(ngModel)]="form.name"
-              class="min-h-[44px] w-full border border-line px-3 py-2"
+              class="field"
             />
           </label>
 
           <div class="grid gap-5 md:grid-cols-2">
-            <label class="flex flex-col gap-1.5">
-              <span class="text-sm font-medium">{{ 'form.email' | transloco }}</span>
+            <label class="field-row">
+              <span class="label">{{ 'form.email' | transloco }}</span>
               <input
                 type="email"
                 name="email"
@@ -99,34 +99,34 @@ import { ToastService } from '../ui/toast.service';
                 dir="ltr"
                 autocomplete="email"
                 [(ngModel)]="form.email"
-                class="min-h-[44px] w-full border border-line px-3 py-2"
+                class="field"
               />
             </label>
-            <label class="flex flex-col gap-1.5">
-              <span class="text-sm font-medium">{{ 'form.phone' | transloco }}</span>
+            <label class="field-row">
+              <span class="label">{{ 'form.phone' | transloco }}</span>
               <input
                 type="tel"
                 name="phone"
                 dir="ltr"
                 autocomplete="tel"
                 [(ngModel)]="form.phone"
-                class="min-h-[44px] w-full border border-line px-3 py-2"
+                class="field"
               />
             </label>
           </div>
 
-          <label class="flex flex-col gap-1.5">
-            <span class="text-sm font-medium">{{ 'contact.subject' | transloco }}</span>
+          <label class="field-row">
+            <span class="label">{{ 'contact.subject' | transloco }}</span>
             <input
               name="subject"
               maxlength="160"
               [(ngModel)]="form.subject"
-              class="min-h-[44px] w-full border border-line px-3 py-2"
+              class="field"
             />
           </label>
 
-          <label class="flex flex-col gap-1.5">
-            <span class="text-sm font-medium">{{ 'contact.message' | transloco }}</span>
+          <label class="field-row">
+            <span class="label">{{ 'contact.message' | transloco }}</span>
             <textarea
               name="message"
               rows="7"
@@ -134,7 +134,7 @@ import { ToastService } from '../ui/toast.service';
               maxlength="4000"
               dir="auto"
               [(ngModel)]="form.message"
-              class="w-full border border-line px-3 py-2"
+              class="field"
             ></textarea>
           </label>
 
@@ -145,7 +145,7 @@ import { ToastService } from '../ui/toast.service';
 
           <p class="measure text-sm opacity-70">{{ 'contact.privacy' | transloco }}</p>
 
-          <button type="submit" class="min-h-[48px] bg-cloth px-6 py-3 text-gold" [disabled]="busy()">
+          <button type="submit" class="btn btn-primary" [disabled]="busy()">
             {{ 'contact.submit' | transloco }}
           </button>
         </form>
