@@ -1521,6 +1521,7 @@ Status: not started, in progress, made (Run 1, not tested), passed, passed with 
 | 27 Attack | | not started | Run 2 |
 | 28 Final audit | | not started | Run 2 |
 | 31 Demo catalogue | 2026-12-25 | made | The 60 demo books of `soz-demo-books/books.json` with their 180 pictures. V6__demo_books.sql gives books a `sku`, `is_demo_data`, `is_new`, the facts a book page shows (publisher, edition, age group, tags, size in mm, weight, shipping text, cover alt text, demo rating) and a `book_images` table for front cover, back cover and mockup; authors get `name_latin`; two genres (filosofie, interviews) join the ten of V2. DemoBookImporter reads the file at startup when `soz.demo-data` is true, keys on `sku`, writes stock only when a book is first added (with an INITIAL movement), copies each picture once into `demo-books/` in the storage folder, and stops with the sku named when a book is unusable. A price is a sale when `compare_at_price_eur` is higher: then it becomes the price and `price_eur` the sale price (12 of 60). The home page's new books now ask for `is_new`; the language filter no longer counts English as 'another language'. The book page shows the three pictures, the facts, the shipping text, what is on the shelf and the demo rating, each book in its own reading direction. Never built, never run, never tested; the import has not been executed. |
+| 33 Demo catalogue finished | 2026-12-25 | made | The 60 demo books checked, imported and shown as a bookshop. Import: all sixty are read and checked before the first one is written (sku twice, a missing field, a genre with no shelf, an unknown binding, a picture that is not on the disk), and the message names the book and the field; nothing is saved when one fails. Pictures: the gallery is front cover, the printed book, back cover, each with its own alt text, and beside every picture a 400 px and an 800 px version is written with ImageIO (V7__book_image_sizes.sql holds `small_file_id` and `medium_file_id`); nothing is ever enlarged. API: binding and price filters on the catalogue, `sku` on a book, `mockupUrl` and `isNew` on a book in a list (one extra query for a whole list, no N+1), `/public/books/{slug}/related` with more by the writer and books on the same shelf in the same language, a `sale` row on the home answer, and the home rows dealt out language by language so one language never fills a row. Screens: a cover is contained in a 2:3 frame on warm paper with a soft shadow and is never cut; a card carries the language, at most one badge (sold out, else the discount, else new) and fades to the printed book under a real mouse in 300 ms; the books page filters on binding and price and keeps both in the address; the book page gallery has arrows, a full-screen view, the arrow keys and a swipe, and two rows beneath it; the home window shows three books as printed objects and a shelf per language. 15 English keys added, one dead key removed. Never built, never run, never tested; the import has not been executed. |
 
 ## 17. Needs Mohammad or the client
 
@@ -1598,6 +1599,14 @@ Status: not started, in progress, made (Run 1, not tested), passed, passed with 
   purchase invoice from the writer. The screen can make both; only the wording differs.
 - A campaign is sent by putting one mail per reader in the outbox inside one transaction. For a few thousand
   readers that is fine; above that the send should be split into batches (a Run 2 decision).
+- Seventeen demo books carry a `publication_date` in the future (up to 2027-01-30) and are still imported as
+  `PUBLISHED` and in stock, because the demo data says `In stock`. Decide whether a book whose date has not
+  come yet should be `COMING_SOON` instead; the catalogue already shows that state everywhere.
+- Four fields of `books.json` are not stored, because the catalogue already holds what they say: `category`
+  (the same word as the language), `currency` (always EUR, and the shop is in euros), `language_local_name`
+  and the demo `id` (the `sku` is the key). Say so if any of them should be kept.
+- The demo `rating` and `reviews_count` are shown only while no reader has written about the book. They are
+  demo figures on the book itself; no review and no reader was invented for them.
 - The SMTP user and password of info@sozpublishing.nl are needed before mail can really go out. Names only:
   `SPRING_MAIL_HOST`, `SPRING_MAIL_PORT`, `SPRING_MAIL_USERNAME`, `SPRING_MAIL_PASSWORD`. Until they are set,
   `soz.mail.enabled=false` keeps every mail in the outbox table and in the log (§3.5).
