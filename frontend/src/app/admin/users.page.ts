@@ -36,7 +36,7 @@ import { ToastService } from '../ui/toast.service';
           }
         </select>
       </label>
-      <button type="submit" class="min-h-[44px] bg-cloth px-5 py-2 text-paper">
+      <button type="submit" class="min-h-[44px] bg-cloth px-5 py-2 text-gold">
         {{ 'admin.filter.apply' | transloco }}
       </button>
     </form>

@@ -38,7 +38,7 @@ export class EmptyStateComponent {
         inline-size: 0.75rem;
         block-size: 0.75rem;
         border-radius: 50%;
-        background: var(--cloth);
+        background: var(--cloth-text);
         animation: soz-pulse 1.2s ease-in-out infinite;
       }
 

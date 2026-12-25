@@ -727,7 +727,7 @@ type Tab = 'about' | 'details' | 'reviews';
       }
 
       .tab-on {
-        border-block-end-color: var(--cloth);
+        border-block-end-color: var(--cloth-text);
         font-weight: 600;
       }
 

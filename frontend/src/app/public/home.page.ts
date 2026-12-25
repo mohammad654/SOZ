@@ -323,7 +323,7 @@ interface Promise4 {
         <ul class="shell grid py-2 sm:grid-cols-2 lg:grid-cols-4">
           @for (promise of promises; track promise.key) {
             <li class="flex items-start gap-4 py-6 lg:px-5">
-              <span class="mt-0.5 text-cloth" aria-hidden="true">
+              <span class="mt-0.5 text-cloth-text" aria-hidden="true">
                 <soz-icon [name]="promise.icon" [size]="24" />
               </span>
               <span>

@@ -24,7 +24,7 @@ import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../u
       <h1>{{ 'admin.nav.authors' | transloco }}</h1>
       <a
         [routerLink]="['/', language.code(), 'admin', 'authors', 'new']"
-        class="min-h-[44px] bg-cloth px-4 py-2 text-paper"
+        class="min-h-[44px] bg-cloth px-4 py-2 text-gold"
       >{{ 'admin.author.add' | transloco }}</a>
     </div>
 

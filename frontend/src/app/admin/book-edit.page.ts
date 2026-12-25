@@ -269,7 +269,7 @@ import { Observable, of, switchMap } from 'rxjs';
         <div class="flex flex-wrap items-center gap-4">
           <button
             type="submit"
-            class="min-h-[44px] bg-cloth px-5 py-2 text-paper"
+            class="min-h-[44px] bg-cloth px-5 py-2 text-gold"
             [disabled]="saving()"
           >{{ 'action.save' | transloco }}</button>
           <button type="button" class="link min-h-[44px]" (click)="back()">

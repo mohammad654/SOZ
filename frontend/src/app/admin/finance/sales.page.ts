@@ -35,7 +35,7 @@ import { Period, isoDay, thisYear } from './period';
         <span class="text-sm font-medium">{{ 'finance.to' | transloco }}</span>
         <input name="to" type="date" [(ngModel)]="draft.to" class="min-h-[44px] border border-line px-3 py-2" />
       </label>
-      <button type="submit" class="min-h-[44px] bg-cloth px-5 py-2 text-paper">
+      <button type="submit" class="min-h-[44px] bg-cloth px-5 py-2 text-gold">
         {{ 'finance.apply' | transloco }}
       </button>
       <button type="button" class="min-h-[44px] border border-ink px-5 py-2" (click)="download()">
@@ -178,7 +178,7 @@ import { Period, isoDay, thisYear } from './period';
         <div>
           <button
             type="submit"
-            class="min-h-[44px] bg-cloth px-5 py-2 text-paper"
+            class="min-h-[44px] bg-cloth px-5 py-2 text-gold"
             [disabled]="saving() || form.bookId === 0 || form.quantity === 0"
           >{{ 'action.save' | transloco }}</button>
         </div>

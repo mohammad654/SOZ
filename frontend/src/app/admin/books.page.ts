@@ -27,7 +27,7 @@ import { NumberPipe } from '../core/i18n/i18n.pipes';
       <h1>{{ 'admin.nav.books' | transloco }}</h1>
       <a
         [routerLink]="['/', language.code(), 'admin', 'books', 'new']"
-        class="min-h-[44px] bg-cloth px-4 py-2 text-paper"
+        class="min-h-[44px] bg-cloth px-4 py-2 text-gold"
       >{{ 'admin.book.add' | transloco }}</a>
     </div>
 

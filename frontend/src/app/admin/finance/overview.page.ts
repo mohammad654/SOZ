@@ -45,7 +45,7 @@ import { Period, thisYear } from './period';
           class="min-h-[44px] border border-line px-3 py-2"
         />
       </label>
-      <button type="submit" class="min-h-[44px] bg-cloth px-5 py-2 text-paper">
+      <button type="submit" class="min-h-[44px] bg-cloth px-5 py-2 text-gold">
         {{ 'finance.apply' | transloco }}
       </button>
     </form>

@@ -93,7 +93,7 @@ import { IconComponent } from '../ui/icon';
         <soz-text-tabs [label]="'admin.genre.name' | transloco" name="name" [(values)]="name" />
 
         <div class="flex flex-wrap items-center gap-4">
-          <button type="submit" class="min-h-[44px] bg-cloth px-5 py-2 text-paper" [disabled]="saving()">
+          <button type="submit" class="min-h-[44px] bg-cloth px-5 py-2 text-gold" [disabled]="saving()">
             {{ 'action.save' | transloco }}
           </button>
           @if (editing() !== null) {

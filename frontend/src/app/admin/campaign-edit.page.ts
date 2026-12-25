@@ -100,7 +100,7 @@ import { NumberPipe } from '../core/i18n/i18n.pipes';
           <div class="flex flex-wrap items-center gap-4">
             <button
               type="submit"
-              class="min-h-[44px] bg-cloth px-5 py-2 text-paper"
+              class="min-h-[44px] bg-cloth px-5 py-2 text-gold"
               [disabled]="saving()"
             >{{ 'action.save' | transloco }}</button>
             <button type="button" class="min-h-[44px] border border-line px-5 py-2" (click)="back()">
@@ -119,7 +119,7 @@ import { NumberPipe } from '../core/i18n/i18n.pipes';
               <div class="mt-4 flex flex-wrap items-center gap-4">
                 <button
                   type="button"
-                  class="min-h-[44px] bg-cloth px-5 py-2 text-paper"
+                  class="min-h-[44px] bg-cloth px-5 py-2 text-gold"
                   [disabled]="saving()"
                   (click)="send()"
                 >{{ 'admin.campaign.sendConfirm' | transloco }}</button>

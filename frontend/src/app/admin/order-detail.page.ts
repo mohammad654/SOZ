@@ -176,7 +176,7 @@ import { ToastService } from '../ui/toast.service';
             <div>
               <button
                 type="submit"
-                class="min-h-[44px] bg-cloth px-5 py-2 text-paper"
+                class="min-h-[44px] bg-cloth px-5 py-2 text-gold"
                 [disabled]="busy() || status === ''"
               >{{ 'action.save' | transloco }}</button>
             </div>
@@ -201,7 +201,7 @@ import { ToastService } from '../ui/toast.service';
           <div>
             <button
               type="submit"
-              class="min-h-[44px] bg-cloth px-5 py-2 text-paper"
+              class="min-h-[44px] bg-cloth px-5 py-2 text-gold"
               [disabled]="busy() || carrier.trim() === '' || trackingCode.trim() === ''"
             >{{ 'action.save' | transloco }}</button>
           </div>

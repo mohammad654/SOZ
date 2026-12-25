@@ -70,7 +70,7 @@ import { ToastService } from '../ui/toast.service';
             } @else {
               <button
                 type="button"
-                class="mt-4 min-h-[44px] bg-cloth px-5 py-2 text-paper"
+                class="mt-4 min-h-[44px] bg-cloth px-5 py-2 text-gold"
                 [disabled]="busy()"
                 (click)="handle(row.id)"
               >{{ 'admin.message.handle' | transloco }}</button>

@@ -98,7 +98,7 @@ import { ToastService } from '../ui/toast.service';
         <div>
           <button
             type="submit"
-            class="min-h-[44px] bg-cloth px-5 py-2 text-paper"
+            class="min-h-[44px] bg-cloth px-5 py-2 text-gold"
             [disabled]="saving() || bookId === null"
           >{{ 'admin.stock.save' | transloco }}</button>
         </div>

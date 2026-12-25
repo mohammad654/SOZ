@@ -18,7 +18,7 @@ import { ErrorStateComponent, LoadingComponent } from '../ui/states';
       <h1>{{ 'admin.nav.pages' | transloco }}</h1>
       <a
         [routerLink]="['/', language.code(), 'admin', 'pages', 'new']"
-        class="min-h-[44px] bg-cloth px-4 py-2 text-paper"
+        class="min-h-[44px] bg-cloth px-4 py-2 text-gold"
       >{{ 'admin.page.add' | transloco }}</a>
     </div>
 

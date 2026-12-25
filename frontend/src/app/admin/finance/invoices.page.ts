@@ -207,7 +207,7 @@ import { isoDay } from './period';
           </button>
           <button
             type="submit"
-            class="min-h-[44px] bg-cloth px-5 py-2 text-paper"
+            class="min-h-[44px] bg-cloth px-5 py-2 text-gold"
             [disabled]="saving() || form.customerName.trim() === ''"
           >{{ 'finance.invoice.save' | transloco }}</button>
         </div>

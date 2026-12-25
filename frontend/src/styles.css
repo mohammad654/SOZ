@@ -132,6 +132,10 @@
   /* Dutch is the fallback cloth; the real one is set from the language on <html>. */
   --cloth: #14284b;
   --cloth-deep: #0c1a33;
+  /* The cloth as text or as a hairline on paper. A light cloth needs a dark twin here. */
+  --cloth-text: var(--cloth);
+  /* A link on the cloth band, under the pointer. */
+  --on-cloth-hover: var(--paper);
   --gold: #e9ddb0;
   --ink: #14110f;
   --paper: #ffffff;
@@ -141,7 +145,7 @@
      on it, never as text on paper; leaf as a quiet second mark, always with paper on it. */
   --sun: #e0a526;
   --leaf: #1f5c3a;
-  --focus: var(--cloth);
+  --focus: var(--cloth-text);
   --measure: 68ch;
 }
 
@@ -150,11 +154,18 @@
 [data-theme="ku"] { --cloth: #6b0000; --cloth-deep: #4f0000; }
 [data-theme="nl"] { --cloth: #14284b; --cloth-deep: #0c1a33; }
 [data-theme="ar"] { --cloth: #0f3d2e; --cloth-deep: #092a1f; }
-[data-theme="en"] { --cloth: #6b0000; --cloth-deep: #4f0000; }
+[data-theme="en"] {
+  --cloth: #bcedd2;
+  --cloth-deep: #a6e2c4;
+  --gold: #0e4a33;
+  --cloth-text: #0e4a33;
+  --on-cloth-hover: var(--ink);
+}
 
 @theme inline {
   --color-cloth: var(--cloth);
   --color-cloth-deep: var(--cloth-deep);
+  --color-cloth-text: var(--cloth-text);
   --color-gold: var(--gold);
   --color-ink: var(--ink);
   --color-paper: var(--paper);
@@ -250,7 +261,7 @@
     color: var(--gold);
   }
 
-  .on-cloth a:hover { color: var(--paper); }
+  .on-cloth a:hover { color: var(--on-cloth-hover); }
 
   ::selection {
     background-color: var(--cloth);
@@ -466,7 +477,7 @@
     font-weight: 400;
     background: transparent;
   }
-  .btn-quiet:hover:not(:disabled) { color: var(--cloth); }
+  .btn-quiet:hover:not(:disabled) { color: var(--cloth-text); }
   .on-cloth .btn-quiet:hover:not(:disabled) { color: var(--gold); }
 
   .btn-sm { min-block-size: 2.5rem; padding-inline: 0.875rem; font-size: 0.875rem; }
@@ -685,7 +696,7 @@
     display: inline-flex;
     align-items: center;
     gap: 0.375rem;
-    color: var(--cloth);
+    color: var(--cloth-text);
     font-weight: 600;
   }
 
@@ -695,7 +706,7 @@
   p a,
   dd a,
   .soz-table a {
-    color: var(--cloth);
+    color: var(--cloth-text);
     font-weight: 600;
   }
 
@@ -713,7 +724,7 @@
     align-items: center;
   }
 
-  .menu-link:hover { color: var(--cloth); }
+  .menu-link:hover { color: var(--cloth-text); }
   .on-cloth .menu-link:hover { color: var(--gold); }
 
   /* The page you are on, in a row of menu items or tabs: weight and a bar of its own colour.
@@ -726,7 +737,7 @@
   /* The same, in a column: the bar stands at the reading edge, clear of the hairline below. */
   .is-here-side {
     font-weight: 600;
-    color: var(--cloth);
+    color: var(--cloth-text);
     box-shadow: inset 2px 0 0 currentColor;
     padding-inline-start: 0.5rem;
   }
@@ -734,7 +745,7 @@
   [dir="rtl"] .is-here-side { box-shadow: inset -2px 0 0 currentColor; }
 
   /* The title on a card: the card's own cover says enough, so the title only changes colour. */
-  .title-link:hover { color: var(--cloth); }
+  .title-link:hover { color: var(--cloth-text); }
 
   /* A card whose picture is the thing that moves: the frame stays put and only the cover or
      the portrait grows, behind a window that clips it, so nothing spills over the border. */

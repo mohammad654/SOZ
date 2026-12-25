@@ -39,7 +39,7 @@ import { NumberPipe } from '../core/i18n/i18n.pipes';
         <span class="text-sm font-medium">{{ 'admin.filter.search' | transloco }}</span>
         <input name="search" [(ngModel)]="searchDraft" class="min-h-[44px] border border-line px-3 py-2" />
       </label>
-      <button type="submit" class="min-h-[44px] bg-cloth px-5 py-2 text-paper">
+      <button type="submit" class="min-h-[44px] bg-cloth px-5 py-2 text-gold">
         {{ 'admin.filter.apply' | transloco }}
       </button>
     </form>

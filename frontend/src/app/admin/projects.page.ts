@@ -148,7 +148,7 @@ import { PHASES } from '../writer/phases';
       <div>
         <button
           type="submit"
-          class="min-h-[44px] bg-cloth px-5 py-2 text-paper"
+          class="min-h-[44px] bg-cloth px-5 py-2 text-gold"
           [disabled]="saving() || form.authorId === 0 || form.title.trim() === ''"
         >{{ 'action.save' | transloco }}</button>
       </div>

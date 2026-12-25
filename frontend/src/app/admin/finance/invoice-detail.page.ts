@@ -124,7 +124,7 @@ import { isoDay } from './period';
           @if (detail.invoice.status === 'DRAFT') {
             <button
               type="button"
-              class="min-h-[44px] bg-cloth px-5 py-2 text-paper"
+              class="min-h-[44px] bg-cloth px-5 py-2 text-gold"
               [disabled]="busy()"
               (click)="send()"
             >{{ 'finance.invoice.send' | transloco }}</button>
@@ -163,7 +163,7 @@ import { isoDay } from './period';
             </label>
             <button
               type="submit"
-              class="min-h-[44px] bg-cloth px-5 py-2 text-paper"
+              class="min-h-[44px] bg-cloth px-5 py-2 text-gold"
               [disabled]="busy() || amount <= 0"
             >{{ 'action.save' | transloco }}</button>
           </form>

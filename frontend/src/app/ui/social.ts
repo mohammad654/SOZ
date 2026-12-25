@@ -105,11 +105,11 @@ export const SOCIAL_LINKS: readonly SocialLink[] = [
         block-size: 2.5rem;
         border: 1px solid currentColor;
         border-radius: 50%;
-        color: var(--cloth);
+        color: var(--cloth-text);
       }
 
       .social:hover {
-        background: var(--cloth);
+        background: var(--cloth-text);
         color: var(--paper);
       }
 

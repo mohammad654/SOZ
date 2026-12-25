@@ -91,7 +91,7 @@ import { ToastService } from '../ui/toast.service';
                 </label>
                 <button
                   type="submit"
-                  class="min-h-[44px] bg-cloth px-5 py-2 text-paper"
+                  class="min-h-[44px] bg-cloth px-5 py-2 text-gold"
                   [disabled]="busy()"
                 >{{ 'admin.withdrawal.handle' | transloco }}</button>
               </form>

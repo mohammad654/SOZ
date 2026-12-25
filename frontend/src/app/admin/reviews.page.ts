@@ -97,7 +97,7 @@ import { ToastService } from '../ui/toast.service';
                 </label>
                 <button
                   type="button"
-                  class="min-h-[44px] bg-cloth px-5 py-2 text-paper"
+                  class="min-h-[44px] bg-cloth px-5 py-2 text-gold"
                   [disabled]="busy()"
                   (click)="decide(row.id, true)"
                 >{{ 'admin.review.approve' | transloco }}</button>
