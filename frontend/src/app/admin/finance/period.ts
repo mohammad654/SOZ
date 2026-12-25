@@ -11,3 +11,9 @@ export function isoDay(date: Date): string {
 export function thisYear(today = new Date()): Period {
   return { from: `${today.getFullYear()}-01-01`, to: isoDay(today) };
 }
+
+/** The month that is running, from its first day up to today. */
+export function thisMonth(today = new Date()): Period {
+  const month = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`;
+  return { from: `${month}-01`, to: isoDay(today) };
+}

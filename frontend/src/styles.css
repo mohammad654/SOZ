@@ -534,6 +534,10 @@
 
   .card-framed { border: 1px solid var(--line); box-shadow: var(--shadow-soft); }
 
+  /* A block on a board is read, not opened, and a board of them lifting at once is noise. It
+     keeps still under the pointer and only its shadow deepens. */
+  .card-still:hover, .card-still:focus-within { transform: none; box-shadow: var(--shadow-lift); }
+
   .panel { background: var(--paper-warm); border-radius: var(--radius-sheet); }
 
   .chip {

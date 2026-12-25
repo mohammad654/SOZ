@@ -175,6 +175,10 @@ public class AdminShopRepository {
     /**
      * Orders per day over a window, counted on the Dutch calendar day (§1) and with the empty days
      * in the list, so the chart keeps its shape when a day is quiet.
+     *
+     * <p>The join is bounded twice: once on the stored moment, which an index can use and which
+     * reaches a day wide on either side so no time zone can lose an order, and once on the Dutch
+     * day itself, which decides. Without the first, the whole orders table would be read.
      */
     public List<AdminDtos.DayCount> ordersPerDay(LocalDate from, LocalDate to) {
         return db.sql("""
@@ -182,7 +186,9 @@ public class AdminShopRepository {
                         FROM generate_series(CAST(:from AS date), CAST(:to AS date),
                                              interval '1 day') AS g(day)
                         LEFT JOIN orders o
-                               ON (o.created_at AT TIME ZONE 'Europe/Amsterdam')::date = g.day::date
+                               ON o.created_at >= CAST(:from AS date) - interval '1 day'
+                              AND o.created_at < CAST(:to AS date) + interval '2 days'
+                              AND (o.created_at AT TIME ZONE 'Europe/Amsterdam')::date = g.day::date
                               AND o.status <> 'QUOTE'
                         GROUP BY g.day
                         ORDER BY g.day
@@ -196,7 +202,8 @@ public class AdminShopRepository {
 
     /**
      * The titles that sell, in copies, over a window. Only orders that were really paid count, and
-     * the sum is made in the database so the list stays short however many orders there are.
+     * the sum is made in the database so the list stays short however many orders there are. The
+     * stored moment is bounded as well as the Dutch day, so orders_status_idx carries the search.
      */
     public List<AdminDtos.TopBookRow> topBooks(LocalDate from, int limit, String language) {
         return db.sql("""
@@ -205,6 +212,7 @@ public class AdminShopRepository {
                         JOIN orders o ON o.id = i.order_id
                         JOIN books b ON b.id = i.book_id
                         WHERE o.status IN ('PAID', 'PACKED', 'SHIPPED', 'DELIVERED')
+                          AND o.created_at >= CAST(:from AS date) - interval '1 day'
                           AND (o.created_at AT TIME ZONE 'Europe/Amsterdam')::date >= CAST(:from AS date)
                         GROUP BY i.book_id, b.slug, b.title
                         ORDER BY copies DESC, b.slug

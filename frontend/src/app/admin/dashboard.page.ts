@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { of } from 'rxjs';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
@@ -15,7 +16,7 @@ import { DonutChartComponent, DonutSlice } from '../ui/donut-chart';
 import { IconComponent, IconName } from '../ui/icon';
 import { ErrorStateComponent, LoadingComponent } from '../ui/states';
 import { StatusLabelComponent, StatusTone, orderStatusTone } from '../ui/status-label';
-import { thisYear } from './finance/period';
+import { thisMonth, thisYear } from './finance/period';
 
 /** The icon beside each tile of work, in the order the tiles stand. */
 const WORK_ICONS: Readonly<Record<string, IconName>> = {
@@ -42,6 +43,7 @@ const WORK_ICONS: Readonly<Record<string, IconName>> = {
   selector: 'soz-admin-dashboard-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    FormsModule,
     RouterLink,
     TranslocoPipe,
     BarChartComponent,
@@ -67,7 +69,7 @@ const WORK_ICONS: Readonly<Record<string, IconName>> = {
       <!-- What is waiting today. Every tile is the door to the screen where the work is done. -->
       <ul class="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-6">
         @for (item of data.work; track item.key) {
-          <li class="card bg-paper">
+          <li class="card card-framed card-still">
             <a [routerLink]="to(item.link)" class="no-grow block p-4">
               <span class="flex items-center gap-2 text-sm opacity-70">
                 <soz-icon [name]="icon(item.key)" [size]="16" />
@@ -84,9 +86,22 @@ const WORK_ICONS: Readonly<Record<string, IconName>> = {
       <div class="mt-6 grid grid-cols-1 gap-4 xl:grid-cols-12">
         <!-- Sales over time: the owner's, so it is asked for separately and only by an owner. -->
         @if (session.isOwner()) {
-          <section class="card bg-paper p-5 xl:col-span-7">
-            <h2 class="text-base">{{ 'admin.dashboard.salesOverview' | transloco }}</h2>
-            <p class="mt-1 text-sm opacity-70">{{ 'admin.dashboard.thisYear' | transloco }}</p>
+          <section class="card card-framed card-still p-5 xl:col-span-7">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <h2 class="text-base">{{ 'admin.dashboard.salesOverview' | transloco }}</h2>
+              <label class="flex items-center gap-2 text-sm">
+                <span class="sr-only">{{ 'admin.dashboard.period' | transloco }}</span>
+                <select
+                  name="period"
+                  [ngModel]="period()"
+                  (ngModelChange)="choosePeriod($event)"
+                  class="min-h-[40px] border border-line px-2 py-1 text-sm"
+                >
+                  <option value="month">{{ 'admin.dashboard.thisMonth' | transloco }}</option>
+                  <option value="year">{{ 'admin.dashboard.thisYear' | transloco }}</option>
+                </select>
+              </label>
+            </div>
             @if (finance.loading()) {
               <soz-loading [label]="'state.loading' | transloco" />
             } @else if (finance.error()) {
@@ -125,7 +140,7 @@ const WORK_ICONS: Readonly<Record<string, IconName>> = {
         }
 
         <!-- The shop's pipeline, in counts. No amount, so staff may read it. -->
-        <section class="card bg-paper p-5 xl:col-span-5">
+        <section class="card card-framed card-still p-5 xl:col-span-5">
           <h2 class="text-base">{{ 'admin.dashboard.ordersByStatus' | transloco }}</h2>
           @if (statusSlices().length === 0) {
             <p class="mt-3 opacity-80">{{ 'admin.dashboard.noOrders' | transloco }}</p>
@@ -145,7 +160,7 @@ const WORK_ICONS: Readonly<Record<string, IconName>> = {
         </section>
 
         <!-- The last orders that came in. -->
-        <section class="card bg-paper p-5 xl:col-span-7">
+        <section class="card card-framed card-still p-5 xl:col-span-7">
           <h2 class="text-base">{{ 'admin.dashboard.latestOrders' | transloco }}</h2>
           @if (data.latestOrders.length === 0) {
             <p class="mt-3 opacity-80">{{ 'admin.dashboard.noOrders' | transloco }}</p>
@@ -189,7 +204,7 @@ const WORK_ICONS: Readonly<Record<string, IconName>> = {
         </section>
 
         <!-- The titles that sell, in copies. What they earn is finance and is not shown here. -->
-        <section class="card bg-paper p-5 xl:col-span-5">
+        <section class="card card-framed card-still p-5 xl:col-span-5">
           <h2 class="text-base">{{ 'admin.dashboard.topBooks' | transloco }}</h2>
           <p class="mt-1 text-sm opacity-70">{{ 'admin.dashboard.lastQuarter' | transloco }}</p>
           @if (data.topBooks.length === 0) {
@@ -202,6 +217,7 @@ const WORK_ICONS: Readonly<Record<string, IconName>> = {
                   <a
                     [routerLink]="to('/admin/books/' + book.bookId)"
                     class="link min-w-0 flex-1 truncate"
+                    dir="auto"
                   >
                     {{ book.title }}
                   </a>
@@ -215,7 +231,7 @@ const WORK_ICONS: Readonly<Record<string, IconName>> = {
         </section>
 
         <!-- Orders per day over a fortnight: counts, not money. -->
-        <section class="card bg-paper p-5 xl:col-span-4">
+        <section class="card card-framed card-still p-5 xl:col-span-4">
           <h2 class="text-base">{{ 'admin.dashboard.ordersPerDay' | transloco }}</h2>
           <soz-bar-chart
             class="mt-3 block"
@@ -226,10 +242,13 @@ const WORK_ICONS: Readonly<Record<string, IconName>> = {
             [locale]="language.locale()"
             [height]="9"
           />
+          <a [routerLink]="to('/admin/orders')" class="link mt-3 inline-block text-sm">
+            {{ 'admin.dashboard.allOrders' | transloco }}
+          </a>
         </section>
 
         <!-- The house itself: the catalogue and where the projects stand. -->
-        <section class="card bg-paper p-5 xl:col-span-4">
+        <section class="card card-framed card-still p-5 xl:col-span-4">
           <h2 class="text-base">{{ 'admin.dashboard.house' | transloco }}</h2>
           <ul class="mt-3 flex flex-wrap gap-4">
             @for (item of data.house; track item.key) {
@@ -266,7 +285,7 @@ const WORK_ICONS: Readonly<Record<string, IconName>> = {
         </section>
 
         <!-- Books running low, so a reprint is ordered before the shelf is empty. -->
-        <section class="card bg-paper p-5 xl:col-span-4">
+        <section class="card card-framed card-still p-5 xl:col-span-4">
           <h2 class="text-base">{{ 'admin.dashboard.lowStock' | transloco }}</h2>
           @if (data.lowStock.length === 0) {
             <p class="mt-3 opacity-80">{{ 'admin.dashboard.stockFine' | transloco }}</p>
@@ -277,6 +296,7 @@ const WORK_ICONS: Readonly<Record<string, IconName>> = {
                   <a
                     [routerLink]="to('/admin/books/' + book.bookId)"
                     class="link min-w-0 flex-1 truncate"
+                    dir="auto"
                   >
                     {{ book.title }}
                   </a>
@@ -294,7 +314,7 @@ const WORK_ICONS: Readonly<Record<string, IconName>> = {
         </section>
 
         <!-- Reviews waiting to be read, with the first words of what was written. -->
-        <section class="card bg-paper p-5 xl:col-span-6">
+        <section class="card card-framed card-still p-5 xl:col-span-6">
           <h2 class="text-base">{{ 'admin.dashboard.reviewsToCheck' | transloco }}</h2>
           @if (data.latestReviews.length === 0) {
             <p class="mt-3 opacity-80">{{ 'admin.dashboard.noReviews' | transloco }}</p>
@@ -303,7 +323,9 @@ const WORK_ICONS: Readonly<Record<string, IconName>> = {
               @for (review of data.latestReviews; track review.id) {
                 <li class="border-b border-line py-2 last:border-0">
                   <div class="flex items-baseline justify-between gap-3">
-                    <span class="min-w-0 truncate text-sm font-medium">{{ review.reader }}</span>
+                    <span class="min-w-0 truncate text-sm font-medium" dir="auto">
+                      {{ review.reader }}
+                    </span>
                     <span class="numeric shrink-0 text-sm opacity-70">
                       {{ 'admin.dashboard.stars' | transloco: { rating: count(review.rating) } }}
                     </span>
@@ -311,7 +333,7 @@ const WORK_ICONS: Readonly<Record<string, IconName>> = {
                   <p class="mt-0.5 truncate text-sm opacity-80" dir="auto">
                     {{ review.title || review.body }}
                   </p>
-                  <p class="truncate text-xs opacity-70">{{ review.bookTitle }}</p>
+                  <p class="truncate text-xs opacity-70" dir="auto">{{ review.bookTitle }}</p>
                 </li>
               }
             </ul>
@@ -323,9 +345,9 @@ const WORK_ICONS: Readonly<Record<string, IconName>> = {
 
         <!-- How the house stands. The owner's alone, so it rides on the finance request. -->
         @if (session.isOwner()) {
-          <section class="card bg-paper p-5 xl:col-span-6">
+          <section class="card card-framed card-still p-5 xl:col-span-6">
             <h2 class="text-base">{{ 'admin.dashboard.result' | transloco }}</h2>
-            <p class="mt-1 text-sm opacity-70">{{ 'admin.dashboard.thisYear' | transloco }}</p>
+            <p class="mt-1 text-sm opacity-70">{{ periodLabel() | transloco }}</p>
             @if (finance.loading()) {
               <soz-loading [label]="'state.loading' | transloco" />
             } @else if (finance.error()) {
@@ -385,13 +407,20 @@ export class AdminDashboardPageComponent {
    * The money of the year so far, asked for only when an owner is reading. Staff never send this
    * request, and the endpoint behind it would refuse them anyway (§11).
    */
+  /** Which period the owner's two money blocks read, the month that runs or the year so far. */
+  protected readonly period = signal<'month' | 'year'>('year');
+
   protected readonly finance = load<FinanceOverview | null>(() => {
     if (!this.session.isOwner()) {
       return of(null);
     }
-    const year = thisYear();
-    return this.financeApi.overview(year.from, year.to);
+    const span = this.period() === 'month' ? thisMonth() : thisYear();
+    return this.financeApi.overview(span.from, span.to);
   });
+
+  protected readonly periodLabel = computed(() =>
+    this.period() === 'month' ? 'admin.dashboard.thisMonth' : 'admin.dashboard.thisYear',
+  );
 
   protected readonly statusSlices = computed<DonutSlice[]>(() =>
     (this.board.data()?.ordersByStatus ?? []).map((row) => ({
@@ -421,6 +450,11 @@ export class AdminDashboardPageComponent {
   /** The server sends a path such as /admin/orders; the language goes in front of it. */
   protected to(link: string): unknown[] {
     return ['/', this.language.code(), ...link.split('/').filter((part) => part !== '')];
+  }
+
+  protected choosePeriod(value: 'month' | 'year'): void {
+    this.period.set(value);
+    this.finance.reload();
   }
 
   protected icon(key: string): IconName {
