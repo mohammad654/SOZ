@@ -158,16 +158,9 @@
 
 /* R2.2: every language has its own main colour. The theme is set by data-theme on <html>,
    from the active language, in the first HTML the server sends. */
-[data-theme="ku"] { --cloth: #6b0000; --cloth-deep: #4f0000; }
+[data-theme="ku"], [data-theme="en"] { --cloth: #6b0000; --cloth-deep: #4f0000; }
 [data-theme="nl"] { --cloth: #14284b; --cloth-deep: #0c1a33; }
 [data-theme="ar"] { --cloth: #0f3d2e; --cloth-deep: #092a1f; }
-[data-theme="en"] {
-  --cloth: #bcedd2;
-  --cloth-deep: #a6e2c4;
-  --gold: #0e4a33;
-  --cloth-text: #0e4a33;
-  --on-cloth-hover: var(--ink);
-}
 
 @theme inline {
   --color-cloth: var(--cloth);
@@ -627,6 +620,38 @@
     font-variant-numeric: tabular-nums;
   }
   .chip-on .chip-count { background: color-mix(in srgb, var(--gold) 22%, transparent); }
+
+  /* -- stat tiles ------------------------------------------------------ */
+
+  /* A count on a sheet of its own, with the work it stands for in a small round sign. A board
+     of them filters the list under it, and the one in force keeps a cloth border. */
+  .stat {
+    display: block;
+    inline-size: 100%;
+    padding: 0.75rem 0.875rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sheet);
+    background: var(--paper);
+    color: inherit;
+    text-align: start;
+    transition: border-color 200ms ease, box-shadow 300ms ease;
+  }
+  .stat:hover { border-color: color-mix(in srgb, var(--ink) 30%, transparent); box-shadow: var(--shadow-soft); }
+  .stat[aria-pressed="true"] { border-color: var(--cloth); box-shadow: inset 0 0 0 1px var(--cloth); }
+
+  .stat-mark {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+    border-radius: 999px;
+    background: var(--paper-warm);
+    color: var(--ink);
+  }
+  .stat-ok { background: color-mix(in srgb, var(--ok) 12%, var(--paper)); color: var(--ok); }
+  .stat-wait { background: color-mix(in srgb, var(--sun) 22%, var(--paper)); color: var(--wait); }
+  .stat-info { background: color-mix(in srgb, var(--info) 12%, var(--paper)); color: var(--info); }
+  .stat-bad { background: color-mix(in srgb, var(--bad) 11%, var(--paper)); color: var(--bad); }
 
   /* -- pills: how something stands ------------------------------------- */
 

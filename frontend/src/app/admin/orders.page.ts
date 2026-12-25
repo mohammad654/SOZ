@@ -4,19 +4,33 @@ import { RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { AdminApiService } from '../core/api/admin-api.service';
 import { AdminOrderRow } from '../core/api/admin.models';
-import { formatDate, formatMoney } from '../core/i18n/format';
+import { formatDate, formatMoney, formatTime } from '../core/i18n/format';
 import { LanguageService } from '../core/i18n/language.service';
 import { load } from '../core/load';
 import { SeoService } from '../core/seo.service';
-import { IconComponent } from '../ui/icon';
+import { IconComponent, IconName } from '../ui/icon';
 import { PagerComponent } from '../ui/pager';
 import { StatusLabelComponent, StatusTone, orderStatusTone } from '../ui/status-label';
 import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../ui/states';
 import { NumberPipe } from '../core/i18n/i18n.pipes';
 
+/** The sign on each tile of the orders history, beside its count. */
+const TILE_ICONS: Readonly<Record<string, IconName>> = {
+  '': 'list',
+  QUOTE: 'pages',
+  PENDING_PAYMENT: 'clock',
+  PAID: 'card',
+  PACKED: 'package',
+  SHIPPED: 'truck',
+  DELIVERED: 'check',
+  CANCELLED: 'close',
+  EXPIRED: 'alert',
+  REFUNDED: 'return',
+};
+
 /**
- * Every order, newest first. A row of chips across the top says how many stand in each status
- * and filters on one of them in a single click — the filter staff use most, as a tab and not as
+ * Every order, newest first. A board of tiles across the top says how many stand in each status
+ * and filters on one of them in a single click — the filter staff use most, as a tile and not as
  * a dropdown. The list itself is one sheet: who ordered, how it stands, what it cost.
  */
 @Component({
@@ -50,48 +64,59 @@ import { NumberPipe } from '../core/i18n/i18n.pipes';
       </button>
     </header>
 
-    <nav class="mt-6 flex flex-wrap gap-2" [attr.aria-label]="'admin.order.status' | transloco">
+    <!-- Orders history: how many orders stand in each status. A tile is also the filter on it. -->
+    <h2 class="mt-8 text-base">{{ 'admin.order.history' | transloco }}</h2>
+    <ul class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
       @for (tab of tabs(); track tab.status) {
-        <button
-          type="button"
-          class="chip"
-          [class.chip-on]="query().status === tab.status"
-          [attr.aria-pressed]="query().status === tab.status"
-          (click)="pick(tab.status)"
-        >
-          {{ tab.status === '' ? ('admin.filter.all' | transloco) : ('orderStatus.' + tab.status | transloco) }}
-          @if (tab.count !== null) {
-            <span class="chip-count">{{ tab.count | num }}</span>
-          }
-        </button>
+        <li>
+          <button
+            type="button"
+            class="stat"
+            [attr.aria-pressed]="query().status === tab.status"
+            (click)="pick(tab.status)"
+          >
+            <span class="flex items-start justify-between gap-2">
+              <span class="numeric text-2xl font-semibold">{{ (tab.count ?? 0) | num }}</span>
+              <span [class]="markClass(tab.status)" aria-hidden="true">
+                <soz-icon [name]="markIcon(tab.status)" [size]="14" />
+              </span>
+            </span>
+            <span class="mt-1 block truncate text-sm opacity-70">
+              {{ tab.status === '' ? ('admin.filter.all' | transloco) : ('orderStatus.' + tab.status | transloco) }}
+            </span>
+          </button>
+        </li>
       }
-    </nav>
+    </ul>
 
-    <form class="mt-4 flex flex-wrap items-center gap-2" (ngSubmit)="apply()">
-      <div class="relative grow sm:grow-0">
-        <label class="sr-only" for="order-search">{{ 'admin.filter.search' | transloco }}</label>
-        <soz-icon
-          [name]="'search'"
-          [size]="16"
-          class="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 opacity-60"
-        />
-        <input
-          id="order-search"
-          name="search"
-          [(ngModel)]="searchDraft"
-          class="field ps-9 sm:w-80"
-          [placeholder]="'admin.order.searchHint' | transloco"
-        />
-      </div>
-      <button type="submit" class="btn btn-primary btn-sm">
-        {{ 'admin.filter.apply' | transloco }}
-      </button>
-      @if (query().search !== '' || query().status !== '') {
-        <button type="button" class="btn btn-quiet btn-sm" (click)="clear()">
-          {{ 'admin.filter.clear' | transloco }}
+    <div class="mt-8 flex flex-wrap items-center justify-between gap-3">
+      <h2 class="text-base">{{ 'admin.order.table' | transloco }}</h2>
+      <form class="flex flex-wrap items-center gap-2" (ngSubmit)="apply()">
+        <div class="relative grow sm:grow-0">
+          <label class="sr-only" for="order-search">{{ 'admin.filter.search' | transloco }}</label>
+          <soz-icon
+            [name]="'search'"
+            [size]="16"
+            class="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 opacity-60"
+          />
+          <input
+            id="order-search"
+            name="search"
+            [(ngModel)]="searchDraft"
+            class="field ps-9 sm:w-80"
+            [placeholder]="'admin.order.searchHint' | transloco"
+          />
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm">
+          {{ 'admin.filter.apply' | transloco }}
         </button>
-      }
-    </form>
+        @if (query().search !== '' || query().status !== '') {
+          <button type="button" class="btn btn-quiet btn-sm" (click)="clear()">
+            {{ 'admin.filter.clear' | transloco }}
+          </button>
+        }
+      </form>
+    </div>
 
     @if (result.loading()) {
       <soz-loading [label]="'state.loading' | transloco" />
@@ -110,18 +135,21 @@ import { NumberPipe } from '../core/i18n/i18n.pipes';
           [description]="'admin.order.empty.description' | transloco"
         />
       } @else {
-        <div class="table-card mt-6">
+        <div class="table-card mt-4">
           <table class="soz-table w-full">
             <caption class="sr-only">{{ 'admin.nav.orders' | transloco }}</caption>
             <thead>
               <tr>
                 <th scope="col">{{ 'admin.order.number' | transloco }}</th>
-                <th scope="col" class="text-end">{{ 'admin.order.total' | transloco }}</th>
                 <th scope="col">{{ 'admin.order.customer' | transloco }}</th>
                 <th scope="col">{{ 'admin.order.status' | transloco }}</th>
+                <th scope="col">{{ 'admin.order.date' | transloco }}</th>
+                <th scope="col" class="text-end">{{ 'admin.order.total' | transloco }}</th>
                 <th scope="col" class="text-end">{{ 'admin.order.itemsTotal' | transloco }}</th>
                 <th scope="col">{{ 'admin.order.shipping' | transloco }}</th>
-                <th scope="col">{{ 'admin.order.placed' | transloco }}</th>
+                <th scope="col" class="text-end">
+                  <span class="sr-only">{{ 'action.open' | transloco }}</span>
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -134,7 +162,6 @@ import { NumberPipe } from '../core/i18n/i18n.pipes';
                       dir="ltr"
                     >{{ order.number }}</a>
                   </td>
-                  <td class="numeric text-end font-semibold">{{ money(order.total) }}</td>
                   <td>
                     <span class="flex items-center gap-3">
                       <span class="avatar" aria-hidden="true">{{ initials(order) }}</span>
@@ -150,6 +177,11 @@ import { NumberPipe } from '../core/i18n/i18n.pipes';
                       [tone]="tone(order.status)"
                     />
                   </td>
+                  <td class="whitespace-nowrap">
+                    <span class="block">{{ date(order.createdAt) }}</span>
+                    <span class="block text-sm opacity-70">{{ time(order.createdAt) }}</span>
+                  </td>
+                  <td class="numeric text-end font-semibold">{{ money(order.total) }}</td>
                   <td class="numeric text-end">{{ order.items | num }}</td>
                   <td class="text-sm">
                     @if (order.carrier) {
@@ -161,7 +193,12 @@ import { NumberPipe } from '../core/i18n/i18n.pipes';
                       <span dir="ltr">{{ order.country }}</span>
                     }
                   </td>
-                  <td class="whitespace-nowrap">{{ date(order.createdAt) }}</td>
+                  <td class="text-end">
+                    <a
+                      [routerLink]="['/', language.code(), 'admin', 'orders', order.id]"
+                      class="btn btn-quiet btn-sm"
+                    >{{ 'action.open' | transloco }}</a>
+                  </td>
                 </tr>
               }
             </tbody>
@@ -286,5 +323,30 @@ export class AdminOrdersPageComponent {
 
   protected date(value: string): string {
     return formatDate(value, this.language.locale());
+  }
+
+  protected time(value: string): string {
+    return formatTime(value, this.language.locale());
+  }
+
+  /** The sign on a tile: the work the status stands for, never its colour alone (§7). */
+  protected markIcon(status: string): IconName {
+    return TILE_ICONS[status] ?? 'list';
+  }
+
+  protected markClass(status: string): string {
+    const tone = status === '' ? 'neutral' : orderStatusTone(status);
+    switch (tone) {
+      case 'done':
+        return 'stat-mark stat-ok';
+      case 'progress':
+        return 'stat-mark stat-info';
+      case 'wait':
+        return 'stat-mark stat-wait';
+      case 'attention':
+        return 'stat-mark stat-bad';
+      default:
+        return 'stat-mark';
+    }
   }
 }

@@ -56,6 +56,19 @@ export function formatDateTime(value: string | null | undefined, locale: string)
   }).format(date);
 }
 
+/** Only the clock time of a moment, for the line under the day it belongs to. */
+export function formatTime(value: string | null | undefined, locale: string): string {
+  const date = readMoment(value);
+  if (!date) {
+    return '';
+  }
+  return new Intl.DateTimeFormat(locale, {
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone: DUTCH_ZONE,
+  }).format(date);
+}
+
 /** Wraps text in a first-strong isolate, so its own direction stays inside it. */
 export function isolateText(value: string | null | undefined): string {
   return value ? `\u2068${value}\u2069` : '';
