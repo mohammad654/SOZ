@@ -17,7 +17,7 @@ export interface PhaseStep {
     <ol class="d-flex flex-wrap align-items-stretch gap-px" [attr.aria-label]="label()">
       @for (step of steps(); track step.key; let index = $index) {
         <li
-          class="d-flex min-w-8r flex-fill flex-column gap-1 border-top border-2 px-2 py-2 fs-sm"
+          class="d-flex min-w-8r flex-equal flex-column gap-1 border-top border-2 px-2 py-2 fs-sm"
           [class.border-cloth]="index <= currentIndex()"
           [class.border-line]="index > currentIndex()"
           [attr.aria-current]="index === currentIndex() ? 'step' : null"

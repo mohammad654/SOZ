@@ -33,7 +33,7 @@ interface Bar {
       </figcaption>
       <div class="mt-3 d-flex align-items-stretch gap-1" [style.height.rem]="height()" role="presentation">
         @for (bar of bars(); track bar.label) {
-          <div class="d-flex min-w-0 flex-fill flex-column justify-content-end" [title]="bar.label + ': ' + bar.text">
+          <div class="d-flex min-w-0 flex-equal flex-column justify-content-end" [title]="bar.label + ': ' + bar.text">
             <div class="d-flex flex-fill flex-column justify-content-end">
               <div class="bg-cloth" [style.height.%]="bar.up"></div>
             </div>
@@ -46,7 +46,7 @@ interface Bar {
       </div>
       <ol class="mt-2 d-flex gap-1 fs-xs opacity-70" aria-hidden="true">
         @for (bar of bars(); track bar.label) {
-          <li class="min-w-0 flex-fill text-truncate text-center" dir="ltr">{{ bar.short }}</li>
+          <li class="min-w-0 flex-equal text-truncate text-center" dir="ltr">{{ bar.short }}</li>
         }
       </ol>
       <table class="visually-hidden">

@@ -18,6 +18,10 @@
 .text-clamp-4 { -webkit-line-clamp: 4; }
 .text-clamp-5 { -webkit-line-clamp: 5; }
 
+/* Columns of one width, whatever stands in them: a bar in a chart, a step in a track. Bootstrap's
+   flex-fill starts from the content; these start from nothing and share what is left equally. */
+.flex-equal { flex: 1 1 0%; }
+
 /* The display face, on a word that is not a heading. */
 .font-display { font-family: var(--font-display); }
 

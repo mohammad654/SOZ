@@ -237,4 +237,11 @@
 .form-control:hover,
 .form-select:hover { border-color: color-mix(in srgb, var(--ink) 30%, transparent); }
 
+/* Bootstrap paints the arrow of a select on the right; in Arabic and Kurmanji it belongs on
+   the left, with the room for it on that side. */
+[dir="rtl"] .form-select {
+  padding-inline: 2.25rem 0.75rem;
+  background-position: left 0.75rem center;
+}
+
 .form-label { font-size: 0.875rem; font-weight: 500; margin-bottom: 0; }
