@@ -457,10 +457,21 @@ public class DemoBookImporter {
                         rs.getObject("small_id", Long.class),
                         rs.getObject("medium_id", Long.class)))
                 .optional();
-        if (known.isPresent()) {
-            return known.get();
-        }
         Path source = picture(folder, relative);
+        if (known.isPresent()) {
+            Picture there = known.get();
+            // A picture stored before the two smaller sizes existed gets them on the next run.
+            if (there.smallFileId() != null && there.mediumFileId() != null) {
+                return there;
+            }
+            return new Picture(there.fileId(),
+                    there.smallFileId() != null
+                            ? there.smallFileId()
+                            : smallerVersion(source, storageName, ImageSizes.SMALL_WIDTH),
+                    there.mediumFileId() != null
+                            ? there.mediumFileId()
+                            : smallerVersion(source, storageName, ImageSizes.MEDIUM_WIDTH));
+        }
         if (!Files.isRegularFile(source)) {
             throw new IllegalStateException("the picture " + relative + " is not there");
         }
