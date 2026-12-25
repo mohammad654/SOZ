@@ -56,16 +56,16 @@
 }
 
 .btn-primary {
-  --bs-btn-color: var(--gold);
+  --bs-btn-color: var(--on-cloth);
   --bs-btn-bg: var(--cloth);
   --bs-btn-border-color: var(--cloth);
-  --bs-btn-hover-color: var(--gold);
+  --bs-btn-hover-color: var(--on-cloth);
   --bs-btn-hover-bg: var(--cloth-deep);
   --bs-btn-hover-border-color: var(--cloth-deep);
-  --bs-btn-active-color: var(--gold);
+  --bs-btn-active-color: var(--on-cloth);
   --bs-btn-active-bg: var(--cloth-deep);
   --bs-btn-active-border-color: var(--cloth-deep);
-  --bs-btn-disabled-color: var(--gold);
+  --bs-btn-disabled-color: var(--on-cloth);
   --bs-btn-disabled-bg: var(--cloth);
   --bs-btn-disabled-border-color: var(--cloth);
 }
@@ -104,15 +104,15 @@
 
 /* On a cloth surface the filled button turns around: gold ground, cloth letters. */
 .btn-gold {
-  --bs-btn-color: var(--cloth);
+  --bs-btn-color: var(--cloth-text);
   --bs-btn-bg: var(--gold);
   --bs-btn-border-color: var(--gold);
-  --bs-btn-hover-color: var(--cloth);
+  --bs-btn-hover-color: var(--cloth-text);
   --bs-btn-hover-bg: var(--paper);
   --bs-btn-hover-border-color: var(--paper);
-  --bs-btn-active-color: var(--cloth);
+  --bs-btn-active-color: var(--cloth-text);
   --bs-btn-active-bg: var(--paper);
-  --bs-btn-disabled-color: var(--cloth);
+  --bs-btn-disabled-color: var(--cloth-text);
   --bs-btn-disabled-bg: var(--gold);
   --bs-btn-disabled-border-color: var(--gold);
 }
@@ -145,7 +145,7 @@
   --bs-btn-padding-x: 0.75rem;
 }
 
-.on-cloth .btn-quiet { --bs-btn-hover-color: var(--gold); }
+.on-cloth .btn-quiet { --bs-btn-hover-color: var(--on-cloth); }
 
 .btn-sm { min-block-size: 2.5rem; }
 
@@ -169,9 +169,9 @@
 .btn-icon[aria-pressed="true"] {
   --bs-btn-bg: var(--cloth);
   --bs-btn-border-color: var(--cloth);
-  --bs-btn-color: var(--gold);
+  --bs-btn-color: var(--on-cloth);
   --bs-btn-hover-bg: var(--cloth-deep);
-  --bs-btn-hover-color: var(--gold);
+  --bs-btn-hover-color: var(--on-cloth);
 }
 
 /* The one action in a row that cannot be undone, and the one that opens it. */
@@ -184,9 +184,9 @@
 }
 
 .btn-icon-primary {
-  --bs-btn-color: var(--cloth);
-  --bs-btn-border-color: color-mix(in srgb, var(--cloth) 35%, transparent);
-  --bs-btn-hover-color: var(--cloth);
+  --bs-btn-color: var(--cloth-text);
+  --bs-btn-border-color: color-mix(in srgb, var(--cloth-text) 35%, transparent);
+  --bs-btn-hover-color: var(--cloth-text);
   --bs-btn-hover-bg: color-mix(in srgb, var(--cloth) 8%, var(--paper));
   --bs-btn-hover-border-color: var(--cloth);
 }
@@ -223,7 +223,7 @@
 .badge-leaf { --bs-badge-color: var(--paper); background: var(--leaf); }
 
 /* The cloth badge stays for a mark on a light surface that must not shout. */
-.badge-cloth { --bs-badge-color: var(--gold); background: var(--cloth); }
+.badge-cloth { --bs-badge-color: var(--on-cloth); background: var(--cloth); }
 
 /* -- fields ----------------------------------------------------------------
    Every control is at least 44 px tall, so a thumb reaches it (WCAG 2.2). */

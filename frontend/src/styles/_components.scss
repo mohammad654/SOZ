@@ -55,7 +55,7 @@
   z-index: 100;
   padding: 0.75rem 1rem;
   background: var(--cloth);
-  color: var(--gold);
+  color: var(--on-cloth);
 }
 
 .skip-link:focus {
@@ -111,7 +111,7 @@
   padding: 0.375rem 0.75rem;
   border: 0;
   background: var(--cloth);
-  color: var(--gold);
+  color: var(--on-cloth);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
@@ -125,7 +125,7 @@
   min-inline-size: 1.1rem;
   padding-inline: 0.25rem;
   background: var(--gold);
-  color: var(--cloth);
+  color: var(--cloth-text);
   font-size: 0.65rem;
   font-weight: 600;
   line-height: 1.1rem;
@@ -140,7 +140,7 @@
   block-size: 2.25rem;
   border-radius: 999px;
   background: var(--cloth);
-  color: var(--gold);
+  color: var(--on-cloth);
   font-size: 0.75rem;
   font-weight: 700;
   line-height: 1;
@@ -210,7 +210,7 @@
   transition: background-color 200ms ease, border-color 200ms ease;
 }
 .chip:hover { background: var(--paper-warm); border-color: color-mix(in srgb, var(--ink) 30%, transparent); }
-.chip-on { background: var(--cloth); border-color: var(--cloth); color: var(--gold); }
+.chip-on { background: var(--cloth); border-color: var(--cloth); color: var(--on-cloth); }
 .chip-on:hover { background: var(--cloth-deep); }
 
 /* How many there are, inside the chip that filters on them. */
@@ -223,7 +223,7 @@
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
-.chip-on .chip-count { background: color-mix(in srgb, var(--gold) 22%, transparent); }
+.chip-on .chip-count { background: color-mix(in srgb, var(--on-cloth) 22%, transparent); }
 
 /* -- stat tiles ------------------------------------------------------ */
 
@@ -259,7 +259,7 @@
   background: var(--paper);
   color: var(--ink);
 }
-.stat-mark-primary { color: var(--cloth); }
+.stat-mark-primary { color: var(--cloth-text); }
 .stat-mark-ok { color: var(--ok); }
 .stat-mark-wait { color: var(--wait); }
 .stat-mark-info { color: var(--info); }
@@ -434,7 +434,7 @@ dd a,
 .on-cloth .prose-soz a,
 .on-cloth p a,
 .on-cloth dd a {
-  color: var(--gold);
+  color: var(--on-cloth);
 }
 
 /* A menu item, in the header, the footer and the portals. Scale alone would leave the page
@@ -445,7 +445,7 @@ dd a,
 }
 
 .menu-link:hover { color: var(--cloth-text); }
-.on-cloth .menu-link:hover { color: var(--gold); }
+.on-cloth .menu-link:hover { color: var(--on-cloth); }
 
 /* The page you are on, in a row of menu items or tabs: weight and a bar of its own colour.
    A box-shadow marks it without taking a pixel of room, so nothing shifts. */

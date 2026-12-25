@@ -63,18 +63,19 @@ a:focus {
   border-radius: 1px;
 }
 
-/* On a cloth-coloured surface the focus ring and the text are gold-beige (D-04). */
+/* On a cloth-coloured surface the focus ring and the text are gold-beige (D-04), or ink where
+   the cloth is light. */
 .on-cloth {
-  --focus: var(--gold);
+  --focus: var(--on-cloth);
   background-color: var(--cloth);
-  color: var(--gold);
+  color: var(--on-cloth);
 }
 
 .on-cloth a:hover { color: var(--on-cloth-hover); }
 
 ::selection {
   background-color: var(--cloth);
-  color: var(--gold);
+  color: var(--on-cloth);
 }
 
 hr {

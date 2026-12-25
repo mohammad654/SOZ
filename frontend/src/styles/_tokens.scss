@@ -10,6 +10,8 @@
   --cloth-text: var(--cloth);
   /* A link on the cloth band, under the pointer. */
   --on-cloth-hover: var(--paper);
+  /* Text and marks on the cloth band: gold on a dark cloth, ink where the cloth is light. */
+  --on-cloth: var(--gold);
   --gold: #e9ddb0;
   --ink: #14110f;
   --paper: #ffffff;
@@ -55,6 +57,15 @@
 
 /* R2.2: every language has its own main colour. The theme is set by data-theme on <html>,
    from the active language, in the first HTML the server sends. */
-[data-theme="ku"], [data-theme="en"] { --cloth: #6b0000; --cloth-deep: #4f0000; }
+[data-theme="ku"] { --cloth: #6b0000; --cloth-deep: #4f0000; }
+/* English is a light cloth, so it names its own dark twin for text on paper and sets ink on
+   the band. */
+[data-theme="en"] {
+  --cloth: #81d2a8;
+  --cloth-deep: #4fb488;
+  --cloth-text: #1f5c3a;
+  --on-cloth: var(--ink);
+  --on-cloth-hover: var(--cloth-text);
+}
 [data-theme="nl"] { --cloth: #14284b; --cloth-deep: #0c1a33; }
 [data-theme="ar"] { --cloth: #0f3d2e; --cloth-deep: #092a1f; }

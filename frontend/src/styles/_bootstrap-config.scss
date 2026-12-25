@@ -52,7 +52,7 @@ $container-max-widths: (
 );
 
 // -- the colours -------------------------------------------------------------
-// The cloth is burgundy here, the English and Kurdish colour; Dutch and Arabic set their own
+// The cloth is burgundy here, the Kurdish colour; English, Dutch and Arabic set their own
 // while the page runs (see _tokens.scss and _bridge.scss), so this value is only the start.
 $cloth: #6b0000;
 $cloth-deep: #4f0000;
@@ -78,7 +78,7 @@ $dark: $ink;
 
 // The house palette, as Bootstrap colour utilities: bg-cloth, text-gold, border-line …
 // Sass needs a real colour here (it mixes and contrasts them), so the cloth stands at its
-// English value; the language themes bend the same classes while the page runs (_bridge.scss).
+// Kurdish value; the language themes bend the same classes while the page runs (_bridge.scss).
 $theme-colors: (
   "primary": $cloth,
   "secondary": $paper-warm,
