@@ -53,10 +53,11 @@ export class BookCoverComponent {
   readonly eager = input(false);
   readonly width = input(360);
   readonly height = input(540);
+  /** The alternative text the catalogue carries; without one the title and the writer do. */
+  readonly altText = input<string | null>(null);
 
-
-  protected readonly alt = computed(() =>
-    this.author() ? `${this.title()} — ${this.author()}` : this.title(),
+  protected readonly alt = computed(
+    () => this.altText() || (this.author() ? `${this.title()} — ${this.author()}` : this.title()),
   );
   /**
    * The cover carries its own size: every size is a share of the cover's own width, so the same

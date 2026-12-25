@@ -3,6 +3,8 @@
 export interface AuthorRef {
   readonly slug: string;
   readonly name: string;
+  /** The name in Latin letters, when the name itself is written in another script. */
+  readonly nameLatin: string | null;
 }
 
 export interface GenreRef {
@@ -12,6 +14,13 @@ export interface GenreRef {
 
 export type Availability = 'IN_STOCK' | 'SOLD_OUT' | 'COMING_SOON';
 
+/** One picture of a book: the front cover, the back cover or the mockup. */
+export interface BookImage {
+  readonly kind: 'FRONT_COVER' | 'BACK_COVER' | 'MOCKUP';
+  readonly url: string;
+  readonly alt: string | null;
+}
+
 export interface BookSummary {
   readonly id: number;
   readonly slug: string;
@@ -20,10 +29,13 @@ export interface BookSummary {
   readonly titleLanguage: string;
   readonly authors: readonly AuthorRef[];
   readonly coverUrl: string | null;
+  readonly coverAlt: string | null;
   readonly price: number;
   readonly salePrice: number | null;
   readonly availability: Availability;
   readonly featured: boolean;
+  /** The title and the writer of this book are written right to left. */
+  readonly rtl: boolean;
   readonly publishedOn: string | null;
 }
 
@@ -37,6 +49,7 @@ export interface BookReview {
 }
 
 export interface BookDetail extends BookSummary {
+  readonly titleLatin: string | null;
   readonly subtitle: string;
   readonly summaryShort: string;
   readonly summaryLong: string;
@@ -49,6 +62,19 @@ export interface BookDetail extends BookSummary {
   readonly vatRate: number;
   readonly fixedPrice: boolean;
   readonly orderable: boolean;
+  readonly images: readonly BookImage[];
+  readonly publisher: string | null;
+  readonly edition: string | null;
+  readonly ageGroup: string | null;
+  readonly tags: readonly string[];
+  /** Width by height, as it is printed on the back cover. */
+  readonly size: string | null;
+  readonly weightGrams: number;
+  readonly shippingInfo: string | null;
+  readonly stock: number;
+  /** Demo figures of the demo catalogue; null when the book is not demo data. */
+  readonly demoRating: number | null;
+  readonly demoReviewsCount: number | null;
   readonly previewPages: readonly number[];
   readonly rating: { readonly average: number; readonly count: number };
   readonly reviews: readonly BookReview[];

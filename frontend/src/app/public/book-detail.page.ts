@@ -12,7 +12,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { switchMap } from 'rxjs';
 import { ApiError } from '../core/api/api-error';
-import { AuthorDetail, BookDetail, BookSummary } from '../core/api/public.models';
+import { AuthorDetail, BookDetail, BookImage, BookSummary } from '../core/api/public.models';
 import { PublicApiService } from '../core/api/public-api.service';
 import { AccountApiService } from '../core/api/account-api.service';
 import { CartService } from '../core/cart.service';
@@ -80,12 +80,52 @@ type Tab = 'about' | 'details' | 'reviews';
 
         <article class="mt-6 grid gap-12 md:grid-cols-[minmax(0,22rem)_1fr] md:gap-16">
           <div>
-            <soz-book-3d
-              [title]="book.title"
-              [author]="authorNames(book)"
-              [coverUrl]="book.coverUrl"
-              [label]="'book.turn' | transloco"
-            />
+            @if (shown(book); as picture) {
+              <figure>
+                <img
+                  [src]="picture.url"
+                  [alt]="picture.alt ?? book.coverAlt ?? book.title"
+                  width="360"
+                  height="540"
+                  loading="lazy"
+                  decoding="async"
+                  class="aspect-[2/3] w-full border border-line bg-paper object-contain"
+                />
+              </figure>
+            } @else {
+              <soz-book-3d
+                [title]="book.title"
+                [author]="authorNames(book)"
+                [coverUrl]="book.coverUrl"
+                [label]="'book.turn' | transloco"
+              />
+            }
+
+            @if (book.images.length > 1) {
+              <ul class="mt-4 flex gap-3" [attr.aria-label]="'book.gallery' | transloco">
+                @for (picture of book.images; track picture.url; let index = $index) {
+                  <li>
+                    <button
+                      type="button"
+                      class="btn-icon h-auto w-20 border border-line p-0"
+                      [attr.aria-pressed]="picked() === index"
+                      (click)="picked.set(index)"
+                    >
+                      <img
+                        [src]="picture.url"
+                        alt=""
+                        width="80"
+                        height="120"
+                        loading="lazy"
+                        decoding="async"
+                        class="aspect-[2/3] w-full bg-paper object-contain"
+                      />
+                      <span class="sr-only">{{ 'book.image.' + picture.kind | transloco }}</span>
+                    </button>
+                  </li>
+                }
+              </ul>
+            }
 
             @if (book.previewPages.length > 0) {
               <button
@@ -102,7 +142,7 @@ type Tab = 'about' | 'details' | 'reviews';
           </div>
 
           <div class="min-w-0">
-            <p class="text-sm opacity-70">
+            <p class="text-sm opacity-70" [attr.dir]="direction(book)">
               @for (author of book.authors; track author.slug) {
                 <a [routerLink]="['/', language.code(), 'authors', author.slug]" class="link">
                   {{ author.name }}
@@ -112,7 +152,12 @@ type Tab = 'about' | 'details' | 'reviews';
                 }
               }
             </p>
-            <h1 class="mt-2" [attr.lang]="book.titleLanguage" dir="auto">{{ book.title }}</h1>
+            <h1 class="mt-2" [attr.lang]="book.titleLanguage" [attr.dir]="direction(book)">
+              {{ book.title }}
+            </h1>
+            @if (book.titleLatin) {
+              <p class="mt-1 text-lg opacity-70" dir="ltr">{{ book.titleLatin }}</p>
+            }
             @if (book.subtitle) {
               <p class="mt-2 font-[family-name:var(--font-display)] text-2xl" dir="auto">
                 {{ book.subtitle }}
@@ -127,6 +172,8 @@ type Tab = 'about' | 'details' | 'reviews';
                       | transloco: { average: rating(book.rating.average), count: number(book.rating.count) }
                   }}
                 </span>
+              } @else if (demoRating(book); as figures) {
+                <span>{{ figures }}</span>
               }
               @for (genre of book.genres; track genre.slug) {
                 <a
@@ -138,7 +185,11 @@ type Tab = 'about' | 'details' | 'reviews';
             </div>
 
             @if (book.summaryShort) {
-              <p class="measure mt-6 text-lg" dir="auto">{{ book.summaryShort }}</p>
+              <p
+                class="measure mt-6 text-lg"
+                [attr.lang]="book.titleLanguage"
+                [attr.dir]="direction(book)"
+              >{{ book.summaryShort }}</p>
             }
 
             <!-- The price, what is on the shelf, and the basket. -->
@@ -172,6 +223,15 @@ type Tab = 'about' | 'details' | 'reviews';
                   {{ 'availability.' + book.availability | transloco }}
                 </span>
               </p>
+
+              @if (book.availability === 'IN_STOCK' && book.stock > 0) {
+                <p class="mt-2 text-sm opacity-70">
+                  {{ 'book.stockLeft' | transloco: { count: number(book.stock) } }}
+                </p>
+              }
+              @if (book.shippingInfo) {
+                <p class="mt-2 text-sm opacity-70">{{ book.shippingInfo }}</p>
+              }
 
               @if (book.orderable && book.availability === 'IN_STOCK') {
                 <form class="mt-5 flex flex-wrap items-end gap-3" (ngSubmit)="addToCart(book)">
@@ -265,7 +325,11 @@ type Tab = 'about' | 'details' | 'reviews';
                     class="pt-6"
                   >
                     @if (book.summaryLong) {
-                      <div class="prose-soz whitespace-pre-line" dir="auto">{{ book.summaryLong }}</div>
+                      <div
+                        class="prose-soz whitespace-pre-line"
+                        [attr.lang]="book.titleLanguage"
+                        [attr.dir]="direction(book)"
+                      >{{ book.summaryLong }}</div>
                     } @else {
                       <p class="opacity-70">{{ 'book.noSummary' | transloco }}</p>
                     }
@@ -292,13 +356,24 @@ type Tab = 'about' | 'details' | 'reviews';
                         </dt>
                         <dd><span class="figures">{{ number(book.pages) }}</span></dd>
                       }
-                      @if (book.format) {
+                      @if (book.format || book.size) {
                         <dt class="flex items-center gap-2 opacity-70">
                           <soz-icon name="book" [size]="16" />
                           {{ 'book.format' | transloco }}
                         </dt>
                         <!-- 13,5 x 21 cm is read left to right, also on an Arabic page. -->
-                        <dd><span class="figures">{{ book.format }}</span></dd>
+                        <dd><span class="figures" dir="ltr">{{ book.format || book.size }}</span></dd>
+                      }
+                      @if (book.weightGrams) {
+                        <dt class="flex items-center gap-2 opacity-70">
+                          <soz-icon name="truck" [size]="16" />
+                          {{ 'book.weight' | transloco }}
+                        </dt>
+                        <dd>
+                          <span class="figures" dir="ltr">
+                            {{ 'book.weightValue' | transloco: { grams: number(book.weightGrams) } }}
+                          </span>
+                        </dd>
                       }
                       @if (book.binding) {
                         <dt class="flex items-center gap-2 opacity-70">
@@ -321,6 +396,27 @@ type Tab = 'about' | 'details' | 'reviews';
                         </dt>
                         <dd>{{ date(book.publishedOn) }}</dd>
                       }
+                      @if (book.publisher) {
+                        <dt class="flex items-center gap-2 opacity-70">
+                          <soz-icon name="feather" [size]="16" />
+                          {{ 'book.publisher' | transloco }}
+                        </dt>
+                        <dd>{{ book.publisher }}</dd>
+                      }
+                      @if (book.edition) {
+                        <dt class="flex items-center gap-2 opacity-70">
+                          <soz-icon name="book-open" [size]="16" />
+                          {{ 'book.edition' | transloco }}
+                        </dt>
+                        <dd>{{ book.edition }}</dd>
+                      }
+                      @if (book.ageGroup) {
+                        <dt class="flex items-center gap-2 opacity-70">
+                          <soz-icon name="users" [size]="16" />
+                          {{ 'book.ageGroup' | transloco }}
+                        </dt>
+                        <dd>{{ book.ageGroup }}</dd>
+                      }
                       @if (book.genres.length > 0) {
                         <dt class="flex items-center gap-2 opacity-70">
                           <soz-icon name="list" [size]="16" />
@@ -338,6 +434,13 @@ type Tab = 'about' | 'details' | 'reviews';
                             }
                           }
                         </dd>
+                      }
+                      @if (book.tags.length > 0) {
+                        <dt class="flex items-center gap-2 opacity-70">
+                          <soz-icon name="hash" [size]="16" />
+                          {{ 'book.tags' | transloco }}
+                        </dt>
+                        <dd>{{ book.tags.join(', ') }}</dd>
                       }
                     </dl>
                   </section>
@@ -528,6 +631,8 @@ export class BookDetailPageComponent {
   private readonly account = inject(AccountApiService);
 
   protected readonly showPreview = signal(false);
+  /** Which of the three pictures is open; 0 is the front cover, shown as the turning book. */
+  protected readonly picked = signal(0);
   protected readonly writing = signal(false);
   protected readonly reviewProblem = signal<string | null>(null);
   protected readonly tab = signal<Tab>('about');
@@ -608,6 +713,7 @@ export class BookDetailPageComponent {
       untracked(() => {
         this.tab.set('about');
         this.showPreview.set(false);
+        this.picked.set(0);
         this.related.set([]);
         this.writer.set(null);
         if (!book) {
@@ -710,6 +816,31 @@ export class BookDetailPageComponent {
     const quantity = Math.min(99, Math.max(1, Math.trunc(Number(this.quantity) || 1)));
     this.cart.add(book.id, quantity);
     this.toasts.show(this.transloco.translate('book.added', { title: book.title }));
+  }
+
+  /**
+   * The rating the demo catalogue carries. It is not made from reviews and makes none: it is
+   * shown only while no reader has written about the book.
+   */
+  protected demoRating(book: BookDetail): string | null {
+    if (book.demoRating === null || !book.demoReviewsCount) {
+      return null;
+    }
+    return this.transloco.translate('book.rating', {
+      average: this.rating(book.demoRating),
+      count: this.number(book.demoReviewsCount),
+    });
+  }
+
+  /** The picture to show large, or nothing when the front cover is open. */
+  protected shown(book: BookDetail): BookImage | null {
+    const index = this.picked();
+    return index === 0 ? null : (book.images[index] ?? null);
+  }
+
+  /** A book keeps its own reading direction, whatever direction the page has. */
+  protected direction(book: BookDetail): 'rtl' | 'ltr' {
+    return book.rtl ? 'rtl' : 'ltr';
   }
 
   protected authorNames(book: BookDetail): string {

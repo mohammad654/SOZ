@@ -19,6 +19,8 @@ export interface BookCardData {
   readonly titleLanguage: string;
   readonly authors: string;
   readonly coverUrl: string | null;
+  readonly coverAlt: string | null;
+  readonly rtl: boolean;
   readonly price: number;
   readonly salePrice: number | null;
   readonly availability: Availability;
@@ -33,6 +35,8 @@ export function toCardData(book: BookSummary): BookCardData {
     titleLanguage: book.titleLanguage,
     authors: book.authors.map((author) => author.name).join(', '),
     coverUrl: book.coverUrl,
+    coverAlt: book.coverAlt,
+    rtl: book.rtl,
     price: book.price,
     salePrice: book.salePrice,
     availability: book.availability,
@@ -61,16 +65,17 @@ export function toCardData(book: BookSummary): BookCardData {
             [title]="book().title"
             [author]="book().authors"
             [imageUrl]="book().coverUrl"
+            [altText]="book().coverAlt"
             [language]="book().titleLanguage"
             [width]="112"
             [height]="168"
           />
         </a>
         <div class="flex min-w-0 grow flex-col gap-1">
-          <h3 class="text-lg leading-snug" [attr.lang]="book().titleLanguage" dir="auto">
+          <h3 class="text-lg leading-snug" [attr.lang]="book().titleLanguage" [attr.dir]="direction()">
             <a [routerLink]="link()" class="title-link">{{ book().title }}</a>
           </h3>
-          <p class="text-sm opacity-80" dir="auto">{{ book().authors }}</p>
+          <p class="text-sm opacity-80" [attr.dir]="direction()">{{ book().authors }}</p>
           <ng-container *ngTemplateOutlet="priceRow"></ng-container>
           <div class="mt-auto flex flex-wrap items-center gap-2 pt-3">
             <ng-container *ngTemplateOutlet="actions"></ng-container>
@@ -86,6 +91,7 @@ export function toCardData(book: BookSummary): BookCardData {
               [title]="book().title"
               [author]="book().authors"
               [imageUrl]="book().coverUrl"
+              [altText]="book().coverAlt"
               [language]="book().titleLanguage"
               [eager]="eager()"
             />
@@ -108,10 +114,14 @@ export function toCardData(book: BookSummary): BookCardData {
           </button>
         </div>
         <div class="flex grow flex-col gap-1 p-3">
-          <h3 class="line-clamp-2 text-base leading-snug" [attr.lang]="book().titleLanguage" dir="auto">
+          <h3
+            class="line-clamp-2 text-base leading-snug"
+            [attr.lang]="book().titleLanguage"
+            [attr.dir]="direction()"
+          >
             <a [routerLink]="link()" class="title-link">{{ book().title }}</a>
           </h3>
-          <p class="line-clamp-1 text-sm opacity-80" dir="auto">{{ book().authors }}</p>
+          <p class="line-clamp-1 text-sm opacity-80" [attr.dir]="direction()">{{ book().authors }}</p>
           <ng-container *ngTemplateOutlet="priceRow"></ng-container>
           <div class="mt-auto pt-3">
             @if (book().availability === 'IN_STOCK') {
@@ -180,6 +190,9 @@ export class BookCardComponent {
   private readonly router = inject(Router);
 
   protected readonly kept = computed(() => this.favourites.has(this.book().id));
+
+  /** The book keeps its own reading direction, whatever direction the page has. */
+  protected readonly direction = computed(() => (this.book().rtl ? 'rtl' : 'ltr'));
 
   /** What the sale takes off, rounded to a whole percent, the way a shelf label reads. */
   protected readonly discount = computed(() => {

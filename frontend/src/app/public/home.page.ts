@@ -118,6 +118,7 @@ interface Promise4 {
                 [title]="book.title"
                 [author]="names(book)"
                 [imageUrl]="book.coverUrl"
+                [altText]="book.coverAlt"
                 [language]="book.titleLanguage"
                 [eager]="true"
               />
