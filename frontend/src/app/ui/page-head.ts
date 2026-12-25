@@ -46,7 +46,7 @@ export class PageHeadComponent {
   readonly intro = input('');
   /** Empty for decoration; a short English line when the picture carries meaning (§7). */
   readonly alt = input('');
-  /** Where the picture is held when it is cropped: one of Tailwind's object-position classes. */
+  /** Where the picture is held when it is cropped: one of the object-position utilities. */
   readonly focus = input('object-center');
   readonly widths = input<readonly number[]>([640, 1280, 1920]);
   /** Only the first picture of a page is loaded first; everything below it waits. */

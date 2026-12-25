@@ -83,7 +83,7 @@ breaking a guardrail, or a live secret found in the code or in git history.
 | Layer | Choice |
 | --- | --- |
 | Frontend | Angular 22.3, standalone components, signals, zoneless, TypeScript 6.0 strict |
-| Styling | Tailwind CSS 4.3, tokens in CSS `@theme`, logical properties only (`ms-`, `pe-`, `text-start`) |
+| Styling | Bootstrap 5.3 built from source, Soz scale and colours in `src/styles/`, logical properties only (`ms-`, `pe-`, `text-start`) |
 | Rendering | Angular SSR (Node) for public pages, browser rendering for account, portal and admin |
 | Languages | Transloco 8, one JSON file per language, language in the URL (`/nl/…`) |
 | Fonts | Self-hosted through `@fontsource` (Bodoni Moda, Open Sans, Amiri, Noto Naskh Arabic) |
@@ -105,6 +105,6 @@ breaking a guardrail, or a live secret found in the code or in git history.
 - Timestamps are UTC in the database, `Europe/Amsterdam` for showing dates and month boundaries.
 - Everything a visitor can see in several languages is `jsonb` such as `{"nl": "…", "ku": "…"}`.
   Fallback order: asked language → English → Dutch → the first available.
-- Frontend: no visible text in a template, only translation keys. No `ml-`, `mr-`, `left-`, `right-`,
-  `text-left`. API calls only in services.
+- Frontend: no visible text in a template, only translation keys. Bootstrap utilities, never a
+  Tailwind one. No `ml-`, `mr-`, `left-`, `right-`, `text-left`. API calls only in services.
 - Colour: `--cloth` per language, `--gold` and `--ink` for text. Never gold text on white (D-05).

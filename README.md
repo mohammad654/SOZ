@@ -10,7 +10,7 @@ a writer portal, an admin area and a finance module.
 
 ## Stack
 
-Angular 22.3 (standalone, signals, SSR) with Tailwind CSS 4 and Transloco on the front;
+Angular 22.3 (standalone, signals, SSR) with Bootstrap 5.3 and Transloco on the front;
 Spring Boot 4.2 on Java 21 with Maven, PostgreSQL 16+, Flyway and `JdbcClient` on the back.
 Spring Security with server-side sessions, Mollie behind a `PaymentGateway` interface,
 PDFBox for watermarked previews, mail through an outbox table.
