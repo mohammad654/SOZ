@@ -18,6 +18,9 @@ export type Availability = 'IN_STOCK' | 'SOLD_OUT' | 'COMING_SOON';
 export interface BookImage {
   readonly kind: 'FRONT_COVER' | 'BACK_COVER' | 'MOCKUP';
   readonly url: string;
+  /** About 400 px and about 800 px wide; null when the picture was already that small. */
+  readonly smallUrl: string | null;
+  readonly mediumUrl: string | null;
   readonly alt: string | null;
 }
 
@@ -30,10 +33,13 @@ export interface BookSummary {
   readonly authors: readonly AuthorRef[];
   readonly coverUrl: string | null;
   readonly coverAlt: string | null;
+  /** The book as a printed object; a card fades to it under the mouse. */
+  readonly mockupUrl: string | null;
   readonly price: number;
   readonly salePrice: number | null;
   readonly availability: Availability;
   readonly featured: boolean;
+  readonly isNew: boolean;
   /** The title and the writer of this book are written right to left. */
   readonly rtl: boolean;
   readonly publishedOn: string | null;
@@ -49,6 +55,8 @@ export interface BookReview {
 }
 
 export interface BookDetail extends BookSummary {
+  /** The number this book is kept by in the catalogue. */
+  readonly sku: string | null;
   readonly titleLatin: string | null;
   readonly subtitle: string;
   readonly summaryShort: string;
@@ -78,6 +86,12 @@ export interface BookDetail extends BookSummary {
   readonly previewPages: readonly number[];
   readonly rating: { readonly average: number; readonly count: number };
   readonly reviews: readonly BookReview[];
+}
+
+/** The two rows under a book page. */
+export interface RelatedBooks {
+  readonly byAuthor: readonly BookSummary[];
+  readonly similar: readonly BookSummary[];
 }
 
 export interface AuthorSummary {
@@ -152,6 +166,7 @@ export interface SiteConfig {
 export interface HomeContent {
   readonly featured: readonly BookSummary[];
   readonly newest: readonly BookSummary[];
+  readonly sale: readonly BookSummary[];
   readonly authors: readonly AuthorSummary[];
   readonly events: readonly PostSummary[];
   readonly news: readonly PostSummary[];
@@ -162,6 +177,10 @@ export interface BookFilters {
   readonly language?: string;
   readonly genre?: string;
   readonly author?: string;
+  /** PAPERBACK or HARDCOVER. */
+  readonly binding?: string;
+  readonly minPrice?: number;
+  readonly maxPrice?: number;
   readonly sort?: string;
   readonly page?: number;
   readonly orderable?: boolean;

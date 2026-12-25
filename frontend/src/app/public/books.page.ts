@@ -245,6 +245,57 @@ interface SortOption {
           </ul>
         </div>
 
+        <label class="field-row">
+          <span class="label">{{ 'books.filter.binding' | transloco }}</span>
+          <select
+            name="binding"
+            class="field"
+            [ngModel]="chosen().binding ?? ''"
+            (ngModelChange)="apply({ binding: $event || undefined, page: 0 })"
+          >
+            <option value="">{{ 'books.filter.allBindings' | transloco }}</option>
+            @for (option of bindings; track option) {
+              <option [value]="option">{{ 'binding.' + option | transloco }}</option>
+            }
+          </select>
+        </label>
+
+        <!-- The price a visitor pays today, sale included. Both ends are optional. -->
+        <fieldset class="field-row">
+          <legend class="label">{{ 'books.filter.price' | transloco }}</legend>
+          <div class="flex items-center gap-2">
+            <label class="grow">
+              <span class="sr-only">{{ 'books.filter.priceFrom' | transloco }}</span>
+              <input
+                type="number"
+                name="minPrice"
+                min="0"
+                step="1"
+                inputmode="numeric"
+                dir="ltr"
+                [attr.placeholder]="'books.filter.priceFrom' | transloco"
+                class="field numeric w-full"
+                [(ngModel)]="from"
+              />
+            </label>
+            <span aria-hidden="true">–</span>
+            <label class="grow">
+              <span class="sr-only">{{ 'books.filter.priceTo' | transloco }}</span>
+              <input
+                type="number"
+                name="maxPrice"
+                min="0"
+                step="1"
+                inputmode="numeric"
+                dir="ltr"
+                [attr.placeholder]="'books.filter.priceTo' | transloco"
+                class="field numeric w-full"
+                [(ngModel)]="to"
+              />
+            </label>
+          </div>
+        </fieldset>
+
         <label class="flex items-start gap-2">
           <input
             type="checkbox"
@@ -277,6 +328,7 @@ export class BooksPageComponent {
   private readonly document = inject(DOCUMENT);
 
   protected readonly bookLanguages = LANGUAGES.map((language) => language.code);
+  protected readonly bindings = ['PAPERBACK', 'HARDCOVER'];
 
   /**
    * The value beside each name is what the endpoint takes: a column from its own list and a
@@ -294,6 +346,9 @@ export class BooksPageComponent {
   protected readonly drawer = signal(false);
   protected readonly view = signal<'grid' | 'list'>('grid');
   protected term = '';
+  /** The two ends of the price filter are applied with the form, not at every keystroke. */
+  protected from: number | string = '';
+  protected to: number | string = '';
 
   protected readonly card = toCardData;
 
@@ -308,6 +363,8 @@ export class BooksPageComponent {
     this.route.queryParamMap.pipe(
       tap((params) => {
         this.term = params.get('q') ?? '';
+        this.from = params.get('minPrice') ?? '';
+        this.to = params.get('maxPrice') ?? '';
         this.busy.set(true);
       }),
       switchMap((params) => this.api.books(this.read(params))),
@@ -317,7 +374,16 @@ export class BooksPageComponent {
 
   protected readonly hasFilters = computed(() => {
     const filters = this.chosen();
-    return Boolean(filters.q || filters.language || filters.genre || filters.author || filters.orderable);
+    return Boolean(
+      filters.q ||
+        filters.language ||
+        filters.genre ||
+        filters.author ||
+        filters.binding ||
+        filters.minPrice !== undefined ||
+        filters.maxPrice !== undefined ||
+        filters.orderable,
+    );
   });
 
   constructor() {
@@ -341,11 +407,19 @@ export class BooksPageComponent {
   }
 
   protected search(): void {
-    this.apply({ q: this.term.trim() || undefined, page: 0 });
+    this.drawer.set(false);
+    this.apply({
+      q: this.term.trim() || undefined,
+      minPrice: this.price(this.from),
+      maxPrice: this.price(this.to),
+      page: 0,
+    });
   }
 
   protected clear(): void {
     this.drawer.set(false);
+    this.from = '';
+    this.to = '';
     void this.router.navigate([], { relativeTo: this.route, queryParams: {} });
   }
 
@@ -364,6 +438,15 @@ export class BooksPageComponent {
     });
   }
 
+  /** A price from the address or from a box: a number that is not one is simply no filter. */
+  protected price(value: string | number | null): number | undefined {
+    if (value === null || value === '') {
+      return undefined;
+    }
+    const amount = Number(value);
+    return Number.isFinite(amount) && amount >= 0 ? amount : undefined;
+  }
+
   private read(params: ParamMap): BookFilters {
     const page = Number(params.get('page') ?? 0);
     return {
@@ -371,6 +454,9 @@ export class BooksPageComponent {
       language: params.get('language') ?? undefined,
       genre: params.get('genre') ?? undefined,
       author: params.get('author') ?? undefined,
+      binding: params.get('binding') ?? undefined,
+      minPrice: this.price(params.get('minPrice')),
+      maxPrice: this.price(params.get('maxPrice')),
       sort: params.get('sort') ?? undefined,
       orderable: params.get('orderable') === 'true' || undefined,
       page: Number.isFinite(page) && page > 0 ? page : 0,

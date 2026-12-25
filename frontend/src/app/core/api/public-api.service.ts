@@ -15,6 +15,7 @@ import {
   NewsletterSubscription,
   PostDetail,
   PostSummary,
+  RelatedBooks,
   SiteConfig,
   WrittenPage,
 } from './public.models';
@@ -44,6 +45,9 @@ export class PublicApiService {
       language: filters.language ?? null,
       genre: filters.genre ?? null,
       author: filters.author ?? null,
+      binding: filters.binding ?? null,
+      minPrice: filters.minPrice ?? null,
+      maxPrice: filters.maxPrice ?? null,
       sort: filters.sort ?? null,
       page: filters.page ?? 0,
       orderable: filters.orderable ?? false,
@@ -53,6 +57,13 @@ export class PublicApiService {
 
   book(slug: string): Observable<BookDetail> {
     return this.api.get<BookDetail>(`/public/books/${encodeURIComponent(slug)}`, {
+      lang: this.language.code(),
+    });
+  }
+
+  /** What stands under a book page: more by its writer, and books like it. */
+  relatedBooks(slug: string): Observable<RelatedBooks> {
+    return this.api.get<RelatedBooks>(`/public/books/${encodeURIComponent(slug)}/related`, {
       lang: this.language.code(),
     });
   }

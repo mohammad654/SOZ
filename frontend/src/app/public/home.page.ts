@@ -15,6 +15,7 @@ import { BookSummary, PostSummary, SiteConfig } from '../core/api/public.models'
 import { CartService } from '../core/cart.service';
 import { formatDate, formatMoney } from '../core/i18n/format';
 import { NumberPipe } from '../core/i18n/i18n.pipes';
+import { LANGUAGES } from '../core/i18n/languages';
 import { LanguageService } from '../core/i18n/language.service';
 import { load } from '../core/load';
 import { SeoService } from '../core/seo.service';
@@ -128,14 +129,29 @@ interface Promise4 {
               tabindex="-1"
               aria-hidden="true"
             >
-              <soz-book-cover
-                [title]="book.title"
-                [author]="names(book)"
-                [imageUrl]="book.coverUrl"
-                [altText]="book.coverAlt"
-                [language]="book.titleLanguage"
-                [eager]="true"
-              />
+              <!-- In the window the book stands as a printed object; the flat cover is the
+                   fallback, and a typographic cover the one under that (§7). -->
+              @if (book.mockupUrl) {
+                <img
+                  [src]="book.mockupUrl"
+                  [alt]="'book.mockupAlt' | transloco: { title: book.title }"
+                  width="420"
+                  height="420"
+                  loading="eager"
+                  fetchpriority="high"
+                  decoding="async"
+                  class="block w-full object-contain"
+                />
+              } @else {
+                <soz-book-cover
+                  [title]="book.title"
+                  [author]="names(book)"
+                  [imageUrl]="book.coverUrl"
+                  [altText]="book.coverAlt"
+                  [language]="book.titleLanguage"
+                  [eager]="true"
+                />
+              }
             </a>
 
             @if (slides().length > 1) {
@@ -459,6 +475,32 @@ interface Promise4 {
         </div>
       </section>
 
+      <!-- ---------------------------------------------------------- the four languages -->
+      <section class="shell section">
+        <div class="section-head">
+          <div>
+            <h2>{{ 'home.languages' | transloco }}</h2>
+            <p class="measure mt-2 text-sm opacity-80">{{ 'home.languages.intro' | transloco }}</p>
+          </div>
+        </div>
+        <ul class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          @for (code of bookLanguages; track code) {
+            <li>
+              <a
+                [routerLink]="['/', language.code(), 'books']"
+                [queryParams]="{ language: code }"
+                class="card card-framed no-grow block p-5"
+              >
+                <span class="eyebrow">{{ 'language.' + code | transloco }}</span>
+                <span class="mt-2 block font-[family-name:var(--font-display)] text-2xl">
+                  {{ 'home.languages.shelf' | transloco: { language: ('language.' + code | transloco) } }}
+                </span>
+              </a>
+            </li>
+          }
+        </ul>
+      </section>
+
       <!-- ---------------------------------------------------------- the shelves -->
       @if (genres.data(); as list) {
         @if (list.length > 0) {
@@ -517,6 +559,9 @@ export class HomePageComponent {
 
   protected readonly card = toCardData;
 
+  /** The four languages Soz publishes in (D-01). */
+  protected readonly bookLanguages = LANGUAGES.map((option) => option.code);
+
   /** What the shop promises. Every line is a fact the site can stand behind. */
   protected readonly promises: readonly Promise4[] = [
     { key: 'delivery', icon: 'truck' },
@@ -535,8 +580,8 @@ export class HomePageComponent {
   protected readonly playing = signal(false);
   private readonly held = signal(false);
 
-  /** At most five books in the window; more than that nobody waits for. */
-  protected readonly slides = computed(() => (this.content.data()?.featured ?? []).slice(0, 5));
+  /** At most three books in the window; more than that nobody waits for. */
+  protected readonly slides = computed(() => (this.content.data()?.featured ?? []).slice(0, 3));
 
   protected readonly slide = computed(() => {
     const books = this.slides();
@@ -545,25 +590,8 @@ export class HomePageComponent {
 
   /* -- derived lists --------------------------------------------------- */
 
-  /**
-   * The books with a lower price than their own. The home answer is what the site has: there is
-   * no endpoint for "everything on sale", so this block shows what is in the window and on the
-   * new shelf, and hides itself when nothing is reduced.
-   */
-  protected readonly onSale = computed(() => {
-    const home = this.content.data();
-    if (!home) {
-      return [] as readonly BookSummary[];
-    }
-    const seen = new Set<string>();
-    return [...home.featured, ...home.newest].filter((book) => {
-      if (book.salePrice === null || book.salePrice >= book.price || seen.has(book.slug)) {
-        return false;
-      }
-      seen.add(book.slug);
-      return true;
-    });
-  });
+  /** The books that cost less today than their own price; the catalogue picks them (R4.1). */
+  protected readonly onSale = computed<readonly BookSummary[]>(() => this.content.data()?.sale ?? []);
 
   /** What is still to come first, then the news; three items, never more. */
   protected readonly posts = computed<readonly PostSummary[]>(() => {

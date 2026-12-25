@@ -20,6 +20,9 @@ export interface BookCardData {
   readonly authors: string;
   readonly coverUrl: string | null;
   readonly coverAlt: string | null;
+  readonly mockupUrl: string | null;
+  readonly language: string;
+  readonly isNew: boolean;
   readonly rtl: boolean;
   readonly price: number;
   readonly salePrice: number | null;
@@ -36,6 +39,9 @@ export function toCardData(book: BookSummary): BookCardData {
     authors: book.authors.map((author) => author.name).join(', '),
     coverUrl: book.coverUrl,
     coverAlt: book.coverAlt,
+    mockupUrl: book.mockupUrl,
+    language: book.language,
+    isNew: book.isNew,
     rtl: book.rtl,
     price: book.price,
     salePrice: book.salePrice,
@@ -72,6 +78,7 @@ export function toCardData(book: BookSummary): BookCardData {
           />
         </a>
         <div class="flex min-w-0 grow flex-col gap-1">
+          <p class="eyebrow">{{ 'language.' + book().language | transloco }}</p>
           <h3 class="text-lg leading-snug" [attr.lang]="book().titleLanguage" [attr.dir]="direction()">
             <a [routerLink]="link()" class="title-link">{{ book().title }}</a>
           </h3>
@@ -91,14 +98,16 @@ export function toCardData(book: BookSummary): BookCardData {
               [title]="book().title"
               [author]="book().authors"
               [imageUrl]="book().coverUrl"
+              [hoverImageUrl]="book().mockupUrl"
               [altText]="book().coverAlt"
               [language]="book().titleLanguage"
               [eager]="eager()"
             />
           </a>
-          @if (discount() > 0) {
-            <span class="badge absolute top-2 start-2">
-              {{ 'home.hero.discount' | transloco: { percent: discount() } }}
+          <!-- One badge at most, and in this order: sold out, then a sale, then newly out. -->
+          @if (badge(); as mark) {
+            <span class="badge absolute top-2 start-2" [class.badge-cloth]="mark.key === 'soldOut'">
+              {{ mark.text }}
             </span>
           }
           <!-- The heart sits on the cover: a narrow card has no room for two buttons in a row. -->
@@ -114,6 +123,7 @@ export function toCardData(book: BookSummary): BookCardData {
           </button>
         </div>
         <div class="flex grow flex-col gap-1 p-3">
+          <p class="eyebrow">{{ 'language.' + book().language | transloco }}</p>
           <h3
             class="line-clamp-2 text-base leading-snug"
             [attr.lang]="book().titleLanguage"
@@ -145,7 +155,7 @@ export function toCardData(book: BookSummary): BookCardData {
         @if (discount() > 0) {
           <s class="numeric opacity-60">{{ money(book().price) }}</s>
         }
-        @if (book().availability !== 'IN_STOCK') {
+        @if (layout() === 'list' && book().availability !== 'IN_STOCK') {
           <span class="opacity-80">{{ 'availability.' + book().availability | transloco }}</span>
         }
       </p>
@@ -201,6 +211,24 @@ export class BookCardComponent {
       return 0;
     }
     return Math.round(((book.price - book.salePrice) / book.price) * 100);
+  });
+
+  /**
+   * What a card says about a book in one word. A shelf label never carries two: being sold out
+   * beats a price cut, and a price cut beats being new.
+   */
+  protected readonly badge = computed<{ key: string; text: string } | null>(() => {
+    const book = this.book();
+    if (book.availability !== 'IN_STOCK') {
+      return { key: 'soldOut', text: this.transloco.translate('availability.' + book.availability) };
+    }
+    if (this.discount() > 0) {
+      return {
+        key: 'discount',
+        text: this.transloco.translate('home.hero.discount', { percent: this.discount() }),
+      };
+    }
+    return book.isNew ? { key: 'new', text: this.transloco.translate('books.badge.new') } : null;
   });
 
   protected addToCart(): void {

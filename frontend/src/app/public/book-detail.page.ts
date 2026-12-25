@@ -40,6 +40,9 @@ type Tab = 'about' | 'details' | 'reviews';
 @Component({
   selector: 'soz-book-detail-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  // While the picture fills the screen the whole keyboard belongs to it: Escape closes it and
+  // the arrows turn it, wherever the focus happens to be.
+  host: { '(document:keydown)': 'keyOnFullScreen($event)' },
   imports: [
     FormsModule,
     RouterLink,
@@ -80,17 +83,52 @@ type Tab = 'about' | 'details' | 'reviews';
 
         <article class="mt-6 grid gap-12 md:grid-cols-[minmax(0,22rem)_1fr] md:gap-16">
           <div>
-            @if (shown(book); as picture) {
-              <figure>
-                <img
-                  [src]="picture.url"
-                  [alt]="picture.alt ?? book.coverAlt ?? book.title"
-                  width="360"
-                  height="540"
-                  loading="lazy"
-                  decoding="async"
-                  class="aspect-[2/3] w-full border border-line bg-paper object-contain"
-                />
+            @if (current(book); as picture) {
+              <!-- The gallery: cover, the printed book, the back. Arrows, a swipe or the arrow
+                   keys turn the page; a click opens the picture as large as the screen allows. -->
+              <figure
+                class="relative"
+                (touchstart)="touchStart($event)"
+                (touchend)="touchEnd($event, book)"
+              >
+                <button
+                  type="button"
+                  class="block w-full cursor-zoom-in border border-line bg-paper-warm p-0"
+                  [attr.aria-label]="'book.gallery.open' | transloco"
+                  (click)="full.set(true)"
+                  (keydown)="moveGallery($event, book)"
+                >
+                  <img
+                    [src]="picture.mediumUrl ?? picture.url"
+                    [alt]="picture.alt ?? book.coverAlt ?? book.title"
+                    width="360"
+                    height="540"
+                    loading="eager"
+                    fetchpriority="high"
+                    decoding="async"
+                    class="aspect-[2/3] w-full object-contain"
+                  />
+                </button>
+
+                @if (book.images.length > 1) {
+                  <button
+                    type="button"
+                    class="btn-icon absolute top-1/2 start-2 -translate-y-1/2 bg-paper"
+                    [attr.aria-label]="'action.previous' | transloco"
+                    (click)="turn(-1, book)"
+                  >
+                    <soz-icon name="arrow-left" />
+                  </button>
+                  <button
+                    type="button"
+                    class="btn-icon absolute top-1/2 end-2 -translate-y-1/2 bg-paper"
+                    [attr.aria-label]="'action.next' | transloco"
+                    (click)="turn(1, book)"
+                  >
+                    <soz-icon name="arrow-right" />
+                  </button>
+                }
+                <figcaption class="sr-only">{{ 'book.image.' + picture.kind | transloco }}</figcaption>
               </figure>
             } @else {
               <soz-book-3d
@@ -107,18 +145,18 @@ type Tab = 'about' | 'details' | 'reviews';
                   <li>
                     <button
                       type="button"
-                      class="btn-icon h-auto w-20 border border-line p-0"
+                      class="btn-icon h-auto w-20 border border-line bg-paper-warm p-0"
                       [attr.aria-pressed]="picked() === index"
                       (click)="picked.set(index)"
                     >
                       <img
-                        [src]="picture.url"
+                        [src]="picture.smallUrl ?? picture.url"
                         alt=""
                         width="80"
                         height="120"
                         loading="lazy"
                         decoding="async"
-                        class="aspect-[2/3] w-full bg-paper object-contain"
+                        class="aspect-[2/3] w-full object-contain"
                       />
                       <span class="sr-only">{{ 'book.image.' + picture.kind | transloco }}</span>
                     </button>
@@ -142,7 +180,8 @@ type Tab = 'about' | 'details' | 'reviews';
           </div>
 
           <div class="min-w-0">
-            <p class="text-sm opacity-70" [attr.dir]="direction(book)">
+            <p class="eyebrow">{{ 'language.' + book.language | transloco }}</p>
+            <p class="mt-2 text-sm opacity-70" [attr.dir]="direction(book)">
               @for (author of book.authors; track author.slug) {
                 <a [routerLink]="['/', language.code(), 'authors', author.slug]" class="link">
                   {{ author.name }}
@@ -227,6 +266,14 @@ type Tab = 'about' | 'details' | 'reviews';
               @if (book.availability === 'IN_STOCK' && book.stock > 0) {
                 <p class="mt-2 text-sm opacity-70">
                   {{ 'book.stockLeft' | transloco: { count: number(book.stock) } }}
+                </p>
+              }
+              @if (book.binding) {
+                <p class="mt-2 text-sm opacity-70">
+                  {{ 'book.binding' | transloco }}: {{ 'binding.' + book.binding | transloco }}
+                  @if (book.pages) {
+                    · <span class="figures">{{ 'book.pagesValue' | transloco: { pages: number(book.pages) } }}</span>
+                  }
                 </p>
               }
               @if (book.shippingInfo) {
@@ -356,13 +403,13 @@ type Tab = 'about' | 'details' | 'reviews';
                         </dt>
                         <dd><span class="figures">{{ number(book.pages) }}</span></dd>
                       }
-                      @if (book.format || book.size) {
+                      @if (book.size) {
                         <dt class="flex items-center gap-2 opacity-70">
                           <soz-icon name="book" [size]="16" />
                           {{ 'book.format' | transloco }}
                         </dt>
                         <!-- 13,5 x 21 cm is read left to right, also on an Arabic page. -->
-                        <dd><span class="figures" dir="ltr">{{ book.format || book.size }}</span></dd>
+                        <dd><span class="figures" dir="ltr">{{ book.size }}</span></dd>
                       }
                       @if (book.weightGrams) {
                         <dt class="flex items-center gap-2 opacity-70">
@@ -388,6 +435,13 @@ type Tab = 'about' | 'details' | 'reviews';
                           {{ 'book.isbn' | transloco }}
                         </dt>
                         <dd><span class="figures">{{ book.isbn }}</span></dd>
+                      }
+                      @if (book.sku) {
+                        <dt class="flex items-center gap-2 opacity-70">
+                          <soz-icon name="package" [size]="16" />
+                          {{ 'book.sku' | transloco }}
+                        </dt>
+                        <dd><span class="figures" dir="ltr">{{ book.sku }}</span></dd>
                       }
                       @if (book.publishedOn) {
                         <dt class="flex items-center gap-2 opacity-70">
@@ -580,12 +634,28 @@ type Tab = 'about' | 'details' | 'reviews';
           </section>
         }
 
-        <!-- Books from the same shelf. -->
-        @if (related().length > 0) {
+        <!-- More by the same writer, then books on the same shelf in the same language. -->
+        @if (byAuthor().length > 0) {
           <section class="section">
-            <div class="section-head"><h2>{{ 'book.related' | transloco }}</h2></div>
+            <div class="section-head"><h2>{{ 'book.related.byAuthor' | transloco }}</h2></div>
             <ul class="grid-books mt-8">
-              @for (other of related(); track other.slug) {
+              @for (other of byAuthor(); track other.slug) {
+                <li>
+                  <soz-book-card
+                    [book]="card(other)"
+                    [link]="['/', language.code(), 'books', other.slug]"
+                  />
+                </li>
+              }
+            </ul>
+          </section>
+        }
+
+        @if (similar().length > 0) {
+          <section class="section">
+            <div class="section-head"><h2>{{ 'book.related.similar' | transloco }}</h2></div>
+            <ul class="grid-books mt-8">
+              @for (other of similar(); track other.slug) {
                 <li>
                   <soz-book-card
                     [book]="card(other)"
@@ -597,6 +667,51 @@ type Tab = 'about' | 'details' | 'reviews';
           </section>
         }
       </div>
+
+      <!-- The picture as large as the screen allows. Escape closes it, the arrows turn it. -->
+      @if (full() && current(book); as picture) {
+        <div
+          class="lightbox"
+          role="dialog"
+          aria-modal="true"
+          [attr.aria-label]="'book.gallery' | transloco"
+          (click)="full.set(false)"
+        >
+          <img
+            [src]="picture.url"
+            [alt]="picture.alt ?? book.coverAlt ?? book.title"
+            decoding="async"
+            class="lightbox-image"
+            (click)="$event.stopPropagation()"
+          />
+          @if (book.images.length > 1) {
+            <button
+              type="button"
+              class="btn-icon lightbox-button start-4"
+              [attr.aria-label]="'action.previous' | transloco"
+              (click)="turn(-1, book); $event.stopPropagation()"
+            >
+              <soz-icon name="arrow-left" />
+            </button>
+            <button
+              type="button"
+              class="btn-icon lightbox-button end-4"
+              [attr.aria-label]="'action.next' | transloco"
+              (click)="turn(1, book); $event.stopPropagation()"
+            >
+              <soz-icon name="arrow-right" />
+            </button>
+          }
+          <button
+            type="button"
+            class="btn-icon absolute top-4 end-4"
+            [attr.aria-label]="'action.close' | transloco"
+            (click)="full.set(false)"
+          >
+            <soz-icon name="close" />
+          </button>
+        </div>
+      }
     }
   `,
   styles: [
@@ -615,6 +730,31 @@ type Tab = 'about' | 'details' | 'reviews';
         border-block-end-color: var(--cloth);
         font-weight: 600;
       }
+
+      .lightbox {
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1.5rem;
+        background: color-mix(in srgb, var(--ink) 88%, transparent);
+      }
+
+      .lightbox-image {
+        max-inline-size: 100%;
+        max-block-size: 100%;
+        object-fit: contain;
+        background: var(--paper-warm);
+      }
+
+      .lightbox-button {
+        position: absolute;
+        inset-block-start: 50%;
+        transform: translateY(-50%);
+        background: var(--paper);
+      }
     `,
   ],
 })
@@ -631,8 +771,11 @@ export class BookDetailPageComponent {
   private readonly account = inject(AccountApiService);
 
   protected readonly showPreview = signal(false);
-  /** Which of the three pictures is open; 0 is the front cover, shown as the turning book. */
+  /** Which of the three pictures is open: 0 the cover, 1 the printed book, 2 the back. */
   protected readonly picked = signal(0);
+  /** The picture fills the screen. */
+  protected readonly full = signal(false);
+  private touchFrom = 0;
   protected readonly writing = signal(false);
   protected readonly reviewProblem = signal<string | null>(null);
   protected readonly tab = signal<Tab>('about');
@@ -648,8 +791,9 @@ export class BookDetailPageComponent {
 
   private readonly book = computed(() => this.result.data());
 
-  /** Books from the same shelf, from the catalogue the site already has. */
-  protected readonly related = signal<readonly BookSummary[]>([]);
+  /** The two rows under the book, as the catalogue works them out. */
+  protected readonly byAuthor = signal<readonly BookSummary[]>([]);
+  protected readonly similar = signal<readonly BookSummary[]>([]);
 
   /** The writer of the book, read in full so the block can carry a portrait and a life. */
   protected readonly writer = signal<AuthorDetail | null>(null);
@@ -714,19 +858,20 @@ export class BookDetailPageComponent {
         this.tab.set('about');
         this.showPreview.set(false);
         this.picked.set(0);
-        this.related.set([]);
+        this.full.set(false);
+        this.byAuthor.set([]);
+        this.similar.set([]);
         this.writer.set(null);
         if (!book) {
           return;
         }
-        const genre = book.genres[0]?.slug;
-        if (genre) {
-          this.api.books({ genre, page: 0 }).subscribe({
-            next: (page) =>
-              this.related.set(page.items.filter((other) => other.slug !== book.slug).slice(0, 5)),
-            error: () => this.related.set([]),
-          });
-        }
+        this.api.relatedBooks(book.slug).subscribe({
+          next: (rows) => {
+            this.byAuthor.set(rows.byAuthor);
+            this.similar.set(rows.similar);
+          },
+          error: () => undefined,
+        });
         const author = book.authors[0]?.slug;
         if (author) {
           this.api.author(author).subscribe({
@@ -832,10 +977,54 @@ export class BookDetailPageComponent {
     });
   }
 
-  /** The picture to show large, or nothing when the front cover is open. */
-  protected shown(book: BookDetail): BookImage | null {
-    const index = this.picked();
-    return index === 0 ? null : (book.images[index] ?? null);
+  /** The picture that is open, or nothing when the book carries no picture at all. */
+  protected current(book: BookDetail): BookImage | null {
+    return book.images[this.picked()] ?? book.images[0] ?? null;
+  }
+
+  /** One picture on, or one back, round and round. */
+  protected turn(by: number, book: BookDetail): void {
+    const total = book.images.length;
+    if (total > 1) {
+      this.picked.set((this.picked() + by + total) % total);
+    }
+  }
+
+  /** The arrow keys turn the gallery, in the direction the page is read. */
+  protected moveGallery(event: KeyboardEvent, book: BookDetail): void {
+    const back = event.key === (this.direction(book) === 'rtl' ? 'ArrowRight' : 'ArrowLeft');
+    const on = event.key === (this.direction(book) === 'rtl' ? 'ArrowLeft' : 'ArrowRight');
+    if (!back && !on) {
+      return;
+    }
+    event.preventDefault();
+    this.turn(on ? 1 : -1, book);
+  }
+
+  /** Only while the picture fills the screen; at any other moment the keys are left alone. */
+  protected keyOnFullScreen(event: KeyboardEvent): void {
+    const book = this.book();
+    if (!this.full() || !book) {
+      return;
+    }
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      this.full.set(false);
+      return;
+    }
+    this.moveGallery(event, book);
+  }
+
+  protected touchStart(event: TouchEvent): void {
+    this.touchFrom = event.changedTouches[0]?.clientX ?? 0;
+  }
+
+  /** A swipe of more than 40 px turns the gallery; a tap or a scroll does not. */
+  protected touchEnd(event: TouchEvent, book: BookDetail): void {
+    const moved = (event.changedTouches[0]?.clientX ?? 0) - this.touchFrom;
+    if (Math.abs(moved) > 40) {
+      this.turn(moved < 0 ? 1 : -1, book);
+    }
   }
 
   /** A book keeps its own reading direction, whatever direction the page has. */
