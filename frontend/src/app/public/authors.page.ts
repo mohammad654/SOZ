@@ -10,20 +10,19 @@ import { SeoService } from '../core/seo.service';
 import { AuthorCardComponent } from '../ui/author-card';
 import { PagerComponent } from '../ui/pager';
 import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../ui/states';
+import { NumberPipe } from '../core/i18n/i18n.pipes';
 
 /** The writers of the house (R4.4), with their own search and a shareable page number. */
 @Component({
   selector: 'soz-authors-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    FormsModule,
+  imports: [FormsModule,
     TranslocoPipe,
     AuthorCardComponent,
     PagerComponent,
     LoadingComponent,
     EmptyStateComponent,
-    ErrorStateComponent,
-  ],
+    ErrorStateComponent, NumberPipe],
   template: `
     <div class="shell py-12">
       <h1>{{ 'authors.title' | transloco }}</h1>
@@ -66,7 +65,7 @@ import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../u
                 <soz-author-card
                   [author]="author"
                   [link]="['/', language.code(), 'authors', author.slug]"
-                  [booksLabel]="'authors.books' | transloco: { count: author.bookCount }"
+                  [booksLabel]="'authors.books' | transloco: { count: author.bookCount | num }"
                 />
               </li>
             }
@@ -81,7 +80,7 @@ import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../u
               [previousLabel]="'action.previous' | transloco"
               [nextLabel]="'action.next' | transloco"
               [positionLabel]="
-                'state.pagePosition' | transloco: { page: page.page + 1, total: page.totalPages }
+                'state.pagePosition' | transloco: { page: page.page + 1 | num, total: page.totalPages | num }
               "
               (goTo)="goTo($event)"
             />

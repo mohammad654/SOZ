@@ -6,7 +6,8 @@ import { LANGUAGES } from '../core/i18n/languages';
 /**
  * One text in every language the site has, with a tab per language and a mark on the tabs that
  * are still empty (phase 10). Arabic is typed from the right, so each field carries its own
- * direction instead of following the page.
+ * direction and its own lang instead of following the page. The field is named by the heading
+ * above it, which is what a screen reader reads out (phase 22).
  */
 @Component({
   selector: 'soz-text-tabs',
@@ -15,7 +16,7 @@ import { LANGUAGES } from '../core/i18n/languages';
   template: `
     <div class="flex flex-col gap-2">
       <div class="flex flex-wrap items-baseline justify-between gap-2">
-        <span class="text-sm font-medium">{{ label() }}</span>
+        <span [id]="name() + '-label'" class="text-sm font-medium">{{ label() }}</span>
         @if (missing().length > 0) {
           <span class="text-sm">
             {{ 'admin.text.missing' | transloco: { languages: missingNames() } }}
@@ -29,6 +30,7 @@ import { LANGUAGES } from '../core/i18n/languages';
             type="button"
             role="tab"
             [attr.aria-selected]="code === open()"
+            [attr.aria-controls]="name() + '-field'"
             class="min-h-[44px] bg-paper px-3 py-2 text-sm"
             [class.font-semibold]="code === open()"
             [class.underline]="code === open()"
@@ -44,8 +46,11 @@ import { LANGUAGES } from '../core/i18n/languages';
 
       @if (multiline()) {
         <textarea
+          [id]="name() + '-field'"
           [rows]="rows()"
           [dir]="direction()"
+          [attr.lang]="open()"
+          [attr.aria-labelledby]="name() + '-label'"
           [ngModel]="current()"
           (ngModelChange)="write($event)"
           [attr.name]="name() + '-' + open()"
@@ -53,7 +58,10 @@ import { LANGUAGES } from '../core/i18n/languages';
         ></textarea>
       } @else {
         <input
+          [id]="name() + '-field'"
           [dir]="direction()"
+          [attr.lang]="open()"
+          [attr.aria-labelledby]="name() + '-label'"
           [ngModel]="current()"
           (ngModelChange)="write($event)"
           [attr.name]="name() + '-' + open()"

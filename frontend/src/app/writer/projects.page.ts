@@ -8,19 +8,18 @@ import { load } from '../core/load';
 import { SeoService } from '../core/seo.service';
 import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../ui/states';
 import { StatusLabelComponent } from '../ui/status-label';
+import { NumberPipe } from '../core/i18n/i18n.pipes';
 
 /** Every book project of this writer, with the phase each one has reached (R6.1). */
 @Component({
   selector: 'soz-writer-projects-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    RouterLink,
+  imports: [RouterLink,
     TranslocoPipe,
     StatusLabelComponent,
     LoadingComponent,
     EmptyStateComponent,
-    ErrorStateComponent,
-  ],
+    ErrorStateComponent, NumberPipe],
   template: `
     <h1>{{ 'writer.nav.projects' | transloco }}</h1>
 
@@ -51,7 +50,7 @@ import { StatusLabelComponent } from '../ui/status-label';
                     class="font-[family-name:var(--font-display)] text-xl underline"
                   >{{ project.title }}</a>
                   <p class="mt-1 text-sm opacity-70">
-                    {{ 'writer.projects.step' | transloco: { step: project.step, steps: project.steps } }}
+                    {{ 'writer.projects.step' | transloco: { step: project.step | num, steps: project.steps | num } }}
                     · {{ 'phase.' + project.phase | transloco }}
                     · {{ date(project.phaseChangedAt) }}
                   </p>
@@ -70,7 +69,7 @@ import { StatusLabelComponent } from '../ui/status-label';
                 class="mt-4 h-1 bg-line"
                 role="img"
                 [attr.aria-label]="
-                  'writer.projects.step' | transloco: { step: project.step, steps: project.steps }
+                  'writer.projects.step' | transloco: { step: project.step | num, steps: project.steps | num }
                 "
               >
                 <div class="h-1 bg-cloth" [style.inline-size.%]="project.progress"></div>

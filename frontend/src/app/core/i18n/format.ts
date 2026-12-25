@@ -56,6 +56,18 @@ export function formatDateTime(value: string | null | undefined, locale: string)
   }).format(date);
 }
 
+/** Wraps text in a first-strong isolate, so its own direction stays inside it. */
+export function isolateText(value: string | null | undefined): string {
+  return value ? `\u2068${value}\u2069` : '';
+}
+
+export function formatRating(value: number, locale: string): string {
+  return new Intl.NumberFormat(locale, {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  }).format(value);
+}
+
 export function formatNumber(value: number | null | undefined, locale: string): string {
   if (value === null || value === undefined) {
     return '';

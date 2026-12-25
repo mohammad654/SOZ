@@ -8,19 +8,18 @@ import { load } from '../core/load';
 import { SeoService } from '../core/seo.service';
 import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../ui/states';
 import { StatusLabelComponent } from '../ui/status-label';
+import { IsolatePipe } from '../core/i18n/i18n.pipes';
 
 /** The first screen of the writer portal: where every book stands and what is still open (R6.1). */
 @Component({
   selector: 'soz-writer-overview-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    RouterLink,
+  imports: [RouterLink,
     TranslocoPipe,
     StatusLabelComponent,
     LoadingComponent,
     EmptyStateComponent,
-    ErrorStateComponent,
-  ],
+    ErrorStateComponent, IsolatePipe],
   template: `
     @if (result.loading()) {
       <soz-loading [label]="'state.loading' | transloco" />
@@ -32,7 +31,7 @@ import { StatusLabelComponent } from '../ui/status-label';
         (retry)="result.reload()"
       />
     } @else if (result.data(); as overview) {
-      <h1>{{ 'writer.overview.title' | transloco: { name: overview.authorName ?? '' } }}</h1>
+      <h1>{{ 'writer.overview.title' | transloco: { name: overview.authorName ?? '' | bidi } }}</h1>
 
       @if (!overview.linkedToAuthor) {
         <soz-empty-state
@@ -44,19 +43,19 @@ import { StatusLabelComponent } from '../ui/status-label';
         <dl class="mt-8 grid gap-px border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
           <div class="bg-paper p-4">
             <dt class="text-sm opacity-70">{{ 'writer.overview.projects' | transloco }}</dt>
-            <dd class="numeric mt-1 text-2xl">{{ count(overview.projects) }}</dd>
+            <dd class="numeric mt-1 text-xl lg:text-2xl">{{ count(overview.projects) }}</dd>
           </div>
           <div class="bg-paper p-4">
             <dt class="text-sm opacity-70">{{ 'writer.overview.waiting' | transloco }}</dt>
-            <dd class="numeric mt-1 text-2xl">{{ count(overview.waitingForMyApproval) }}</dd>
+            <dd class="numeric mt-1 text-xl lg:text-2xl">{{ count(overview.waitingForMyApproval) }}</dd>
           </div>
           <div class="bg-paper p-4">
             <dt class="text-sm opacity-70">{{ 'writer.overview.copies' | transloco }}</dt>
-            <dd class="numeric mt-1 text-2xl">{{ count(overview.copiesSold) }}</dd>
+            <dd class="numeric mt-1 text-xl lg:text-2xl">{{ count(overview.copiesSold) }}</dd>
           </div>
           <div class="bg-paper p-4">
             <dt class="text-sm opacity-70">{{ 'writer.overview.open' | transloco }}</dt>
-            <dd class="numeric mt-1 text-2xl">{{ money(overview.royaltyOpen) }}</dd>
+            <dd class="numeric mt-1 text-xl lg:text-2xl">{{ money(overview.royaltyOpen) }}</dd>
           </div>
         </dl>
 
@@ -75,7 +74,7 @@ import { StatusLabelComponent } from '../ui/status-label';
             <p class="mt-3 font-[family-name:var(--font-display)] text-xl">{{ project.title }}</p>
             <p class="mt-1 opacity-80">
               {{ 'phase.' + project.phase | transloco }}
-              <span class="opacity-70"> · {{ date(project.phaseChangedAt) }}</span>
+              <span> · {{ date(project.phaseChangedAt) }}</span>
             </p>
             <p class="mt-4">
               <a

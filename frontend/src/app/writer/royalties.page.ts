@@ -39,19 +39,19 @@ import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../u
         <dl class="mt-8 grid gap-px border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
           <div class="bg-paper p-4">
             <dt class="text-sm opacity-70">{{ 'writer.royalties.earned' | transloco }}</dt>
-            <dd class="numeric mt-1 text-2xl">{{ money(overview.earned) }}</dd>
+            <dd class="numeric mt-1 text-xl lg:text-2xl">{{ money(overview.earned) }}</dd>
           </div>
           <div class="bg-paper p-4">
             <dt class="text-sm opacity-70">{{ 'writer.royalties.advance' | transloco }}</dt>
-            <dd class="numeric mt-1 text-2xl">{{ money(overview.advance) }}</dd>
+            <dd class="numeric mt-1 text-xl lg:text-2xl">{{ money(overview.advance) }}</dd>
           </div>
           <div class="bg-paper p-4">
             <dt class="text-sm opacity-70">{{ 'writer.royalties.paid' | transloco }}</dt>
-            <dd class="numeric mt-1 text-2xl">{{ money(overview.paid) }}</dd>
+            <dd class="numeric mt-1 text-xl lg:text-2xl">{{ money(overview.paid) }}</dd>
           </div>
           <div class="bg-paper p-4">
             <dt class="text-sm opacity-70">{{ 'writer.royalties.open' | transloco }}</dt>
-            <dd class="numeric mt-1 text-2xl">{{ money(overview.open) }}</dd>
+            <dd class="numeric mt-1 text-xl lg:text-2xl">{{ money(overview.open) }}</dd>
           </div>
         </dl>
 

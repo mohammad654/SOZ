@@ -12,6 +12,7 @@ import { load } from '../core/load';
 import { SeoService } from '../core/seo.service';
 import { StatusLabelComponent, StatusTone } from '../ui/status-label';
 import { ErrorStateComponent, LoadingComponent } from '../ui/states';
+import { ScrollAreaComponent } from '../ui/scroll-area';
 
 /** From this status on, the money has been received, so the order counts as a purchase. */
 const PAID_STATUSES: readonly string[] = ['PAID', 'PACKED', 'SHIPPED', 'DELIVERED'];
@@ -29,6 +30,7 @@ const PAID_STATUSES: readonly string[] = ['PAID', 'PACKED', 'SHIPPED', 'DELIVERE
     StatusLabelComponent,
     LoadingComponent,
     ErrorStateComponent,
+    ScrollAreaComponent,
   ],
   template: `
     @if (result.loading()) {
@@ -86,43 +88,45 @@ const PAID_STATUSES: readonly string[] = ['PAID', 'PACKED', 'SHIPPED', 'DELIVERE
           </section>
         }
 
-        <table class="soz-table mt-10 w-full">
+        <soz-scroll-area>
+          <table class="soz-table mt-10 w-full">
           <caption class="sr-only">{{ 'order.title' | transloco }}</caption>
           <thead>
-            <tr>
-              <th scope="col" class="text-start">{{ 'cart.book' | transloco }}</th>
-              <th scope="col" class="text-end">{{ 'book.quantity' | transloco }}</th>
-              <th scope="col" class="text-end">{{ 'cart.linePrice' | transloco }}</th>
-            </tr>
+          <tr>
+          <th scope="col" class="text-start">{{ 'cart.book' | transloco }}</th>
+          <th scope="col" class="text-end">{{ 'book.quantity' | transloco }}</th>
+          <th scope="col" class="text-end">{{ 'cart.linePrice' | transloco }}</th>
+          </tr>
           </thead>
           <tbody>
-            @for (line of order.lines; track line.title) {
-              <tr>
-                <td>
-                  @if (line.slug) {
-                    <a [routerLink]="['/', language.code(), 'books', line.slug]" class="underline" dir="auto">
-                      {{ line.title }}
-                    </a>
-                  } @else {
-                    <span dir="auto">{{ line.title }}</span>
-                  }
-                </td>
-                <td class="numeric text-end">{{ line.quantity }}</td>
-                <td class="numeric text-end">{{ money(line.lineTotal) }}</td>
-              </tr>
-            }
+          @for (line of order.lines; track line.title) {
+          <tr>
+          <td>
+          @if (line.slug) {
+          <a [routerLink]="['/', language.code(), 'books', line.slug]" class="underline" dir="auto">
+          {{ line.title }}
+          </a>
+          } @else {
+          <span dir="auto">{{ line.title }}</span>
+          }
+          </td>
+          <td class="numeric text-end">{{ line.quantity }}</td>
+          <td class="numeric text-end">{{ money(line.lineTotal) }}</td>
+          </tr>
+          }
           </tbody>
           <tfoot>
-            <tr>
-              <th scope="row" colspan="2" class="text-start">{{ 'cart.shipping' | transloco }}</th>
-              <td class="numeric text-end">{{ money(order.shippingAmount) }}</td>
-            </tr>
-            <tr class="text-xl">
-              <th scope="row" colspan="2" class="text-start">{{ 'cart.total' | transloco }}</th>
-              <td class="numeric text-end">{{ money(order.total) }}</td>
-            </tr>
+          <tr>
+          <th scope="row" colspan="2" class="text-start">{{ 'cart.shipping' | transloco }}</th>
+          <td class="numeric text-end">{{ money(order.shippingAmount) }}</td>
+          </tr>
+          <tr class="text-xl">
+          <th scope="row" colspan="2" class="text-start">{{ 'cart.total' | transloco }}</th>
+          <td class="numeric text-end">{{ money(order.total) }}</td>
+          </tr>
           </tfoot>
-        </table>
+          </table>
+        </soz-scroll-area>
 
         <section class="mt-10 grid gap-8 md:grid-cols-2">
           <div>

@@ -8,6 +8,7 @@ import { ShopApiService } from '../core/api/shop-api.service';
 import { formatDateTime, formatMoney } from '../core/i18n/format';
 import { LanguageService } from '../core/i18n/language.service';
 import { SeoService } from '../core/seo.service';
+import { ScrollAreaComponent } from '../ui/scroll-area';
 
 /**
  * Withdrawal in two steps (D-10). Step one looks the order up, step two confirms it. The answer to
@@ -16,7 +17,7 @@ import { SeoService } from '../core/seo.service';
 @Component({
   selector: 'soz-withdrawal-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, TranslocoPipe],
+  imports: [FormsModule, TranslocoPipe, ScrollAreaComponent],
   template: `
     <div class="shell max-w-2xl py-12">
       <h1>{{ 'withdrawal.title' | transloco }}</h1>
@@ -36,31 +37,33 @@ import { SeoService } from '../core/seo.service';
       } @else if (found(); as order) {
         <section class="mt-8">
           <h2 class="text-lg">{{ 'withdrawal.step2' | transloco }}</h2>
-          <table class="soz-table mt-4 w-full">
+          <soz-scroll-area>
+            <table class="soz-table mt-4 w-full">
             <caption class="sr-only">{{ 'withdrawal.step2' | transloco }}</caption>
             <thead>
-              <tr>
-                <th scope="col" class="text-start">{{ 'cart.book' | transloco }}</th>
-                <th scope="col" class="text-end">{{ 'book.quantity' | transloco }}</th>
-                <th scope="col" class="text-end">{{ 'cart.linePrice' | transloco }}</th>
-              </tr>
+            <tr>
+            <th scope="col" class="text-start">{{ 'cart.book' | transloco }}</th>
+            <th scope="col" class="text-end">{{ 'book.quantity' | transloco }}</th>
+            <th scope="col" class="text-end">{{ 'cart.linePrice' | transloco }}</th>
+            </tr>
             </thead>
             <tbody>
-              @for (line of order.lines; track line.title) {
-                <tr>
-                  <td dir="auto">{{ line.title }}</td>
-                  <td class="numeric text-end">{{ line.quantity }}</td>
-                  <td class="numeric text-end">{{ money(line.lineTotal) }}</td>
-                </tr>
-              }
+            @for (line of order.lines; track line.title) {
+            <tr>
+            <td dir="auto">{{ line.title }}</td>
+            <td class="numeric text-end">{{ line.quantity }}</td>
+            <td class="numeric text-end">{{ money(line.lineTotal) }}</td>
+            </tr>
+            }
             </tbody>
             <tfoot>
-              <tr class="text-lg">
-                <th scope="row" colspan="2" class="text-start">{{ 'cart.total' | transloco }}</th>
-                <td class="numeric text-end">{{ money(order.total) }}</td>
-              </tr>
+            <tr class="text-lg">
+            <th scope="row" colspan="2" class="text-start">{{ 'cart.total' | transloco }}</th>
+            <td class="numeric text-end">{{ money(order.total) }}</td>
+            </tr>
             </tfoot>
-          </table>
+            </table>
+          </soz-scroll-area>
 
           <form class="mt-8 flex flex-col gap-5" (ngSubmit)="confirm()">
             @if (problem()) {

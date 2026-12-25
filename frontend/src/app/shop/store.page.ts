@@ -12,6 +12,7 @@ import { SeoService } from '../core/seo.service';
 import { BookCardComponent } from '../ui/book-card';
 import { ToastService } from '../ui/toast.service';
 import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../ui/states';
+import { ScrollAreaComponent } from '../ui/scroll-area';
 
 /**
  * The online store (R5.3): what can be ordered today. The books page shows everything, including
@@ -27,6 +28,7 @@ import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../u
     LoadingComponent,
     EmptyStateComponent,
     ErrorStateComponent,
+    ScrollAreaComponent,
   ],
   template: `
     <div class="shell py-12">
@@ -80,27 +82,29 @@ import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../u
       <section class="mt-16 border-t border-line pt-8">
         <h2>{{ 'store.shipping.title' | transloco }}</h2>
         @if (rates.data(); as list) {
-          <table class="soz-table mt-4 w-full max-w-2xl">
+          <soz-scroll-area>
+            <table class="soz-table mt-4 w-full max-w-2xl">
             <caption class="sr-only">{{ 'store.shipping.title' | transloco }}</caption>
             <thead>
-              <tr>
-                <th scope="col" class="text-start">{{ 'store.shipping.zone' | transloco }}</th>
-                <th scope="col" class="text-end">{{ 'store.shipping.weight' | transloco }}</th>
-                <th scope="col" class="text-end">{{ 'store.shipping.cost' | transloco }}</th>
-                <th scope="col" class="text-end">{{ 'store.shipping.days' | transloco }}</th>
-              </tr>
+            <tr>
+            <th scope="col" class="text-start">{{ 'store.shipping.zone' | transloco }}</th>
+            <th scope="col" class="text-end">{{ 'store.shipping.weight' | transloco }}</th>
+            <th scope="col" class="text-end">{{ 'store.shipping.cost' | transloco }}</th>
+            <th scope="col" class="text-end">{{ 'store.shipping.days' | transloco }}</th>
+            </tr>
             </thead>
             <tbody>
-              @for (rate of list; track rate.id) {
-                <tr>
-                  <td>{{ 'zone.' + rate.zone | transloco }}</td>
-                  <td class="numeric text-end">{{ rate.maxWeightGrams / 1000 }} kg</td>
-                  <td class="numeric text-end">{{ money(rate.amount) }}</td>
-                  <td class="numeric text-end">{{ rate.deliveryDays }}</td>
-                </tr>
-              }
+            @for (rate of list; track rate.id) {
+            <tr>
+            <td>{{ 'zone.' + rate.zone | transloco }}</td>
+            <td class="numeric text-end">{{ rate.maxWeightGrams / 1000 }} kg</td>
+            <td class="numeric text-end">{{ money(rate.amount) }}</td>
+            <td class="numeric text-end">{{ rate.deliveryDays }}</td>
+            </tr>
+            }
             </tbody>
-          </table>
+            </table>
+          </soz-scroll-area>
           @if (toConfirm(list)) {
             <p class="mt-3 measure text-sm opacity-70">{{ 'store.shipping.toConfirm' | transloco }}</p>
           }

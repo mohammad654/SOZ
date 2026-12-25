@@ -43,7 +43,7 @@ import { ToastService } from '../ui/toast.service';
       <h1>{{ view.project.title }}</h1>
       <p class="mt-2 opacity-80">
         {{ 'phase.' + view.project.phase | transloco }}
-        <span class="opacity-70"> · {{ date(view.project.phaseChangedAt) }}</span>
+        <span> · {{ date(view.project.phaseChangedAt) }}</span>
       </p>
 
       <soz-phase-track

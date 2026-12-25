@@ -9,20 +9,19 @@ import { load } from '../core/load';
 import { SeoService } from '../core/seo.service';
 import { PagerComponent } from '../ui/pager';
 import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../ui/states';
+import { NumberPipe } from '../core/i18n/i18n.pipes';
 
 /** Every order, newest first, with the filter staff use most: what still has to go out. */
 @Component({
   selector: 'soz-admin-orders-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    FormsModule,
+  imports: [FormsModule,
     RouterLink,
     TranslocoPipe,
     PagerComponent,
     LoadingComponent,
     EmptyStateComponent,
-    ErrorStateComponent,
-  ],
+    ErrorStateComponent, NumberPipe],
   template: `
     <h1>{{ 'admin.nav.orders' | transloco }}</h1>
 
@@ -103,7 +102,7 @@ import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../u
           [previousLabel]="'action.previous' | transloco"
           [nextLabel]="'action.next' | transloco"
           [positionLabel]="
-            'state.pagePosition' | transloco: { page: paged.page + 1, total: paged.totalPages }
+            'state.pagePosition' | transloco: { page: paged.page + 1 | num, total: paged.totalPages | num }
           "
           (goTo)="goTo($event)"
         />

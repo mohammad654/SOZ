@@ -39,15 +39,15 @@ import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../u
         <dl class="mt-8 grid gap-px border border-line bg-line sm:grid-cols-3">
           <div class="bg-paper p-4">
             <dt class="text-sm opacity-70">{{ 'writer.sales.copies' | transloco }}</dt>
-            <dd class="numeric mt-1 text-2xl">{{ count(overview.copies) }}</dd>
+            <dd class="numeric mt-1 text-xl lg:text-2xl">{{ count(overview.copies) }}</dd>
           </div>
           <div class="bg-paper p-4">
             <dt class="text-sm opacity-70">{{ 'writer.sales.net' | transloco }}</dt>
-            <dd class="numeric mt-1 text-2xl">{{ money(overview.netSales) }}</dd>
+            <dd class="numeric mt-1 text-xl lg:text-2xl">{{ money(overview.netSales) }}</dd>
           </div>
           <div class="bg-paper p-4">
             <dt class="text-sm opacity-70">{{ 'writer.sales.stock' | transloco }}</dt>
-            <dd class="numeric mt-1 text-2xl">{{ count(overview.stock) }}</dd>
+            <dd class="numeric mt-1 text-xl lg:text-2xl">{{ count(overview.stock) }}</dd>
           </div>
         </dl>
 

@@ -108,7 +108,7 @@ async function finishPage(result: Response, nonce: string): Promise<Response> {
   if (!type.includes('text/html')) {
     return result;
   }
-  const html = withNonceOnDispatchScript(await result.text(), nonce);
+  const html = withNonceOnAppRoot(withNonceOnDispatchScript(await result.text(), nonce), nonce);
   const match = /<meta[^>]+name="soz-http-status"[^>]+content="(\d{3})"/.exec(html);
   const status = match && result.status === 200 ? Number(match[1]) : result.status;
   const headers = new Headers(result.headers);
@@ -126,6 +126,20 @@ function withNonceOnDispatchScript(html: string, nonce: string): string {
   return html.replace(
     /<script(?=[^>]*\bid="ng-event-dispatch-contract")(?![^>]*\bnonce=)/,
     () => `<script nonce="${nonce}"`,
+  );
+}
+
+/**
+ * Angular writes the styles of a component the first time that component is used. On a page the
+ * server rendered, Angular stamps this answer's number on them itself; a component that first
+ * appears after the page is in the browser - the account, writer and admin screens - is written by
+ * the copy of Angular in the browser, which only learns the number from this attribute. Without it
+ * the browser refuses those styles and the screen is drawn without them (Phase 22).
+ */
+function withNonceOnAppRoot(html: string, nonce: string): string {
+  return html.replace(
+    /<soz-root(?![^>]*\bngCspNonce=)/,
+    () => `<soz-root ngCspNonce="${nonce}"`,
   );
 }
 

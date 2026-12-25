@@ -11,6 +11,7 @@ import { formatMoney } from '../core/i18n/format';
 import { LanguageService } from '../core/i18n/language.service';
 import { SeoService } from '../core/seo.service';
 import { EmptyStateComponent } from '../ui/states';
+import { ScrollAreaComponent } from '../ui/scroll-area';
 
 /**
  * The basket. It holds ids and quantities only; every amount on this page is the server's answer
@@ -19,7 +20,7 @@ import { EmptyStateComponent } from '../ui/states';
 @Component({
   selector: 'soz-cart-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, RouterLink, TranslocoPipe, EmptyStateComponent],
+  imports: [FormsModule, RouterLink, TranslocoPipe, EmptyStateComponent, ScrollAreaComponent],
   template: `
     <div class="shell max-w-4xl py-12">
       <h1>{{ 'cart.title' | transloco }}</h1>
@@ -41,54 +42,56 @@ import { EmptyStateComponent } from '../ui/states';
         }
 
         @if (order(); as priced) {
-          <table class="soz-table mt-8 w-full">
+          <soz-scroll-area>
+            <table class="soz-table mt-8 w-full">
             <caption class="sr-only">{{ 'cart.title' | transloco }}</caption>
             <thead>
-              <tr>
-                <th scope="col" class="text-start">{{ 'cart.book' | transloco }}</th>
-                <th scope="col" class="text-start">{{ 'book.quantity' | transloco }}</th>
-                <th scope="col" class="text-end">{{ 'cart.linePrice' | transloco }}</th>
-                <th scope="col"><span class="sr-only">{{ 'action.delete' | transloco }}</span></th>
-              </tr>
+            <tr>
+            <th scope="col" class="text-start">{{ 'cart.book' | transloco }}</th>
+            <th scope="col" class="text-start">{{ 'book.quantity' | transloco }}</th>
+            <th scope="col" class="text-end">{{ 'cart.linePrice' | transloco }}</th>
+            <th scope="col"><span class="sr-only">{{ 'action.delete' | transloco }}</span></th>
+            </tr>
             </thead>
             <tbody>
-              @for (line of priced.lines; track line.slug; let index = $index) {
-                <tr>
-                  <td>
-                    @if (line.slug) {
-                      <a [routerLink]="['/', language.code(), 'books', line.slug]" class="underline" dir="auto">
-                        {{ line.title }}
-                      </a>
-                    } @else {
-                      <span dir="auto">{{ line.title }}</span>
-                    }
-                    <span class="block text-sm opacity-70 numeric">{{ money(line.unitPrice) }}</span>
-                  </td>
-                  <td>
-                    <label>
-                      <span class="sr-only">{{ 'book.quantity' | transloco }}</span>
-                      <input
-                        type="number"
-                        min="1"
-                        max="99"
-                        inputmode="numeric"
-                        class="numeric min-h-[44px] w-20 border border-line px-2 py-1"
-                        [ngModel]="line.quantity"
-                        [ngModelOptions]="{ standalone: true }"
-                        (ngModelChange)="setQuantity(index, $event)"
-                      />
-                    </label>
-                  </td>
-                  <td class="numeric text-end">{{ money(line.lineTotal) }}</td>
-                  <td class="text-end">
-                    <button type="button" class="min-h-[44px] underline" (click)="remove(index)">
-                      {{ 'cart.remove' | transloco }}
-                    </button>
-                  </td>
-                </tr>
-              }
+            @for (line of priced.lines; track line.slug; let index = $index) {
+            <tr>
+            <td>
+            @if (line.slug) {
+            <a [routerLink]="['/', language.code(), 'books', line.slug]" class="underline" dir="auto">
+            {{ line.title }}
+            </a>
+            } @else {
+            <span dir="auto">{{ line.title }}</span>
+            }
+            <span class="block text-sm opacity-70 numeric">{{ money(line.unitPrice) }}</span>
+            </td>
+            <td>
+            <label>
+            <span class="sr-only">{{ 'book.quantity' | transloco }}</span>
+            <input
+            type="number"
+            min="1"
+            max="99"
+            inputmode="numeric"
+            class="numeric min-h-[44px] w-20 border border-line px-2 py-1"
+            [ngModel]="line.quantity"
+            [ngModelOptions]="{ standalone: true }"
+            (ngModelChange)="setQuantity(index, $event)"
+            />
+            </label>
+            </td>
+            <td class="numeric text-end">{{ money(line.lineTotal) }}</td>
+            <td class="text-end">
+            <button type="button" class="min-h-[44px] underline" (click)="remove(index)">
+            {{ 'cart.remove' | transloco }}
+            </button>
+            </td>
+            </tr>
+            }
             </tbody>
-          </table>
+            </table>
+          </soz-scroll-area>
 
           <div class="mt-8 grid gap-8 md:grid-cols-2">
             <form class="flex flex-col gap-4" (ngSubmit)="refresh()">

@@ -8,7 +8,7 @@ import { BookDetail } from '../core/api/public.models';
 import { PublicApiService } from '../core/api/public-api.service';
 import { AccountApiService } from '../core/api/account-api.service';
 import { CartService } from '../core/cart.service';
-import { formatDate, formatMoney, formatNumber } from '../core/i18n/format';
+import { formatDate, formatMoney, formatNumber, formatRating, isolateText } from '../core/i18n/format';
 import { LanguageService } from '../core/i18n/language.service';
 import { load } from '../core/load';
 import { SeoService } from '../core/seo.service';
@@ -96,7 +96,8 @@ import { ErrorStateComponent, LoadingComponent } from '../ui/states';
           @if (book.rating.count > 0) {
             <p class="mt-4 text-sm">
               {{
-                'book.rating' | transloco: { average: rating(book.rating.average), count: book.rating.count }
+                'book.rating'
+                  | transloco: { average: rating(book.rating.average), count: number(book.rating.count) }
               }}
             </p>
           }
@@ -106,9 +107,9 @@ import { ErrorStateComponent, LoadingComponent } from '../ui/states';
           }
 
           <div class="rule mt-8 pt-6">
-            <p class="numeric text-3xl">
+            <p class="figures text-3xl">
               {{ money(book.salePrice ?? book.price) }}
-              @if (book.salePrice !== null) {
+              @if (book.salePrice !== null && book.salePrice < book.price) {
                 <span class="ms-3 text-lg line-through opacity-60">{{ money(book.price) }}</span>
               }
             </p>
@@ -158,7 +159,7 @@ import { ErrorStateComponent, LoadingComponent } from '../ui/states';
                   <li class="shrink-0">
                     <img
                       [src]="previewUrl(book.slug, page)"
-                      [alt]="'book.preview.page' | transloco: { page: page }"
+                      [alt]="'book.preview.page' | transloco: { page: number(page) }"
                       width="420"
                       height="594"
                       loading="lazy"
@@ -185,11 +186,12 @@ import { ErrorStateComponent, LoadingComponent } from '../ui/states';
               <dd>{{ 'language.' + book.language | transloco }}</dd>
               @if (book.pages) {
                 <dt class="opacity-70">{{ 'book.pages' | transloco }}</dt>
-                <dd class="numeric">{{ number(book.pages) }}</dd>
+                <dd><span class="figures">{{ number(book.pages) }}</span></dd>
               }
               @if (book.format) {
                 <dt class="opacity-70">{{ 'book.format' | transloco }}</dt>
-                <dd>{{ book.format }}</dd>
+                <!-- 13,5 x 21 cm is read left to right, also on an Arabic page. -->
+                <dd><span class="figures">{{ book.format }}</span></dd>
               }
               @if (book.binding) {
                 <dt class="opacity-70">{{ 'book.binding' | transloco }}</dt>
@@ -197,7 +199,7 @@ import { ErrorStateComponent, LoadingComponent } from '../ui/states';
               }
               @if (book.isbn) {
                 <dt class="opacity-70">{{ 'book.isbn' | transloco }}</dt>
-                <dd class="numeric" dir="ltr">{{ book.isbn }}</dd>
+                <dd><span class="figures">{{ book.isbn }}</span></dd>
               }
               @if (book.publishedOn) {
                 <dt class="opacity-70">{{ 'book.published' | transloco }}</dt>
@@ -256,7 +258,7 @@ import { ErrorStateComponent, LoadingComponent } from '../ui/states';
                       [(ngModel)]="review.rating"
                     >
                       @for (value of [5, 4, 3, 2, 1]; track value) {
-                        <option [value]="value">{{ 'book.reviewStars' | transloco: { rating: value } }}</option>
+                        <option [value]="value">{{ 'book.reviewStars' | transloco: { rating: number(value) } }}</option>
                       }
                     </select>
                   </label>
@@ -297,8 +299,8 @@ import { ErrorStateComponent, LoadingComponent } from '../ui/states';
                 @for (review of book.reviews; track review.id) {
                   <li class="border-t border-line pt-4">
                     <p class="text-sm opacity-70">
-                      {{ 'book.reviewBy' | transloco: { reader: review.reader, date: date(review.date) } }}
-                      · {{ 'book.reviewStars' | transloco: { rating: review.rating } }}
+                      {{ 'book.reviewBy' | transloco: { reader: isolateText(review.reader), date: date(review.date) } }}
+                      · {{ 'book.reviewStars' | transloco: { rating: number(review.rating) } }}
                     </p>
                     @if (review.title) {
                       <h3 class="mt-1 text-lg" dir="auto">{{ review.title }}</h3>
@@ -467,7 +469,11 @@ export class BookDetailPageComponent {
   }
 
   protected rating(value: number): string {
-    return value.toFixed(1).replace('.', this.language.code() === 'en' ? '.' : ',');
+    return formatRating(value, this.language.locale());
+  }
+
+  protected isolateText(value: string): string {
+    return isolateText(value);
   }
 
   protected vat(rate: number): string {

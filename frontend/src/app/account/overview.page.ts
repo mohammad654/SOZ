@@ -7,12 +7,13 @@ import { LanguageService } from '../core/i18n/language.service';
 import { load } from '../core/load';
 import { SeoService } from '../core/seo.service';
 import { ErrorStateComponent, LoadingComponent } from '../ui/states';
+import { IsolatePipe } from '../core/i18n/i18n.pipes';
 
 /** The reader's own front page: what is open, what is coming, and the way to everything else. */
 @Component({
   selector: 'soz-account-overview-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, TranslocoPipe, LoadingComponent, ErrorStateComponent],
+  imports: [RouterLink, TranslocoPipe, LoadingComponent, ErrorStateComponent, IsolatePipe],
   template: `
     @if (result.loading()) {
       <soz-loading [label]="'state.loading' | transloco" />
@@ -24,7 +25,7 @@ import { ErrorStateComponent, LoadingComponent } from '../ui/states';
         (retry)="result.reload()"
       />
     } @else if (result.data(); as overview) {
-      <h1>{{ 'account.overview.title' | transloco: { name: overview.name } }}</h1>
+      <h1>{{ 'account.overview.title' | transloco: { name: overview.name | bidi } }}</h1>
 
       <ul class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
         @for (tile of tiles(overview); track tile.key) {

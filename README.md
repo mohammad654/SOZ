@@ -3,105 +3,105 @@
 The website, shop and back office of Soz Publishing — a Dutch publisher of books in Kurdish, Arabic
 and Dutch. *Lezen. Beleven. Verbinden.*
 
-One application in four languages (Nederlands, Kurdî, العربية, English) with a public site and
-catalogue, a shop with quote-before-order, a reader portal, a writer portal, an admin area and a
-finance module.
+One application with a public site and catalogue, a shop with quote-before-order, a reader portal,
+a writer portal, an admin area and a finance module.
 
-## What is in this repository
+**Status: English is the active language. Other languages exist but are on hold.**
 
-| Path | What it holds |
-| --- | --- |
-| `SOZ-INSTRUCTIONS.md` | The build instructions, and the progress log in §16 |
-| `SOZ-INSTRUCTIONS.pdf` | The same instructions, the authoritative original |
-| `CLAUDE.md` | Short version of the working rules, guardrails and stack |
-| `backend/` | Spring Boot 4.2 API, Java 21, Flyway migrations, demo data |
-| `frontend/` | Angular 22 with SSR, Tailwind CSS 4, Transloco |
-| `docs/` | `deploy.md`, `data-inventory.md`, the client's brief and the logo |
-| `scripts/` | Backup and restore |
-| `docker-compose.yml`, `Caddyfile` | The whole stack: Caddy, SSR, API, PostgreSQL |
+## Stack
+
+Angular 22.3 (standalone, signals, SSR) with Tailwind CSS 4 and Transloco on the front;
+Spring Boot 4.2 on Java 21 with Maven, PostgreSQL 16+, Flyway and `JdbcClient` on the back.
+Spring Security with server-side sessions, Mollie behind a `PaymentGateway` interface,
+PDFBox for watermarked previews, mail through an outbox table.
+Deployment is Docker Compose: Caddy, Angular SSR, API, PostgreSQL.
 
 ## What you need
 
-JDK 21, Maven 3.9+, Node 22.22+ or 24, PostgreSQL 16 or newer. Docker is optional for local work
-and used for deployment.
+JDK 21, Maven 3.9+, Node 22.22+ or 24, PostgreSQL 16 or newer. Docker is optional locally.
 
 ## Starting it locally
 
-1. Create the database:
+1. Create the database (choose your own password):
 
    ```sql
-   CREATE USER soz WITH PASSWORD 'soz-local-only';
+   CREATE USER soz WITH PASSWORD '<your-local-password>';
    CREATE DATABASE soz OWNER soz ENCODING 'UTF8' TEMPLATE template0;
    ```
 
-2. Copy `.env.example` to `.env` and fill in the values you need. At least `SOZ_DB_PASSWORD`,
+2. Copy `.env.example` to `.env` and fill in the values. At least `SOZ_DB_PASSWORD`,
    `SOZ_OWNER_EMAIL` and `SOZ_OWNER_PASSWORD`.
 
-3. Backend (port 8080):
+   Only `docker compose` reads `.env` by itself. For local work `./scripts/dev.sh` reads it and
+   puts the values in the environment, so the two ways of starting use the same file.
+
+3. Backend, on `SOZ_API_PORT` (8080 by default):
 
    ```bash
-   cd backend
-   mvn spring-boot:run
+   ./scripts/dev.sh api
    ```
 
-   Flyway creates the schema on the first start. With `SOZ_DEMO_DATA=true` the demo books, authors,
-   projects and sign-ins are loaded as well.
+   Flyway creates the schema on the first start. With `SOZ_DEMO_DATA=true` the demo books,
+   authors, projects and sign-ins are loaded as well.
 
-4. Frontend (port 4200):
+   If something else on the machine already has 8080, set `SOZ_API_PORT` and `SOZ_API_ORIGIN`
+   in `.env` to the same other port; the dev server reads `SOZ_API_ORIGIN` for its proxy.
+
+4. Frontend, on port 4200:
 
    ```bash
-   cd frontend
-   npm ci
-   npm start
+   cd frontend && npm ci && cd ..
+   ./scripts/dev.sh web
    ```
 
-   Open <http://localhost:4200>. It redirects to the language of your browser, or to `/nl`.
+   Open <http://localhost:4200>.
 
-## Demo sign-ins
+   `mvn spring-boot:run` and `npm start` also work on their own, but then every variable has to
+   be exported by hand first.
 
-Only with `SOZ_DEMO_DATA=true`. They do not exist in production.
+Building: `mvn -q -DskipTests package` in `backend`, `npm run build` in `frontend`.
 
-| Role | Email | Password |
-| --- | --- | --- |
-| Reader | `lezer@demo.sozpublishing.nl` | `demo-reader-2026` |
-| Writer | `schrijver@demo.sozpublishing.nl` | `demo-writer-2026` |
-| Staff | `redactie@demo.sozpublishing.nl` | `demo-staff-2026` |
-| Owner | `eigenaar@demo.sozpublishing.nl` | `demo-owner-2026` |
+## Environment variables
 
-These are demo passwords for a local database with invented data. The real first owner comes from
-`SOZ_OWNER_EMAIL` and `SOZ_OWNER_PASSWORD`.
+Names only; the values live in `.env`, which is never committed. See `.env.example` for the
+full list with comments.
 
-## Mail on your laptop
+- Database: `SOZ_DB_URL`, `SOZ_DB_USERNAME`, `SOZ_DB_PASSWORD`, `POSTGRES_USER`,
+  `POSTGRES_PASSWORD`
+- Application: `SPRING_PROFILES_ACTIVE`, `SOZ_API_PORT`, `SOZ_API_ORIGIN`, `SOZ_SITE_BASE_URL`,
+  `SOZ_CORS_ORIGINS`, `SOZ_COOKIE_SECURE`, `SOZ_DEMO_DATA`
+- First owner: `SOZ_OWNER_EMAIL`, `SOZ_OWNER_PASSWORD`
+- Mail: `SOZ_MAIL_ENABLED`, `SOZ_MAIL_HOST`, `SOZ_MAIL_PORT`, `SOZ_MAIL_USERNAME`,
+  `SOZ_MAIL_PASSWORD`, `SOZ_MAIL_AUTH`, `SOZ_MAIL_STARTTLS`, `SOZ_MAIL_FROM`, `SOZ_MAIL_TO`
+- Payments: `SOZ_PAYMENTS_PROVIDER`, `SOZ_PAYMENTS_MOLLIE_API_KEY`, `SOZ_PAYMENTS_METHODS`,
+  `SOZ_PAYMENTS_WEBHOOK_URL`
+- Shop: `SOZ_SHOP_FREE_SHIPPING_FROM`, `SOZ_SHOP_QUOTE_VALID_DAYS`,
+  `SOZ_SHOP_PAYMENT_TIMEOUT_MINUTES`
+- Storage and retention: `SOZ_STORAGE_DIR`, `SOZ_STORAGE_MAX_BYTES`, `SOZ_RETENTION_TOKEN_DAYS`,
+  `SOZ_RETENTION_UNPAID_ORDER_DAYS`, `SOZ_RETENTION_DECLINED_MANUSCRIPT_DAYS`
+- Hosting and analytics: `SOZ_DOMAIN`, `SOZ_ACME_EMAIL`, `SOZ_ANALYTICS_GA_ID`
 
-With `SOZ_MAIL_ENABLED=false` (the default outside production) nothing is ever sent. Every message
-is written to the `mail_outbox` table and the log names only the address and the template, because
-a confirmation or reset mail carries a one-time link and a link in a log file is a secret in a log
-file. To open such a link locally, read the text from the table:
+Locally `SOZ_MAIL_ENABLED=false` writes every message to the `mail_outbox` table instead of
+sending it, and `SOZ_PAYMENTS_PROVIDER=test` uses the built-in test gateway. Neither can be
+switched on in production.
 
-```sql
-SELECT to_address, subject, body_text FROM mail_outbox ORDER BY id DESC LIMIT 1;
-```
+## Where to find things
 
-## Payments
+| Path | What it holds |
+| --- | --- |
+| `backend/` | Spring Boot API, Flyway migrations, demo data |
+| `frontend/` | Angular app with SSR, translations in `public/i18n/` |
+| `SOZ-INSTRUCTIONS.md` | The build instructions, and the progress log in §16 |
+| `CLAUDE.md` | Working rules, guardrails and the stack |
+| `graphify-out/` | The code graph: start at `GRAPH_REPORT.md` |
+| `docs/` | `deploy.md`, `data-inventory.md`, the client's brief and the logo |
+| `scripts/` | `dev.sh` to start it locally, `backup.sh` to back it up |
+| `docker-compose.yml`, `Caddyfile` | The whole stack for deployment |
 
-Locally `SOZ_PAYMENTS_PROVIDER=test` uses the built-in test gateway, which has its own page with
-"paid", "failed" and "cancelled". It cannot be switched on in production. Mollie needs a key that
-starts with `test_` for testing, and the real key only on the server.
+Demo sign-ins exist only with `SOZ_DEMO_DATA=true`; the addresses and passwords are in
+`backend/src/main/resources/db/demo/demo-data.sql`.
 
-## Building
+## Ownership
 
-```bash
-cd backend  && mvn -q -DskipTests package
-cd frontend && npm run build
-```
-
-## Deploying
-
-See [`docs/deploy.md`](docs/deploy.md). In short: `docker compose up -d --build` on an EU server, with
-Caddy terminating HTTPS. When the domain moves, change only the A and AAAA records and leave the MX
-records alone, or `info@sozpublishing.nl` stops working.
-
-## Licence and ownership
-
-The client owns everything: the domain, the hosting, the files, the data and the full administration
-rights. The client is super-administrator (`OWNER`).
+The client owns everything: the domain, the hosting, the files, the data and the full
+administration rights. The client is super-administrator (`OWNER`).

@@ -4,14 +4,36 @@ Short version of §2, §3 and §5 of `SOZ-INSTRUCTIONS.md`. That file decides; t
 The authoritative original is `SOZ-INSTRUCTIONS.pdf`. The client's brief is `docs/brief/SOZ website.docx`.
 When this file and the brief disagree, §6 of the instructions decides.
 
+## Rules for every code change (always follow)
+
+- Before touching code, look in `graphify-out`. Start with `GRAPH_REPORT.md` to find the related
+  files, classes and functions, then use `graph.json` to see what calls or depends on them.
+  Search `graph.json` for the names you need, don't read it whole. Don't open `graph.html`.
+- Read only the exact files and lines the graph points to. Do NOT scan the repo or read whole folders.
+- Before changing something, check in the graph what else uses it, so nothing else breaks.
+- Do NOT write, run or build tests, and do NOT start the app. Mohammad tests it himself.
+- Make the smallest change that does the job. When asked to remove something, also remove its dead code.
+- Keep security and performance in mind; don't weaken validation, auth or role checks.
+- Keep token and storage use low.
+- Reply in max 3 lines: what was done, files changed, anything to check. Only an audit report
+  may be longer.
+
+## Language: English only for now
+
+- Build, change and check only the English version.
+- Don't add new languages, and don't add, edit or check other translations.
+- Keep the languages that already exist. Never delete their files, settings or code.
+- New text goes only in the English file.
+- These two sections overrule `SOZ-INSTRUCTIONS.md` where they differ, until Mohammad says otherwise.
+
 ## How to work
 
 - Role: senior Spring Boot engineer (backend), senior Angular engineer (frontend), careful typographer (design).
 - Clean code: SOLID, DRY, KISS, YAGNI. Small classes with clear names. No dead code, no temporary hacks.
-- A feature is a vertical slice: migration + entity + service + endpoint + screen + four languages.
-- Run 1 = Phases 0–15, make everything, test nothing. Run 2 = Phases 16–28, test and harden.
+- A feature is a vertical slice: migration + entity + service + endpoint + screen + English text.
+- Run 1 = Phases 0–15, make everything. Run 2 = Phases 16–28, review and harden by reading code.
 - Commit per phase: `soz(phase N): <short summary>`. Then update §16, §17 and §18 of `SOZ-INSTRUCTIONS.md`.
-- Claude writes no test code. Missing tests are listed in §17.
+- Claude writes and runs no test code, and does not start the app. Missing tests are listed in §17.
 - Save tokens: write each file once and completely, don't reread what was just written, don't print long output.
 
 ## Guardrails (never break these)

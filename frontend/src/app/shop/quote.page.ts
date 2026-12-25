@@ -10,6 +10,7 @@ import { LanguageService } from '../core/i18n/language.service';
 import { load } from '../core/load';
 import { SeoService } from '../core/seo.service';
 import { ErrorStateComponent, LoadingComponent } from '../ui/states';
+import { ScrollAreaComponent } from '../ui/scroll-area';
 
 /**
  * The quote (R5.4, D-12): a page of its own with a private link, a print layout and a date. The
@@ -18,7 +19,7 @@ import { ErrorStateComponent, LoadingComponent } from '../ui/states';
 @Component({
   selector: 'soz-quote-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, TranslocoPipe, LoadingComponent, ErrorStateComponent],
+  imports: [RouterLink, TranslocoPipe, LoadingComponent, ErrorStateComponent, ScrollAreaComponent],
   template: `
     @if (result.loading()) {
       <div class="shell py-16"><soz-loading [label]="'state.loading' | transloco" /></div>
@@ -45,49 +46,51 @@ import { ErrorStateComponent, LoadingComponent } from '../ui/states';
           <p class="mt-6 border-2 border-ink px-4 py-3">{{ 'quote.expired' | transloco }}</p>
         }
 
-        <table class="soz-table mt-8 w-full">
+        <soz-scroll-area>
+          <table class="soz-table mt-8 w-full">
           <caption class="sr-only">{{ 'quote.title' | transloco }}</caption>
           <thead>
-            <tr>
-              <th scope="col" class="text-start">{{ 'cart.book' | transloco }}</th>
-              <th scope="col" class="text-end">{{ 'book.quantity' | transloco }}</th>
-              <th scope="col" class="text-end">{{ 'quote.unitPrice' | transloco }}</th>
-              <th scope="col" class="text-end">{{ 'cart.linePrice' | transloco }}</th>
-            </tr>
+          <tr>
+          <th scope="col" class="text-start">{{ 'cart.book' | transloco }}</th>
+          <th scope="col" class="text-end">{{ 'book.quantity' | transloco }}</th>
+          <th scope="col" class="text-end">{{ 'quote.unitPrice' | transloco }}</th>
+          <th scope="col" class="text-end">{{ 'cart.linePrice' | transloco }}</th>
+          </tr>
           </thead>
           <tbody>
-            @for (line of quote.lines; track line.title) {
-              <tr>
-                <td dir="auto">{{ line.title }}</td>
-                <td class="numeric text-end">{{ line.quantity }}</td>
-                <td class="numeric text-end">{{ money(line.unitPrice) }}</td>
-                <td class="numeric text-end">{{ money(line.lineTotal) }}</td>
-              </tr>
-            }
+          @for (line of quote.lines; track line.title) {
+          <tr>
+          <td dir="auto">{{ line.title }}</td>
+          <td class="numeric text-end">{{ line.quantity }}</td>
+          <td class="numeric text-end">{{ money(line.unitPrice) }}</td>
+          <td class="numeric text-end">{{ money(line.lineTotal) }}</td>
+          </tr>
+          }
           </tbody>
           <tfoot>
-            <tr>
-              <th scope="row" colspan="3" class="text-start">{{ 'cart.items' | transloco }}</th>
-              <td class="numeric text-end">{{ money(quote.itemsTotal) }}</td>
-            </tr>
-            @if (quote.discountAmount > 0) {
-              <tr>
-                <th scope="row" colspan="3" class="text-start">
-                  {{ 'cart.discountApplied' | transloco: { code: quote.discountCode } }}
-                </th>
-                <td class="numeric text-end">−{{ money(quote.discountAmount) }}</td>
-              </tr>
-            }
-            <tr>
-              <th scope="row" colspan="3" class="text-start">{{ 'cart.shipping' | transloco }}</th>
-              <td class="numeric text-end">{{ money(quote.shippingAmount) }}</td>
-            </tr>
-            <tr class="text-xl">
-              <th scope="row" colspan="3" class="text-start">{{ 'cart.total' | transloco }}</th>
-              <td class="numeric text-end">{{ money(quote.total) }}</td>
-            </tr>
+          <tr>
+          <th scope="row" colspan="3" class="text-start">{{ 'cart.items' | transloco }}</th>
+          <td class="numeric text-end">{{ money(quote.itemsTotal) }}</td>
+          </tr>
+          @if (quote.discountAmount > 0) {
+          <tr>
+          <th scope="row" colspan="3" class="text-start">
+          {{ 'cart.discountApplied' | transloco: { code: quote.discountCode } }}
+          </th>
+          <td class="numeric text-end">−{{ money(quote.discountAmount) }}</td>
+          </tr>
+          }
+          <tr>
+          <th scope="row" colspan="3" class="text-start">{{ 'cart.shipping' | transloco }}</th>
+          <td class="numeric text-end">{{ money(quote.shippingAmount) }}</td>
+          </tr>
+          <tr class="text-xl">
+          <th scope="row" colspan="3" class="text-start">{{ 'cart.total' | transloco }}</th>
+          <td class="numeric text-end">{{ money(quote.total) }}</td>
+          </tr>
           </tfoot>
-        </table>
+          </table>
+        </soz-scroll-area>
 
         <p class="mt-3 text-sm opacity-70">
           {{ 'cart.vatIncluded' | transloco: { amount: money(quote.vatAmount) } }}

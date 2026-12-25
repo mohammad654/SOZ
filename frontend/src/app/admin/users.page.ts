@@ -84,6 +84,7 @@ import { ToastService } from '../ui/toast.service';
               <td>
                 <select
                   [name]="'role' + row.id"
+                  [attr.aria-label]="('admin.user.role' | transloco) + ': ' + row.email"
                   [ngModel]="row.role"
                   (ngModelChange)="changeRole(row.id, $event)"
                   [disabled]="busy()"

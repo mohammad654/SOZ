@@ -8,19 +8,18 @@ import { load } from '../core/load';
 import { SeoService } from '../core/seo.service';
 import { PagerComponent } from '../ui/pager';
 import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../ui/states';
+import { NumberPipe } from '../core/i18n/i18n.pipes';
 
 /** My orders, with the step each one is at and the tracking code when there is one (R6.2). */
 @Component({
   selector: 'soz-account-orders-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    RouterLink,
+  imports: [RouterLink,
     TranslocoPipe,
     PagerComponent,
     LoadingComponent,
     EmptyStateComponent,
-    ErrorStateComponent,
-  ],
+    ErrorStateComponent, NumberPipe],
   template: `
     <h1>{{ 'account.nav.orders' | transloco }}</h1>
 
@@ -85,7 +84,7 @@ import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../u
             [previousLabel]="'action.previous' | transloco"
             [nextLabel]="'action.next' | transloco"
             [positionLabel]="
-              'state.pagePosition' | transloco: { page: page.page + 1, total: page.totalPages }
+              'state.pagePosition' | transloco: { page: page.page + 1 | num, total: page.totalPages | num }
             "
             (goTo)="goTo($event)"
           />

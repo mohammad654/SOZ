@@ -3,6 +3,7 @@ import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/rou
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LanguageService } from '../core/i18n/language.service';
 import { SessionService } from '../core/session.service';
+import { ScrollAreaComponent } from '../ui/scroll-area';
 
 interface AdminLink {
   readonly key: string;
@@ -22,12 +23,12 @@ interface AdminGroup {
 @Component({
   selector: 'soz-admin-layout',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, RouterLinkActive, RouterOutlet, TranslocoPipe],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet, TranslocoPipe, ScrollAreaComponent],
   template: `
     <div class="shell grid gap-10 py-10 lg:grid-cols-[230px_1fr]">
       <nav [attr.aria-label]="'admin.menu' | transloco">
         <p class="font-[family-name:var(--font-display)] text-xl">{{ 'admin.menu' | transloco }}</p>
-        <p class="mt-1 text-sm opacity-70" dir="ltr">{{ session.me().email }}</p>
+        <p class="mt-1 text-sm break-words opacity-70" dir="ltr">{{ session.me().email }}</p>
 
         @for (group of visibleGroups(); track group.key) {
           <div class="mt-6">
@@ -52,9 +53,14 @@ interface AdminGroup {
         </button>
       </nav>
 
-      <div>
+      <!--
+        The work column is allowed to be narrower than its content and carries the sideways
+        scroll itself, so a wide table never pushes the whole page sideways on a telephone
+        (Phase 22).
+      -->
+      <soz-scroll-area>
         <router-outlet />
-      </div>
+      </soz-scroll-area>
     </div>
   `,
 })

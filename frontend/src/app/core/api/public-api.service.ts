@@ -25,6 +25,7 @@ export class PublicApiService {
   private readonly api = inject(ApiService);
   private readonly language = inject(LanguageService);
   private config$: Observable<SiteConfig> | null = null;
+  private readonly genres$ = new Map<string, Observable<readonly GenreRef[]>>();
 
   /** The settings change rarely, so they are read once per page load. */
   config(): Observable<SiteConfig> {
@@ -56,8 +57,19 @@ export class PublicApiService {
     });
   }
 
+  /**
+   * The genres sit in the header and in the filters of the books page, so they are asked for on
+   * every screen. They change rarely, so the answer is kept per language for as long as the page
+   * is open, and the header costs one request instead of one per visit to a page.
+   */
   genres(): Observable<readonly GenreRef[]> {
-    return this.api.get<GenreRef[]>('/public/genres', { lang: this.language.code() });
+    const code = this.language.code();
+    let cached = this.genres$.get(code);
+    if (!cached) {
+      cached = this.api.get<GenreRef[]>('/public/genres', { lang: code }).pipe(shareReplay(1));
+      this.genres$.set(code, cached);
+    }
+    return cached;
   }
 
   authors(page = 0, q?: string): Observable<Paged<AuthorSummary>> {

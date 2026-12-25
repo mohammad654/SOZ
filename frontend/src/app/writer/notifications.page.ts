@@ -9,6 +9,7 @@ import { load } from '../core/load';
 import { SeoService } from '../core/seo.service';
 import { PagerComponent } from '../ui/pager';
 import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../ui/states';
+import { NumberPipe } from '../core/i18n/i18n.pipes';
 
 /**
  * Every notice about a project, kept as a key with parameters, so it reads in the language the
@@ -17,14 +18,12 @@ import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../u
 @Component({
   selector: 'soz-writer-notifications-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    RouterLink,
+  imports: [RouterLink,
     TranslocoPipe,
     PagerComponent,
     LoadingComponent,
     EmptyStateComponent,
-    ErrorStateComponent,
-  ],
+    ErrorStateComponent, NumberPipe],
   template: `
     <div class="flex flex-wrap items-center justify-between gap-4">
       <h1>{{ 'writer.nav.notifications' | transloco }}</h1>
@@ -81,7 +80,7 @@ import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../u
             [previousLabel]="'action.previous' | transloco"
             [nextLabel]="'action.next' | transloco"
             [positionLabel]="
-              'state.pagePosition' | transloco: { page: page.page + 1, total: page.totalPages }
+              'state.pagePosition' | transloco: { page: page.page + 1 | num, total: page.totalPages | num }
             "
             (goTo)="goTo($event)"
           />

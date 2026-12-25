@@ -282,6 +282,19 @@
   /* A hairline rule, thinner than a hair. */
   .rule { border-top: 1px solid var(--line); }
 
+  /*
+   * The typographic cover sizes itself to its own width, so the same component is a thumbnail and
+   * a full cover. These are classes and not style attributes on purpose: the content security
+   * policy allows no inline style, so a size written in the page would be refused and the first
+   * paint would show the title at reading size, spilling over the cloth (Phase 22).
+   */
+  .cover { aspect-ratio: 2 / 3; }
+  .cover-eyebrow { font-size: clamp(0.4rem, 3.6cqw, 0.6rem); }
+  .cover-author { font-size: clamp(0.45rem, 4.3cqw, 0.72rem); }
+  .cover-title-long { font-size: clamp(0.4rem, 4.5cqw, 1.1rem); }
+  .cover-title-middle { font-size: clamp(0.45rem, 6cqw, 1.5rem); }
+  .cover-title-short { font-size: clamp(0.5rem, 8cqw, 2rem); }
+
   /* The one entrance animation on a page, never one per section. */
   .enter {
     animation: soz-enter 380ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
@@ -330,6 +343,15 @@
 
   .soz-table tbody tr:hover { background: var(--paper-warm); }
 
+  /* Figures that stay figures in every language: same width, always read left to right. */
+  .figures {
+    display: inline-block;
+    font-variant-numeric: tabular-nums;
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+
+  /* The same, in a column of a table, where figures line up at the end of the cell. */
   .numeric {
     font-variant-numeric: tabular-nums;
     text-align: end;
@@ -345,3 +367,264 @@
   .shell { max-width: none; padding-inline: 0; }
   a[href]::after { content: ""; }
 }
+
+/* ---------------------------------------------------------------- layout system
+   One scale for spacing, headings, buttons, corners and shadows. Every public page is built
+   from these pieces, so a change here changes the whole site and nothing drifts apart. */
+
+:root {
+  /* Two shadows only: a card at rest and a card under the pointer. Ink, never black. */
+  --shadow-soft: 0 1px 2px color-mix(in srgb, var(--ink) 7%, transparent);
+  --shadow-lift: 0 10px 24px color-mix(in srgb, var(--ink) 12%, transparent),
+    0 2px 6px color-mix(in srgb, var(--ink) 8%, transparent);
+}
+
+@theme inline {
+  --shadow-soft: var(--shadow-soft);
+  --shadow-lift: var(--shadow-lift);
+}
+
+@layer components {
+  /* -- rhythm ---------------------------------------------------------- */
+
+  /* The vertical step of a section. Generous white space, the same everywhere. */
+  .section { padding-block: 3rem; }
+  @media (min-width: 768px) { .section { padding-block: 4.5rem; } }
+  @media (min-width: 1280px) { .section { padding-block: 5.5rem; } }
+
+  .section-tight { padding-block: 2rem; }
+  @media (min-width: 768px) { .section-tight { padding-block: 3rem; } }
+
+  /* A heading with its "see everything" link beside it, over a hairline. */
+  .section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    padding-bottom: 0.875rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .eyebrow {
+    font-size: 0.75rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    opacity: 0.75;
+  }
+
+  .rule-b { border-bottom: 1px solid var(--line); }
+
+  /* -- buttons --------------------------------------------------------- */
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-block-size: 2.75rem;
+    padding-inline: 1.25rem;
+    padding-block: 0.5rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sheet);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease;
+  }
+
+  .btn:disabled,
+  .btn[aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; }
+
+  .btn-primary { background: var(--cloth); color: var(--gold); }
+  .btn-primary:hover:not(:disabled) { background: var(--cloth-deep); }
+
+  /* On a cloth surface the filled button turns around: gold ground, cloth letters. */
+  .btn-gold { background: var(--gold); color: var(--cloth); }
+  .btn-gold:hover:not(:disabled) { background: #ffffff; }
+
+  .btn-outline { border-color: currentColor; background: transparent; color: inherit; }
+  .btn-outline:hover:not(:disabled) { background: color-mix(in srgb, currentColor 10%, transparent); }
+
+  .btn-quiet {
+    min-block-size: 2.75rem;
+    padding-inline: 0.75rem;
+    font-weight: 400;
+    background: transparent;
+  }
+  .btn-quiet:hover:not(:disabled) { text-decoration: underline; text-underline-offset: 0.25em; }
+
+  .btn-sm { min-block-size: 2.5rem; padding-inline: 0.875rem; font-size: 0.875rem; }
+
+  /* A square target for an icon-only control; 44 px, so a thumb reaches it (WCAG 2.2). */
+  .btn-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sheet);
+    background: var(--paper);
+    color: inherit;
+    cursor: pointer;
+    transition: background-color 200ms ease, border-color 200ms ease;
+  }
+  .btn-icon:hover { background: var(--paper-warm); border-color: color-mix(in srgb, var(--ink) 30%, transparent); }
+  .btn-icon[aria-pressed="true"] { background: var(--cloth); border-color: var(--cloth); color: var(--gold); }
+
+  /* -- fields ---------------------------------------------------------- */
+
+  .label { font-size: 0.875rem; font-weight: 500; }
+
+  .field {
+    inline-size: 100%;
+    min-inline-size: 0;
+    min-block-size: 2.75rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sheet);
+    background: var(--paper);
+    color: var(--ink);
+    font: inherit;
+  }
+
+  .field:hover { border-color: color-mix(in srgb, var(--ink) 30%, transparent); }
+
+  /* A label and its field as one block, the way every form on the site is built. */
+  .field-row { display: flex; flex-direction: column; gap: 0.375rem; }
+
+  /* -- surfaces -------------------------------------------------------- */
+
+  /* A card lifts a little under the pointer and settles back; 300 ms, nothing more. */
+  .card {
+    background: var(--paper);
+    border-radius: var(--radius-sheet);
+    transition: transform 300ms cubic-bezier(0.22, 0.61, 0.36, 1), box-shadow 300ms ease;
+  }
+
+  .card:hover, .card:focus-within { transform: translateY(-3px); box-shadow: var(--shadow-lift); }
+
+  .card-framed { border: 1px solid var(--line); box-shadow: var(--shadow-soft); }
+
+  .panel { background: var(--paper-warm); border-radius: var(--radius-sheet); }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.25rem;
+    padding-inline: 0.875rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sheet);
+    font-size: 0.875rem;
+    text-decoration: none;
+    transition: background-color 200ms ease, border-color 200ms ease;
+  }
+  .chip:hover { background: var(--paper-warm); border-color: color-mix(in srgb, var(--ink) 30%, transparent); }
+  .chip-on { background: var(--cloth); border-color: var(--cloth); color: var(--gold); }
+  .chip-on:hover { background: var(--cloth-deep); }
+
+  /* What a sale takes off. Words and a figure, never colour alone (§7). */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.125rem 0.5rem;
+    background: var(--cloth);
+    color: var(--gold);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+
+  /* -- grids and rails ------------------------------------------------- */
+
+  /* The one grid every list of books uses: two across on a phone, up to five on a wide screen. */
+  .grid-books {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.5rem 1.5rem;
+  }
+  @media (min-width: 640px) { .grid-books { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (min-width: 1024px) { .grid-books { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  @media (min-width: 1280px) { .grid-books { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3rem 2rem; } }
+
+  /* A row of books that scrolls sideways and stops at a whole card. */
+  .rail {
+    display: flex;
+    gap: 1.5rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline-start: 0.25rem;
+    padding-block-end: 1rem;
+    scrollbar-width: thin;
+    overscroll-behavior-inline: contain;
+  }
+
+  .rail > * {
+    flex: 0 0 auto;
+    scroll-snap-align: start;
+    inline-size: 9.5rem;
+  }
+  @media (min-width: 640px) { .rail > * { inline-size: 11rem; } }
+  @media (min-width: 1024px) { .rail > * { inline-size: 12.5rem; } }
+
+  /* -- header ---------------------------------------------------------- */
+
+  /* The band shrinks once the page has scrolled, so the search stays within reach without
+     taking a quarter of a telephone screen with it. */
+  .header-row { padding-block: 0.75rem; transition: padding-block 300ms ease; }
+  .header-row-compact { padding-block: 0.375rem; }
+
+  /* -- drawers --------------------------------------------------------- */
+
+  /* The menu on a phone and the filters on the books page use the same panel: it comes in from
+     the start edge, so it also comes from the right in Arabic, and it never scrolls the page. */
+  .drawer-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: color-mix(in srgb, var(--ink) 55%, transparent);
+    animation: soz-fade 200ms ease both;
+  }
+
+  .drawer {
+    position: fixed;
+    inset-block: 0;
+    inset-inline-start: 0;
+    z-index: 61;
+    display: flex;
+    flex-direction: column;
+    inline-size: min(22rem, 86vw);
+    max-block-size: 100dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--paper);
+    box-shadow: var(--shadow-lift);
+    animation: soz-slide-in 280ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  }
+
+  @keyframes soz-fade { from { opacity: 0; } to { opacity: 1; } }
+
+  @keyframes soz-slide-in {
+    from { opacity: 0; transform: translateX(calc(-100% * var(--soz-dir, 1))); }
+    to { opacity: 1; transform: none; }
+  }
+
+  /* -- long text ------------------------------------------------------- */
+
+  /* A written page, a news item or a biography: one reading column, book spacing. */
+  .prose-soz { max-width: var(--measure); }
+  .prose-soz > * + * { margin-block-start: 1rem; }
+  .prose-soz h2 { margin-block-start: 2.25rem; }
+  .prose-soz h3 { margin-block-start: 1.75rem; }
+  .prose-soz a { text-decoration: underline; }
+  .prose-soz ul { list-style: disc; padding-inline-start: 1.25rem; }
+  .prose-soz ol { list-style: decimal; padding-inline-start: 1.25rem; }
+}
+
+/* In right-to-left the drawer comes in from the other side. */
+[dir="rtl"] .drawer { --soz-dir: -1; }

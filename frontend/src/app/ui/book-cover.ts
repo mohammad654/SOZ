@@ -2,7 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 
 /**
  * A book cover. When a book has no cover image it gets a typographic cover made from its title,
- * its author and the cloth colour — never a grey box (§7).
+ * its author and the cloth colour — never a grey box (§7). Nothing is drawn outside the cloth,
+ * whatever the size: gold letters on white paper are forbidden (D-05).
  */
 @Component({
   selector: 'soz-book-cover',
@@ -17,23 +18,21 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
         [attr.loading]="eager() ? 'eager' : 'lazy'"
         [attr.fetchpriority]="eager() ? 'high' : null"
         decoding="async"
-        class="block h-full w-full object-cover shadow-[0_1px_0_rgba(0,0,0,0.25)]"
+        class="cover block h-full w-full object-cover shadow-[0_1px_0_rgba(0,0,0,0.25)]"
       />
     } @else {
       <div
-        class="on-cloth flex h-full w-full flex-col justify-between p-[8%] text-start"
-        [style.aspect-ratio]="ratio()"
+        class="cover on-cloth flex h-full w-full flex-col justify-between overflow-hidden p-[8%] text-start"
         role="img"
         [attr.aria-label]="alt()"
       >
-        <span class="block text-[0.6rem] uppercase tracking-[0.18em] opacity-70">Soz</span>
+        <span class="cover-eyebrow block uppercase tracking-[0.18em] opacity-70">Soz</span>
         <span
-          class="block font-[family-name:var(--font-display)] leading-tight"
-          [style.font-size]="titleSize()"
+          class="block font-[family-name:var(--font-display)] leading-tight {{ titleSize() }}"
           [attr.lang]="language()"
           dir="auto"
         >{{ title() }}</span>
-        <span class="block text-[0.72rem] opacity-85" dir="auto">{{ author() }}</span>
+        <span class="cover-author block" dir="auto">{{ author() }}</span>
       </div>
     }
   `,
@@ -55,18 +54,24 @@ export class BookCoverComponent {
   readonly width = input(360);
   readonly height = input(540);
 
-  protected readonly ratio = computed(() => `${this.width()} / ${this.height()}`);
+
   protected readonly alt = computed(() =>
     this.author() ? `${this.title()} — ${this.author()}` : this.title(),
   );
+  /**
+   * The cover carries its own size: every size is a share of the cover's own width, so the same
+   * component works as a 80 px thumbnail and as a 360 px cover. The lower end of each clamp is
+   * small on purpose - a thumbnail that falls back to a reading size overflows its cloth, and gold
+   * letters outside the cloth land on white paper, which D-05 forbids.
+   */
   protected readonly titleSize = computed(() => {
     const length = this.title().length;
     if (length > 60) {
-      return 'clamp(0.8rem, 4.5cqw, 1.1rem)';
+      return 'cover-title-long';
     }
     if (length > 28) {
-      return 'clamp(1rem, 6cqw, 1.5rem)';
+      return 'cover-title-middle';
     }
-    return 'clamp(1.2rem, 8cqw, 2rem)';
+    return 'cover-title-short';
   });
 }

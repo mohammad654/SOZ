@@ -8,12 +8,13 @@ import { load } from '../core/load';
 import { SeoService } from '../core/seo.service';
 import { PagerComponent } from '../ui/pager';
 import { ErrorStateComponent, LoadingComponent } from '../ui/states';
+import { NumberPipe } from '../core/i18n/i18n.pipes';
 
 /** The audit log: who did what, and when. Read-only, for the owner (§11). */
 @Component({
   selector: 'soz-admin-audit-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, TranslocoPipe, PagerComponent, LoadingComponent, ErrorStateComponent],
+  imports: [FormsModule, TranslocoPipe, PagerComponent, LoadingComponent, ErrorStateComponent, NumberPipe],
   template: `
     <h1>{{ 'admin.nav.audit' | transloco }}</h1>
 
@@ -78,7 +79,7 @@ import { ErrorStateComponent, LoadingComponent } from '../ui/states';
         [previousLabel]="'action.previous' | transloco"
         [nextLabel]="'action.next' | transloco"
         [positionLabel]="
-          'state.pagePosition' | transloco: { page: paged.page + 1, total: paged.totalPages }
+          'state.pagePosition' | transloco: { page: paged.page + 1 | num, total: paged.totalPages | num }
         "
         (goTo)="goTo($event)"
       />

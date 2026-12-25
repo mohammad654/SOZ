@@ -10,6 +10,7 @@ import { load } from '../core/load';
 import { SeoService } from '../core/seo.service';
 import { ToastService } from '../ui/toast.service';
 import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../ui/states';
+import { NumberPipe } from '../core/i18n/i18n.pipes';
 
 /**
  * My reviews (R8.2). A review waits for the office to read it before it appears on the book page,
@@ -18,14 +19,12 @@ import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../u
 @Component({
   selector: 'soz-account-reviews-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    FormsModule,
+  imports: [FormsModule,
     RouterLink,
     TranslocoPipe,
     LoadingComponent,
     EmptyStateComponent,
-    ErrorStateComponent,
-  ],
+    ErrorStateComponent, NumberPipe],
   template: `
     <h1>{{ 'account.nav.reviews' | transloco }}</h1>
     <p class="mt-3 measure opacity-85">{{ 'account.reviews.intro' | transloco }}</p>
@@ -57,7 +56,7 @@ import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../u
                   dir="auto"
                 >{{ review.bookTitle }}</a>
                 <p class="text-sm">
-                  {{ 'book.reviewStars' | transloco: { rating: review.rating } }} ·
+                  {{ 'book.reviewStars' | transloco: { rating: review.rating | num } }} ·
                   {{ 'reviewStatus.' + review.status | transloco }}
                 </p>
               </div>

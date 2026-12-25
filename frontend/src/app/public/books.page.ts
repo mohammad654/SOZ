@@ -14,6 +14,7 @@ import { SeoService } from '../core/seo.service';
 import { BookCardComponent } from '../ui/book-card';
 import { PagerComponent } from '../ui/pager';
 import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../ui/states';
+import { NumberPipe } from '../core/i18n/i18n.pipes';
 
 /**
  * The catalogue (R4.2). Every filter lives in the address, so a filtered list can be shared,
@@ -22,15 +23,13 @@ import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../u
 @Component({
   selector: 'soz-books-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    FormsModule,
+  imports: [FormsModule,
     TranslocoPipe,
     BookCardComponent,
     PagerComponent,
     LoadingComponent,
     EmptyStateComponent,
-    ErrorStateComponent,
-  ],
+    ErrorStateComponent, NumberPipe],
   template: `
     <div class="shell py-12">
       <h1>{{ 'books.title' | transloco }}</h1>
@@ -133,7 +132,7 @@ import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../u
           />
         } @else {
           <p class="mt-6 text-sm opacity-70" aria-live="polite">
-            {{ 'state.results' | transloco: { count: page.total } }}
+            {{ 'state.results' | transloco: { count: page.total | num } }}
           </p>
           <ul class="mt-6 grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-3 lg:grid-cols-4">
             @for (book of page.items; track book.slug; let index = $index) {
@@ -157,7 +156,7 @@ import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../u
               [previousLabel]="'action.previous' | transloco"
               [nextLabel]="'action.next' | transloco"
               [positionLabel]="
-                'state.pagePosition' | transloco: { page: page.page + 1, total: page.totalPages }
+                'state.pagePosition' | transloco: { page: page.page + 1 | num, total: page.totalPages | num }
               "
               (goTo)="apply({ page: $event })"
             />

@@ -3,6 +3,7 @@ import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/rou
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LanguageService } from '../core/i18n/language.service';
 import { SessionService } from '../core/session.service';
+import { ScrollAreaComponent } from '../ui/scroll-area';
 
 /**
  * The frame around the reader portal: one list of its own pages, so the visitor always knows
@@ -11,12 +12,12 @@ import { SessionService } from '../core/session.service';
 @Component({
   selector: 'soz-account-layout',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, RouterLinkActive, RouterOutlet, TranslocoPipe],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet, TranslocoPipe, ScrollAreaComponent],
   template: `
     <div class="shell grid gap-10 py-12 md:grid-cols-[220px_1fr]">
       <nav [attr.aria-label]="'account.menu' | transloco">
         <p class="text-sm opacity-70">{{ 'account.signedInAs' | transloco }}</p>
-        <p class="font-medium" dir="ltr">{{ session.me()?.email }}</p>
+        <p class="font-medium break-words" dir="ltr">{{ session.me()?.email }}</p>
         <ul class="mt-6 flex flex-col">
           @for (item of items; track item.path) {
             <li>
@@ -34,9 +35,14 @@ import { SessionService } from '../core/session.service';
         </button>
       </nav>
 
-      <div>
+      <!--
+        The work column is allowed to be narrower than its content and carries the sideways
+        scroll itself, so a wide table never pushes the whole page sideways on a telephone
+        (Phase 22).
+      -->
+      <soz-scroll-area>
         <router-outlet />
-      </div>
+      </soz-scroll-area>
     </div>
   `,
 })

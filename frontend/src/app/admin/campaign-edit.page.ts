@@ -13,6 +13,7 @@ import { SeoService } from '../core/seo.service';
 import { ErrorStateComponent, LoadingComponent } from '../ui/states';
 import { ToastService } from '../ui/toast.service';
 import { TextTabsComponent } from './text-tabs';
+import { NumberPipe } from '../core/i18n/i18n.pipes';
 
 /**
  * One campaign, in four languages. It goes only to the readers who said yes to this interest, and
@@ -21,7 +22,7 @@ import { TextTabsComponent } from './text-tabs';
 @Component({
   selector: 'soz-admin-campaign-edit-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, TranslocoPipe, TextTabsComponent, LoadingComponent, ErrorStateComponent],
+  imports: [FormsModule, TranslocoPipe, TextTabsComponent, LoadingComponent, ErrorStateComponent, NumberPipe],
   template: `
     <h1>{{ (isNew() ? 'admin.campaign.add' : 'admin.campaign.edit') | transloco }}</h1>
 
@@ -112,7 +113,7 @@ import { TextTabsComponent } from './text-tabs';
           <section class="mt-12 border-t-2 border-ink pt-6">
             <h2 class="text-lg">{{ 'admin.campaign.send' | transloco }}</h2>
             <p class="mt-2 measure">
-              {{ 'admin.campaign.sendExplained' | transloco: { readers: readers() } }}
+              {{ 'admin.campaign.sendExplained' | transloco: { readers: readers() | num } }}
             </p>
             @if (confirming()) {
               <div class="mt-4 flex flex-wrap items-center gap-4">
