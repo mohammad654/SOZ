@@ -2,6 +2,10 @@
  * Dates, numbers and prices through Intl, in the locale of the active language. Money is never
  * calculated here: the server sends the amount and the browser only shows it (§9).
  */
+
+/** Dates are shown in Dutch time, whatever the browser's own zone is (§13). */
+const DUTCH_ZONE = 'Europe/Amsterdam';
+
 export function formatMoney(amount: string | number | null | undefined, locale: string): string {
   if (amount === null || amount === undefined || amount === '') {
     return '';
@@ -18,37 +22,37 @@ export function formatMoney(amount: string | number | null | undefined, locale: 
   }).format(value);
 }
 
-export function formatDate(value: string | null | undefined, locale: string): string {
+/** The day, the month and the year, as every screen shows them. */
+const DAY_PARTS: Intl.DateTimeFormatOptions = {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  timeZone: DUTCH_ZONE,
+};
+
+/** An empty or unreadable moment is shown as nothing at all, never as "Invalid Date". */
+function readMoment(value: string | null | undefined): Date | null {
   if (!value) {
-    return '';
+    return null;
   }
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) {
-    return '';
-  }
-  return new Intl.DateTimeFormat(locale, {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'Europe/Amsterdam',
-  }).format(date);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
+export function formatDate(value: string | null | undefined, locale: string): string {
+  const date = readMoment(value);
+  return date ? new Intl.DateTimeFormat(locale, DAY_PARTS).format(date) : '';
 }
 
 export function formatDateTime(value: string | null | undefined, locale: string): string {
-  if (!value) {
-    return '';
-  }
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) {
+  const date = readMoment(value);
+  if (!date) {
     return '';
   }
   return new Intl.DateTimeFormat(locale, {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
+    ...DAY_PARTS,
     hour: '2-digit',
     minute: '2-digit',
-    timeZone: 'Europe/Amsterdam',
   }).format(date);
 }
 

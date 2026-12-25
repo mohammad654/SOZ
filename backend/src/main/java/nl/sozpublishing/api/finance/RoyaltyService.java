@@ -1,5 +1,6 @@
 package nl.sozpublishing.api.finance;
 
+import nl.sozpublishing.api.common.db.Months;
 import nl.sozpublishing.api.common.money.Money;
 import org.springframework.stereotype.Service;
 
@@ -115,7 +116,7 @@ public class RoyaltyService {
         Map<String, BigDecimal> earnedByDay = new HashMap<>();
 
         List<RoyaltyCalculator.MonthlyRoyalty> result = new ArrayList<>();
-        for (YearMonth month : monthsBetween(from, to)) {
+        for (YearMonth month : Months.between(from, to)) {
             SalesTotals inMonth = salesPerMonth.getOrDefault(month, SalesTotals.NOTHING);
             BigDecimal royalty = Money.ZERO;
             for (Agreement agreement : agreements) {
@@ -145,12 +146,4 @@ public class RoyaltyService {
                 repository.costs(bookId, agreement.startsOn(), last)));
     }
 
-    private List<YearMonth> monthsBetween(LocalDate from, LocalDate to) {
-        List<YearMonth> months = new ArrayList<>();
-        YearMonth last = YearMonth.from(to);
-        for (YearMonth month = YearMonth.from(from); !month.isAfter(last); month = month.plusMonths(1)) {
-            months.add(month);
-        }
-        return months;
-    }
 }

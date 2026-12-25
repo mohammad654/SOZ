@@ -7,6 +7,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.time.Instant;
 import java.util.List;
 
@@ -16,6 +18,11 @@ import java.util.List;
  */
 @Service
 public class MailOutbox {
+
+    private static final String COLUMNS = """
+            id, to_address, subject, body_text, body_html, language, template,
+            attempts, created_at, sent_at, last_error
+                        """;
 
     private final JdbcClient db;
 
@@ -51,9 +58,7 @@ public class MailOutbox {
     }
 
     List<MailMessage> pending(int limit, int maxAttempts) {
-        return db.sql("""
-                        SELECT id, to_address, subject, body_text, body_html, language, template,
-                               attempts, created_at, sent_at, last_error
+        return db.sql("SELECT " + COLUMNS + """
                         FROM mail_outbox
                         WHERE sent_at IS NULL AND attempts < :maxAttempts
                         ORDER BY created_at
@@ -61,18 +66,7 @@ public class MailOutbox {
                         """)
                 .param("maxAttempts", maxAttempts)
                 .param("limit", limit)
-                .query((rs, rowNum) -> new MailMessage(
-                        rs.getLong("id"),
-                        rs.getString("to_address"),
-                        rs.getString("subject"),
-                        rs.getString("body_text"),
-                        rs.getString("body_html"),
-                        rs.getString("language"),
-                        rs.getString("template"),
-                        rs.getInt("attempts"),
-                        rs.getTimestamp("created_at").toInstant(),
-                        rs.getTimestamp("sent_at") == null ? null : rs.getTimestamp("sent_at").toInstant(),
-                        rs.getString("last_error")))
+                .query(this::toMessage)
                 .list();
     }
 
@@ -94,9 +88,7 @@ public class MailOutbox {
 
     /** What the admin sees: mail that keeps failing, so a human can act on it. */
     public List<MailMessage> failed(int limit, int maxAttempts) {
-        return db.sql("""
-                        SELECT id, to_address, subject, body_text, body_html, language, template,
-                               attempts, created_at, sent_at, last_error
+        return db.sql("SELECT " + COLUMNS + """
                         FROM mail_outbox
                         WHERE sent_at IS NULL AND attempts >= :maxAttempts
                         ORDER BY created_at DESC
@@ -104,13 +96,10 @@ public class MailOutbox {
                         """)
                 .param("maxAttempts", maxAttempts)
                 .param("limit", limit)
-                .query((rs, rowNum) -> new MailMessage(
-                        rs.getLong("id"), rs.getString("to_address"), rs.getString("subject"),
-                        rs.getString("body_text"), rs.getString("body_html"), rs.getString("language"),
-                        rs.getString("template"), rs.getInt("attempts"),
-                        rs.getTimestamp("created_at").toInstant(), null, rs.getString("last_error")))
+                .query(this::toMessage)
                 .list();
     }
+
     /** Puts a failed mail back in the queue, so the admin can try again after fixing the cause. */
     @Transactional
     public void retry(long id) {
@@ -140,5 +129,20 @@ public class MailOutbox {
 
     /** How the outbox is doing. */
     public record Counts(int waiting, int stuck, int sent) {
+    }
+
+    private MailMessage toMessage(ResultSet rs, int rowNum) throws SQLException {
+        return new MailMessage(
+                rs.getLong("id"),
+                rs.getString("to_address"),
+                rs.getString("subject"),
+                rs.getString("body_text"),
+                rs.getString("body_html"),
+                rs.getString("language"),
+                rs.getString("template"),
+                rs.getInt("attempts"),
+                rs.getTimestamp("created_at").toInstant(),
+                rs.getTimestamp("sent_at") == null ? null : rs.getTimestamp("sent_at").toInstant(),
+                rs.getString("last_error"));
     }
 }

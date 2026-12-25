@@ -5,7 +5,7 @@ import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { Observable, switchMap } from 'rxjs';
 import { AdminApiService } from '../core/api/admin-api.service';
 import { AdminOrderDetail } from '../core/api/admin.models';
-import { ApiError } from '../core/api/api-error';
+import { DetailScreen, writeDetail } from '../core/write';
 import { formatDateTime, formatMoney } from '../core/i18n/format';
 import { LanguageService } from '../core/i18n/language.service';
 import { load } from '../core/load';
@@ -255,6 +255,14 @@ export class AdminOrderDetailPageComponent {
 
   protected readonly busy = signal(false);
   protected readonly problem = signal<string | null>(null);
+
+  /** Everything one write touches, in one place (see {@link writeDetail}). */
+  private readonly screen: DetailScreen<AdminOrderDetail> = {
+    busy: this.busy,
+    problem: this.problem,
+    changed: this.changed,
+    saved: () => this.toasts.show(this.transloco.translate('admin.saved')),
+  };
   protected status = '';
   protected statusNote = '';
   protected carrier = '';
@@ -298,23 +306,7 @@ export class AdminOrderDetailPageComponent {
   }
 
   private run(call: Observable<AdminOrderDetail>, after: () => void): void {
-    if (this.busy()) {
-      return;
-    }
-    this.busy.set(true);
-    this.problem.set(null);
-    call.subscribe({
-      next: (detail) => {
-        this.changed.set(detail);
-        this.busy.set(false);
-        after();
-        this.toasts.show(this.transloco.translate('admin.saved'));
-      },
-      error: (error: unknown) => {
-        this.problem.set(ApiError.from(error).messageKey);
-        this.busy.set(false);
-      },
-    });
+    writeDetail(call, this.screen, after);
   }
 
   private text(value: string): string | null {

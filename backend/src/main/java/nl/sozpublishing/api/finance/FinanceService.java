@@ -4,6 +4,7 @@ import nl.sozpublishing.api.common.audit.AuditActions;
 import nl.sozpublishing.api.common.audit.AuditService;
 import nl.sozpublishing.api.common.error.ApiException;
 import nl.sozpublishing.api.common.error.ErrorCodes;
+import nl.sozpublishing.api.common.db.Months;
 import nl.sozpublishing.api.common.money.Money;
 import nl.sozpublishing.api.common.security.CurrentUser;
 import nl.sozpublishing.api.common.text.Languages;
@@ -13,9 +14,6 @@ import nl.sozpublishing.api.finance.FinanceDtos.AuthorRoyaltyLine;
 import nl.sozpublishing.api.finance.FinanceDtos.BookLine;
 import nl.sozpublishing.api.finance.FinanceDtos.BookResult;
 import nl.sozpublishing.api.finance.FinanceDtos.CostRow;
-import nl.sozpublishing.api.finance.FinanceDtos.InvoiceDetail;
-import nl.sozpublishing.api.finance.FinanceDtos.InvoiceLineRow;
-import nl.sozpublishing.api.finance.FinanceDtos.InvoiceRow;
 import nl.sozpublishing.api.finance.FinanceDtos.MonthRow;
 import nl.sozpublishing.api.finance.FinanceDtos.Overview;
 import nl.sozpublishing.api.finance.FinanceDtos.PayoutRow;
@@ -25,9 +23,6 @@ import nl.sozpublishing.api.finance.FinanceDtos.YearReport;
 import nl.sozpublishing.api.finance.FinanceRequests.AgreementEndForm;
 import nl.sozpublishing.api.finance.FinanceRequests.AgreementForm;
 import nl.sozpublishing.api.finance.FinanceRequests.CostForm;
-import nl.sozpublishing.api.finance.FinanceRequests.InvoiceForm;
-import nl.sozpublishing.api.finance.FinanceRequests.InvoiceLineForm;
-import nl.sozpublishing.api.finance.FinanceRequests.InvoicePaymentForm;
 import nl.sozpublishing.api.finance.FinanceRequests.ManualSaleForm;
 import nl.sozpublishing.api.finance.FinanceRequests.PayoutForm;
 import org.springframework.dao.DuplicateKeyException;
@@ -57,7 +52,6 @@ public class FinanceService {
             "EDITING", "DESIGN", "PRINTING", "ISBN", "PROMOTION", "TRANSLATION", "DISTRIBUTION",
             "OTHER");
     private static final Set<String> MANUAL_CHANNELS = Set.of("BOOKSHOP", "EVENT", "OTHER");
-    private static final Set<String> INVOICE_TYPES = Set.of("SALE", "ROYALTY");
 
     private final FinanceRepository repository;
     private final RoyaltyRepository royalties;
@@ -140,7 +134,7 @@ public class FinanceService {
         Map<YearMonth, SalesTotals> salesPerMonth = repository.salesPerMonth(from, to);
         Map<YearMonth, BigDecimal> costsPerMonth = repository.costsPerMonth(from, to);
         List<Point> points = new ArrayList<>();
-        for (YearMonth month : monthsBetween(from, to)) {
+        for (YearMonth month : Months.between(from, to)) {
             SalesTotals sales = salesPerMonth.getOrDefault(month, SalesTotals.NOTHING);
             if (!asResult) {
                 points.add(new Point(month.toString(), sales.net()));
@@ -388,106 +382,6 @@ public class FinanceService {
         return repository.payoutRows(null, from, to, languages.resolve(asked));
     }
 
-    // ---------------------------------------------------------------- invoices
-
-    public List<InvoiceRow> invoices(String status) {
-        return repository.invoiceRows(status);
-    }
-
-    public InvoiceDetail invoice(long id) {
-        InvoiceDetail detail = repository.invoice(id);
-        if (detail == null) {
-            throw ApiException.notFound();
-        }
-        return detail;
-    }
-
-    /** A new invoice. The number is taken inside the same transaction that saves it (§9.8). */
-    @Transactional
-    public InvoiceDetail createInvoice(InvoiceForm form) {
-        if (!INVOICE_TYPES.contains(form.type())) {
-            throw ApiException.field(ErrorCodes.VALIDATION_FAILED, "type", "unknown");
-        }
-        long id = saveInvoice(form, null);
-        InvoiceDetail detail = repository.invoice(id);
-        record(AuditActions.INVOICE_ISSUED, "invoice", id,
-                Map.of("number", detail.invoice().number(), "total",
-                        detail.invoice().total().toPlainString()));
-        return detail;
-    }
-
-    /** Puts the lines through {@link Money} once each and stores the invoice with its totals. */
-    private long saveInvoice(InvoiceForm form, Long creditOfInvoiceId) {
-        List<BigDecimal[]> amounts = new ArrayList<>();
-        BigDecimal subtotal = Money.ZERO;
-        BigDecimal vat = Money.ZERO;
-        for (InvoiceLineForm line : form.lines()) {
-            BigDecimal lineTotal = Money.cents(line.quantity().multiply(line.unitPrice()));
-            BigDecimal lineVat = Money.percentageOf(lineTotal, line.vatRate());
-            amounts.add(new BigDecimal[] {lineTotal, lineVat});
-            subtotal = subtotal.add(lineTotal);
-            vat = vat.add(lineVat);
-        }
-        BigDecimal total = Money.cents(subtotal.add(vat));
-        return repository.insertInvoice(form, amounts, Money.cents(subtotal), Money.cents(vat),
-                total, creditOfInvoiceId, currentUser.idOrNull());
-    }
-
-    public InvoiceDetail sendInvoice(long id) {
-        requireInvoice(id);
-        if (repository.markInvoiceSent(id) == 0) {
-            throw ApiException.conflict(ErrorCodes.INVOICE_SENT, "This invoice was already sent.");
-        }
-        return invoice(id);
-    }
-
-    public InvoiceDetail payInvoice(long id, InvoicePaymentForm form) {
-        requireInvoice(id);
-        if (repository.addInvoicePayment(id, Money.cents(form.amount())) == 0) {
-            throw ApiException.conflict(ErrorCodes.INVOICE_SENT,
-                    "This invoice can no longer take a payment.");
-        }
-        return invoice(id);
-    }
-
-    private void requireInvoice(long id) {
-        if (!repository.invoiceExists(id)) {
-            throw ApiException.notFound();
-        }
-    }
-
-    /**
-     * A sent invoice is never edited: it gets a credit invoice with the same lines the other way
-     * round, and the original is closed (§9.8).
-     */
-    @Transactional
-    public InvoiceDetail creditInvoice(long id) {
-        InvoiceDetail original = invoice(id);
-        if ("CREDITED".equals(original.invoice().status())) {
-            throw ApiException.conflict(ErrorCodes.CONFLICT, "This invoice was already credited.");
-        }
-        List<InvoiceLineForm> lines = new ArrayList<>();
-        for (InvoiceLineRow line : original.lines()) {
-            lines.add(new InvoiceLineForm(line.description(), line.quantity(),
-                    line.unitPrice().negate(), line.vatRate()));
-        }
-        InvoiceForm credit = new InvoiceForm(
-                "CREDIT",
-                original.authorId(),
-                original.orderId(),
-                original.invoice().customerName(),
-                original.customerAddress(),
-                original.customerEmail(),
-                LocalDate.now(),
-                null,
-                "Credit of " + original.invoice().number(),
-                lines);
-        long creditId = saveInvoice(credit, id);
-        repository.markInvoiceCredited(id);
-        record(AuditActions.INVOICE_CREDITED, "invoice", id, Map.of("credit", creditId));
-        return repository.invoice(creditId);
-    }
-
     // ---------------------------------------------------------------- reports
 
     /** A year month by month, with the year total under it (R7.5). */
@@ -505,7 +399,7 @@ public class FinanceService {
         BigDecimal netSales = Money.ZERO;
         BigDecimal costs = Money.ZERO;
         BigDecimal royalty = Money.ZERO;
-        for (YearMonth month : monthsBetween(from, to)) {
+        for (YearMonth month : Months.between(from, to)) {
             SalesTotals sales = salesPerMonth.getOrDefault(month, SalesTotals.NOTHING);
             BigDecimal monthCosts = costsPerMonth.getOrDefault(month, Money.ZERO);
             BigDecimal monthRoyalty = Money.ZERO;
@@ -536,14 +430,6 @@ public class FinanceService {
         }
     }
 
-    private List<YearMonth> monthsBetween(LocalDate from, LocalDate to) {
-        List<YearMonth> months = new ArrayList<>();
-        YearMonth last = YearMonth.from(to);
-        for (YearMonth month = YearMonth.from(from); !month.isAfter(last); month = month.plusMonths(1)) {
-            months.add(month);
-        }
-        return months;
-    }
 
     private LocalDate latest(LocalDate left, LocalDate right) {
         return left.isAfter(right) ? left : right;

@@ -3,7 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { Observable, switchMap } from 'rxjs';
-import { ApiError } from '../../core/api/api-error';
+import { DetailScreen, writeDetail } from '../../core/write';
 import { FinanceApiService } from '../../core/api/finance-api.service';
 import { InvoiceDetail } from '../../core/api/finance.models';
 import { formatDate, formatMoney } from '../../core/i18n/format';
@@ -197,6 +197,14 @@ export class FinanceInvoiceDetailPageComponent {
   protected readonly detail = computed(() => this.changed() ?? this.result.data());
   protected readonly busy = signal(false);
   protected readonly problem = signal<string | null>(null);
+
+  /** Everything one write touches, in one place (see {@link writeDetail}). */
+  private readonly screen: DetailScreen<InvoiceDetail> = {
+    busy: this.busy,
+    problem: this.problem,
+    changed: this.changed,
+    saved: () => this.toasts.show(this.transloco.translate('admin.saved')),
+  };
   protected amount = 0;
   protected paidOn = isoDay(new Date());
 
@@ -233,22 +241,8 @@ export class FinanceInvoiceDetailPageComponent {
   }
 
   private run(call: Observable<InvoiceDetail>): void {
-    if (this.busy()) {
-      return;
-    }
-    this.busy.set(true);
-    this.problem.set(null);
-    call.subscribe({
-      next: (detail) => {
-        this.changed.set(detail);
-        this.busy.set(false);
-        this.amount = 0;
-        this.toasts.show(this.transloco.translate('admin.saved'));
-      },
-      error: (error: unknown) => {
-        this.problem.set(ApiError.from(error).messageKey);
-        this.busy.set(false);
-      },
+    writeDetail(call, this.screen, () => {
+      this.amount = 0;
     });
   }
 

@@ -7,7 +7,7 @@ import nl.sozpublishing.api.shop.payment.PaymentGateways;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.math.BigDecimal;
 import java.util.Map;
@@ -28,21 +28,24 @@ public class PaymentService {
     private final PaymentGateways gateways;
     private final OrderService orderService;
     private final AuditService audit;
+    private final TransactionTemplate transactions;
 
     public PaymentService(PaymentRepository payments, OrderRepository orders, PaymentGateways gateways,
-                          OrderService orderService, AuditService audit) {
+                          OrderService orderService, AuditService audit,
+                          TransactionTemplate transactions) {
         this.payments = payments;
         this.orders = orders;
         this.gateways = gateways;
         this.orderService = orderService;
         this.audit = audit;
+        this.transactions = transactions;
     }
 
     /**
      * Brings one payment up to date. Doing this twice with the same message changes nothing, so a
-     * provider may send its webhook as often as it likes.
+     * provider may send its webhook as often as it likes. The provider is asked outside any
+     * transaction; what its answer changes is then written in one (§21.4).
      */
-    @Transactional
     public void refresh(String providerPaymentId) {
         Optional<PaymentRepository.PaymentRow> found = payments.findByProviderId(providerPaymentId);
         if (found.isEmpty()) {
@@ -58,7 +61,12 @@ public class PaymentService {
 
         PaymentGateway gateway = gateways.of(payment.provider());
         PaymentGateway.State state = gateway.status(providerPaymentId);
+        transactions.executeWithoutResult(status -> apply(state, payment, order));
+    }
 
+    /** Writes down what the provider said. One transaction, no call to the provider inside it. */
+    private void apply(PaymentGateway.State state, PaymentRepository.PaymentRow payment,
+                       OrderRow order) {
         if (state.isPaid() && !amountMatches(state, payment, order)) {
             payments.updateStatus(payment.id(), "FAILED", state.method(), "amount does not match the order");
             log.warn("Payment {} says paid, but the amount does not match order {}", payment.id(),

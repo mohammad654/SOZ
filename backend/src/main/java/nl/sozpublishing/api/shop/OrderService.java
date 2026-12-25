@@ -15,6 +15,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -41,11 +42,12 @@ public class OrderService {
     private final RateLimiter rateLimiter;
     private final ClientAddress clientAddress;
     private final SozProperties properties;
+    private final TransactionTemplate transactions;
 
     public OrderService(OrderRepository orders, PaymentRepository payments, DiscountRepository discounts,
                         OrderMapper mapper, PaymentGateways gateways, SalesLedger ledger, ShopMails mails,
                         AuditService audit, RateLimiter rateLimiter, ClientAddress clientAddress,
-                        SozProperties properties) {
+                        SozProperties properties, TransactionTemplate transactions) {
         this.orders = orders;
         this.payments = payments;
         this.discounts = discounts;
@@ -57,18 +59,25 @@ public class OrderService {
         this.rateLimiter = rateLimiter;
         this.clientAddress = clientAddress;
         this.properties = properties;
+        this.transactions = transactions;
     }
 
     /**
      * Turns a quote into an order and creates the payment. If one book has too few copies, nothing
-     * is saved and the answer says which book it was.
+     * is saved and the answer says which book it was. The provider is asked for a checkout link
+     * only after the order is committed, so a slow provider never holds the stock rows (§21.4).
      */
-    @Transactional
     public OrderDto placeFromQuote(String token, ShopRequests.PlaceOrderRequest request,
                                    HttpServletRequest http) {
         rateLimiter.check(RateLimits.ORDER, clientAddress.of(http),
                 RateLimits.SHOP_LIMIT, RateLimits.SHOP_WINDOW);
+        Placed placed = transactions.execute(status -> takeStockAndPlace(token));
+        String checkoutUrl = startPayment(placed.order(), request == null ? null : request.method());
+        return mapper.toDto(placed.order(), placed.items(), checkoutUrl);
+    }
 
+    /** The database half of placing an order: stock, status, discount code, mail and audit. */
+    private Placed takeStockAndPlace(String token) {
         OrderRow quote = orders.findByToken(token).orElseThrow(ApiException::notFound);
         if (!quote.isQuote()) {
             throw ApiException.conflict(ErrorCodes.ORDER_STATE_INVALID, "This quote is already an order");
@@ -94,15 +103,17 @@ public class OrderService {
         }
 
         OrderRow order = orders.findById(quote.id()).orElseThrow(ApiException::notFound);
-        String checkoutUrl = startPayment(order, request == null ? null : request.method());
         mails.orderPlaced(order);
         audit.record(order.userId(), order.email(), AuditActions.ORDER_STATUS, "order", order.id(),
                 Map.of("status", "PENDING_PAYMENT"));
-        return mapper.toDto(order, items, checkoutUrl);
+        return new Placed(order, items);
+    }
+
+    /** An order and its lines, as they were saved. */
+    private record Placed(OrderRow order, List<OrderItemRow> items) {
     }
 
     /** A second attempt for an order that was never paid, without a new order or a second payment. */
-    @Transactional
     public OrderDto payAgain(String token, String method, HttpServletRequest http) {
         rateLimiter.check(RateLimits.ORDER, clientAddress.of(http),
                 RateLimits.SHOP_LIMIT, RateLimits.SHOP_WINDOW);

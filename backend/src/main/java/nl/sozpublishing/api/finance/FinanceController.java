@@ -48,10 +48,13 @@ import java.util.List;
 public class FinanceController {
 
     private final FinanceService finance;
+    private final InvoiceService invoices;
     private final FinanceExports exports;
 
-    public FinanceController(FinanceService finance, FinanceExports exports) {
+    public FinanceController(FinanceService finance, InvoiceService invoices,
+                             FinanceExports exports) {
         this.finance = finance;
+        this.invoices = invoices;
         this.exports = exports;
     }
 
@@ -166,33 +169,33 @@ public class FinanceController {
 
     @GetMapping("/invoices")
     public List<InvoiceRow> invoices(@RequestParam(required = false) String status) {
-        return finance.invoices(status);
+        return invoices.invoices(status);
     }
 
     @GetMapping("/invoices/{id}")
     public InvoiceDetail invoice(@PathVariable @Min(1) long id) {
-        return finance.invoice(id);
+        return invoices.invoice(id);
     }
 
     @PostMapping("/invoices")
     public InvoiceDetail createInvoice(@Valid @RequestBody InvoiceForm form) {
-        return finance.createInvoice(form);
+        return invoices.createInvoice(form);
     }
 
     @PostMapping("/invoices/{id}/sent")
     public InvoiceDetail sendInvoice(@PathVariable @Min(1) long id) {
-        return finance.sendInvoice(id);
+        return invoices.sendInvoice(id);
     }
 
     @PostMapping("/invoices/{id}/payments")
     public InvoiceDetail payInvoice(@PathVariable @Min(1) long id,
                                     @Valid @RequestBody InvoicePaymentForm form) {
-        return finance.payInvoice(id, form);
+        return invoices.payInvoice(id, form);
     }
 
     @PostMapping("/invoices/{id}/credit")
     public InvoiceDetail creditInvoice(@PathVariable @Min(1) long id) {
-        return finance.creditInvoice(id);
+        return invoices.creditInvoice(id);
     }
 
     // ---------------------------------------------------------------- reports and exports

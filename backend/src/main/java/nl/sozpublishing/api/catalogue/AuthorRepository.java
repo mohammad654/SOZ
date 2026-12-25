@@ -53,56 +53,54 @@ public class AuthorRepository {
                 .optional();
     }
 
+    /** The writers a visitor may see. */
     public List<AuthorRow> findPublished(String search, int limit, int offset) {
-        return db.sql("SELECT " + COLUMNS + """
-                         FROM authors a
-                         WHERE a.published
-                           AND (CAST(:search AS text) IS NULL OR lower(a.name) LIKE :like)
-                         ORDER BY coalesce(a.sort_name, a.name)
-                         LIMIT :limit OFFSET :offset
-                        """)
-                .param("search", search)
-                .param("like", search == null ? null : "%" + search.toLowerCase(Locale.ROOT) + "%")
-                .param("limit", limit)
-                .param("offset", offset)
-                .query(this::map)
-                .list();
+        return find(true, search, limit, offset);
     }
 
     public long countPublished(String search) {
-        Long count = db.sql("""
-                        SELECT count(*) FROM authors a
-                        WHERE a.published AND (CAST(:search AS text) IS NULL OR lower(a.name) LIKE :like)
-                        """)
-                .param("search", search)
-                .param("like", search == null ? null : "%" + search.toLowerCase(Locale.ROOT) + "%")
-                .query(Long.class)
-                .single();
-        return count == null ? 0 : count;
+        return count(true, search);
     }
 
+    /** Every writer, for the admin: a writer who is not published yet has to be findable there. */
     public List<AuthorRow> findAll(String search, int limit, int offset) {
-        return db.sql("SELECT " + COLUMNS + """
-                         FROM authors a
-                         WHERE (CAST(:search AS text) IS NULL OR lower(a.name) LIKE :like)
-                         ORDER BY coalesce(a.sort_name, a.name)
-                         LIMIT :limit OFFSET :offset
+        return find(false, search, limit, offset);
+    }
+
+    public long countAll(String search) {
+        return count(false, search);
+    }
+
+    private List<AuthorRow> find(boolean publishedOnly, String search, int limit, int offset) {
+        return db.sql("SELECT " + COLUMNS + " FROM authors a WHERE " + visible(publishedOnly) + """
+                        (CAST(:search AS text) IS NULL OR lower(a.name) LIKE :like)
+                        ORDER BY coalesce(a.sort_name, a.name)
+                        LIMIT :limit OFFSET :offset
                         """)
                 .param("search", search)
-                .param("like", search == null ? null : "%" + search.toLowerCase(Locale.ROOT) + "%")
+                .param("like", like(search))
                 .param("limit", limit)
                 .param("offset", offset)
                 .query(this::map)
                 .list();
     }
 
-    public long countAll(String search) {
-        Long count = db.sql("SELECT count(*) FROM authors a WHERE (CAST(:search AS text) IS NULL OR lower(a.name) LIKE :like)")
+    private long count(boolean publishedOnly, String search) {
+        Long count = db.sql("SELECT count(*) FROM authors a WHERE " + visible(publishedOnly)
+                        + " (CAST(:search AS text) IS NULL OR lower(a.name) LIKE :like)")
                 .param("search", search)
-                .param("like", search == null ? null : "%" + search.toLowerCase(Locale.ROOT) + "%")
+                .param("like", like(search))
                 .query(Long.class)
                 .single();
         return count == null ? 0 : count;
+    }
+
+    private static String visible(boolean publishedOnly) {
+        return publishedOnly ? " a.published AND " : "";
+    }
+
+    private static String like(String search) {
+        return search == null ? null : "%" + search.toLowerCase(Locale.ROOT) + "%";
     }
 
     public Map<Long, Integer> publishedBookCounts(List<Long> authorIds) {

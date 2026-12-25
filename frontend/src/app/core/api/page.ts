@@ -6,7 +6,3 @@ export interface Paged<T> {
   readonly total: number;
   readonly totalPages: number;
 }
-
-export function emptyPage<T>(): Paged<T> {
-  return { items: [], page: 0, size: 20, total: 0, totalPages: 0 };
-}

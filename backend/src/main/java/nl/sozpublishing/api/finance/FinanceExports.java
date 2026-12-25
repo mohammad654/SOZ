@@ -22,11 +22,14 @@ import java.util.Map;
 public class FinanceExports {
 
     private final FinanceService finance;
+    private final InvoiceService invoices;
     private final AuditService audit;
     private final CurrentUser currentUser;
 
-    public FinanceExports(FinanceService finance, AuditService audit, CurrentUser currentUser) {
+    public FinanceExports(FinanceService finance, InvoiceService invoices, AuditService audit,
+                          CurrentUser currentUser) {
         this.finance = finance;
+        this.invoices = invoices;
         this.audit = audit;
         this.currentUser = currentUser;
     }
@@ -62,7 +65,7 @@ public class FinanceExports {
     public byte[] invoices(String status) {
         CsvFile csv = new CsvFile("number", "type", "status", "customer", "issued on", "due on",
                 "subtotal", "vat", "total", "paid", "open");
-        for (InvoiceRow row : finance.invoices(status)) {
+        for (InvoiceRow row : invoices.invoices(status)) {
             csv.row(row.number(), row.type(), row.status(), row.customerName(), row.issuedOn(),
                     row.dueOn(), row.subtotal(), row.vatAmount(), row.total(), row.paidAmount(),
                     row.open());

@@ -19,7 +19,7 @@ export interface PageSeo {
 }
 
 /** The marker the SSR server reads to turn a rendered "not found" page into a real 404. */
-export const HTTP_STATUS_META = 'soz-http-status';
+const HTTP_STATUS_META = 'soz-http-status';
 
 /**
  * Title, description, canonical, hreflang and Open Graph for every public page (Phase 14).

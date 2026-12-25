@@ -30,7 +30,7 @@ export const DEFAULT_LANGUAGE = 'nl';
 
 export const LANGUAGE_CODES: readonly string[] = LANGUAGES.map((language) => language.code);
 
-export function findLanguage(code: string | null | undefined): Language | undefined {
+function findLanguage(code: string | null | undefined): Language | undefined {
   return LANGUAGES.find((language) => language.code === code);
 }
 
