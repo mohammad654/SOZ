@@ -301,6 +301,9 @@
   @media (min-width: 768px) { .shell { padding-inline: 2.5rem; } }
   @media (min-width: 1280px) { .shell { padding-inline: 3.5rem; } }
 
+  /* The admin works in tables and boards: it takes the whole window, not the reading width. */
+  .shell-wide { max-width: none; }
+
   /* A hairline rule, thinner than a hair. */
   .rule { border-top: 1px solid var(--line); }
 

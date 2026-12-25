@@ -82,7 +82,7 @@ interface AdminGroup {
         </button>
       </header>
 
-      <div class="shell grid gap-8 py-8 lg:grid-cols-[15rem_1fr]">
+      <div class="shell shell-wide grid gap-8 py-8 lg:grid-cols-[15rem_1fr]">
         <nav
           [attr.aria-label]="'admin.menu' | transloco"
           class="lg:sticky lg:top-[72px] lg:self-start"
