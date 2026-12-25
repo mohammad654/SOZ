@@ -1520,6 +1520,7 @@ Status: not started, in progress, made (Run 1, not tested), passed, passed with 
 | 26 Deployment | | not started | Run 2 |
 | 27 Attack | | not started | Run 2 |
 | 28 Final audit | | not started | Run 2 |
+| 31 Demo catalogue | 2026-12-25 | made | The 60 demo books of `soz-demo-books/books.json` with their 180 pictures. V6__demo_books.sql gives books a `sku`, `is_demo_data`, `is_new`, the facts a book page shows (publisher, edition, age group, tags, size in mm, weight, shipping text, cover alt text, demo rating) and a `book_images` table for front cover, back cover and mockup; authors get `name_latin`; two genres (filosofie, interviews) join the ten of V2. DemoBookImporter reads the file at startup when `soz.demo-data` is true, keys on `sku`, writes stock only when a book is first added (with an INITIAL movement), copies each picture once into `demo-books/` in the storage folder, and stops with the sku named when a book is unusable. A price is a sale when `compare_at_price_eur` is higher: then it becomes the price and `price_eur` the sale price (12 of 60). The home page's new books now ask for `is_new`; the language filter no longer counts English as 'another language'. The book page shows the three pictures, the facts, the shipping text, what is on the shelf and the demo rating, each book in its own reading direction. Never built, never run, never tested; the import has not been executed. |
 
 ## 17. Needs Mohammad or the client
 
@@ -1531,12 +1532,14 @@ Status: not started, in progress, made (Run 1, not tested), passed, passed with 
 - Kurmanji left-to-right, or right-to-left in Arabic script? (D-02) — built left-to-right; one line in `frontend/src/app/core/i18n/languages.ts` changes it.
 - Is graphite right for English? (D-03) — built as graphite `#2B2724`.
 - May writers see their percentage in the portal? (D-07) — built without percentages.
+- Should the book page show how many copies are on the shelf? — built showing it, because the demo catalogue asks for it; one line in `PublicBookDto.Detail` takes it out again.
 - Shipping costs per country, free shipping from which amount, delivery time — placeholder rates in `V2__reference_data.sql`, all marked [TO CONFIRM].
 
 ### To supply
 
 - 🔴 Legal name, address, KVK number, VAT number, IBAN
 - 🔴 Real books: texts, covers, ISBN, prices, stock, preview PDFs
+- 🔴 The 60 demo books (`SOZ-DEMO-001` to `SOZ-DEMO-060`) and their 180 pictures are invented and must be switched off or replaced before go-live; their ISBNs may never reach a shop. README says how to remove only those books.
 - 🔴 Final legal texts, checked by someone qualified. Six draft pages are now on the site in four languages
   (terms, privacy statement, cookies, returns and shipping, payment and delivery, company details). Every one
   starts with the word "concept" and carries the concept mark until the owner turns it off in the admin.
