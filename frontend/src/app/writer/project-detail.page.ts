@@ -49,7 +49,7 @@ import { IconComponent } from '../ui/icon';
       </p>
 
       <soz-phase-track
-        class="mt-8 block"
+        class="mt-8 d-block"
         [steps]="steps()"
         [currentIndex]="view.project.step - 1"
         [label]="'writer.project.track' | transloco"
@@ -70,24 +70,24 @@ import { IconComponent } from '../ui/icon';
           <h2>{{ 'writer.project.decision.title' | transloco }}</h2>
           <p class="mt-2 opacity-80">{{ 'writer.project.decision.text' | transloco }}</p>
           @if (problem()) {
-            <p class="mt-4 border border-ink px-3 py-2 text-sm font-medium" role="alert">
+            <p class="mt-4 border border-ink px-3 py-2 fs-sm fw-medium" role="alert">
               {{ problem() | transloco }}
             </p>
           }
-          <label class="mt-5 flex flex-col gap-1.5">
-            <span class="text-sm font-medium">{{ 'writer.project.decision.comment' | transloco }}</span>
+          <label class="mt-5 d-flex flex-column gap-1.5">
+            <span class="fs-sm fw-medium">{{ 'writer.project.decision.comment' | transloco }}</span>
             <textarea
               name="comment"
               rows="5"
               maxlength="4000"
               [(ngModel)]="comment"
-              class="w-full border border-line px-3 py-2"
+              class="w-100 border border-line px-3 py-2"
             ></textarea>
           </label>
-          <div class="mt-5 flex flex-wrap gap-3">
+          <div class="mt-5 d-flex flex-wrap gap-3">
             <button
               type="button"
-              class="min-h-[44px] bg-cloth px-5 py-2 text-gold"
+              class="min-h-44 bg-cloth px-5 py-2 text-gold"
               [disabled]="saving()"
               (click)="decide(true)"
             >
@@ -95,7 +95,7 @@ import { IconComponent } from '../ui/icon';
             </button>
             <button
               type="button"
-              class="min-h-[44px] border border-cloth px-5 py-2"
+              class="min-h-44 border border-cloth px-5 py-2"
               [disabled]="saving()"
               (click)="decide(false)"
             >
@@ -120,11 +120,11 @@ import { IconComponent } from '../ui/icon';
         @if (view.history.length === 0) {
           <p class="mt-3 opacity-80">{{ 'writer.project.noHistory' | transloco }}</p>
         } @else {
-          <ol class="mt-5 flex flex-col gap-5">
+          <ol class="mt-5 d-flex flex-column gap-5">
             @for (event of view.history; track event.id) {
-              <li class="border-s-2 border-line ps-4">
-                <p class="text-sm opacity-70">{{ dateTime(event.createdAt) }}</p>
-                <p class="font-medium">
+              <li class="border-start border-2 border-line ps-4">
+                <p class="fs-sm opacity-70">{{ dateTime(event.createdAt) }}</p>
+                <p class="fw-medium">
                   @if (event.toPhase) {
                     {{
                       'writer.project.movedTo'
@@ -135,10 +135,10 @@ import { IconComponent } from '../ui/icon';
                   }
                 </p>
                 @if (event.note) {
-                  <p class="mt-1 whitespace-pre-line opacity-90">{{ event.note }}</p>
+                  <p class="mt-1 text-preline opacity-90">{{ event.note }}</p>
                 }
                 @if (event.byMe) {
-                  <p class="mt-1 text-sm opacity-70">{{ 'writer.project.byMe' | transloco }}</p>
+                  <p class="mt-1 fs-sm opacity-70">{{ 'writer.project.byMe' | transloco }}</p>
                 }
               </li>
             }
@@ -151,16 +151,16 @@ import { IconComponent } from '../ui/icon';
         @if (view.documents.length === 0) {
           <p class="mt-3 opacity-80">{{ 'writer.documents.none' | transloco }}</p>
         } @else {
-          <ul class="mt-5 flex flex-col gap-3">
+          <ul class="mt-5 d-flex flex-column gap-3">
             @for (document of view.documents; track document.id) {
-              <li class="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
+              <li class="d-flex flex-wrap align-items-center justify-content-between gap-3 border-bottom border-line pb-3">
                 <span>
                   {{ document.title }}
-                  <span class="block text-sm opacity-70">
+                  <span class="d-block fs-sm opacity-70">
                     {{ 'documentKind.' + document.kind | transloco }} · {{ date(document.createdAt) }}
                   </span>
                 </span>
-                <button type="button" class="link min-h-[44px]" (click)="download(document.id, document.fileName)">
+                <button type="button" class="link min-h-44" (click)="download(document.id, document.fileName)">
                   <soz-icon name="download" [size]="16" />
                   {{ 'action.download' | transloco }}
                 </button>

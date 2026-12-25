@@ -37,23 +37,23 @@ import { NumberPipe } from '../core/i18n/i18n.pipes';
       />
     } @else {
       @if (problem()) {
-        <p class="mt-6 border border-ink px-3 py-2 text-sm font-medium" role="alert">
+        <p class="mt-6 border border-ink px-3 py-2 fs-sm fw-medium" role="alert">
           {{ problem() | transloco }}
         </p>
       }
 
       @if (result.data(); as campaign) {
-        <dl class="mt-6 grid gap-3 sm:grid-cols-3">
+        <dl class="mt-6 d-grid gap-3 grid-sm-3">
           <div>
-            <dt class="text-sm opacity-70">{{ 'admin.campaign.status' | transloco }}</dt>
+            <dt class="fs-sm opacity-70">{{ 'admin.campaign.status' | transloco }}</dt>
             <dd>{{ 'campaignStatus.' + campaign.status | transloco }}</dd>
           </div>
           <div>
-            <dt class="text-sm opacity-70">{{ 'admin.campaign.audience' | transloco }}</dt>
+            <dt class="fs-sm opacity-70">{{ 'admin.campaign.audience' | transloco }}</dt>
             <dd class="numeric">{{ campaign.audience }}</dd>
           </div>
           <div>
-            <dt class="text-sm opacity-70">{{ 'admin.campaign.sentAt' | transloco }}</dt>
+            <dt class="fs-sm opacity-70">{{ 'admin.campaign.sentAt' | transloco }}</dt>
             <dd>{{ campaign.sentAt ? moment(campaign.sentAt) : '–' }}</dd>
           </div>
         </dl>
@@ -62,21 +62,21 @@ import { NumberPipe } from '../core/i18n/i18n.pipes';
       @if (sent()) {
         <p class="mt-8 measure">{{ 'admin.campaign.readOnly' | transloco }}</p>
         <section class="mt-8">
-          <h2 class="text-lg">{{ 'admin.campaign.subject' | transloco }}</h2>
+          <h2 class="fs-lg">{{ 'admin.campaign.subject' | transloco }}</h2>
           <p class="mt-2">{{ subject()[language.code()] || subject()['nl'] || '–' }}</p>
-          <h2 class="mt-6 text-lg">{{ 'admin.campaign.body' | transloco }}</h2>
-          <p class="mt-2 whitespace-pre-line measure">
+          <h2 class="mt-6 fs-lg">{{ 'admin.campaign.body' | transloco }}</h2>
+          <p class="mt-2 text-preline measure">
             {{ body()[language.code()] || body()['nl'] || '–' }}
           </p>
         </section>
       } @else {
-        <form class="mt-8 flex flex-col gap-8" (ngSubmit)="save()">
-          <label class="flex max-w-xs flex-col gap-1.5">
-            <span class="text-sm font-medium">{{ 'admin.campaign.interest' | transloco }}</span>
+        <form class="mt-8 d-flex flex-column gap-8" (ngSubmit)="save()">
+          <label class="d-flex mw-xs flex-column gap-1.5">
+            <span class="fs-sm fw-medium">{{ 'admin.campaign.interest' | transloco }}</span>
             <select
               name="interest"
               [(ngModel)]="interest"
-              class="min-h-[44px] border border-line px-3 py-2"
+              class="min-h-44 border border-line px-3 py-2"
             >
               @for (value of interests; track value) {
                 <option [value]="value">{{ 'interest.' + value | transloco }}</option>
@@ -97,42 +97,42 @@ import { NumberPipe } from '../core/i18n/i18n.pipes';
             [(values)]="body"
           />
 
-          <div class="flex flex-wrap items-center gap-4">
+          <div class="d-flex flex-wrap align-items-center gap-4">
             <button
               type="submit"
-              class="min-h-[44px] bg-cloth px-5 py-2 text-gold"
+              class="min-h-44 bg-cloth px-5 py-2 text-gold"
               [disabled]="saving()"
             >{{ 'action.save' | transloco }}</button>
-            <button type="button" class="min-h-[44px] border border-line px-5 py-2" (click)="back()">
+            <button type="button" class="min-h-44 border border-line px-5 py-2" (click)="back()">
               {{ 'action.cancel' | transloco }}
             </button>
           </div>
         </form>
 
         @if (!isNew()) {
-          <section class="mt-12 border-t-2 border-ink pt-6">
-            <h2 class="text-lg">{{ 'admin.campaign.send' | transloco }}</h2>
+          <section class="mt-12 border-top border-2 border-ink pt-6">
+            <h2 class="fs-lg">{{ 'admin.campaign.send' | transloco }}</h2>
             <p class="mt-2 measure">
               {{ 'admin.campaign.sendExplained' | transloco: { readers: readers() | num } }}
             </p>
             @if (confirming()) {
-              <div class="mt-4 flex flex-wrap items-center gap-4">
+              <div class="mt-4 d-flex flex-wrap align-items-center gap-4">
                 <button
                   type="button"
-                  class="min-h-[44px] bg-cloth px-5 py-2 text-gold"
+                  class="min-h-44 bg-cloth px-5 py-2 text-gold"
                   [disabled]="saving()"
                   (click)="send()"
                 >{{ 'admin.campaign.sendConfirm' | transloco }}</button>
                 <button
                   type="button"
-                  class="min-h-[44px] border border-line px-5 py-2"
+                  class="min-h-44 border border-line px-5 py-2"
                   (click)="confirming.set(false)"
                 >{{ 'action.cancel' | transloco }}</button>
               </div>
             } @else {
               <button
                 type="button"
-                class="mt-4 min-h-[44px] border-2 border-ink px-5 py-2"
+                class="mt-4 min-h-44 border-2 border-ink px-5 py-2"
                 [disabled]="saving() || readers() === 0"
                 (click)="confirming.set(true)"
               >{{ 'admin.campaign.send' | transloco }}</button>

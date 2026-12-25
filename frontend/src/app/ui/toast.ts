@@ -7,17 +7,17 @@ import { ToastService } from './toast.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div
-      class="fixed bottom-4 inset-inline-start-4 z-50 flex flex-col gap-2 no-print"
+      class="position-fixed bottom-4 start-4 z-50 d-flex flex-column gap-2 no-print"
       role="status"
       aria-live="polite"
     >
       @for (toast of toasts.toasts(); track toast.id) {
-        <div class="enter flex items-start gap-3 border border-line bg-paper px-4 py-3 shadow-lg">
+        <div class="enter d-flex align-items-start gap-3 border border-line bg-paper px-4 py-3 shadow-lg">
           <span aria-hidden="true">{{ toast.tone === 'problem' ? '!' : '\u2713' }}</span>
-          <p class="text-sm">{{ toast.message }}</p>
+          <p class="fs-sm">{{ toast.message }}</p>
           <button
             type="button"
-            class="link ms-2 min-h-[24px] min-w-[24px] text-sm"
+            class="link ms-2 min-h-24 min-w-24 fs-sm"
             [attr.aria-label]="closeLabel()"
             (click)="toasts.dismiss(toast.id)"
           >

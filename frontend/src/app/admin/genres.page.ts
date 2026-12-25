@@ -21,7 +21,7 @@ import { IconComponent } from '../ui/icon';
     <h1>{{ 'admin.nav.genres' | transloco }}</h1>
 
     @if (problem()) {
-      <p class="mt-6 border border-ink px-3 py-2 text-sm font-medium" role="alert">
+      <p class="mt-6 border border-ink px-3 py-2 fs-sm fw-medium" role="alert">
         {{ problem() | transloco }}
       </p>
     }
@@ -36,8 +36,8 @@ import { IconComponent } from '../ui/icon';
         (retry)="result.reload()"
       />
     } @else {
-      <table class="soz-table mt-8 w-full">
-        <caption class="sr-only">{{ 'admin.nav.genres' | transloco }}</caption>
+      <table class="soz-table mt-8 w-100">
+        <caption class="visually-hidden">{{ 'admin.nav.genres' | transloco }}</caption>
         <thead>
           <tr>
             <th scope="col" class="text-start">{{ 'admin.genre.name' | transloco }}</th>
@@ -55,7 +55,7 @@ import { IconComponent } from '../ui/icon';
               <td class="numeric text-end">{{ genre.sortOrder }}</td>
               <td class="numeric text-end">{{ genre.books }}</td>
               <td class="text-end">
-                <button type="button" class="link min-h-[44px]" (click)="edit(genre)">
+                <button type="button" class="link min-h-44" (click)="edit(genre)">
                   <soz-icon name="edit" [size]="16" />
                   {{ 'action.edit' | transloco }}
                 </button>
@@ -65,39 +65,39 @@ import { IconComponent } from '../ui/icon';
         </tbody>
       </table>
 
-      <form class="mt-10 flex flex-col gap-6 border-t border-line pt-8" (ngSubmit)="save()">
+      <form class="mt-10 d-flex flex-column gap-6 border-top border-line pt-8" (ngSubmit)="save()">
         <h2>{{ (editing() === null ? 'admin.genre.add' : 'admin.genre.edit') | transloco }}</h2>
 
-        <div class="grid gap-5 md:grid-cols-2">
-          <label class="flex flex-col gap-1.5">
-            <span class="text-sm font-medium">{{ 'admin.book.slug' | transloco }}</span>
+        <div class="d-grid gap-5 grid-md-2">
+          <label class="d-flex flex-column gap-1.5">
+            <span class="fs-sm fw-medium">{{ 'admin.book.slug' | transloco }}</span>
             <input
               name="slug"
               dir="ltr"
               [(ngModel)]="slug"
-              class="min-h-[44px] border border-line px-3 py-2"
+              class="min-h-44 border border-line px-3 py-2"
             />
           </label>
-          <label class="flex flex-col gap-1.5">
-            <span class="text-sm font-medium">{{ 'admin.genre.sortOrder' | transloco }}</span>
+          <label class="d-flex flex-column gap-1.5">
+            <span class="fs-sm fw-medium">{{ 'admin.genre.sortOrder' | transloco }}</span>
             <input
               name="sortOrder"
               type="number"
               min="0"
               [(ngModel)]="sortOrder"
-              class="min-h-[44px] border border-line px-3 py-2"
+              class="min-h-44 border border-line px-3 py-2"
             />
           </label>
         </div>
 
         <soz-text-tabs [label]="'admin.genre.name' | transloco" name="name" [(values)]="name" />
 
-        <div class="flex flex-wrap items-center gap-4">
-          <button type="submit" class="min-h-[44px] bg-cloth px-5 py-2 text-gold" [disabled]="saving()">
+        <div class="d-flex flex-wrap align-items-center gap-4">
+          <button type="submit" class="min-h-44 bg-cloth px-5 py-2 text-gold" [disabled]="saving()">
             {{ 'action.save' | transloco }}
           </button>
           @if (editing() !== null) {
-            <button type="button" class="link min-h-[44px]" (click)="reset()">
+            <button type="button" class="link min-h-44" (click)="reset()">
               {{ 'action.cancel' | transloco }}
             </button>
           }

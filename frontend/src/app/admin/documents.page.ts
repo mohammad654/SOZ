@@ -27,7 +27,7 @@ import { ToastService } from '../ui/toast.service';
     <h1>{{ 'admin.nav.documents' | transloco }}</h1>
 
     @if (problem()) {
-      <p class="mt-6 border border-ink px-3 py-2 text-sm font-medium" role="alert">
+      <p class="mt-6 border border-ink px-3 py-2 fs-sm fw-medium" role="alert">
         {{ problem() | transloco }}
       </p>
     }
@@ -43,13 +43,13 @@ import { ToastService } from '../ui/toast.service';
       />
     } @else if (rows().length === 0) {
       <soz-empty-state
-        class="mt-8 block"
+        class="mt-8 d-block"
         [title]="'admin.document.empty.title' | transloco"
         [description]="'admin.document.empty.description' | transloco"
       />
     } @else {
-      <table class="soz-table mt-8 w-full">
-        <caption class="sr-only">{{ 'admin.nav.documents' | transloco }}</caption>
+      <table class="soz-table mt-8 w-100">
+        <caption class="visually-hidden">{{ 'admin.nav.documents' | transloco }}</caption>
         <thead>
           <tr>
             <th scope="col" class="text-start">{{ 'admin.document.title' | transloco }}</th>
@@ -64,21 +64,21 @@ import { ToastService } from '../ui/toast.service';
             <tr>
               <td>
                 {{ row.title }}
-                <span class="block text-sm opacity-70" dir="ltr">{{ row.fileName }}</span>
+                <span class="d-block fs-sm opacity-70" dir="ltr">{{ row.fileName }}</span>
               </td>
               <td>
                 {{ row.projectTitle ?? row.authorName ?? '–' }}
-                <span class="block text-sm opacity-70">{{ date(row.createdAt) }}</span>
+                <span class="d-block fs-sm opacity-70">{{ date(row.createdAt) }}</span>
               </td>
               <td>{{ 'documentKind.' + row.kind | transloco }}</td>
               <td>{{ (row.visibleToAuthor ? 'admin.yes' : 'admin.no') | transloco }}</td>
-              <td class="flex flex-wrap justify-end gap-3 text-end">
-                <button type="button" class="link min-h-[44px]" (click)="download(row)">
+              <td class="d-flex flex-wrap justify-content-end gap-3 text-end">
+                <button type="button" class="link min-h-44" (click)="download(row)">
                   {{ 'admin.document.download' | transloco }}
                 </button>
                 <button
                   type="button"
-                  class="link min-h-[44px]"
+                  class="link min-h-44"
                   [disabled]="busy()"
                   (click)="toggleVisible(row)"
                 >

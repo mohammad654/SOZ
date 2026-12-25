@@ -31,13 +31,13 @@ import { ScrollAreaComponent } from '../ui/scroll-area';
         />
       </div>
     } @else if (result.data(); as quote) {
-      <article class="shell section-tight max-w-3xl">
-        <header class="rule flex flex-wrap items-baseline justify-between gap-4 pb-4">
+      <article class="shell section-tight mw-3xl">
+        <header class="rule d-flex flex-wrap align-items-baseline justify-content-between gap-4 pb-4">
           <div>
             <h1>{{ 'quote.title' | transloco }}</h1>
-            <p class="numeric mt-1 text-sm opacity-70" dir="ltr">{{ quote.number }}</p>
+            <p class="numeric mt-1 fs-sm opacity-70" dir="ltr">{{ quote.number }}</p>
           </div>
-          <p class="text-sm opacity-70">
+          <p class="fs-sm opacity-70">
             {{ 'quote.validUntil' | transloco: { moment: dateTime(quote.quoteExpiresAt) } }}
           </p>
         </header>
@@ -47,8 +47,8 @@ import { ScrollAreaComponent } from '../ui/scroll-area';
         }
 
         <soz-scroll-area>
-          <table class="soz-table mt-8 w-full">
-          <caption class="sr-only">{{ 'quote.title' | transloco }}</caption>
+          <table class="soz-table mt-8 w-100">
+          <caption class="visually-hidden">{{ 'quote.title' | transloco }}</caption>
           <thead>
           <tr>
           <th scope="col" class="text-start">{{ 'cart.book' | transloco }}</th>
@@ -84,7 +84,7 @@ import { ScrollAreaComponent } from '../ui/scroll-area';
           <th scope="row" colspan="3" class="text-start">{{ 'cart.shipping' | transloco }}</th>
           <td class="numeric text-end">{{ money(quote.shippingAmount) }}</td>
           </tr>
-          <tr class="text-xl">
+          <tr class="fs-xl">
           <th scope="row" colspan="3" class="text-start">{{ 'cart.total' | transloco }}</th>
           <td class="numeric text-end">{{ money(quote.total) }}</td>
           </tr>
@@ -92,17 +92,17 @@ import { ScrollAreaComponent } from '../ui/scroll-area';
           </table>
         </soz-scroll-area>
 
-        <p class="mt-3 text-sm opacity-70">
+        <p class="mt-3 fs-sm opacity-70">
           {{ 'cart.vatIncluded' | transloco: { amount: money(quote.vatAmount) } }}
         </p>
 
-        <section class="mt-10 grid gap-8 md:grid-cols-2">
+        <section class="mt-10 d-grid gap-8 grid-md-2">
           <div>
-            <h2 class="text-lg">{{ 'quote.deliverTo' | transloco }}</h2>
-            <p class="mt-2 whitespace-pre-line" dir="auto">{{ address(quote) }}</p>
+            <h2 class="fs-lg">{{ 'quote.deliverTo' | transloco }}</h2>
+            <p class="mt-2 text-preline" dir="auto">{{ address(quote) }}</p>
           </div>
           <div>
-            <h2 class="text-lg">{{ 'quote.contact' | transloco }}</h2>
+            <h2 class="fs-lg">{{ 'quote.contact' | transloco }}</h2>
             <p class="mt-2" dir="ltr">{{ quote.email }}</p>
             @if (quote.phone) {
               <p dir="ltr">{{ quote.phone }}</p>
@@ -111,12 +111,12 @@ import { ScrollAreaComponent } from '../ui/scroll-area';
         </section>
 
         @if (problem()) {
-          <p class="mt-8 border border-ink px-3 py-2 text-sm font-medium" role="alert">
+          <p class="mt-8 border border-ink px-3 py-2 fs-sm fw-medium" role="alert">
             {{ problem() | transloco }}
           </p>
         }
 
-        <div class="mt-10 flex flex-wrap items-center gap-4 print:hidden">
+        <div class="mt-10 d-flex flex-wrap align-items-center gap-4 no-print">
           @if (quote.status === 'QUOTE' && !expired(quote.quoteExpiresAt)) {
             <button
               type="button"
@@ -139,7 +139,7 @@ import { ScrollAreaComponent } from '../ui/scroll-area';
           </a>
         </div>
 
-        <p class="mt-6 measure text-sm opacity-80 print:hidden">
+        <p class="mt-6 measure fs-sm opacity-80 no-print">
           {{ 'quote.termsNotice' | transloco }}
           <a
             [routerLink]="['/', language.code(), 'pages', 'algemene-voorwaarden']"
@@ -147,7 +147,7 @@ import { ScrollAreaComponent } from '../ui/scroll-area';
           >{{ 'page.algemene-voorwaarden' | transloco }}</a>
         </p>
 
-        <p class="mt-6 measure text-sm opacity-70">{{ 'quote.note' | transloco }}</p>
+        <p class="mt-6 measure fs-sm opacity-70">{{ 'quote.note' | transloco }}</p>
       </article>
     }
   `,

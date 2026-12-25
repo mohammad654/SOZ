@@ -55,8 +55,8 @@ interface SortOption {
     />
 
     <div class="shell section-tight">
-      <div class="grid gap-10 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-12">
-        <aside class="hidden lg:block">
+      <div class="d-grid gap-10 grid-lg-side-16r gap-lg-12">
+        <aside class="d-none d-lg-block">
           <h2 class="eyebrow">{{ 'books.filters' | transloco }}</h2>
           <div class="mt-4">
             <ng-container *ngTemplateOutlet="filters"></ng-container>
@@ -65,26 +65,26 @@ interface SortOption {
 
         <div class="min-w-0">
           <!-- What the list is, how it is sorted and how it is shown. -->
-          <div class="flex flex-wrap items-center gap-3 border-b border-line pb-4">
-            <p class="me-auto text-sm opacity-70" aria-live="polite">
+          <div class="d-flex flex-wrap align-items-center gap-3 border-bottom border-line pb-4">
+            <p class="me-auto fs-sm opacity-70" aria-live="polite">
               @if (result.data(); as page) {
                 {{ 'state.results' | transloco: { count: page.total | num } }}
               }
             </p>
 
-            <button type="button" class="btn btn-outline btn-sm border-line lg:hidden" (click)="openDrawer()">
+            <button type="button" class="btn btn-outline btn-sm border-line d-lg-none" (click)="openDrawer()">
               <soz-icon name="filter" [size]="16" />
               {{ 'books.filters' | transloco }}
             </button>
 
-            <label class="flex items-center gap-2">
-              <span class="label flex items-center gap-1.5 whitespace-nowrap">
+            <label class="d-flex align-items-center gap-2">
+              <span class="form-label d-flex align-items-center gap-1.5 text-nowrap">
                 <soz-icon name="sort" [size]="16" />
                 {{ 'books.filter.sort' | transloco }}
               </span>
               <select
                 name="sort"
-                class="field min-w-[11rem]"
+                class="form-select min-w-11r"
                 [ngModel]="chosen().sort ?? sortOptions[0].value"
                 (ngModelChange)="apply({ sort: $event, page: 0 })"
               >
@@ -94,7 +94,7 @@ interface SortOption {
               </select>
             </label>
 
-            <div class="flex items-center gap-1" role="group" [attr.aria-label]="'books.view' | transloco">
+            <div class="d-flex align-items-center gap-1" role="group" [attr.aria-label]="'books.view' | transloco">
               <button
                 type="button"
                 class="btn-icon"
@@ -102,7 +102,7 @@ interface SortOption {
                 (click)="view.set('grid')"
               >
                 <soz-icon name="grid" />
-                <span class="sr-only">{{ 'books.view.grid' | transloco }}</span>
+                <span class="visually-hidden">{{ 'books.view.grid' | transloco }}</span>
               </button>
               <button
                 type="button"
@@ -111,7 +111,7 @@ interface SortOption {
                 (click)="view.set('list')"
               >
                 <soz-icon name="list" />
-                <span class="sr-only">{{ 'books.view.list' | transloco }}</span>
+                <span class="visually-hidden">{{ 'books.view.list' | transloco }}</span>
               </button>
             </div>
           </div>
@@ -138,7 +138,7 @@ interface SortOption {
                 }
               </soz-empty-state>
             } @else {
-              <ul [class]="view() === 'list' ? 'mt-8 flex flex-col gap-4' : 'grid-books mt-8'">
+              <ul [class]="view() === 'list' ? 'mt-8 d-flex flex-column gap-4' : 'grid-books mt-8'">
                 @for (book of page.items; track book.slug; let index = $index) {
                   <li>
                     <soz-book-card
@@ -152,7 +152,7 @@ interface SortOption {
               </ul>
 
               <soz-pager
-                class="block"
+                class="d-block"
                 [page]="page.page"
                 [totalPages]="page.totalPages"
                 [label]="'state.pager' | transloco"
@@ -170,19 +170,19 @@ interface SortOption {
     </div>
 
     @if (drawer()) {
-      <div class="drawer-scrim lg:hidden" (click)="drawer.set(false)" aria-hidden="true"></div>
+      <div class="drawer-scrim d-lg-none" (click)="drawer.set(false)" aria-hidden="true"></div>
       <div
-        class="drawer lg:hidden"
+        class="drawer d-lg-none"
         role="dialog"
         aria-modal="true"
         [attr.aria-label]="'books.filters' | transloco"
         (keydown.escape)="drawer.set(false)"
       >
-        <div class="flex items-center justify-between gap-4 border-b border-line px-5 py-3">
-          <h2 class="text-xl">{{ 'books.filters' | transloco }}</h2>
+        <div class="d-flex align-items-center justify-content-between gap-4 border-bottom border-line px-5 py-3">
+          <h2 class="fs-xl">{{ 'books.filters' | transloco }}</h2>
           <button type="button" id="soz-filters-close" class="btn-icon border-0" (click)="drawer.set(false)">
             <soz-icon name="close" />
-            <span class="sr-only">{{ 'action.close' | transloco }}</span>
+            <span class="visually-hidden">{{ 'action.close' | transloco }}</span>
           </button>
         </div>
         <div class="p-5">
@@ -193,23 +193,23 @@ interface SortOption {
 
     <!-- One form, used beside the list and inside the panel. -->
     <ng-template #filters>
-      <form class="flex flex-col gap-5" (ngSubmit)="search()">
+      <form class="d-flex flex-column gap-5" (ngSubmit)="search()">
         <label class="field-row">
-          <span class="label">{{ 'books.filter.search' | transloco }}</span>
+          <span class="form-label">{{ 'books.filter.search' | transloco }}</span>
           <input
             type="search"
             name="q"
             [(ngModel)]="term"
             [attr.placeholder]="'books.filter.searchHint' | transloco"
-            class="field"
+            class="form-control"
           />
         </label>
 
         <label class="field-row">
-          <span class="label">{{ 'books.filter.language' | transloco }}</span>
+          <span class="form-label">{{ 'books.filter.language' | transloco }}</span>
           <select
             name="language"
-            class="field"
+            class="form-select"
             [ngModel]="chosen().language ?? ''"
             (ngModelChange)="apply({ language: $event || undefined, page: 0 })"
           >
@@ -222,8 +222,8 @@ interface SortOption {
         </label>
 
         <div class="field-row">
-          <span class="label">{{ 'books.filter.genre' | transloco }}</span>
-          <ul class="flex flex-wrap gap-2">
+          <span class="form-label">{{ 'books.filter.genre' | transloco }}</span>
+          <ul class="d-flex flex-wrap gap-2">
             <li>
               <button
                 type="button"
@@ -246,10 +246,10 @@ interface SortOption {
         </div>
 
         <label class="field-row">
-          <span class="label">{{ 'books.filter.binding' | transloco }}</span>
+          <span class="form-label">{{ 'books.filter.binding' | transloco }}</span>
           <select
             name="binding"
-            class="field"
+            class="form-select"
             [ngModel]="chosen().binding ?? ''"
             (ngModelChange)="apply({ binding: $event || undefined, page: 0 })"
           >
@@ -262,10 +262,10 @@ interface SortOption {
 
         <!-- The price a visitor pays today, sale included. Both ends are optional. -->
         <fieldset class="field-row">
-          <legend class="label">{{ 'books.filter.price' | transloco }}</legend>
-          <div class="flex items-center gap-2">
+          <legend class="form-label">{{ 'books.filter.price' | transloco }}</legend>
+          <div class="d-flex align-items-center gap-2">
             <label class="grow">
-              <span class="sr-only">{{ 'books.filter.priceFrom' | transloco }}</span>
+              <span class="visually-hidden">{{ 'books.filter.priceFrom' | transloco }}</span>
               <input
                 type="number"
                 name="minPrice"
@@ -274,13 +274,13 @@ interface SortOption {
                 inputmode="numeric"
                 dir="ltr"
                 [attr.placeholder]="'books.filter.priceFrom' | transloco"
-                class="field numeric w-full"
+                class="form-control numeric w-100"
                 [(ngModel)]="from"
               />
             </label>
             <span aria-hidden="true">–</span>
             <label class="grow">
-              <span class="sr-only">{{ 'books.filter.priceTo' | transloco }}</span>
+              <span class="visually-hidden">{{ 'books.filter.priceTo' | transloco }}</span>
               <input
                 type="number"
                 name="maxPrice"
@@ -289,14 +289,14 @@ interface SortOption {
                 inputmode="numeric"
                 dir="ltr"
                 [attr.placeholder]="'books.filter.priceTo' | transloco"
-                class="field numeric w-full"
+                class="form-control numeric w-100"
                 [(ngModel)]="to"
               />
             </label>
           </div>
         </fieldset>
 
-        <label class="flex items-start gap-2">
+        <label class="d-flex align-items-start gap-2">
           <input
             type="checkbox"
             name="orderable"
@@ -307,7 +307,7 @@ interface SortOption {
           <span>{{ 'books.filter.orderable' | transloco }}</span>
         </label>
 
-        <div class="flex flex-wrap items-center gap-3 border-t border-line pt-5">
+        <div class="d-flex flex-wrap align-items-center gap-3 border-top border-line pt-5">
           <button type="submit" class="btn btn-primary grow">{{ 'books.filter.apply' | transloco }}</button>
           @if (hasFilters()) {
             <button type="button" class="btn btn-quiet" (click)="clear()">

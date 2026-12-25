@@ -13,7 +13,7 @@ import { SeoService } from '../core/seo.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, TranslocoPipe],
   template: `
-    <div class="shell section max-w-xl">
+    <div class="shell section mw-xl">
       <h1>{{ 'auth.verify.title' | transloco }}</h1>
       @if (state() === 'busy') {
         <p class="mt-4">{{ 'state.loading' | transloco }}</p>

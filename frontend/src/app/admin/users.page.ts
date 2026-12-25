@@ -22,27 +22,27 @@ import { ToastService } from '../ui/toast.service';
   template: `
     <h1>{{ 'admin.nav.users' | transloco }}</h1>
 
-    <form class="mt-6 flex flex-wrap items-end gap-4" (ngSubmit)="apply()">
-      <label class="flex flex-col gap-1.5">
-        <span class="text-sm font-medium">{{ 'admin.filter.search' | transloco }}</span>
-        <input name="search" dir="ltr" [(ngModel)]="searchDraft" class="min-h-[44px] border border-line px-3 py-2" />
+    <form class="mt-6 d-flex flex-wrap align-items-end gap-4" (ngSubmit)="apply()">
+      <label class="d-flex flex-column gap-1.5">
+        <span class="fs-sm fw-medium">{{ 'admin.filter.search' | transloco }}</span>
+        <input name="search" dir="ltr" [(ngModel)]="searchDraft" class="min-h-44 border border-line px-3 py-2" />
       </label>
-      <label class="flex flex-col gap-1.5">
-        <span class="text-sm font-medium">{{ 'admin.user.role' | transloco }}</span>
-        <select name="role" [(ngModel)]="roleDraft" class="min-h-[44px] border border-line px-3 py-2">
+      <label class="d-flex flex-column gap-1.5">
+        <span class="fs-sm fw-medium">{{ 'admin.user.role' | transloco }}</span>
+        <select name="role" [(ngModel)]="roleDraft" class="min-h-44 border border-line px-3 py-2">
           <option value="">{{ 'admin.filter.all' | transloco }}</option>
           @for (value of roles; track value) {
             <option [value]="value">{{ 'role.' + value | transloco }}</option>
           }
         </select>
       </label>
-      <button type="submit" class="min-h-[44px] bg-cloth px-5 py-2 text-gold">
+      <button type="submit" class="min-h-44 bg-cloth px-5 py-2 text-gold">
         {{ 'admin.filter.apply' | transloco }}
       </button>
     </form>
 
     @if (problem()) {
-      <p class="mt-6 border border-ink px-3 py-2 text-sm font-medium" role="alert">
+      <p class="mt-6 border border-ink px-3 py-2 fs-sm fw-medium" role="alert">
         {{ problem() | transloco }}
       </p>
     }
@@ -57,8 +57,8 @@ import { ToastService } from '../ui/toast.service';
         (retry)="result.reload()"
       />
     } @else {
-      <table class="soz-table mt-8 w-full">
-        <caption class="sr-only">{{ 'admin.nav.users' | transloco }}</caption>
+      <table class="soz-table mt-8 w-100">
+        <caption class="visually-hidden">{{ 'admin.nav.users' | transloco }}</caption>
         <thead>
           <tr>
             <th scope="col" class="text-start">{{ 'admin.user.email' | transloco }}</th>
@@ -74,10 +74,10 @@ import { ToastService } from '../ui/toast.service';
               <td dir="ltr">
                 {{ row.email }}
                 @if (!row.emailVerified) {
-                  <span class="block text-sm">{{ 'admin.user.notVerified' | transloco }}</span>
+                  <span class="d-block fs-sm">{{ 'admin.user.notVerified' | transloco }}</span>
                 }
                 @if (!row.enabled) {
-                  <span class="block text-sm">{{ 'admin.user.blocked' | transloco }}</span>
+                  <span class="d-block fs-sm">{{ 'admin.user.blocked' | transloco }}</span>
                 }
               </td>
               <td>{{ row.firstName }} {{ row.lastName }}</td>
@@ -88,7 +88,7 @@ import { ToastService } from '../ui/toast.service';
                   [ngModel]="row.role"
                   (ngModelChange)="changeRole(row.id, $event)"
                   [disabled]="busy()"
-                  class="min-h-[44px] border border-line px-3 py-2"
+                  class="min-h-44 border border-line px-3 py-2"
                 >
                   @for (value of roles; track value) {
                     <option [value]="value">{{ 'role.' + value | transloco }}</option>
@@ -99,7 +99,7 @@ import { ToastService } from '../ui/toast.service';
               <td class="text-end">
                 <button
                   type="button"
-                  class="link min-h-[44px]"
+                  class="link min-h-44"
                   [disabled]="busy()"
                   (click)="setEnabled(row.id, !row.enabled)"
                 >

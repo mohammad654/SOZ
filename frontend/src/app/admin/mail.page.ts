@@ -27,7 +27,7 @@ import { ToastService } from '../ui/toast.service';
     <p class="mt-2 measure opacity-80">{{ 'admin.mail.intro' | transloco }}</p>
 
     @if (problem()) {
-      <p class="mt-6 border border-ink px-3 py-2 text-sm font-medium" role="alert">
+      <p class="mt-6 border border-ink px-3 py-2 fs-sm fw-medium" role="alert">
         {{ problem() | transloco }}
       </p>
     }
@@ -42,31 +42,31 @@ import { ToastService } from '../ui/toast.service';
         (retry)="result.reload()"
       />
     } @else if (result.data(); as queue) {
-      <dl class="mt-8 grid gap-4 sm:grid-cols-3">
+      <dl class="mt-8 d-grid gap-4 grid-sm-3">
         <div class="border border-line px-4 py-3">
-          <dt class="text-sm opacity-70">{{ 'admin.mail.waiting' | transloco }}</dt>
-          <dd class="numeric text-2xl">{{ queue.waiting }}</dd>
+          <dt class="fs-sm opacity-70">{{ 'admin.mail.waiting' | transloco }}</dt>
+          <dd class="numeric fs-2xl">{{ queue.waiting }}</dd>
         </div>
         <div class="border border-line px-4 py-3">
-          <dt class="text-sm opacity-70">{{ 'admin.mail.stuck' | transloco }}</dt>
-          <dd class="numeric text-2xl">{{ queue.stuck }}</dd>
+          <dt class="fs-sm opacity-70">{{ 'admin.mail.stuck' | transloco }}</dt>
+          <dd class="numeric fs-2xl">{{ queue.stuck }}</dd>
         </div>
         <div class="border border-line px-4 py-3">
-          <dt class="text-sm opacity-70">{{ 'admin.mail.sent' | transloco }}</dt>
-          <dd class="numeric text-2xl">{{ queue.sent }}</dd>
+          <dt class="fs-sm opacity-70">{{ 'admin.mail.sent' | transloco }}</dt>
+          <dd class="numeric fs-2xl">{{ queue.sent }}</dd>
         </div>
       </dl>
 
-      <h2 class="mt-12 text-lg">{{ 'admin.mail.failed' | transloco }}</h2>
+      <h2 class="mt-12 fs-lg">{{ 'admin.mail.failed' | transloco }}</h2>
       @if (queue.failed.length === 0) {
         <soz-empty-state
-          class="mt-4 block"
+          class="mt-4 d-block"
           [title]="'admin.mail.empty.title' | transloco"
           [description]="'admin.mail.empty.description' | transloco"
         />
       } @else {
-        <table class="soz-table mt-4 w-full">
-          <caption class="sr-only">{{ 'admin.mail.failed' | transloco }}</caption>
+        <table class="soz-table mt-4 w-100">
+          <caption class="visually-hidden">{{ 'admin.mail.failed' | transloco }}</caption>
           <thead>
             <tr>
               <th scope="col" class="text-start">{{ 'admin.mail.to' | transloco }}</th>
@@ -86,11 +86,11 @@ import { ToastService } from '../ui/toast.service';
                 <td dir="ltr">{{ mail.template }}</td>
                 <td class="numeric text-end">{{ mail.attempts }}</td>
                 <td>{{ moment(mail.createdAt) }}</td>
-                <td class="text-sm" dir="ltr">{{ mail.lastError ?? '–' }}</td>
+                <td class="fs-sm" dir="ltr">{{ mail.lastError ?? '–' }}</td>
                 <td class="text-end">
                   <button
                     type="button"
-                    class="min-h-[44px] border border-line px-3 py-2"
+                    class="min-h-44 border border-line px-3 py-2"
                     [disabled]="busy()"
                     (click)="retry(mail.id)"
                   >{{ 'admin.mail.retry' | transloco }}</button>

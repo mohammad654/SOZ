@@ -40,15 +40,15 @@ import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../u
     } @else if (result.data(); as books) {
       @if (books.length === 0) {
         <soz-empty-state
-          class="mt-8 block"
+          class="mt-8 d-block"
           [title]="'account.favourites.empty.title' | transloco"
           [description]="'account.favourites.empty.description' | transloco"
         />
       } @else {
-        <ul class="mt-8 flex flex-col">
+        <ul class="mt-8 d-flex flex-column">
           @for (book of books; track book.slug) {
-            <li class="flex flex-wrap items-center gap-6 border-b border-line py-5">
-              <a [routerLink]="['/', language.code(), 'books', book.slug]" class="w-20 shrink-0">
+            <li class="d-flex flex-wrap align-items-center gap-6 border-bottom border-line py-5">
+              <a [routerLink]="['/', language.code(), 'books', book.slug]" class="w-20 flex-shrink-0">
                 <soz-book-cover
                   [title]="book.title"
                   [author]="book.authors"
@@ -64,11 +64,11 @@ import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../u
                   class="title-link"
                   dir="auto"
                 >{{ book.title }}</a>
-                <p class="text-sm opacity-70" dir="auto">{{ book.authors }}</p>
-                <p class="text-sm">{{ 'availability.' + book.availability | transloco }}</p>
+                <p class="fs-sm opacity-70" dir="auto">{{ book.authors }}</p>
+                <p class="fs-sm">{{ 'availability.' + book.availability | transloco }}</p>
               </div>
               <p class="numeric">{{ money(book.salePrice ?? book.price) }}</p>
-              <div class="flex flex-wrap items-center gap-2">
+              <div class="d-flex flex-wrap align-items-center gap-2">
                 @if (book.availability === 'IN_STOCK') {
                   <button type="button" class="btn btn-primary btn-sm" (click)="add(book)">
                     {{ 'book.addToCart' | transloco }}

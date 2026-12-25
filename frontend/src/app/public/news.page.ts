@@ -40,7 +40,7 @@ import { PageHeadComponent } from '../ui/page-head';
     />
 
     <div class="shell section-tight">
-      <nav class="mt-8 flex flex-wrap gap-2 border-y border-line py-5" [attr.aria-label]="'news.filter' | transloco">
+      <nav class="mt-8 d-flex flex-wrap gap-2 border-top border-bottom border-line py-5" [attr.aria-label]="'news.filter' | transloco">
         @for (type of types; track type) {
           <a
             [routerLink]="[]"
@@ -69,9 +69,9 @@ import { PageHeadComponent } from '../ui/page-head';
             [description]="'news.empty.description' | transloco"
           />
         } @else {
-          <ul class="mt-10 grid gap-8 md:grid-cols-2 xl:grid-cols-3">
+          <ul class="mt-10 d-grid gap-8 grid-md-2 grid-xl-3">
             @for (post of page.items; track post.slug; let index = $index) {
-              <li class="card card-framed flex flex-col">
+              <li class="card d-flex flex-column">
                 @if (post.imageUrl) {
                   <img
                     [src]="post.imageUrl"
@@ -80,22 +80,22 @@ import { PageHeadComponent } from '../ui/page-head';
                     height="225"
                     [attr.loading]="index < 3 ? 'eager' : 'lazy'"
                     decoding="async"
-                    class="aspect-video w-full object-cover"
+                    class="aspect-16x9 w-100 object-fit-cover"
                   />
                 } @else {
-                  <p class="on-cloth flex aspect-video items-center justify-center text-sm">
+                  <p class="on-cloth d-flex aspect-16x9 align-items-center justify-content-center fs-sm">
                     {{ 'news.type.' + post.type | transloco }}
                   </p>
                 }
-                <div class="flex grow flex-col p-5">
-                  <p class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm opacity-70">
+                <div class="d-flex grow flex-column p-5">
+                  <p class="d-flex flex-wrap align-items-center column-gap-3 row-gap-1 fs-sm opacity-70">
                     @if (post.eventAt) {
-                      <span class="inline-flex items-center gap-1.5">
+                      <span class="d-inline-flex align-items-center gap-1.5">
                         <soz-icon name="clock" [size]="16" />
                         {{ dateTime(post.eventAt) }}
                       </span>
                       @if (post.place) {
-                        <span class="inline-flex items-center gap-1.5" dir="auto">
+                        <span class="d-inline-flex align-items-center gap-1.5" dir="auto">
                           <soz-icon name="pin" [size]="16" />
                           {{ post.place }}
                         </span>
@@ -104,19 +104,19 @@ import { PageHeadComponent } from '../ui/page-head';
                         <span class="badge">{{ 'news.upcoming' | transloco }}</span>
                       }
                     } @else {
-                      <span class="inline-flex items-center gap-1.5">
+                      <span class="d-inline-flex align-items-center gap-1.5">
                         <soz-icon name="calendar" [size]="16" />
                         {{ date(post.publishedAt) }}
                       </span>
                     }
                   </p>
-                  <h2 class="mt-1 text-xl" [attr.lang]="post.titleLanguage" dir="auto">
+                  <h2 class="mt-1 fs-xl" [attr.lang]="post.titleLanguage" dir="auto">
                     <a
                       [routerLink]="['/', language.code(), 'news', post.slug]"
                       class="title-link"
                     >{{ post.title }}</a>
                   </h2>
-                  <p class="mt-2 line-clamp-4 text-sm opacity-85" dir="auto">{{ post.intro }}</p>
+                  <p class="mt-2 text-clamp-4 fs-sm opacity-85" dir="auto">{{ post.intro }}</p>
                 </div>
               </li>
             }
@@ -124,7 +124,7 @@ import { PageHeadComponent } from '../ui/page-head';
 
           @if (page.totalPages > 1) {
             <soz-pager
-              class="mt-10 block"
+              class="mt-10 d-block"
               [page]="page.page"
               [totalPages]="page.totalPages"
               [label]="'state.pager' | transloco"

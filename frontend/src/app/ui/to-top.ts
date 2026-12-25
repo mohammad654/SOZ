@@ -24,11 +24,11 @@ import { IconComponent } from './icon';
     @if (shown()) {
       <button
         type="button"
-        class="to-top btn-icon no-print fixed bottom-20 end-4 z-30 shadow-[var(--shadow-lift)]"
+        class="to-top btn-icon no-print position-fixed bottom-20 end-4 z-30 shadow-lift"
         (click)="toTop()"
       >
         <soz-icon name="arrow-up" [size]="20" />
-        <span class="sr-only">{{ 'nav.toTop' | transloco }}</span>
+        <span class="visually-hidden">{{ 'nav.toTop' | transloco }}</span>
       </button>
     }
   `,

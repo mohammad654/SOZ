@@ -82,30 +82,30 @@ interface Promise4 {
       />
       <div class="photo-veil"></div>
       @if (slide(); as book) {
-        <div class="photo-words shell section grid gap-12 md:grid-cols-[1.05fr_0.95fr] md:items-center">
+        <div class="photo-words shell section d-grid gap-12 grid-md-even align-items-md-center">
           <div [attr.aria-live]="playing() ? 'off' : 'polite'">
             <p class="eyebrow">{{ 'home.hero.featured' | transloco }}</p>
             <h1
-              class="mt-4 font-[family-name:var(--font-display)] text-4xl leading-tight md:text-6xl"
+              class="mt-4 font-display fs-4xl lh-sm fs-md-6xl"
               [attr.lang]="book.titleLanguage"
               dir="auto"
             >{{ book.title }}</h1>
-            <p class="mt-3 text-lg opacity-85" dir="auto">{{ names(book) }}</p>
+            <p class="mt-3 fs-lg opacity-85" dir="auto">{{ names(book) }}</p>
             <p class="measure mt-5 opacity-85">{{ 'home.hero.intro' | transloco }}</p>
 
-            <p class="mt-7 flex flex-wrap items-baseline gap-3">
-              <span class="numeric font-[family-name:var(--font-display)] text-3xl">
+            <p class="mt-7 d-flex flex-wrap align-items-baseline gap-3">
+              <span class="numeric font-display fs-3xl">
                 {{ money(book.salePrice ?? book.price) }}
               </span>
               @if (discount(book) > 0) {
-                <s class="numeric text-lg opacity-70">{{ money(book.price) }}</s>
-                <span class="border border-current px-2 py-0.5 text-xs">
+                <s class="numeric fs-lg opacity-70">{{ money(book.price) }}</s>
+                <span class="border border-current px-2 py-0.5 fs-xs">
                   {{ 'home.hero.discount' | transloco: { percent: discount(book) } }}
                 </span>
               }
             </p>
 
-            <div class="mt-8 flex flex-wrap items-center gap-3">
+            <div class="mt-8 d-flex flex-wrap align-items-center gap-3">
               @if (book.availability === 'IN_STOCK') {
                 <button type="button" class="btn btn-gold" (click)="buy(book)">
                   <soz-icon name="bag" [size]="18" />
@@ -122,10 +122,10 @@ interface Promise4 {
             </div>
           </div>
 
-          <div class="flex flex-col items-center gap-6">
+          <div class="d-flex flex-column align-items-center gap-6">
             <a
               [routerLink]="['/', language.code(), 'books', book.slug]"
-              class="block w-full max-w-[17rem]"
+              class="d-block w-100 mw-17r"
               tabindex="-1"
               aria-hidden="true"
             >
@@ -140,7 +140,7 @@ interface Promise4 {
                   loading="eager"
                   fetchpriority="high"
                   decoding="async"
-                  class="block w-full object-contain"
+                  class="d-block w-100 object-fit-contain"
                 />
               } @else {
                 <soz-book-cover
@@ -155,13 +155,13 @@ interface Promise4 {
             </a>
 
             @if (slides().length > 1) {
-              <div class="flex items-center gap-2">
-                <button type="button" class="btn-icon border-current/40 bg-transparent" (click)="step(-1)">
+              <div class="d-flex align-items-center gap-2">
+                <button type="button" class="btn-icon border-current-40 bg-transparent" (click)="step(-1)">
                   <soz-icon name="arrow-left" />
-                  <span class="sr-only">{{ 'action.previous' | transloco }}</span>
+                  <span class="visually-hidden">{{ 'action.previous' | transloco }}</span>
                 </button>
 
-                <ul class="flex items-center gap-1.5">
+                <ul class="d-flex align-items-center gap-1.5">
                   @for (other of slides(); track other.slug; let index = $index) {
                     <li>
                       <button
@@ -171,7 +171,7 @@ interface Promise4 {
                         [attr.aria-current]="index === position() ? 'true' : null"
                         (click)="show(index)"
                       >
-                        <span class="sr-only">
+                        <span class="visually-hidden">
                           {{ 'home.hero.slide' | transloco: { index: index + 1 | num, total: slides().length | num } }}
                         </span>
                       </button>
@@ -179,19 +179,19 @@ interface Promise4 {
                   }
                 </ul>
 
-                <button type="button" class="btn-icon border-current/40 bg-transparent" (click)="step(1)">
+                <button type="button" class="btn-icon border-current-40 bg-transparent" (click)="step(1)">
                   <soz-icon name="arrow-right" />
-                  <span class="sr-only">{{ 'action.next' | transloco }}</span>
+                  <span class="visually-hidden">{{ 'action.next' | transloco }}</span>
                 </button>
 
                 <button
                   type="button"
-                  class="btn-icon ms-2 border-current/40 bg-transparent"
+                  class="btn-icon ms-2 border-current-40 bg-transparent"
                   [attr.aria-pressed]="!playing()"
                   (click)="playing.set(!playing())"
                 >
                   <soz-icon [name]="playing() ? 'pause' : 'play'" />
-                  <span class="sr-only">
+                  <span class="visually-hidden">
                     {{ (playing() ? 'home.hero.pause' : 'home.hero.play') | transloco }}
                   </span>
                 </button>
@@ -202,14 +202,14 @@ interface Promise4 {
       } @else {
         <!-- No book to show: the house itself carries the opening; the photograph only lies
              behind it. -->
-        <div class="photo-words shell section grid gap-10 md:grid-cols-[1.1fr_1fr] md:items-center md:py-28">
+        <div class="photo-words shell section d-grid gap-10 grid-md-11-10 align-items-md-center py-md-28">
           <div class="enter">
             <soz-logo [height]="110" [withSubtitle]="true" [label]="'home.hero.logoLabel' | transloco" />
-            <p class="mt-8 font-[family-name:var(--font-display)] text-3xl leading-tight md:text-5xl">
+            <p class="mt-8 font-display fs-3xl lh-sm fs-md-5xl">
               {{ 'home.hero.slogan' | transloco }}
             </p>
-            <p class="measure mt-5 text-lg opacity-90">{{ 'home.hero.intro' | transloco }}</p>
-            <div class="mt-9 flex flex-wrap gap-3">
+            <p class="measure mt-5 fs-lg opacity-90">{{ 'home.hero.intro' | transloco }}</p>
+            <div class="mt-9 d-flex flex-wrap gap-3">
               <a [routerLink]="['/', language.code(), 'books']" class="btn btn-gold">
                 {{ 'home.hero.discover' | transloco }}
               </a>
@@ -219,11 +219,11 @@ interface Promise4 {
             </div>
           </div>
 
-          <figure class="hidden md:block">
-            <blockquote class="font-[family-name:var(--font-display)] text-2xl leading-relaxed">
+          <figure class="d-none d-md-block">
+            <blockquote class="font-display fs-2xl lh-base">
               {{ 'home.hero.quote' | transloco }}
             </blockquote>
-            <figcaption class="mt-4 text-sm opacity-80">{{ 'home.hero.quoteBy' | transloco }}</figcaption>
+            <figcaption class="mt-4 fs-sm opacity-80">{{ 'home.hero.quoteBy' | transloco }}</figcaption>
           </figure>
         </div>
       }
@@ -246,7 +246,7 @@ interface Promise4 {
         <section class="shell section">
           <div class="section-head">
             <h2>{{ 'home.newest' | transloco }}</h2>
-            <a [routerLink]="['/', language.code(), 'books']" class="link gap-1.5 text-sm">
+            <a [routerLink]="['/', language.code(), 'books']" class="link gap-1.5 fs-sm">
               {{ 'home.allBooks' | transloco }}
               <soz-icon name="arrow-right" [size]="16" />
             </a>
@@ -261,8 +261,8 @@ interface Promise4 {
 
       <!-- ---------------------------------------------------------- the house -->
       <section class="panel">
-        <div class="shell section grid items-center gap-12 md:grid-cols-2">
-          <div class="photo-band on-cloth flex aspect-[4/3] flex-col items-center justify-center gap-6 p-8">
+        <div class="shell section d-grid align-items-center gap-12 grid-md-2">
+          <div class="photo-band on-cloth d-flex aspect-4x3 flex-column align-items-center justify-content-center gap-6 p-8">
             <img
               class="photo object-center"
               src="/images/home-about-1280.webp"
@@ -281,7 +281,7 @@ interface Promise4 {
               [withSubtitle]="true"
               [label]="'home.hero.logoLabel' | transloco"
             />
-            <p class="photo-words text-center font-[family-name:var(--font-display)] text-xl leading-snug">
+            <p class="photo-words text-center font-display fs-xl lh-sm">
               {{ 'home.hero.slogan' | transloco }}
             </p>
           </div>
@@ -303,9 +303,9 @@ interface Promise4 {
           <div class="section-head">
             <div>
               <h2>{{ 'home.featured' | transloco }}</h2>
-              <p class="measure mt-2 text-sm opacity-80">{{ 'home.featured.intro' | transloco }}</p>
+              <p class="measure mt-2 fs-sm opacity-80">{{ 'home.featured.intro' | transloco }}</p>
             </div>
-            <a [routerLink]="['/', language.code(), 'books']" class="link gap-1.5 text-sm">
+            <a [routerLink]="['/', language.code(), 'books']" class="link gap-1.5 fs-sm">
               {{ 'home.allBooks' | transloco }}
               <soz-icon name="arrow-right" [size]="16" />
             </a>
@@ -319,16 +319,16 @@ interface Promise4 {
       }
 
       <!-- ---------------------------------------------------------- what the shop promises -->
-      <section class="rule-b border-t border-line">
-        <ul class="shell grid py-2 sm:grid-cols-2 lg:grid-cols-4">
+      <section class="rule-b border-top border-line">
+        <ul class="shell d-grid py-2 grid-sm-2 grid-lg-4">
           @for (promise of promises; track promise.key) {
-            <li class="flex items-start gap-4 py-6 lg:px-5">
+            <li class="d-flex align-items-start gap-4 py-6 px-lg-5">
               <span class="mt-0.5 text-cloth-text" aria-hidden="true">
                 <soz-icon [name]="promise.icon" [size]="24" />
               </span>
               <span>
-                <span class="block font-semibold">{{ 'home.promise.' + promise.key | transloco }}</span>
-                <span class="mt-1 block text-sm opacity-80">
+                <span class="d-block fw-semibold">{{ 'home.promise.' + promise.key | transloco }}</span>
+                <span class="mt-1 d-block fs-sm opacity-80">
                   {{ promiseText(promise.key) }}
                 </span>
               </span>
@@ -343,7 +343,7 @@ interface Promise4 {
           <div class="section-head">
             <div>
               <h2>{{ 'home.sale' | transloco }}</h2>
-              <p class="measure mt-2 text-sm opacity-80">{{ 'home.sale.intro' | transloco }}</p>
+              <p class="measure mt-2 fs-sm opacity-80">{{ 'home.sale.intro' | transloco }}</p>
             </div>
           </div>
           <ul class="grid-books mt-8">
@@ -368,14 +368,14 @@ interface Promise4 {
           decoding="async"
         />
         <div class="photo-veil"></div>
-        <div class="photo-words shell section grid items-center gap-10 md:grid-cols-[1fr_auto]">
+        <div class="photo-words shell section d-grid align-items-center gap-10 grid-md-1-auto">
           <div>
             <p class="eyebrow">{{ 'nav.publish' | transloco }}</p>
             <h2 class="mt-3">{{ 'home.writers.title' | transloco }}</h2>
-            <p class="measure mt-4 text-lg opacity-90">{{ 'home.writers.text' | transloco }}</p>
-            <ol class="mt-7 flex flex-wrap gap-x-6 gap-y-2 text-sm opacity-85">
+            <p class="measure mt-4 fs-lg opacity-90">{{ 'home.writers.text' | transloco }}</p>
+            <ol class="mt-7 d-flex flex-wrap column-gap-6 row-gap-2 fs-sm opacity-85">
               @for (step of steps; track step; let index = $index) {
-                <li class="flex items-baseline gap-2">
+                <li class="d-flex align-items-baseline gap-2">
                   <span class="numeric opacity-70">{{ index + 1 }}</span>
                   <span>{{ 'step.' + step | transloco }}</span>
                 </li>
@@ -394,13 +394,13 @@ interface Promise4 {
         <section class="shell section">
           <div class="section-head">
             <h2>{{ 'home.authors' | transloco }}</h2>
-            <a [routerLink]="['/', language.code(), 'authors']" class="link text-sm">
+            <a [routerLink]="['/', language.code(), 'authors']" class="link fs-sm">
               {{ 'home.allAuthors' | transloco }}
             </a>
           </div>
-          <ul class="mt-8 grid gap-8 md:grid-cols-2 xl:grid-cols-3">
+          <ul class="mt-8 d-grid gap-8 grid-md-2 grid-xl-3">
             @for (author of home.authors; track author.slug) {
-              <li class="card card-framed p-5">
+              <li class="card p-5">
                 <soz-author-card
                   [author]="author"
                   [link]="['/', language.code(), 'authors', author.slug]"
@@ -417,14 +417,14 @@ interface Promise4 {
         <section class="shell section">
           <div class="section-head">
             <h2>{{ 'home.news' | transloco }}</h2>
-            <a [routerLink]="['/', language.code(), 'news']" class="link gap-1.5 text-sm">
+            <a [routerLink]="['/', language.code(), 'news']" class="link gap-1.5 fs-sm">
               {{ 'home.allNews' | transloco }}
               <soz-icon name="arrow-right" [size]="16" />
             </a>
           </div>
-          <ul class="mt-8 grid gap-8 md:grid-cols-3">
+          <ul class="mt-8 d-grid gap-8 grid-md-3">
             @for (post of posts(); track post.slug) {
-              <li class="card card-framed flex flex-col">
+              <li class="card d-flex flex-column">
                 @if (post.imageUrl) {
                   <img
                     [src]="post.imageUrl"
@@ -433,30 +433,30 @@ interface Promise4 {
                     height="225"
                     loading="lazy"
                     decoding="async"
-                    class="aspect-video w-full object-cover"
+                    class="aspect-16x9 w-100 object-fit-cover"
                   />
                 } @else {
-                  <p class="on-cloth flex aspect-video items-center justify-center text-sm">
+                  <p class="on-cloth d-flex aspect-16x9 align-items-center justify-content-center fs-sm">
                     {{ 'news.type.' + post.type | transloco }}
                   </p>
                 }
-                <div class="flex grow flex-col gap-2 p-5">
-                  <p class="text-sm opacity-70">
+                <div class="d-flex grow flex-column gap-2 p-5">
+                  <p class="fs-sm opacity-70">
                     {{ date(post.eventAt ?? post.publishedAt) }}
                     @if (post.place) {
                       · {{ post.place }}
                     }
                     @if (post.upcoming) {
-                      · <span class="font-medium">{{ 'news.upcoming' | transloco }}</span>
+                      · <span class="fw-medium">{{ 'news.upcoming' | transloco }}</span>
                     }
                   </p>
-                  <h3 class="text-xl" [attr.lang]="post.titleLanguage" dir="auto">
+                  <h3 class="fs-xl" [attr.lang]="post.titleLanguage" dir="auto">
                     <a
                       [routerLink]="['/', language.code(), 'news', post.slug]"
                       class="title-link"
                     >{{ post.title }}</a>
                   </h3>
-                  <p class="line-clamp-3 text-sm opacity-85" dir="auto">{{ post.intro }}</p>
+                  <p class="text-clamp-3 fs-sm opacity-85" dir="auto">{{ post.intro }}</p>
                 </div>
               </li>
             }
@@ -466,7 +466,7 @@ interface Promise4 {
 
       <!-- ---------------------------------------------------------- the newsletter -->
       <section class="panel">
-        <div class="shell section grid gap-8 md:grid-cols-2 md:items-center">
+        <div class="shell section d-grid gap-8 grid-md-2 align-items-md-center">
           <div>
             <h2>{{ 'footer.newsletter' | transloco }}</h2>
             <p class="measure mt-3 opacity-85">{{ 'footer.newsletter.intro' | transloco }}</p>
@@ -480,21 +480,21 @@ interface Promise4 {
         <div class="section-head">
           <div>
             <h2>{{ 'home.languages' | transloco }}</h2>
-            <p class="measure mt-2 text-sm opacity-80">{{ 'home.languages.intro' | transloco }}</p>
+            <p class="measure mt-2 fs-sm opacity-80">{{ 'home.languages.intro' | transloco }}</p>
           </div>
         </div>
-        <ul class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <ul class="mt-8 d-grid gap-4 grid-sm-2 grid-lg-4">
           @for (code of bookLanguages; track code) {
             <li>
               <a
                 [routerLink]="['/', language.code(), 'books']"
                 [queryParams]="{ language: code }"
-                class="card card-framed no-grow flex items-center justify-between gap-3 p-5"
+                class="card no-grow d-flex align-items-center justify-content-between gap-3 p-5"
               >
-                <span class="font-[family-name:var(--font-display)] text-2xl">
+                <span class="font-display fs-2xl">
                   {{ 'home.languages.shelf' | transloco: { language: ('language.' + code | transloco) } }}
                 </span>
-                <soz-icon class="shrink-0 text-cloth-text" name="arrow-right" [size]="20" />
+                <soz-icon class="flex-shrink-0 text-cloth-text" name="arrow-right" [size]="20" />
               </a>
             </li>
           }
@@ -508,10 +508,10 @@ interface Promise4 {
             <div class="section-head">
               <div>
                 <h2>{{ 'home.genres' | transloco }}</h2>
-                <p class="measure mt-2 text-sm opacity-80">{{ 'home.genres.intro' | transloco }}</p>
+                <p class="measure mt-2 fs-sm opacity-80">{{ 'home.genres.intro' | transloco }}</p>
               </div>
             </div>
-            <ul class="mt-8 flex flex-wrap gap-3">
+            <ul class="mt-8 d-flex flex-wrap gap-3">
               @for (genre of list; track genre.slug) {
                 <li>
                   <a

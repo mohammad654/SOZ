@@ -19,27 +19,27 @@ import { ScrollAreaComponent } from '../ui/scroll-area';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FormsModule, TranslocoPipe, ScrollAreaComponent],
   template: `
-    <div class="shell section-tight max-w-2xl">
+    <div class="shell section-tight mw-2xl">
       <h1>{{ 'withdrawal.title' | transloco }}</h1>
       <p class="mt-3 measure opacity-85">{{ 'withdrawal.intro' | transloco }}</p>
 
       @if (receipt(); as done) {
         <section class="mt-8 border-2 border-ink p-6" role="status">
-          <h2 class="text-lg">{{ 'withdrawal.done.title' | transloco }}</h2>
+          <h2 class="fs-lg">{{ 'withdrawal.done.title' | transloco }}</h2>
           <p class="mt-2">
             {{
               'withdrawal.done.text'
                 | transloco: { number: done.number, moment: dateTime(done.confirmedAt) }
             }}
           </p>
-          <p class="mt-4 measure text-sm opacity-80">{{ 'withdrawal.done.next' | transloco }}</p>
+          <p class="mt-4 measure fs-sm opacity-80">{{ 'withdrawal.done.next' | transloco }}</p>
         </section>
       } @else if (found(); as order) {
         <section class="mt-8">
-          <h2 class="text-lg">{{ 'withdrawal.step2' | transloco }}</h2>
+          <h2 class="fs-lg">{{ 'withdrawal.step2' | transloco }}</h2>
           <soz-scroll-area>
-            <table class="soz-table mt-4 w-full">
-            <caption class="sr-only">{{ 'withdrawal.step2' | transloco }}</caption>
+            <table class="soz-table mt-4 w-100">
+            <caption class="visually-hidden">{{ 'withdrawal.step2' | transloco }}</caption>
             <thead>
             <tr>
             <th scope="col" class="text-start">{{ 'cart.book' | transloco }}</th>
@@ -57,7 +57,7 @@ import { ScrollAreaComponent } from '../ui/scroll-area';
             }
             </tbody>
             <tfoot>
-            <tr class="text-lg">
+            <tr class="fs-lg">
             <th scope="row" colspan="2" class="text-start">{{ 'cart.total' | transloco }}</th>
             <td class="numeric text-end">{{ money(order.total) }}</td>
             </tr>
@@ -65,14 +65,14 @@ import { ScrollAreaComponent } from '../ui/scroll-area';
             </table>
           </soz-scroll-area>
 
-          <form class="card-framed mt-8 flex flex-col gap-5 p-6 sm:p-8" (ngSubmit)="confirm()">
+          <form class="card mt-8 d-flex flex-column gap-5 p-6 p-sm-8" (ngSubmit)="confirm()">
             @if (problem()) {
-              <p class="border border-ink px-3 py-2 text-sm font-medium" role="alert">
+              <p class="border border-ink px-3 py-2 fs-sm fw-medium" role="alert">
                 {{ problem() | transloco }}
               </p>
             }
             <label class="field-row">
-              <span class="label">
+              <span class="form-label">
                 {{ 'withdrawal.reason' | transloco }} ({{ 'form.optional' | transloco }})
               </span>
               <textarea
@@ -81,44 +81,44 @@ import { ScrollAreaComponent } from '../ui/scroll-area';
                 maxlength="500"
                 dir="auto"
                 [(ngModel)]="reason"
-                class="field"
+                class="form-control"
               ></textarea>
             </label>
-            <p class="measure text-sm opacity-80">{{ 'withdrawal.confirmText' | transloco }}</p>
+            <p class="measure fs-sm opacity-80">{{ 'withdrawal.confirmText' | transloco }}</p>
             <button type="submit" class="btn btn-primary" [disabled]="busy()">
               {{ 'withdrawal.confirm' | transloco }}
             </button>
-            <button type="button" class="btn btn-quiet self-start" (click)="startOver()">
+            <button type="button" class="btn btn-quiet align-self-start" (click)="startOver()">
               {{ 'action.cancel' | transloco }}
             </button>
           </form>
         </section>
       } @else {
-        <form class="card-framed mt-8 flex flex-col gap-5 p-6 sm:p-8" (ngSubmit)="check()">
+        <form class="card mt-8 d-flex flex-column gap-5 p-6 p-sm-8" (ngSubmit)="check()">
           @if (problem()) {
-            <p class="border border-ink px-3 py-2 text-sm font-medium" role="alert">
+            <p class="border border-ink px-3 py-2 fs-sm fw-medium" role="alert">
               {{ problem() | transloco }}
             </p>
           }
           <label class="field-row">
-            <span class="label">{{ 'withdrawal.orderNumber' | transloco }}</span>
+            <span class="form-label">{{ 'withdrawal.orderNumber' | transloco }}</span>
             <input
               name="orderNumber"
               required
               dir="ltr"
-              class="field numeric"
+              class="form-control numeric"
               [(ngModel)]="orderNumber"
             />
           </label>
           <label class="field-row">
-            <span class="label">{{ 'form.email' | transloco }}</span>
+            <span class="form-label">{{ 'form.email' | transloco }}</span>
             <input
               type="email"
               name="email"
               required
               dir="ltr"
               autocomplete="email"
-              class="field"
+              class="form-control"
               [(ngModel)]="email"
             />
           </label>
@@ -127,7 +127,7 @@ import { ScrollAreaComponent } from '../ui/scroll-area';
           </button>
         </form>
 
-        <p class="mt-8 measure text-sm opacity-70">{{ 'withdrawal.rules' | transloco }}</p>
+        <p class="mt-8 measure fs-sm opacity-70">{{ 'withdrawal.rules' | transloco }}</p>
       }
     </div>
   `,

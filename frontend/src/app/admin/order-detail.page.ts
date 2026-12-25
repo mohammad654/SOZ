@@ -36,12 +36,12 @@ import { ToastService } from '../ui/toast.service';
       </p>
 
       @if (problem()) {
-        <p class="mt-6 border border-ink px-3 py-2 text-sm font-medium" role="alert">
+        <p class="mt-6 border border-ink px-3 py-2 fs-sm fw-medium" role="alert">
           {{ problem() | transloco }}
         </p>
       }
 
-      <div class="mt-8 grid gap-8 md:grid-cols-2">
+      <div class="mt-8 d-grid gap-8 grid-md-2">
         <section>
           <h2>{{ 'admin.order.customer' | transloco }}</h2>
           <p class="mt-3">{{ detail.order.name }}</p>
@@ -49,15 +49,15 @@ import { ToastService } from '../ui/toast.service';
           @if (detail.phone) {
             <p dir="ltr">{{ detail.phone }}</p>
           }
-          <address class="mt-3 not-italic">
+          <address class="mt-3 fst-normal">
             @if (detail.addressLine1) {
-              <span class="block">{{ detail.addressLine1 }}</span>
+              <span class="d-block">{{ detail.addressLine1 }}</span>
             }
             @if (detail.addressLine2) {
-              <span class="block">{{ detail.addressLine2 }}</span>
+              <span class="d-block">{{ detail.addressLine2 }}</span>
             }
-            <span class="block">{{ detail.postalCode }} {{ detail.city }}</span>
-            <span class="block">{{ 'country.' + detail.order.country | transloco }}</span>
+            <span class="d-block">{{ detail.postalCode }} {{ detail.city }}</span>
+            <span class="d-block">{{ 'country.' + detail.order.country | transloco }}</span>
           </address>
           @if (detail.note) {
             <p class="mt-3 opacity-80">{{ detail.note }}</p>
@@ -66,7 +66,7 @@ import { ToastService } from '../ui/toast.service';
 
         <section>
           <h2>{{ 'admin.order.money' | transloco }}</h2>
-          <dl class="mt-3 grid grid-cols-2 gap-y-1">
+          <dl class="mt-3 d-grid grid-2 row-gap-1">
             <dt>{{ 'admin.order.itemsTotal' | transloco }}</dt>
             <dd class="numeric text-end">{{ money(detail.itemsTotal) }}</dd>
             <dt>{{ 'admin.order.shipping' | transloco }}</dt>
@@ -77,24 +77,24 @@ import { ToastService } from '../ui/toast.service';
             }
             <dt>{{ 'admin.order.vat' | transloco }}</dt>
             <dd class="numeric text-end">{{ money(detail.vatAmount) }}</dd>
-            <dt class="font-bold">{{ 'admin.order.total' | transloco }}</dt>
-            <dd class="numeric text-end font-bold">{{ money(detail.order.total) }}</dd>
+            <dt class="fw-bold">{{ 'admin.order.total' | transloco }}</dt>
+            <dd class="numeric text-end fw-bold">{{ money(detail.order.total) }}</dd>
           </dl>
           @if (detail.quoteExpiresAt) {
-            <p class="mt-3 text-sm">
+            <p class="mt-3 fs-sm">
               {{ 'admin.order.quoteExpires' | transloco }}: {{ moment(detail.quoteExpiresAt) }}
             </p>
           }
           @if (detail.paidAt) {
-            <p class="text-sm">{{ 'admin.order.paidAt' | transloco }}: {{ moment(detail.paidAt) }}</p>
+            <p class="fs-sm">{{ 'admin.order.paidAt' | transloco }}: {{ moment(detail.paidAt) }}</p>
           }
           @if (detail.shippedAt) {
-            <p class="text-sm">
+            <p class="fs-sm">
               {{ 'admin.order.shippedAt' | transloco }}: {{ moment(detail.shippedAt) }}
             </p>
           }
           @if (detail.refundedAt) {
-            <p class="text-sm">
+            <p class="fs-sm">
               {{ 'admin.order.refundedAt' | transloco }}: {{ moment(detail.refundedAt) }}
             </p>
           }
@@ -102,8 +102,8 @@ import { ToastService } from '../ui/toast.service';
       </div>
 
       <h2 class="mt-12">{{ 'admin.order.lines' | transloco }}</h2>
-      <table class="soz-table mt-4 w-full">
-        <caption class="sr-only">{{ 'admin.order.lines' | transloco }}</caption>
+      <table class="soz-table mt-4 w-100">
+        <caption class="visually-hidden">{{ 'admin.order.lines' | transloco }}</caption>
         <thead>
           <tr>
             <th scope="col" class="text-start">{{ 'admin.book.title' | transloco }}</th>
@@ -126,8 +126,8 @@ import { ToastService } from '../ui/toast.service';
 
       @if (detail.payments.length > 0) {
         <h2 class="mt-12">{{ 'admin.order.payments' | transloco }}</h2>
-        <table class="soz-table mt-4 w-full">
-          <caption class="sr-only">{{ 'admin.order.payments' | transloco }}</caption>
+        <table class="soz-table mt-4 w-100">
+          <caption class="visually-hidden">{{ 'admin.order.payments' | transloco }}</caption>
           <thead>
             <tr>
               <th scope="col" class="text-start">{{ 'admin.order.provider' | transloco }}</th>
@@ -141,7 +141,7 @@ import { ToastService } from '../ui/toast.service';
               <tr>
                 <td dir="ltr">
                   {{ payment.provider }}
-                  <span class="block text-sm opacity-70">{{ payment.providerPaymentId }}</span>
+                  <span class="d-block fs-sm opacity-70">{{ payment.providerPaymentId }}</span>
                 </td>
                 <td dir="ltr">{{ payment.status }}</td>
                 <td class="numeric text-end">{{ money(payment.amount) }}</td>
@@ -152,16 +152,16 @@ import { ToastService } from '../ui/toast.service';
         </table>
       }
 
-      <div class="mt-12 grid gap-10 md:grid-cols-2">
+      <div class="mt-12 d-grid gap-10 grid-md-2">
         @if (detail.nextStatuses.length > 0) {
-          <form class="flex flex-col gap-4 border-t border-line pt-6" (ngSubmit)="changeStatus()">
+          <form class="d-flex flex-column gap-4 border-top border-line pt-6" (ngSubmit)="changeStatus()">
             <h2>{{ 'admin.order.changeStatus' | transloco }}</h2>
-            <label class="flex flex-col gap-1.5">
-              <span class="text-sm font-medium">{{ 'admin.order.newStatus' | transloco }}</span>
+            <label class="d-flex flex-column gap-1.5">
+              <span class="fs-sm fw-medium">{{ 'admin.order.newStatus' | transloco }}</span>
               <select
                 name="status"
                 [(ngModel)]="status"
-                class="min-h-[44px] border border-line px-3 py-2"
+                class="min-h-44 border border-line px-3 py-2"
               >
                 <option value="">{{ 'admin.filter.none' | transloco }}</option>
                 @for (value of detail.nextStatuses; track value) {
@@ -169,39 +169,39 @@ import { ToastService } from '../ui/toast.service';
                 }
               </select>
             </label>
-            <label class="flex flex-col gap-1.5">
-              <span class="text-sm font-medium">{{ 'admin.order.note' | transloco }}</span>
-              <input name="statusNote" [(ngModel)]="statusNote" class="min-h-[44px] border border-line px-3 py-2" />
+            <label class="d-flex flex-column gap-1.5">
+              <span class="fs-sm fw-medium">{{ 'admin.order.note' | transloco }}</span>
+              <input name="statusNote" [(ngModel)]="statusNote" class="min-h-44 border border-line px-3 py-2" />
             </label>
             <div>
               <button
                 type="submit"
-                class="min-h-[44px] bg-cloth px-5 py-2 text-gold"
+                class="min-h-44 bg-cloth px-5 py-2 text-gold"
                 [disabled]="busy() || status === ''"
               >{{ 'action.save' | transloco }}</button>
             </div>
           </form>
         }
 
-        <form class="flex flex-col gap-4 border-t border-line pt-6" (ngSubmit)="saveTracking()">
+        <form class="d-flex flex-column gap-4 border-top border-line pt-6" (ngSubmit)="saveTracking()">
           <h2>{{ 'admin.order.tracking' | transloco }}</h2>
-          <label class="flex flex-col gap-1.5">
-            <span class="text-sm font-medium">{{ 'admin.order.carrier' | transloco }}</span>
-            <input name="carrier" [(ngModel)]="carrier" class="min-h-[44px] border border-line px-3 py-2" />
+          <label class="d-flex flex-column gap-1.5">
+            <span class="fs-sm fw-medium">{{ 'admin.order.carrier' | transloco }}</span>
+            <input name="carrier" [(ngModel)]="carrier" class="min-h-44 border border-line px-3 py-2" />
           </label>
-          <label class="flex flex-col gap-1.5">
-            <span class="text-sm font-medium">{{ 'admin.order.trackingCode' | transloco }}</span>
+          <label class="d-flex flex-column gap-1.5">
+            <span class="fs-sm fw-medium">{{ 'admin.order.trackingCode' | transloco }}</span>
             <input
               name="trackingCode"
               dir="ltr"
               [(ngModel)]="trackingCode"
-              class="min-h-[44px] border border-line px-3 py-2"
+              class="min-h-44 border border-line px-3 py-2"
             />
           </label>
           <div>
             <button
               type="submit"
-              class="min-h-[44px] bg-cloth px-5 py-2 text-gold"
+              class="min-h-44 bg-cloth px-5 py-2 text-gold"
               [disabled]="busy() || carrier.trim() === '' || trackingCode.trim() === ''"
             >{{ 'action.save' | transloco }}</button>
           </div>
@@ -209,15 +209,15 @@ import { ToastService } from '../ui/toast.service';
       </div>
 
       @if (canRefund()) {
-        <form class="mt-10 flex flex-col gap-4 border-t border-line pt-6" (ngSubmit)="refund()">
+        <form class="mt-10 d-flex flex-column gap-4 border-top border-line pt-6" (ngSubmit)="refund()">
           <h2>{{ 'admin.order.refund' | transloco }}</h2>
-          <p class="max-w-prose opacity-80">{{ 'admin.order.refund.text' | transloco }}</p>
-          <label class="flex flex-col gap-1.5">
-            <span class="text-sm font-medium">{{ 'admin.order.note' | transloco }}</span>
-            <input name="refundNote" [(ngModel)]="refundNote" class="min-h-[44px] border border-line px-3 py-2" />
+          <p class="mw-prose opacity-80">{{ 'admin.order.refund.text' | transloco }}</p>
+          <label class="d-flex flex-column gap-1.5">
+            <span class="fs-sm fw-medium">{{ 'admin.order.note' | transloco }}</span>
+            <input name="refundNote" [(ngModel)]="refundNote" class="min-h-44 border border-line px-3 py-2" />
           </label>
           <div>
-            <button type="submit" class="min-h-[44px] border border-ink px-5 py-2" [disabled]="busy()">
+            <button type="submit" class="min-h-44 border border-ink px-5 py-2" [disabled]="busy()">
               {{ 'admin.order.refund.do' | transloco }}
             </button>
           </div>

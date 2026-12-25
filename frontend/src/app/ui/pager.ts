@@ -6,19 +6,19 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (totalPages() > 1) {
-      <nav class="mt-8 flex items-center justify-between gap-4" [attr.aria-label]="label()">
+      <nav class="mt-8 d-flex align-items-center justify-content-between gap-4" [attr.aria-label]="label()">
         <button
           type="button"
-          class="min-h-[44px] border border-line px-4 py-2 disabled:opacity-40"
+          class="min-h-44 border border-line px-4 py-2 disabled-dim"
           [disabled]="page() === 0"
           (click)="goTo.emit(page() - 1)"
         >
           {{ previousLabel() }}
         </button>
-        <p class="text-sm">{{ positionLabel() }}</p>
+        <p class="fs-sm">{{ positionLabel() }}</p>
         <button
           type="button"
-          class="min-h-[44px] border border-line px-4 py-2 disabled:opacity-40"
+          class="min-h-44 border border-line px-4 py-2 disabled-dim"
           [disabled]="isLast()"
           (click)="goTo.emit(page() + 1)"
         >

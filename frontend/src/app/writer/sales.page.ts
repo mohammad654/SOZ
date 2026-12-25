@@ -31,30 +31,30 @@ import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../u
     } @else if (result.data(); as overview) {
       @if (overview.books.length === 0) {
         <soz-empty-state
-          class="mt-8 block"
+          class="mt-8 d-block"
           [title]="'writer.sales.empty.title' | transloco"
           [description]="'writer.sales.empty.description' | transloco"
         />
       } @else {
-        <dl class="mt-8 grid gap-px border border-line bg-line sm:grid-cols-3">
+        <dl class="mt-8 d-grid gap-px border border-line bg-line grid-sm-3">
           <div class="bg-paper p-4">
-            <dt class="text-sm opacity-70">{{ 'writer.sales.copies' | transloco }}</dt>
-            <dd class="numeric mt-1 text-xl lg:text-2xl">{{ count(overview.copies) }}</dd>
+            <dt class="fs-sm opacity-70">{{ 'writer.sales.copies' | transloco }}</dt>
+            <dd class="numeric mt-1 fs-xl fs-lg-2xl">{{ count(overview.copies) }}</dd>
           </div>
           <div class="bg-paper p-4">
-            <dt class="text-sm opacity-70">{{ 'writer.sales.net' | transloco }}</dt>
-            <dd class="numeric mt-1 text-xl lg:text-2xl">{{ money(overview.netSales) }}</dd>
+            <dt class="fs-sm opacity-70">{{ 'writer.sales.net' | transloco }}</dt>
+            <dd class="numeric mt-1 fs-xl fs-lg-2xl">{{ money(overview.netSales) }}</dd>
           </div>
           <div class="bg-paper p-4">
-            <dt class="text-sm opacity-70">{{ 'writer.sales.stock' | transloco }}</dt>
-            <dd class="numeric mt-1 text-xl lg:text-2xl">{{ count(overview.stock) }}</dd>
+            <dt class="fs-sm opacity-70">{{ 'writer.sales.stock' | transloco }}</dt>
+            <dd class="numeric mt-1 fs-xl fs-lg-2xl">{{ count(overview.stock) }}</dd>
           </div>
         </dl>
 
         @for (book of overview.books; track book.bookId) {
           <section class="mt-12">
             <h2>{{ book.title }}</h2>
-            <p class="mt-1 text-sm opacity-70">
+            <p class="mt-1 fs-sm opacity-70">
               {{ 'writer.sales.copiesSold' | transloco: { count: count(book.copies) } }}
               · {{ 'writer.sales.inStock' | transloco: { count: count(book.stock) } }}
               · {{ 'bookStatus.' + book.status | transloco }}
@@ -63,8 +63,8 @@ import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../u
             @if (book.months.length === 0) {
               <p class="mt-4 opacity-80">{{ 'writer.sales.noMonths' | transloco }}</p>
             } @else {
-              <table class="soz-table mt-5 w-full">
-                <caption class="sr-only">{{ book.title }}</caption>
+              <table class="soz-table mt-5 w-100">
+                <caption class="visually-hidden">{{ book.title }}</caption>
                 <thead>
                   <tr>
                     <th scope="col" class="text-start">{{ 'writer.sales.month' | transloco }}</th>

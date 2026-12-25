@@ -32,34 +32,34 @@ import { TextTabsComponent } from './text-tabs';
       />
     } @else {
       @if (problem()) {
-        <p class="mt-6 border border-ink px-3 py-2 text-sm font-medium" role="alert">
+        <p class="mt-6 border border-ink px-3 py-2 fs-sm fw-medium" role="alert">
           {{ problem() | transloco }}
         </p>
       }
 
-      <form class="mt-8 flex flex-col gap-8" (ngSubmit)="save()">
-        <div class="grid gap-5 md:grid-cols-2">
-          <label class="flex flex-col gap-1.5">
-            <span class="text-sm font-medium">{{ 'admin.book.slug' | transloco }}</span>
-            <input name="slug" dir="ltr" [(ngModel)]="form.slug" class="min-h-[44px] border border-line px-3 py-2" />
+      <form class="mt-8 d-flex flex-column gap-8" (ngSubmit)="save()">
+        <div class="d-grid gap-5 grid-md-2">
+          <label class="d-flex flex-column gap-1.5">
+            <span class="fs-sm fw-medium">{{ 'admin.book.slug' | transloco }}</span>
+            <input name="slug" dir="ltr" [(ngModel)]="form.slug" class="min-h-44 border border-line px-3 py-2" />
           </label>
-          <label class="flex flex-col gap-1.5">
-            <span class="text-sm font-medium">{{ 'admin.post.status' | transloco }}</span>
-            <select name="status" [(ngModel)]="form.status" class="min-h-[44px] border border-line px-3 py-2">
+          <label class="d-flex flex-column gap-1.5">
+            <span class="fs-sm fw-medium">{{ 'admin.post.status' | transloco }}</span>
+            <select name="status" [(ngModel)]="form.status" class="min-h-44 border border-line px-3 py-2">
               @for (value of statuses; track value) {
                 <option [value]="value">{{ 'contentStatus.' + value | transloco }}</option>
               }
             </select>
           </label>
-          <label class="flex items-center gap-3">
+          <label class="d-flex align-items-center gap-3">
             <input name="legal" type="checkbox" [(ngModel)]="form.legal" class="size-5" />
-            <span class="font-medium">{{ 'admin.page.legal' | transloco }}</span>
+            <span class="fw-medium">{{ 'admin.page.legal' | transloco }}</span>
           </label>
-          <label class="flex items-start gap-3">
+          <label class="d-flex align-items-start gap-3">
             <input name="concept" type="checkbox" [(ngModel)]="form.concept" class="mt-1 size-5" />
             <span>
-              <span class="font-medium">{{ 'admin.page.concept' | transloco }}</span>
-              <span class="block text-sm opacity-80">{{ 'admin.page.concept.text' | transloco }}</span>
+              <span class="fw-medium">{{ 'admin.page.concept' | transloco }}</span>
+              <span class="d-block fs-sm opacity-80">{{ 'admin.page.concept.text' | transloco }}</span>
             </span>
           </label>
         </div>
@@ -73,11 +73,11 @@ import { TextTabsComponent } from './text-tabs';
           [(values)]="body"
         />
 
-        <div class="flex flex-wrap items-center gap-4">
-          <button type="submit" class="min-h-[44px] bg-cloth px-5 py-2 text-gold" [disabled]="saving()">
+        <div class="d-flex flex-wrap align-items-center gap-4">
+          <button type="submit" class="min-h-44 bg-cloth px-5 py-2 text-gold" [disabled]="saving()">
             {{ 'action.save' | transloco }}
           </button>
-          <button type="button" class="link min-h-[44px]" (click)="back()">
+          <button type="button" class="link min-h-44" (click)="back()">
             {{ 'action.cancel' | transloco }}
           </button>
         </div>

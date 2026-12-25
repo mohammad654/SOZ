@@ -14,20 +14,20 @@ export interface PhaseStep {
   selector: 'soz-phase-track',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <ol class="flex flex-wrap items-stretch gap-px" [attr.aria-label]="label()">
+    <ol class="d-flex flex-wrap align-items-stretch gap-px" [attr.aria-label]="label()">
       @for (step of steps(); track step.key; let index = $index) {
         <li
-          class="flex min-w-[8rem] flex-1 flex-col gap-1 border-t-2 px-2 py-2 text-sm"
+          class="d-flex min-w-8r flex-fill flex-column gap-1 border-top border-2 px-2 py-2 fs-sm"
           [class.border-cloth]="index <= currentIndex()"
           [class.border-line]="index > currentIndex()"
           [attr.aria-current]="index === currentIndex() ? 'step' : null"
         >
-          <span class="text-xs opacity-70">{{ index + 1 }}/{{ steps().length }}</span>
-          <span [class.font-semibold]="index === currentIndex()">{{ step.label }}</span>
+          <span class="fs-xs opacity-70">{{ index + 1 }}/{{ steps().length }}</span>
+          <span [class.fw-semibold]="index === currentIndex()">{{ step.label }}</span>
           @if (index < currentIndex()) {
-            <span class="text-xs opacity-80">{{ doneLabel() }}</span>
+            <span class="fs-xs opacity-80">{{ doneLabel() }}</span>
           } @else if (index === currentIndex()) {
-            <span class="text-xs font-medium">{{ currentLabel() }}</span>
+            <span class="fs-xs fw-medium">{{ currentLabel() }}</span>
           }
         </li>
       }

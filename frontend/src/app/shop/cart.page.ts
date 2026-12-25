@@ -22,12 +22,12 @@ import { ScrollAreaComponent } from '../ui/scroll-area';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FormsModule, RouterLink, TranslocoPipe, EmptyStateComponent, ScrollAreaComponent],
   template: `
-    <div class="shell section-tight max-w-4xl">
+    <div class="shell section-tight mw-4xl">
       <h1>{{ 'cart.title' | transloco }}</h1>
 
       @if (cart.isEmpty()) {
         <img
-          class="photo-plate mt-8 aspect-[16/9]"
+          class="photo-plate mt-8 aspect-16x9"
           src="/images/cart-empty-1280.webp"
           srcset="/images/cart-empty-640.webp 640w, /images/cart-empty-1280.webp 1280w"
           sizes="(min-width: 1024px) 56rem, 100vw"
@@ -38,7 +38,7 @@ import { ScrollAreaComponent } from '../ui/scroll-area';
           decoding="async"
         />
         <soz-empty-state
-          class="mt-8 block"
+          class="mt-8 d-block"
           [title]="'cart.empty.title' | transloco"
           [description]="'cart.empty.description' | transloco"
         />
@@ -47,21 +47,21 @@ import { ScrollAreaComponent } from '../ui/scroll-area';
         </a>
       } @else {
         @if (problem()) {
-          <p class="mt-6 border border-ink px-3 py-2 text-sm font-medium" role="alert">
+          <p class="mt-6 border border-ink px-3 py-2 fs-sm fw-medium" role="alert">
             {{ problem() | transloco }}
           </p>
         }
 
         @if (order(); as priced) {
           <soz-scroll-area>
-            <table class="soz-table mt-8 w-full">
-            <caption class="sr-only">{{ 'cart.title' | transloco }}</caption>
+            <table class="soz-table mt-8 w-100">
+            <caption class="visually-hidden">{{ 'cart.title' | transloco }}</caption>
             <thead>
             <tr>
             <th scope="col" class="text-start">{{ 'cart.book' | transloco }}</th>
             <th scope="col" class="text-start">{{ 'book.quantity' | transloco }}</th>
             <th scope="col" class="text-end">{{ 'cart.linePrice' | transloco }}</th>
-            <th scope="col"><span class="sr-only">{{ 'action.delete' | transloco }}</span></th>
+            <th scope="col"><span class="visually-hidden">{{ 'action.delete' | transloco }}</span></th>
             </tr>
             </thead>
             <tbody>
@@ -75,17 +75,17 @@ import { ScrollAreaComponent } from '../ui/scroll-area';
             } @else {
             <span dir="auto">{{ line.title }}</span>
             }
-            <span class="block text-sm opacity-70 numeric">{{ money(line.unitPrice) }}</span>
+            <span class="d-block fs-sm opacity-70 numeric">{{ money(line.unitPrice) }}</span>
             </td>
             <td>
             <label>
-            <span class="sr-only">{{ 'book.quantity' | transloco }}</span>
+            <span class="visually-hidden">{{ 'book.quantity' | transloco }}</span>
             <input
             type="number"
             min="1"
             max="99"
             inputmode="numeric"
-            class="field numeric w-20"
+            class="form-control numeric w-20"
             [ngModel]="line.quantity"
             [ngModelOptions]="{ standalone: true }"
             (ngModelChange)="setQuantity(index, $event)"
@@ -104,12 +104,12 @@ import { ScrollAreaComponent } from '../ui/scroll-area';
             </table>
           </soz-scroll-area>
 
-          <div class="mt-8 grid gap-8 md:grid-cols-2">
-            <form class="flex flex-col gap-4" (ngSubmit)="refresh()">
+          <div class="mt-8 d-grid gap-8 grid-md-2">
+            <form class="d-flex flex-column gap-4" (ngSubmit)="refresh()">
               <label class="field-row">
-                <span class="label">{{ 'cart.country' | transloco }}</span>
+                <span class="form-label">{{ 'cart.country' | transloco }}</span>
                 <select
-                  class="field"
+                  class="form-select"
                   [(ngModel)]="country"
                   [ngModelOptions]="{ standalone: true }"
                   (ngModelChange)="refresh()"
@@ -121,46 +121,46 @@ import { ScrollAreaComponent } from '../ui/scroll-area';
               </label>
 
               <label class="field-row">
-                <span class="label">{{ 'cart.discount' | transloco }}</span>
+                <span class="form-label">{{ 'cart.discount' | transloco }}</span>
                 <input
-                  class="field"
+                  class="form-control"
                   [(ngModel)]="discountCode"
                   [ngModelOptions]="{ standalone: true }"
                   dir="ltr"
                 />
               </label>
-              <button type="submit" class="btn btn-outline btn-sm border-ink self-start">
+              <button type="submit" class="btn btn-outline btn-sm border-ink align-self-start">
                 {{ 'cart.recalculate' | transloco }}
               </button>
             </form>
 
-            <dl class="flex flex-col gap-2 border-t-2 border-ink pt-4">
-              <div class="flex justify-between gap-4">
+            <dl class="d-flex flex-column gap-2 border-top border-2 border-ink pt-4">
+              <div class="d-flex justify-content-between gap-4">
                 <dt>{{ 'cart.items' | transloco }}</dt>
                 <dd class="numeric">{{ money(priced.itemsTotal) }}</dd>
               </div>
               @if (priced.discountAmount > 0) {
-                <div class="flex justify-between gap-4">
+                <div class="d-flex justify-content-between gap-4">
                   <dt>{{ 'cart.discountApplied' | transloco: { code: priced.discountCode } }}</dt>
                   <dd class="numeric">−{{ money(priced.discountAmount) }}</dd>
                 </div>
               }
-              <div class="flex justify-between gap-4">
+              <div class="d-flex justify-content-between gap-4">
                 <dt>{{ 'cart.shipping' | transloco }}</dt>
                 <dd class="numeric">{{ money(priced.shippingAmount) }}</dd>
               </div>
-              <div class="flex justify-between gap-4 border-t border-line pt-2 text-xl">
+              <div class="d-flex justify-content-between gap-4 border-top border-line pt-2 fs-xl">
                 <dt>{{ 'cart.total' | transloco }}</dt>
                 <dd class="numeric">{{ money(priced.total) }}</dd>
               </div>
-              <p class="text-sm opacity-70">
+              <p class="fs-sm opacity-70">
                 {{ 'cart.vatIncluded' | transloco: { amount: money(priced.vatAmount) } }}
               </p>
               <a
                 [routerLink]="['/', language.code(), 'checkout']"
                 class="btn btn-primary mt-4"
               >{{ 'cart.toCheckout' | transloco }}</a>
-              <p class="text-sm opacity-70">{{ 'cart.quoteFirst' | transloco }}</p>
+              <p class="fs-sm opacity-70">{{ 'cart.quoteFirst' | transloco }}</p>
             </dl>
           </div>
         }

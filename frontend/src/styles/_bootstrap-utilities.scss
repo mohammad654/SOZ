@@ -30,11 +30,15 @@ $soz-sizes: (
   12: 3rem,
   20: 5rem,
   24: 6rem,
+  28: 7rem,
   32: 8rem,
   36: 9rem,
   40: 10rem,
   44: 11rem,
+  55: 13.75rem,
   56: 14rem,
+  70: 17.5rem,
+  80: 20rem,
 );
 
 $utilities: map-merge(
@@ -143,7 +147,10 @@ $utilities: map-merge(
     "width":
       map-merge(
         map-get($utilities, "width"),
-        (values: map-merge(map-get(map-get($utilities, "width"), "values"), $soz-sizes))
+        (
+          responsive: true,
+          values: map-merge(map-get(map-get($utilities, "width"), "values"), $soz-sizes),
+        )
       ),
     "height":
       map-merge(

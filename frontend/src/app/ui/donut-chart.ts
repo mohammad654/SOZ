@@ -31,10 +31,10 @@ const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
   selector: 'soz-donut-chart',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <figure class="m-0 flex flex-wrap items-center gap-6">
-      <figcaption class="sr-only">{{ label() }}</figcaption>
-      <div class="relative shrink-0">
-        <svg viewBox="0 0 160 160" class="block h-[160px] w-[160px]" role="presentation">
+    <figure class="m-0 d-flex flex-wrap align-items-center gap-6">
+      <figcaption class="visually-hidden">{{ label() }}</figcaption>
+      <div class="position-relative flex-shrink-0">
+        <svg viewBox="0 0 160 160" class="d-block h-40 w-40" role="presentation">
           <circle
             cx="80"
             cy="80"
@@ -60,22 +60,22 @@ const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
           }
         </svg>
         <div
-          class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center"
+          class="pe-none position-absolute inset-0 d-flex flex-column align-items-center justify-content-center text-center"
         >
-          <span class="numeric text-2xl">{{ totalText() }}</span>
-          <span class="text-xs opacity-70">{{ totalLabel() }}</span>
+          <span class="numeric fs-2xl">{{ totalText() }}</span>
+          <span class="fs-xs opacity-70">{{ totalLabel() }}</span>
         </div>
       </div>
 
-      <ul class="min-w-[9rem] flex-1 flex-col text-sm">
+      <ul class="min-w-9r flex-fill flex-column fs-sm">
         @for (arc of arcs(); track arc.label) {
-          <li class="flex items-center gap-2 py-1">
+          <li class="d-flex align-items-center gap-2 py-1">
             <span
-              class="inline-block h-2.5 w-2.5 shrink-0"
+              class="d-inline-block h-2.5 w-2.5 flex-shrink-0"
               [style.background]="arc.colour"
               aria-hidden="true"
             ></span>
-            <span class="min-w-0 flex-1 truncate">{{ arc.label }}</span>
+            <span class="min-w-0 flex-fill text-truncate">{{ arc.label }}</span>
             <span class="numeric">{{ arc.value }}</span>
             <span class="numeric w-12 text-end opacity-70">{{ arc.share }}%</span>
           </li>

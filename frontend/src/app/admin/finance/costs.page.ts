@@ -22,25 +22,25 @@ import { Period, isoDay, thisYear } from './period';
   template: `
     <h1>{{ 'finance.nav.costs' | transloco }}</h1>
 
-    <form class="mt-6 flex flex-wrap items-end gap-4" (ngSubmit)="apply()">
-      <label class="flex flex-col gap-1.5">
-        <span class="text-sm font-medium">{{ 'finance.from' | transloco }}</span>
-        <input name="from" type="date" [(ngModel)]="draft.from" class="min-h-[44px] border border-line px-3 py-2" />
+    <form class="mt-6 d-flex flex-wrap align-items-end gap-4" (ngSubmit)="apply()">
+      <label class="d-flex flex-column gap-1.5">
+        <span class="fs-sm fw-medium">{{ 'finance.from' | transloco }}</span>
+        <input name="from" type="date" [(ngModel)]="draft.from" class="min-h-44 border border-line px-3 py-2" />
       </label>
-      <label class="flex flex-col gap-1.5">
-        <span class="text-sm font-medium">{{ 'finance.to' | transloco }}</span>
-        <input name="to" type="date" [(ngModel)]="draft.to" class="min-h-[44px] border border-line px-3 py-2" />
+      <label class="d-flex flex-column gap-1.5">
+        <span class="fs-sm fw-medium">{{ 'finance.to' | transloco }}</span>
+        <input name="to" type="date" [(ngModel)]="draft.to" class="min-h-44 border border-line px-3 py-2" />
       </label>
-      <button type="submit" class="min-h-[44px] bg-cloth px-5 py-2 text-gold">
+      <button type="submit" class="min-h-44 bg-cloth px-5 py-2 text-gold">
         {{ 'finance.apply' | transloco }}
       </button>
-      <button type="button" class="min-h-[44px] border border-ink px-5 py-2" (click)="download()">
+      <button type="button" class="min-h-44 border border-ink px-5 py-2" (click)="download()">
         {{ 'finance.export' | transloco }}
       </button>
     </form>
 
     @if (problem()) {
-      <p class="mt-6 border border-ink px-3 py-2 text-sm font-medium" role="alert">
+      <p class="mt-6 border border-ink px-3 py-2 fs-sm fw-medium" role="alert">
         {{ problem() | transloco }}
       </p>
     }
@@ -55,8 +55,8 @@ import { Period, isoDay, thisYear } from './period';
         (retry)="result.reload()"
       />
     } @else {
-      <table class="soz-table mt-8 w-full">
-        <caption class="sr-only">{{ 'finance.nav.costs' | transloco }}</caption>
+      <table class="soz-table mt-8 w-100">
+        <caption class="visually-hidden">{{ 'finance.nav.costs' | transloco }}</caption>
         <thead>
           <tr>
             <th scope="col" class="text-start">{{ 'finance.cost.date' | transloco }}</th>
@@ -74,7 +74,7 @@ import { Period, isoDay, thisYear } from './period';
               <td>
                 {{ row.description }}
                 @if (row.supplier) {
-                  <span class="block text-sm opacity-70">{{ row.supplier }}</span>
+                  <span class="d-block fs-sm opacity-70">{{ row.supplier }}</span>
                 }
               </td>
               <td>{{ 'costCategory.' + row.category | transloco }}</td>
@@ -85,88 +85,88 @@ import { Period, isoDay, thisYear } from './period';
         <tfoot>
           <tr>
             <th scope="row" colspan="4" class="text-start">{{ 'finance.total' | transloco }}</th>
-            <td class="numeric text-end font-bold">{{ money(total()) }}</td>
+            <td class="numeric text-end fw-bold">{{ money(total()) }}</td>
           </tr>
         </tfoot>
       </table>
 
-      <form class="mt-10 flex flex-col gap-6 border-t border-line pt-8" (ngSubmit)="save()">
+      <form class="mt-10 d-flex flex-column gap-6 border-top border-line pt-8" (ngSubmit)="save()">
         <h2>{{ 'finance.cost.add' | transloco }}</h2>
-        <div class="grid gap-5 md:grid-cols-2">
-          <label class="flex flex-col gap-1.5">
-            <span class="text-sm font-medium">{{ 'admin.book.title' | transloco }}</span>
-            <select name="bookId" [(ngModel)]="form.bookId" class="min-h-[44px] border border-line px-3 py-2">
+        <div class="d-grid gap-5 grid-md-2">
+          <label class="d-flex flex-column gap-1.5">
+            <span class="fs-sm fw-medium">{{ 'admin.book.title' | transloco }}</span>
+            <select name="bookId" [(ngModel)]="form.bookId" class="min-h-44 border border-line px-3 py-2">
               <option [ngValue]="null">{{ 'admin.filter.none' | transloco }}</option>
               @for (book of books(); track book.id) {
                 <option [ngValue]="book.id">{{ book.title }}</option>
               }
             </select>
           </label>
-          <label class="flex flex-col gap-1.5">
-            <span class="text-sm font-medium">{{ 'admin.nav.projects' | transloco }}</span>
-            <select name="projectId" [(ngModel)]="form.projectId" class="min-h-[44px] border border-line px-3 py-2">
+          <label class="d-flex flex-column gap-1.5">
+            <span class="fs-sm fw-medium">{{ 'admin.nav.projects' | transloco }}</span>
+            <select name="projectId" [(ngModel)]="form.projectId" class="min-h-44 border border-line px-3 py-2">
               <option [ngValue]="null">{{ 'admin.filter.none' | transloco }}</option>
               @for (project of projects.data() ?? []; track project.id) {
                 <option [ngValue]="project.id">{{ project.title }}</option>
               }
             </select>
           </label>
-          <label class="flex flex-col gap-1.5">
-            <span class="text-sm font-medium">{{ 'finance.cost.description' | transloco }}</span>
+          <label class="d-flex flex-column gap-1.5">
+            <span class="fs-sm fw-medium">{{ 'finance.cost.description' | transloco }}</span>
             <input
               name="description"
               [(ngModel)]="form.description"
-              class="min-h-[44px] border border-line px-3 py-2"
+              class="min-h-44 border border-line px-3 py-2"
             />
           </label>
-          <label class="flex flex-col gap-1.5">
-            <span class="text-sm font-medium">{{ 'finance.cost.category' | transloco }}</span>
-            <select name="category" [(ngModel)]="form.category" class="min-h-[44px] border border-line px-3 py-2">
+          <label class="d-flex flex-column gap-1.5">
+            <span class="fs-sm fw-medium">{{ 'finance.cost.category' | transloco }}</span>
+            <select name="category" [(ngModel)]="form.category" class="min-h-44 border border-line px-3 py-2">
               @for (category of categories; track category) {
                 <option [value]="category">{{ 'costCategory.' + category | transloco }}</option>
               }
             </select>
           </label>
-          <label class="flex flex-col gap-1.5">
-            <span class="text-sm font-medium">{{ 'finance.cost.amount' | transloco }}</span>
+          <label class="d-flex flex-column gap-1.5">
+            <span class="fs-sm fw-medium">{{ 'finance.cost.amount' | transloco }}</span>
             <input
               name="amount"
               type="number"
               min="0"
               step="0.01"
               [(ngModel)]="form.amount"
-              class="min-h-[44px] border border-line px-3 py-2"
+              class="min-h-44 border border-line px-3 py-2"
             />
           </label>
-          <label class="flex flex-col gap-1.5">
-            <span class="text-sm font-medium">{{ 'finance.cost.vat' | transloco }}</span>
+          <label class="d-flex flex-column gap-1.5">
+            <span class="fs-sm fw-medium">{{ 'finance.cost.vat' | transloco }}</span>
             <input
               name="vatAmount"
               type="number"
               min="0"
               step="0.01"
               [(ngModel)]="form.vatAmount"
-              class="min-h-[44px] border border-line px-3 py-2"
+              class="min-h-44 border border-line px-3 py-2"
             />
           </label>
-          <label class="flex flex-col gap-1.5">
-            <span class="text-sm font-medium">{{ 'finance.cost.supplier' | transloco }}</span>
-            <input name="supplier" [(ngModel)]="form.supplier" class="min-h-[44px] border border-line px-3 py-2" />
+          <label class="d-flex flex-column gap-1.5">
+            <span class="fs-sm fw-medium">{{ 'finance.cost.supplier' | transloco }}</span>
+            <input name="supplier" [(ngModel)]="form.supplier" class="min-h-44 border border-line px-3 py-2" />
           </label>
-          <label class="flex flex-col gap-1.5">
-            <span class="text-sm font-medium">{{ 'finance.cost.date' | transloco }}</span>
+          <label class="d-flex flex-column gap-1.5">
+            <span class="fs-sm fw-medium">{{ 'finance.cost.date' | transloco }}</span>
             <input
               name="incurredOn"
               type="date"
               [(ngModel)]="form.incurredOn"
-              class="min-h-[44px] border border-line px-3 py-2"
+              class="min-h-44 border border-line px-3 py-2"
             />
           </label>
         </div>
         <div>
           <button
             type="submit"
-            class="min-h-[44px] bg-cloth px-5 py-2 text-gold"
+            class="min-h-44 bg-cloth px-5 py-2 text-gold"
             [disabled]="saving() || form.description.trim() === ''"
           >{{ 'action.save' | transloco }}</button>
         </div>

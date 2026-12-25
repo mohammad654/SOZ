@@ -16,7 +16,7 @@ import { RevealComponent } from '../ui/reveal';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FormsModule, RouterLink, TranslocoPipe, RevealComponent],
   template: `
-    <div class="shell section max-w-xl">
+    <div class="shell section mw-xl">
       <h1>{{ 'auth.reset.title' | transloco }}</h1>
 
       @if (done()) {
@@ -26,15 +26,15 @@ import { RevealComponent } from '../ui/reveal';
           class="btn btn-primary btn-sm mt-6"
         >{{ 'auth.signin.submit' | transloco }}</a>
       } @else {
-        <form class="card-framed mt-8 flex flex-col gap-5 p-6 sm:p-8" (ngSubmit)="submit()">
+        <form class="card mt-8 d-flex flex-column gap-5 p-6 p-sm-8" (ngSubmit)="submit()">
           @if (problem()) {
-            <p class="border border-ink px-3 py-2 text-sm font-medium" role="alert">
+            <p class="border border-ink px-3 py-2 fs-sm fw-medium" role="alert">
               {{ problem() | transloco }}
             </p>
           }
           <label class="field-row">
-            <span class="label">{{ 'auth.reset.newPassword' | transloco }}</span>
-            <span class="relative flex">
+            <span class="form-label">{{ 'auth.reset.newPassword' | transloco }}</span>
+            <span class="position-relative d-flex">
               <input
                 #pwField
                 type="password"
@@ -43,11 +43,11 @@ import { RevealComponent } from '../ui/reveal';
                 minlength="10"
                 autocomplete="new-password"
                 [(ngModel)]="password"
-                class="field pe-12"
+                class="form-control pe-12"
               />
               <soz-reveal [field]="pwField" />
             </span>
-            <span class="text-sm opacity-75">{{ 'auth.password.rule' | transloco }}</span>
+            <span class="fs-sm opacity-75">{{ 'auth.password.rule' | transloco }}</span>
           </label>
           <button type="submit" class="btn btn-primary" [disabled]="busy()">
             {{ 'auth.reset.submit' | transloco }}

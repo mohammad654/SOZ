@@ -35,8 +35,8 @@ import { IconComponent } from '../ui/icon';
         />
       </div>
     } @else if (result.data(); as post) {
-      <article class="shell section-tight max-w-3xl">
-        <p class="text-sm opacity-70">
+      <article class="shell section-tight mw-3xl">
+        <p class="fs-sm opacity-70">
           <a [routerLink]="['/', language.code(), 'news']" class="link">
             {{ 'news.title' | transloco }}
           </a>
@@ -45,8 +45,8 @@ import { IconComponent } from '../ui/icon';
         <h1 class="mt-3" [attr.lang]="post.titleLanguage" dir="auto">{{ post.title }}</h1>
 
         @if (post.eventAt) {
-          <dl class="mt-5 grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 border-y border-line py-4 text-sm">
-            <dt class="flex items-center gap-2 opacity-70">
+          <dl class="mt-5 d-grid grid-auto-1fr column-gap-6 row-gap-1 border-top border-bottom border-line py-4 fs-sm">
+            <dt class="d-flex align-items-center gap-2 opacity-70">
               <soz-icon name="clock" [size]="16" />
               {{ 'news.when' | transloco }}
             </dt>
@@ -57,7 +57,7 @@ import { IconComponent } from '../ui/icon';
               }
             </dd>
             @if (post.place) {
-              <dt class="flex items-center gap-2 opacity-70">
+              <dt class="d-flex align-items-center gap-2 opacity-70">
                 <soz-icon name="pin" [size]="16" />
                 {{ 'news.where' | transloco }}
               </dt>
@@ -65,7 +65,7 @@ import { IconComponent } from '../ui/icon';
             }
           </dl>
         } @else {
-          <p class="mt-3 flex items-center gap-2 text-sm opacity-70">
+          <p class="mt-3 d-flex align-items-center gap-2 fs-sm opacity-70">
             <soz-icon name="calendar" [size]="16" />
             {{ date(post.publishedAt) }}
           </p>
@@ -79,16 +79,16 @@ import { IconComponent } from '../ui/icon';
             height="432"
             fetchpriority="high"
             decoding="async"
-            class="mt-8 h-auto w-full object-cover"
+            class="mt-8 h-auto w-100 object-fit-cover"
           />
         }
 
-        <p class="mt-8 measure text-lg" dir="auto">{{ post.intro }}</p>
-        <div class="mt-6 measure whitespace-pre-line" dir="auto">{{ post.body }}</div>
+        <p class="mt-8 measure fs-lg" dir="auto">{{ post.intro }}</p>
+        <div class="mt-6 measure text-preline" dir="auto">{{ post.body }}</div>
 
         @if (post.book) {
-          <aside class="card-framed mt-10 p-5">
-            <h2 class="text-lg">{{ 'news.aboutBook' | transloco }}</h2>
+          <aside class="card mt-10 p-5">
+            <h2 class="fs-lg">{{ 'news.aboutBook' | transloco }}</h2>
             <a
               [routerLink]="['/', language.code(), 'books', post.book.slug]"
               class="link mt-2"
@@ -97,8 +97,8 @@ import { IconComponent } from '../ui/icon';
           </aside>
         }
         @if (post.author) {
-          <aside class="card-framed mt-6 p-5">
-            <h2 class="text-lg">{{ 'news.aboutAuthor' | transloco }}</h2>
+          <aside class="card mt-6 p-5">
+            <h2 class="fs-lg">{{ 'news.aboutAuthor' | transloco }}</h2>
             <a
               [routerLink]="['/', language.code(), 'authors', post.author.slug]"
               class="link mt-2"

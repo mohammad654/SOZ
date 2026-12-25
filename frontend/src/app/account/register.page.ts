@@ -15,8 +15,8 @@ import { RevealComponent } from '../ui/reveal';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FormsModule, RouterLink, TranslocoPipe, RevealComponent],
   template: `
-    <div class="shell section grid gap-12 lg:grid-cols-[minmax(0,34rem)_20rem] lg:items-start">
-      <div class="max-w-xl">
+    <div class="shell section d-grid gap-12 grid-lg-34-20 align-items-lg-start">
+      <div class="mw-xl">
       <h1>{{ 'auth.register.title' | transloco }}</h1>
 
       @if (done()) {
@@ -24,38 +24,38 @@ import { RevealComponent } from '../ui/reveal';
       } @else {
         <p class="mt-3 opacity-80 measure">{{ 'auth.register.intro' | transloco }}</p>
 
-        <form class="card-framed mt-8 flex flex-col gap-5 p-6 sm:p-8" (ngSubmit)="submit()">
+        <form class="card mt-8 d-flex flex-column gap-5 p-6 p-sm-8" (ngSubmit)="submit()">
           @if (problem()) {
-            <p class="border border-ink px-3 py-2 text-sm font-medium" role="alert">
+            <p class="border border-ink px-3 py-2 fs-sm fw-medium" role="alert">
               {{ problem() | transloco }}
             </p>
           }
 
-          <div class="grid gap-5 sm:grid-cols-2">
+          <div class="d-grid gap-5 grid-sm-2">
             <label class="field-row">
-              <span class="label">{{ 'form.firstName' | transloco }}</span>
+              <span class="form-label">{{ 'form.firstName' | transloco }}</span>
               <input
                 name="firstName"
                 autocomplete="given-name"
                 maxlength="100"
                 [(ngModel)]="firstName"
-                class="field"
+                class="form-control"
               />
             </label>
             <label class="field-row">
-              <span class="label">{{ 'form.lastName' | transloco }}</span>
+              <span class="form-label">{{ 'form.lastName' | transloco }}</span>
               <input
                 name="lastName"
                 autocomplete="family-name"
                 maxlength="100"
                 [(ngModel)]="lastName"
-                class="field"
+                class="form-control"
               />
             </label>
           </div>
 
           <label class="field-row">
-            <span class="label">{{ 'form.email' | transloco }}</span>
+            <span class="form-label">{{ 'form.email' | transloco }}</span>
             <input
               type="email"
               name="email"
@@ -63,13 +63,13 @@ import { RevealComponent } from '../ui/reveal';
               dir="ltr"
               autocomplete="email"
               [(ngModel)]="email"
-              class="field"
+              class="form-control"
             />
           </label>
 
           <label class="field-row">
-            <span class="label">{{ 'form.password' | transloco }}</span>
-            <span class="relative flex">
+            <span class="form-label">{{ 'form.password' | transloco }}</span>
+            <span class="position-relative d-flex">
               <input
                 #pwField
                 type="password"
@@ -78,20 +78,20 @@ import { RevealComponent } from '../ui/reveal';
                 minlength="10"
                 autocomplete="new-password"
                 [(ngModel)]="password"
-                class="field pe-12"
+                class="form-control pe-12"
               />
               <soz-reveal [field]="pwField" />
             </span>
-            <span class="text-sm opacity-75">{{ 'auth.password.rule' | transloco }}</span>
+            <span class="fs-sm opacity-75">{{ 'auth.password.rule' | transloco }}</span>
           </label>
 
-          <fieldset class="flex flex-col gap-2">
-            <legend class="text-sm font-medium">{{ 'auth.register.roleTitle' | transloco }}</legend>
-            <label class="flex items-start gap-2">
+          <fieldset class="d-flex flex-column gap-2">
+            <legend class="fs-sm fw-medium">{{ 'auth.register.roleTitle' | transloco }}</legend>
+            <label class="d-flex align-items-start gap-2">
               <input type="radio" name="role" value="READER" [(ngModel)]="role" class="mt-1" />
               <span>{{ 'auth.register.roleReader' | transloco }}</span>
             </label>
-            <label class="flex items-start gap-2">
+            <label class="d-flex align-items-start gap-2">
               <input type="radio" name="role" value="WRITER" [(ngModel)]="role" class="mt-1" />
               <span>{{ 'auth.register.roleWriter' | transloco }}</span>
             </label>
@@ -104,12 +104,12 @@ import { RevealComponent } from '../ui/reveal';
             autocomplete="off"
             aria-hidden="true"
             [(ngModel)]="website"
-            class="hidden"
+            class="d-none"
           />
 
-          <label class="flex items-start gap-2">
+          <label class="d-flex align-items-start gap-2">
             <input type="checkbox" name="terms" [(ngModel)]="acceptedTerms" class="mt-1" required />
-            <span class="text-sm">
+            <span class="fs-sm">
               {{ 'auth.register.terms' | transloco }}
               <a [routerLink]="['/', language.code(), 'pages', 'algemene-voorwaarden']" class="link">
                 {{ 'page.algemene-voorwaarden' | transloco }}
@@ -126,7 +126,7 @@ import { RevealComponent } from '../ui/reveal';
 
       <!-- Decoration beside the form; nothing here is needed to open an account. -->
       <img
-        class="photo-plate hidden aspect-[3/4] lg:block"
+        class="photo-plate d-none aspect-3x4 d-lg-block"
         src="/images/register-aside-960.webp"
         srcset="/images/register-aside-480.webp 480w, /images/register-aside-960.webp 960w"
         sizes="20rem"

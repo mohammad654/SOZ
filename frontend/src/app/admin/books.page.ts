@@ -23,29 +23,29 @@ import { NumberPipe } from '../core/i18n/i18n.pipes';
     EmptyStateComponent,
     ErrorStateComponent, NumberPipe],
   template: `
-    <div class="flex flex-wrap items-center justify-between gap-4">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-4">
       <h1>{{ 'admin.nav.books' | transloco }}</h1>
       <a
         [routerLink]="['/', language.code(), 'admin', 'books', 'new']"
-        class="min-h-[44px] bg-cloth px-4 py-2 text-gold"
+        class="min-h-44 bg-cloth px-4 py-2 text-gold"
       >{{ 'admin.book.add' | transloco }}</a>
     </div>
 
-    <form class="mt-6 flex flex-wrap items-end gap-4" (ngSubmit)="apply()">
-      <label class="flex flex-col gap-1.5">
-        <span class="text-sm font-medium">{{ 'admin.filter.search' | transloco }}</span>
-        <input name="search" [(ngModel)]="search" class="min-h-[44px] border border-line px-3 py-2" />
+    <form class="mt-6 d-flex flex-wrap align-items-end gap-4" (ngSubmit)="apply()">
+      <label class="d-flex flex-column gap-1.5">
+        <span class="fs-sm fw-medium">{{ 'admin.filter.search' | transloco }}</span>
+        <input name="search" [(ngModel)]="search" class="min-h-44 border border-line px-3 py-2" />
       </label>
-      <label class="flex flex-col gap-1.5">
-        <span class="text-sm font-medium">{{ 'admin.filter.status' | transloco }}</span>
-        <select name="status" [(ngModel)]="status" class="min-h-[44px] border border-line px-3 py-2">
+      <label class="d-flex flex-column gap-1.5">
+        <span class="fs-sm fw-medium">{{ 'admin.filter.status' | transloco }}</span>
+        <select name="status" [(ngModel)]="status" class="min-h-44 border border-line px-3 py-2">
           <option value="">{{ 'admin.filter.all' | transloco }}</option>
           @for (option of statuses; track option) {
             <option [value]="option">{{ 'bookStatus.' + option | transloco }}</option>
           }
         </select>
       </label>
-      <button type="submit" class="min-h-[44px] border border-cloth px-4 py-2">
+      <button type="submit" class="min-h-44 border border-cloth px-4 py-2">
         {{ 'action.search' | transloco }}
       </button>
     </form>
@@ -62,13 +62,13 @@ import { NumberPipe } from '../core/i18n/i18n.pipes';
     } @else if (result.data(); as page) {
       @if (page.items.length === 0) {
         <soz-empty-state
-          class="mt-8 block"
+          class="mt-8 d-block"
           [title]="'admin.book.empty.title' | transloco"
           [description]="'admin.book.empty.description' | transloco"
         />
       } @else {
-        <table class="soz-table mt-8 w-full">
-          <caption class="sr-only">{{ 'admin.nav.books' | transloco }}</caption>
+        <table class="soz-table mt-8 w-100">
+          <caption class="visually-hidden">{{ 'admin.nav.books' | transloco }}</caption>
           <thead>
             <tr>
               <th scope="col" class="text-start">{{ 'admin.book.title' | transloco }}</th>
@@ -86,17 +86,17 @@ import { NumberPipe } from '../core/i18n/i18n.pipes';
                     [routerLink]="['/', language.code(), 'admin', 'books', book.id]"
                     class="link"
                   >{{ book.title }}</a>
-                  <span class="block text-sm opacity-70" dir="ltr">{{ book.slug }}</span>
+                  <span class="d-block fs-sm opacity-70" dir="ltr">{{ book.slug }}</span>
                 </td>
                 <td>{{ book.authors }}</td>
                 <td>{{ 'bookStatus.' + book.status | transloco }}</td>
                 <td class="numeric text-end">
                   {{ money(book.salePrice ?? book.price) }}
                   @if (book.salePrice) {
-                    <span class="block text-sm opacity-70">{{ money(book.price) }}</span>
+                    <span class="d-block fs-sm opacity-70">{{ money(book.price) }}</span>
                   }
                 </td>
-                <td class="numeric text-end" [class.font-semibold]="book.stock < 5">
+                <td class="numeric text-end" [class.fw-semibold]="book.stock < 5">
                   {{ count(book.stock) }}
                 </td>
               </tr>
@@ -106,7 +106,7 @@ import { NumberPipe } from '../core/i18n/i18n.pipes';
 
         @if (page.totalPages > 1) {
           <soz-pager
-            class="mt-10 block"
+            class="mt-10 d-block"
             [page]="page.page"
             [totalPages]="page.totalPages"
             [label]="'state.pager' | transloco"

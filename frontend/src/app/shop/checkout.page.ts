@@ -18,8 +18,8 @@ import { SeoService } from '../core/seo.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FormsModule, RouterLink, TranslocoPipe],
   template: `
-    <div class="shell section-tight max-w-2xl">
-      <p class="text-sm opacity-70">
+    <div class="shell section-tight mw-2xl">
+      <p class="fs-sm opacity-70">
         <a [routerLink]="['/', language.code(), 'cart']" class="link">
           {{ 'cart.title' | transloco }}
         </a>
@@ -31,15 +31,15 @@ import { SeoService } from '../core/seo.service';
       @if (cart.isEmpty()) {
         <p class="mt-8 border border-ink px-4 py-3">{{ 'cart.empty.title' | transloco }}</p>
       } @else {
-        <form class="card-framed mt-8 flex flex-col gap-5 p-6 sm:p-8" (ngSubmit)="submit()">
+        <form class="card mt-8 d-flex flex-column gap-5 p-6 p-sm-8" (ngSubmit)="submit()">
           @if (problem()) {
-            <p class="border border-ink px-3 py-2 text-sm font-medium" role="alert">
+            <p class="border border-ink px-3 py-2 fs-sm fw-medium" role="alert">
               {{ problem() | transloco }}
             </p>
           }
 
           <label class="field-row">
-            <span class="label">{{ 'form.email' | transloco }}</span>
+            <span class="form-label">{{ 'form.email' | transloco }}</span>
             <input
               type="email"
               name="email"
@@ -47,87 +47,87 @@ import { SeoService } from '../core/seo.service';
               dir="ltr"
               autocomplete="email"
               [(ngModel)]="form.email"
-              class="field"
+              class="form-control"
             />
           </label>
 
-          <div class="grid gap-5 md:grid-cols-2">
+          <div class="d-grid gap-5 grid-md-2">
             <label class="field-row">
-              <span class="label">{{ 'form.firstName' | transloco }}</span>
+              <span class="form-label">{{ 'form.firstName' | transloco }}</span>
               <input
                 name="firstName"
                 required
                 autocomplete="given-name"
                 [(ngModel)]="form.firstName"
-                class="field"
+                class="form-control"
               />
             </label>
             <label class="field-row">
-              <span class="label">{{ 'form.lastName' | transloco }}</span>
+              <span class="form-label">{{ 'form.lastName' | transloco }}</span>
               <input
                 name="lastName"
                 required
                 autocomplete="family-name"
                 [(ngModel)]="form.lastName"
-                class="field"
+                class="form-control"
               />
             </label>
           </div>
 
           <label class="field-row">
-            <span class="label">{{ 'checkout.address' | transloco }}</span>
+            <span class="form-label">{{ 'checkout.address' | transloco }}</span>
             <input
               name="addressLine1"
               required
               autocomplete="street-address"
               [(ngModel)]="form.addressLine1"
-              class="field"
+              class="form-control"
             />
           </label>
 
           <label class="field-row">
-            <span class="label">
+            <span class="form-label">
               {{ 'checkout.address2' | transloco }} ({{ 'form.optional' | transloco }})
             </span>
             <input
               name="addressLine2"
               autocomplete="address-line2"
               [(ngModel)]="form.addressLine2"
-              class="field"
+              class="form-control"
             />
           </label>
 
-          <div class="grid gap-5 md:grid-cols-[1fr_2fr]">
+          <div class="d-grid gap-5 grid-md-1-2">
             <label class="field-row">
-              <span class="label">{{ 'checkout.postalCode' | transloco }}</span>
+              <span class="form-label">{{ 'checkout.postalCode' | transloco }}</span>
               <input
                 name="postalCode"
                 required
                 autocomplete="postal-code"
                 dir="ltr"
                 [(ngModel)]="form.postalCode"
-                class="field"
+                class="form-control"
               />
             </label>
             <label class="field-row">
-              <span class="label">{{ 'checkout.city' | transloco }}</span>
+              <span class="form-label">{{ 'checkout.city' | transloco }}</span>
               <input
                 name="city"
                 required
                 autocomplete="address-level2"
                 [(ngModel)]="form.city"
-                class="field"
+                class="form-control"
               />
             </label>
           </div>
 
-          <div class="grid gap-5 md:grid-cols-2">
+          <div class="d-grid gap-5 grid-md-2">
             <label class="field-row">
-              <span class="label">{{ 'cart.country' | transloco }}</span>
+              <span class="form-label">{{ 'cart.country' | transloco }}</span>
               <select
                 name="country"
                 [(ngModel)]="form.country"
-                class="field"
+                class="form-select"
               >
                 @for (option of countries; track option.code) {
                   <option [value]="option.code">{{ 'country.' + option.code | transloco }}</option>
@@ -135,7 +135,7 @@ import { SeoService } from '../core/seo.service';
               </select>
             </label>
             <label class="field-row">
-              <span class="label">
+              <span class="form-label">
                 {{ 'form.phone' | transloco }} ({{ 'form.optional' | transloco }})
               </span>
               <input
@@ -144,23 +144,23 @@ import { SeoService } from '../core/seo.service';
                 dir="ltr"
                 autocomplete="tel"
                 [(ngModel)]="form.phone"
-                class="field"
+                class="form-control"
               />
             </label>
           </div>
 
           <label class="field-row">
-            <span class="label">{{ 'cart.discount' | transloco }}</span>
+            <span class="form-label">{{ 'cart.discount' | transloco }}</span>
             <input
               name="discountCode"
               dir="ltr"
               [(ngModel)]="form.discountCode"
-              class="field"
+              class="form-control"
             />
           </label>
 
           <label class="field-row">
-            <span class="label">
+            <span class="form-label">
               {{ 'checkout.note' | transloco }} ({{ 'form.optional' | transloco }})
             </span>
             <textarea
@@ -169,11 +169,11 @@ import { SeoService } from '../core/seo.service';
               maxlength="500"
               dir="auto"
               [(ngModel)]="form.note"
-              class="field"
+              class="form-control"
             ></textarea>
           </label>
 
-          <label class="hidden" aria-hidden="true">
+          <label class="d-none" aria-hidden="true">
             <span>{{ 'form.trap' | transloco }}</span>
             <input name="website" tabindex="-1" autocomplete="off" [(ngModel)]="form.website" />
           </label>
@@ -181,7 +181,7 @@ import { SeoService } from '../core/seo.service';
           <button type="submit" class="btn btn-primary" [disabled]="busy()">
             {{ 'checkout.submit' | transloco }}
           </button>
-          <p class="text-sm opacity-70">{{ 'checkout.noPaymentYet' | transloco }}</p>
+          <p class="fs-sm opacity-70">{{ 'checkout.noPaymentYet' | transloco }}</p>
         </form>
       }
     </div>

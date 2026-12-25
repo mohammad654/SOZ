@@ -35,20 +35,20 @@ import { NumberPipe } from '../core/i18n/i18n.pipes';
     } @else if (result.data(); as page) {
       @if (page.items.length === 0) {
         <soz-empty-state
-          class="mt-8 block"
+          class="mt-8 d-block"
           [title]="'account.orders.empty.title' | transloco"
           [description]="'account.orders.empty.description' | transloco"
         />
       } @else {
-        <table class="soz-table mt-8 w-full">
-          <caption class="sr-only">{{ 'account.nav.orders' | transloco }}</caption>
+        <table class="soz-table mt-8 w-100">
+          <caption class="visually-hidden">{{ 'account.nav.orders' | transloco }}</caption>
           <thead>
             <tr>
               <th scope="col" class="text-start">{{ 'account.orders.number' | transloco }}</th>
               <th scope="col" class="text-start">{{ 'account.orders.date' | transloco }}</th>
               <th scope="col" class="text-start">{{ 'account.orders.status' | transloco }}</th>
               <th scope="col" class="text-end">{{ 'cart.total' | transloco }}</th>
-              <th scope="col"><span class="sr-only">{{ 'action.open' | transloco }}</span></th>
+              <th scope="col"><span class="visually-hidden">{{ 'action.open' | transloco }}</span></th>
             </tr>
           </thead>
           <tbody>
@@ -59,7 +59,7 @@ import { NumberPipe } from '../core/i18n/i18n.pipes';
                 <td>
                   {{ 'orderStatus.' + order.status | transloco }}
                   @if (order.trackingCode) {
-                    <span class="block text-sm opacity-70" dir="ltr">
+                    <span class="d-block fs-sm opacity-70" dir="ltr">
                       {{ order.carrier }} · {{ order.trackingCode }}
                     </span>
                   }
@@ -77,7 +77,7 @@ import { NumberPipe } from '../core/i18n/i18n.pipes';
 
         @if (page.totalPages > 1) {
           <soz-pager
-            class="mt-10 block"
+            class="mt-10 d-block"
             [page]="page.page"
             [totalPages]="page.totalPages"
             [label]="'state.pager' | transloco"

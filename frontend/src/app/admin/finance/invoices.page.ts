@@ -25,14 +25,14 @@ import { isoDay } from './period';
   template: `
     <h1>{{ 'finance.nav.invoices' | transloco }}</h1>
 
-    <div class="mt-6 flex flex-wrap items-end gap-4">
-      <label class="flex flex-col gap-1.5">
-        <span class="text-sm font-medium">{{ 'finance.invoice.status' | transloco }}</span>
+    <div class="mt-6 d-flex flex-wrap align-items-end gap-4">
+      <label class="d-flex flex-column gap-1.5">
+        <span class="fs-sm fw-medium">{{ 'finance.invoice.status' | transloco }}</span>
         <select
           name="status"
           [ngModel]="status()"
           (ngModelChange)="setStatus($event)"
-          class="min-h-[44px] border border-line px-3 py-2"
+          class="min-h-44 border border-line px-3 py-2"
         >
           <option value="">{{ 'admin.filter.all' | transloco }}</option>
           @for (value of statuses; track value) {
@@ -40,13 +40,13 @@ import { isoDay } from './period';
           }
         </select>
       </label>
-      <button type="button" class="min-h-[44px] border border-ink px-5 py-2" (click)="download()">
+      <button type="button" class="min-h-44 border border-ink px-5 py-2" (click)="download()">
         {{ 'finance.export' | transloco }}
       </button>
     </div>
 
     @if (problem()) {
-      <p class="mt-6 border border-ink px-3 py-2 text-sm font-medium" role="alert">
+      <p class="mt-6 border border-ink px-3 py-2 fs-sm fw-medium" role="alert">
         {{ problem() | transloco }}
       </p>
     }
@@ -61,8 +61,8 @@ import { isoDay } from './period';
         (retry)="result.reload()"
       />
     } @else {
-      <table class="soz-table mt-8 w-full">
-        <caption class="sr-only">{{ 'finance.nav.invoices' | transloco }}</caption>
+      <table class="soz-table mt-8 w-100">
+        <caption class="visually-hidden">{{ 'finance.nav.invoices' | transloco }}</caption>
         <thead>
           <tr>
             <th scope="col" class="text-start">{{ 'finance.invoice.number' | transloco }}</th>
@@ -82,7 +82,7 @@ import { isoDay } from './period';
                   class="link"
                   dir="ltr"
                 >{{ row.number }}</a>
-                <span class="block text-sm opacity-70">
+                <span class="d-block fs-sm opacity-70">
                   {{ 'invoiceType.' + row.type | transloco }}
                 </span>
               </td>
@@ -96,55 +96,55 @@ import { isoDay } from './period';
         </tbody>
       </table>
 
-      <form class="mt-10 flex flex-col gap-6 border-t border-line pt-8" (ngSubmit)="create()">
+      <form class="mt-10 d-flex flex-column gap-6 border-top border-line pt-8" (ngSubmit)="create()">
         <h2>{{ 'finance.invoice.add' | transloco }}</h2>
-        <div class="grid gap-5 md:grid-cols-2">
-          <label class="flex flex-col gap-1.5">
-            <span class="text-sm font-medium">{{ 'finance.invoice.type' | transloco }}</span>
-            <select name="type" [(ngModel)]="form.type" class="min-h-[44px] border border-line px-3 py-2">
+        <div class="d-grid gap-5 grid-md-2">
+          <label class="d-flex flex-column gap-1.5">
+            <span class="fs-sm fw-medium">{{ 'finance.invoice.type' | transloco }}</span>
+            <select name="type" [(ngModel)]="form.type" class="min-h-44 border border-line px-3 py-2">
               @for (value of types; track value) {
                 <option [value]="value">{{ 'invoiceType.' + value | transloco }}</option>
               }
             </select>
           </label>
-          <label class="flex flex-col gap-1.5">
-            <span class="text-sm font-medium">{{ 'finance.invoice.customer' | transloco }}</span>
+          <label class="d-flex flex-column gap-1.5">
+            <span class="fs-sm fw-medium">{{ 'finance.invoice.customer' | transloco }}</span>
             <input
               name="customerName"
               [(ngModel)]="form.customerName"
-              class="min-h-[44px] border border-line px-3 py-2"
+              class="min-h-44 border border-line px-3 py-2"
             />
           </label>
-          <label class="flex flex-col gap-1.5">
-            <span class="text-sm font-medium">{{ 'finance.invoice.email' | transloco }}</span>
+          <label class="d-flex flex-column gap-1.5">
+            <span class="fs-sm fw-medium">{{ 'finance.invoice.email' | transloco }}</span>
             <input
               name="customerEmail"
               type="email"
               dir="ltr"
               [(ngModel)]="form.customerEmail"
-              class="min-h-[44px] border border-line px-3 py-2"
+              class="min-h-44 border border-line px-3 py-2"
             />
           </label>
-          <label class="flex flex-col gap-1.5">
-            <span class="text-sm font-medium">{{ 'finance.invoice.issuedOn' | transloco }}</span>
+          <label class="d-flex flex-column gap-1.5">
+            <span class="fs-sm fw-medium">{{ 'finance.invoice.issuedOn' | transloco }}</span>
             <input
               name="issuedOn"
               type="date"
               [(ngModel)]="form.issuedOn"
-              class="min-h-[44px] border border-line px-3 py-2"
+              class="min-h-44 border border-line px-3 py-2"
             />
           </label>
-          <label class="flex flex-col gap-1.5">
-            <span class="text-sm font-medium">{{ 'finance.invoice.dueOn' | transloco }}</span>
+          <label class="d-flex flex-column gap-1.5">
+            <span class="fs-sm fw-medium">{{ 'finance.invoice.dueOn' | transloco }}</span>
             <input
               name="dueOn"
               type="date"
               [(ngModel)]="form.dueOn"
-              class="min-h-[44px] border border-line px-3 py-2"
+              class="min-h-44 border border-line px-3 py-2"
             />
           </label>
-          <label class="flex flex-col gap-1.5">
-            <span class="text-sm font-medium">{{ 'finance.invoice.address' | transloco }}</span>
+          <label class="d-flex flex-column gap-1.5">
+            <span class="fs-sm fw-medium">{{ 'finance.invoice.address' | transloco }}</span>
             <textarea
               name="customerAddress"
               rows="3"
@@ -156,39 +156,39 @@ import { isoDay } from './period';
 
         <h3>{{ 'finance.invoice.lines' | transloco }}</h3>
         @for (line of form.lines; track $index) {
-          <div class="grid gap-4 border border-line p-4 md:grid-cols-4">
-            <label class="flex flex-col gap-1.5 md:col-span-2">
-              <span class="text-sm font-medium">{{ 'finance.invoice.description' | transloco }}</span>
+          <div class="d-grid gap-4 border border-line p-4 grid-md-4">
+            <label class="d-flex flex-column gap-1.5 col-span-md-2">
+              <span class="fs-sm fw-medium">{{ 'finance.invoice.description' | transloco }}</span>
               <input
                 [name]="'description' + $index"
                 [(ngModel)]="line.description"
-                class="min-h-[44px] border border-line px-3 py-2"
+                class="min-h-44 border border-line px-3 py-2"
               />
             </label>
-            <label class="flex flex-col gap-1.5">
-              <span class="text-sm font-medium">{{ 'finance.invoice.quantity' | transloco }}</span>
+            <label class="d-flex flex-column gap-1.5">
+              <span class="fs-sm fw-medium">{{ 'finance.invoice.quantity' | transloco }}</span>
               <input
                 [name]="'quantity' + $index"
                 type="number"
                 min="0.01"
                 step="0.01"
                 [(ngModel)]="line.quantity"
-                class="min-h-[44px] border border-line px-3 py-2"
+                class="min-h-44 border border-line px-3 py-2"
               />
             </label>
-            <label class="flex flex-col gap-1.5">
-              <span class="text-sm font-medium">{{ 'finance.invoice.unitPrice' | transloco }}</span>
+            <label class="d-flex flex-column gap-1.5">
+              <span class="fs-sm fw-medium">{{ 'finance.invoice.unitPrice' | transloco }}</span>
               <input
                 [name]="'unitPrice' + $index"
                 type="number"
                 min="0"
                 step="0.01"
                 [(ngModel)]="line.unitPrice"
-                class="min-h-[44px] border border-line px-3 py-2"
+                class="min-h-44 border border-line px-3 py-2"
               />
             </label>
-            <label class="flex flex-col gap-1.5">
-              <span class="text-sm font-medium">{{ 'admin.book.vatRate' | transloco }}</span>
+            <label class="d-flex flex-column gap-1.5">
+              <span class="fs-sm fw-medium">{{ 'admin.book.vatRate' | transloco }}</span>
               <input
                 [name]="'vatRate' + $index"
                 type="number"
@@ -196,18 +196,18 @@ import { isoDay } from './period';
                 max="100"
                 step="0.01"
                 [(ngModel)]="line.vatRate"
-                class="min-h-[44px] border border-line px-3 py-2"
+                class="min-h-44 border border-line px-3 py-2"
               />
             </label>
           </div>
         }
-        <div class="flex flex-wrap items-center gap-4">
-          <button type="button" class="link min-h-[44px]" (click)="addLine()">
+        <div class="d-flex flex-wrap align-items-center gap-4">
+          <button type="button" class="link min-h-44" (click)="addLine()">
             {{ 'finance.invoice.addLine' | transloco }}
           </button>
           <button
             type="submit"
-            class="min-h-[44px] bg-cloth px-5 py-2 text-gold"
+            class="min-h-44 bg-cloth px-5 py-2 text-gold"
             [disabled]="saving() || form.customerName.trim() === ''"
           >{{ 'finance.invoice.save' | transloco }}</button>
         </div>

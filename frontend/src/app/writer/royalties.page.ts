@@ -31,32 +31,32 @@ import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../u
     } @else if (result.data(); as overview) {
       @if (overview.books.length === 0) {
         <soz-empty-state
-          class="mt-8 block"
+          class="mt-8 d-block"
           [title]="'writer.royalties.empty.title' | transloco"
           [description]="'writer.royalties.empty.description' | transloco"
         />
       } @else {
-        <dl class="mt-8 grid gap-px border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+        <dl class="mt-8 d-grid gap-px border border-line bg-line grid-sm-2 grid-lg-4">
           <div class="bg-paper p-4">
-            <dt class="text-sm opacity-70">{{ 'writer.royalties.earned' | transloco }}</dt>
-            <dd class="numeric mt-1 text-xl lg:text-2xl">{{ money(overview.earned) }}</dd>
+            <dt class="fs-sm opacity-70">{{ 'writer.royalties.earned' | transloco }}</dt>
+            <dd class="numeric mt-1 fs-xl fs-lg-2xl">{{ money(overview.earned) }}</dd>
           </div>
           <div class="bg-paper p-4">
-            <dt class="text-sm opacity-70">{{ 'writer.royalties.advance' | transloco }}</dt>
-            <dd class="numeric mt-1 text-xl lg:text-2xl">{{ money(overview.advance) }}</dd>
+            <dt class="fs-sm opacity-70">{{ 'writer.royalties.advance' | transloco }}</dt>
+            <dd class="numeric mt-1 fs-xl fs-lg-2xl">{{ money(overview.advance) }}</dd>
           </div>
           <div class="bg-paper p-4">
-            <dt class="text-sm opacity-70">{{ 'writer.royalties.paid' | transloco }}</dt>
-            <dd class="numeric mt-1 text-xl lg:text-2xl">{{ money(overview.paid) }}</dd>
+            <dt class="fs-sm opacity-70">{{ 'writer.royalties.paid' | transloco }}</dt>
+            <dd class="numeric mt-1 fs-xl fs-lg-2xl">{{ money(overview.paid) }}</dd>
           </div>
           <div class="bg-paper p-4">
-            <dt class="text-sm opacity-70">{{ 'writer.royalties.open' | transloco }}</dt>
-            <dd class="numeric mt-1 text-xl lg:text-2xl">{{ money(overview.open) }}</dd>
+            <dt class="fs-sm opacity-70">{{ 'writer.royalties.open' | transloco }}</dt>
+            <dd class="numeric mt-1 fs-xl fs-lg-2xl">{{ money(overview.open) }}</dd>
           </div>
         </dl>
 
-        <table class="soz-table mt-12 w-full">
-          <caption class="sr-only">{{ 'writer.nav.royalties' | transloco }}</caption>
+        <table class="soz-table mt-12 w-100">
+          <caption class="visually-hidden">{{ 'writer.nav.royalties' | transloco }}</caption>
           <thead>
             <tr>
               <th scope="col" class="text-start">{{ 'writer.royalties.book' | transloco }}</th>
@@ -72,7 +72,7 @@ import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../u
                 <td>
                   {{ line.title }}
                   @if (!line.hasAgreement) {
-                    <span class="block text-sm opacity-70">
+                    <span class="d-block fs-sm opacity-70">
                       {{ 'writer.royalties.noAgreement' | transloco }}
                     </span>
                   }
@@ -86,7 +86,7 @@ import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../u
           </tbody>
         </table>
 
-        <p class="mt-6 text-sm opacity-80">{{ 'writer.royalties.note' | transloco }}</p>
+        <p class="mt-6 fs-sm opacity-80">{{ 'writer.royalties.note' | transloco }}</p>
       }
     }
   `,

@@ -43,11 +43,11 @@ const PAID_STATUSES: readonly string[] = ['PAID', 'PACKED', 'SHIPPED', 'DELIVERE
         />
       </div>
     } @else if (result.data(); as order) {
-      <article class="shell section-tight max-w-3xl">
-        <header class="rule flex flex-wrap items-baseline justify-between gap-4 pb-4">
+      <article class="shell section-tight mw-3xl">
+        <header class="rule d-flex flex-wrap align-items-baseline justify-content-between gap-4 pb-4">
           <div>
             <h1>{{ 'order.title' | transloco }}</h1>
-            <p class="numeric mt-1 text-sm opacity-70" dir="ltr">{{ order.number }}</p>
+            <p class="numeric mt-1 fs-sm opacity-70" dir="ltr">{{ order.number }}</p>
           </div>
           <soz-status [label]="'orderStatus.' + order.status | transloco" [tone]="tone(order.status)" />
         </header>
@@ -55,7 +55,7 @@ const PAID_STATUSES: readonly string[] = ['PAID', 'PACKED', 'SHIPPED', 'DELIVERE
         <p class="mt-6 measure">{{ 'orderStatus.' + order.status + '.text' | transloco }}</p>
 
         @if (order.status === 'PENDING_PAYMENT') {
-          <div class="mt-6 flex flex-wrap items-center gap-4">
+          <div class="mt-6 d-flex flex-wrap align-items-center gap-4">
             <button
               type="button"
               class="btn btn-primary"
@@ -65,7 +65,7 @@ const PAID_STATUSES: readonly string[] = ['PAID', 'PACKED', 'SHIPPED', 'DELIVERE
               {{ 'order.payNow' | transloco }}
             </button>
             @if (order.paymentDueAt) {
-              <p class="text-sm opacity-70">
+              <p class="fs-sm opacity-70">
                 {{ 'order.payBefore' | transloco: { moment: dateTime(order.paymentDueAt) } }}
               </p>
             }
@@ -73,14 +73,14 @@ const PAID_STATUSES: readonly string[] = ['PAID', 'PACKED', 'SHIPPED', 'DELIVERE
         }
 
         @if (problem()) {
-          <p class="mt-6 border border-ink px-3 py-2 text-sm font-medium" role="alert">
+          <p class="mt-6 border border-ink px-3 py-2 fs-sm fw-medium" role="alert">
             {{ problem() | transloco }}
           </p>
         }
 
         @if (order.trackingCode) {
-          <section class="card-framed mt-8 p-5">
-            <h2 class="text-lg">{{ 'order.tracking' | transloco }}</h2>
+          <section class="card mt-8 p-5">
+            <h2 class="fs-lg">{{ 'order.tracking' | transloco }}</h2>
             <p class="mt-2">
               {{ order.carrier }} ·
               <span class="numeric" dir="ltr">{{ order.trackingCode }}</span>
@@ -89,8 +89,8 @@ const PAID_STATUSES: readonly string[] = ['PAID', 'PACKED', 'SHIPPED', 'DELIVERE
         }
 
         <soz-scroll-area>
-          <table class="soz-table mt-10 w-full">
-          <caption class="sr-only">{{ 'order.title' | transloco }}</caption>
+          <table class="soz-table mt-10 w-100">
+          <caption class="visually-hidden">{{ 'order.title' | transloco }}</caption>
           <thead>
           <tr>
           <th scope="col" class="text-start">{{ 'cart.book' | transloco }}</th>
@@ -120,7 +120,7 @@ const PAID_STATUSES: readonly string[] = ['PAID', 'PACKED', 'SHIPPED', 'DELIVERE
           <th scope="row" colspan="2" class="text-start">{{ 'cart.shipping' | transloco }}</th>
           <td class="numeric text-end">{{ money(order.shippingAmount) }}</td>
           </tr>
-          <tr class="text-xl">
+          <tr class="fs-xl">
           <th scope="row" colspan="2" class="text-start">{{ 'cart.total' | transloco }}</th>
           <td class="numeric text-end">{{ money(order.total) }}</td>
           </tr>
@@ -128,14 +128,14 @@ const PAID_STATUSES: readonly string[] = ['PAID', 'PACKED', 'SHIPPED', 'DELIVERE
           </table>
         </soz-scroll-area>
 
-        <section class="mt-10 grid gap-8 md:grid-cols-2">
+        <section class="mt-10 d-grid gap-8 grid-md-2">
           <div>
-            <h2 class="text-lg">{{ 'quote.deliverTo' | transloco }}</h2>
-            <p class="mt-2 whitespace-pre-line" dir="auto">{{ address(order) }}</p>
+            <h2 class="fs-lg">{{ 'quote.deliverTo' | transloco }}</h2>
+            <p class="mt-2 text-preline" dir="auto">{{ address(order) }}</p>
           </div>
           <div>
-            <h2 class="text-lg">{{ 'order.dates' | transloco }}</h2>
-            <dl class="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+            <h2 class="fs-lg">{{ 'order.dates' | transloco }}</h2>
+            <dl class="mt-2 d-grid grid-auto-1fr column-gap-4 row-gap-1 fs-sm">
               <dt class="opacity-70">{{ 'order.ordered' | transloco }}</dt>
               <dd>{{ dateTime(order.createdAt) }}</dd>
               @if (order.paidAt) {
@@ -155,8 +155,8 @@ const PAID_STATUSES: readonly string[] = ['PAID', 'PACKED', 'SHIPPED', 'DELIVERE
         </section>
 
         @if (order.withdrawable) {
-          <section class="mt-10 border-t-2 border-ink pt-6">
-            <h2 class="text-lg">{{ 'withdrawal.title' | transloco }}</h2>
+          <section class="mt-10 border-top border-2 border-ink pt-6">
+            <h2 class="fs-lg">{{ 'withdrawal.title' | transloco }}</h2>
             <p class="mt-2 measure opacity-85">{{ 'withdrawal.fromOrder' | transloco }}</p>
             <a
               [routerLink]="['/', language.code(), 'withdrawal']"

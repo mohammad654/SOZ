@@ -24,15 +24,15 @@ import { PageHeadComponent } from '../ui/page-head';
       </div>
     </soz-page-head>
 
-    <div class="shell section max-w-3xl">
-      <div class="prose-soz whitespace-pre-line text-lg">{{ 'about.story' | transloco }}</div>
+    <div class="shell section mw-3xl">
+      <div class="prose-soz text-preline fs-lg">{{ 'about.story' | transloco }}</div>
 
       <section class="mt-16">
         <div class="section-head"><h2>{{ 'about.values.title' | transloco }}</h2></div>
-        <ul class="mt-6 flex flex-col">
+        <ul class="mt-6 d-flex flex-column">
           @for (value of values; track value) {
-            <li class="border-b border-line py-5">
-              <h3 class="text-xl">{{ 'about.value.' + value | transloco }}</h3>
+            <li class="border-bottom border-line py-5">
+              <h3 class="fs-xl">{{ 'about.value.' + value | transloco }}</h3>
               <p class="mt-2 opacity-85">{{ 'about.value.' + value + '.text' | transloco }}</p>
             </li>
           }
@@ -42,7 +42,7 @@ import { PageHeadComponent } from '../ui/page-head';
       <section class="mt-16">
         <div class="section-head"><h2>{{ 'about.languages.title' | transloco }}</h2></div>
         <p class="mt-4 opacity-85">{{ 'about.languages.text' | transloco }}</p>
-        <ul class="mt-4 flex flex-wrap gap-3">
+        <ul class="mt-4 d-flex flex-wrap gap-3">
           @for (option of languages; track option.code) {
             <li class="chip" [attr.lang]="option.code">
               {{ 'language.' + option.code | transloco }}
@@ -54,7 +54,7 @@ import { PageHeadComponent } from '../ui/page-head';
       <section class="mt-16">
         <div class="section-head"><h2>{{ 'about.work.title' | transloco }}</h2></div>
         <p class="measure mt-4 opacity-85">{{ 'about.work.text' | transloco }}</p>
-        <div class="mt-6 flex flex-wrap gap-4">
+        <div class="mt-6 d-flex flex-wrap gap-4">
           <a
             [routerLink]="['/', language.code(), 'publish']"
             class="btn btn-primary"

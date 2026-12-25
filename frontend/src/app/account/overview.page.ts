@@ -27,11 +27,11 @@ import { IsolatePipe } from '../core/i18n/i18n.pipes';
     } @else if (result.data(); as overview) {
       <h1>{{ 'account.overview.title' | transloco: { name: overview.name | bidi } }}</h1>
 
-      <ul class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      <ul class="mt-8 d-grid gap-6 grid-sm-2 grid-lg-4">
         @for (tile of tiles(overview); track tile.key) {
-          <li class="border-t-2 border-ink pt-3">
-            <p class="numeric text-3xl">{{ tile.value }}</p>
-            <p class="mt-1 text-sm opacity-80">{{ 'account.overview.' + tile.key | transloco }}</p>
+          <li class="border-top border-2 border-ink pt-3">
+            <p class="numeric fs-3xl">{{ tile.value }}</p>
+            <p class="mt-1 fs-sm opacity-80">{{ 'account.overview.' + tile.key | transloco }}</p>
           </li>
         }
       </ul>
@@ -39,10 +39,10 @@ import { IsolatePipe } from '../core/i18n/i18n.pipes';
       @if (overview.latestOrder; as order) {
         <section class="mt-12">
           <h2>{{ 'account.overview.latestOrder' | transloco }}</h2>
-          <div class="card-framed mt-3 flex flex-wrap items-baseline justify-between gap-4 p-5">
+          <div class="card mt-3 d-flex flex-wrap align-items-baseline justify-content-between gap-4 p-5">
             <div>
               <p class="numeric" dir="ltr">{{ order.number }}</p>
-              <p class="text-sm opacity-70">{{ date(order.createdAt) }}</p>
+              <p class="fs-sm opacity-70">{{ date(order.createdAt) }}</p>
             </div>
             <p>{{ 'orderStatus.' + order.status | transloco }}</p>
             <p class="numeric">{{ money(order.total) }}</p>
@@ -56,10 +56,10 @@ import { IsolatePipe } from '../core/i18n/i18n.pipes';
       @if (overview.nextEvents.length > 0) {
         <section class="mt-12">
           <h2>{{ 'account.nav.invitations' | transloco }}</h2>
-          <ul class="mt-3 flex flex-col">
+          <ul class="mt-3 d-flex flex-column">
             @for (event of overview.nextEvents; track event.slug) {
-              <li class="flex flex-wrap gap-x-6 gap-y-1 border-b border-line py-3">
-                <span class="numeric w-44 shrink-0 opacity-70">{{ dateTime(event.eventAt) }}</span>
+              <li class="d-flex flex-wrap column-gap-6 row-gap-1 border-bottom border-line py-3">
+                <span class="numeric w-44 flex-shrink-0 opacity-70">{{ dateTime(event.eventAt) }}</span>
                 <a
                   [routerLink]="['/', language.code(), 'news', event.slug]"
                   class="title-link"

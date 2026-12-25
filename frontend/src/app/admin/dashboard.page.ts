@@ -67,15 +67,15 @@ const WORK_ICONS: Readonly<Record<string, IconName>> = {
       />
     } @else if (board.data(); as data) {
       <!-- What is waiting today. Every tile is the door to the screen where the work is done. -->
-      <ul class="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-6">
+      <ul class="mt-6 d-grid grid-2 gap-4 grid-sm-3 grid-xl-6">
         @for (item of data.work; track item.key) {
-          <li class="card card-framed card-still">
-            <a [routerLink]="to(item.link)" class="no-grow block p-4">
-              <span class="flex items-center gap-2 text-sm opacity-70">
+          <li class="card card-still">
+            <a [routerLink]="to(item.link)" class="no-grow d-block p-4">
+              <span class="d-flex align-items-center gap-2 fs-sm opacity-70">
                 <soz-icon [name]="icon(item.key)" [size]="16" />
                 {{ 'admin.work.' + item.key | transloco }}
               </span>
-              <span class="numeric mt-2 block text-3xl" [class.font-semibold]="item.count > 0">
+              <span class="numeric mt-2 d-block fs-3xl" [class.fw-semibold]="item.count > 0">
                 {{ count(item.count) }}
               </span>
             </a>
@@ -83,19 +83,19 @@ const WORK_ICONS: Readonly<Record<string, IconName>> = {
         }
       </ul>
 
-      <div class="mt-6 grid grid-cols-1 gap-4 xl:grid-cols-12">
+      <div class="grid mt-6 gap-4">
         <!-- Sales over time: the owner's, so it is asked for separately and only by an owner. -->
         @if (session.isOwner()) {
-          <section class="card card-framed card-still p-5 xl:col-span-7">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <h2 class="text-base">{{ 'admin.dashboard.salesOverview' | transloco }}</h2>
-              <label class="flex items-center gap-2 text-sm">
-                <span class="sr-only">{{ 'admin.dashboard.period' | transloco }}</span>
+          <section class="card card-still g-col-12 g-col-xl-7 p-5">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+              <h2 class="fs-base">{{ 'admin.dashboard.salesOverview' | transloco }}</h2>
+              <label class="d-flex align-items-center gap-2 fs-sm">
+                <span class="visually-hidden">{{ 'admin.dashboard.period' | transloco }}</span>
                 <select
                   name="period"
                   [ngModel]="period()"
                   (ngModelChange)="choosePeriod($event)"
-                  class="min-h-[40px] border border-line px-2 py-1 text-sm"
+                  class="min-h-40 border border-line px-2 py-1 fs-sm"
                 >
                   <option value="month">{{ 'admin.dashboard.thisMonth' | transloco }}</option>
                   <option value="year">{{ 'admin.dashboard.thisYear' | transloco }}</option>
@@ -112,11 +112,11 @@ const WORK_ICONS: Readonly<Record<string, IconName>> = {
                 (retry)="finance.reload()"
               />
             } @else if (finance.data(); as money) {
-              <p class="numeric mt-3 text-3xl">{{ amount(money.netSales) }}</p>
-              <p class="text-sm opacity-70">
+              <p class="numeric mt-3 fs-3xl">{{ amount(money.netSales) }}</p>
+              <p class="fs-sm opacity-70">
                 {{ count(money.copiesSold) }} {{ 'finance.copies' | transloco }}
               </p>
-              <div class="mt-4 grid gap-6 lg:grid-cols-2">
+              <div class="mt-4 d-grid gap-6 grid-lg-2">
                 <soz-bar-chart
                   [points]="money.netSalesPerMonth"
                   [label]="'finance.chart.netSales' | transloco"
@@ -132,7 +132,7 @@ const WORK_ICONS: Readonly<Record<string, IconName>> = {
                   [height]="9"
                 />
               </div>
-              <a [routerLink]="to('/admin/finance')" class="link mt-4 inline-block text-sm">
+              <a [routerLink]="to('/admin/finance')" class="link mt-4 d-inline-block fs-sm">
                 {{ 'admin.dashboard.toFinance' | transloco }}
               </a>
             }
@@ -140,33 +140,33 @@ const WORK_ICONS: Readonly<Record<string, IconName>> = {
         }
 
         <!-- The shop's pipeline, in counts. No amount, so staff may read it. -->
-        <section class="card card-framed card-still p-5 xl:col-span-5">
-          <h2 class="text-base">{{ 'admin.dashboard.ordersByStatus' | transloco }}</h2>
+        <section class="card card-still g-col-12 g-col-xl-5 p-5">
+          <h2 class="fs-base">{{ 'admin.dashboard.ordersByStatus' | transloco }}</h2>
           @if (statusSlices().length === 0) {
             <p class="mt-3 opacity-80">{{ 'admin.dashboard.noOrders' | transloco }}</p>
           } @else {
             <soz-donut-chart
-              class="mt-4 block"
+              class="mt-4 d-block"
               [slices]="statusSlices()"
               [label]="'admin.dashboard.ordersByStatus' | transloco"
               [totalText]="count(orderTotal())"
               [totalLabel]="'admin.dashboard.orders' | transloco"
               [locale]="language.locale()"
             />
-            <a [routerLink]="to('/admin/orders')" class="link mt-4 inline-block text-sm">
+            <a [routerLink]="to('/admin/orders')" class="link mt-4 d-inline-block fs-sm">
               {{ 'admin.nav.orders' | transloco }}
             </a>
           }
         </section>
 
         <!-- The last orders that came in. -->
-        <section class="card card-framed card-still p-5 xl:col-span-7">
-          <h2 class="text-base">{{ 'admin.dashboard.latestOrders' | transloco }}</h2>
+        <section class="card card-still g-col-12 g-col-xl-7 p-5">
+          <h2 class="fs-base">{{ 'admin.dashboard.latestOrders' | transloco }}</h2>
           @if (data.latestOrders.length === 0) {
             <p class="mt-3 opacity-80">{{ 'admin.dashboard.noOrders' | transloco }}</p>
           } @else {
-            <table class="soz-table mt-4 w-full">
-              <caption class="sr-only">
+            <table class="soz-table mt-4 w-100">
+              <caption class="visually-hidden">
                 {{ 'admin.dashboard.latestOrders' | transloco }}
               </caption>
               <thead>
@@ -197,31 +197,31 @@ const WORK_ICONS: Readonly<Record<string, IconName>> = {
                 }
               </tbody>
             </table>
-            <a [routerLink]="to('/admin/orders')" class="link mt-4 inline-block text-sm">
+            <a [routerLink]="to('/admin/orders')" class="link mt-4 d-inline-block fs-sm">
               {{ 'admin.dashboard.allOrders' | transloco }}
             </a>
           }
         </section>
 
         <!-- The titles that sell, in copies. What they earn is finance and is not shown here. -->
-        <section class="card card-framed card-still p-5 xl:col-span-5">
-          <h2 class="text-base">{{ 'admin.dashboard.topBooks' | transloco }}</h2>
-          <p class="mt-1 text-sm opacity-70">{{ 'admin.dashboard.lastQuarter' | transloco }}</p>
+        <section class="card card-still g-col-12 g-col-xl-5 p-5">
+          <h2 class="fs-base">{{ 'admin.dashboard.topBooks' | transloco }}</h2>
+          <p class="mt-1 fs-sm opacity-70">{{ 'admin.dashboard.lastQuarter' | transloco }}</p>
           @if (data.topBooks.length === 0) {
             <p class="mt-3 opacity-80">{{ 'admin.dashboard.noSales' | transloco }}</p>
           } @else {
-            <ol class="mt-4 flex flex-col">
+            <ol class="mt-4 d-flex flex-column">
               @for (book of data.topBooks; track book.bookId; let i = $index) {
-                <li class="flex items-center gap-3 border-b border-line py-2 last:border-0">
-                  <span class="numeric w-5 text-sm opacity-70">{{ count(i + 1) }}</span>
+                <li class="d-flex align-items-center gap-3 border-bottom border-line py-2 last-border-0">
+                  <span class="numeric w-5 fs-sm opacity-70">{{ count(i + 1) }}</span>
                   <a
                     [routerLink]="to('/admin/books/' + book.bookId)"
-                    class="link min-w-0 flex-1 truncate"
+                    class="link min-w-0 flex-fill text-truncate"
                     dir="auto"
                   >
                     {{ book.title }}
                   </a>
-                  <span class="numeric text-sm whitespace-nowrap">
+                  <span class="numeric fs-sm text-nowrap">
                     {{ count(book.copies) }} {{ 'finance.copies' | transloco }}
                   </span>
                 </li>
@@ -231,10 +231,10 @@ const WORK_ICONS: Readonly<Record<string, IconName>> = {
         </section>
 
         <!-- Orders per day over a fortnight: counts, not money. -->
-        <section class="card card-framed card-still p-5 xl:col-span-4">
-          <h2 class="text-base">{{ 'admin.dashboard.ordersPerDay' | transloco }}</h2>
+        <section class="card card-still g-col-12 g-col-xl-4 p-5">
+          <h2 class="fs-base">{{ 'admin.dashboard.ordersPerDay' | transloco }}</h2>
           <soz-bar-chart
-            class="mt-3 block"
+            class="mt-3 d-block"
             [points]="dayPoints()"
             [label]="'admin.dashboard.ordersPerDay' | transloco"
             [unit]="'admin.dashboard.orders' | transloco"
@@ -242,38 +242,38 @@ const WORK_ICONS: Readonly<Record<string, IconName>> = {
             [locale]="language.locale()"
             [height]="9"
           />
-          <a [routerLink]="to('/admin/orders')" class="link mt-3 inline-block text-sm">
+          <a [routerLink]="to('/admin/orders')" class="link mt-3 d-inline-block fs-sm">
             {{ 'admin.dashboard.allOrders' | transloco }}
           </a>
         </section>
 
         <!-- The house itself: the catalogue and where the projects stand. -->
-        <section class="card card-framed card-still p-5 xl:col-span-4">
-          <h2 class="text-base">{{ 'admin.dashboard.house' | transloco }}</h2>
-          <ul class="mt-3 flex flex-wrap gap-4">
+        <section class="card card-still g-col-12 g-col-xl-4 p-5">
+          <h2 class="fs-base">{{ 'admin.dashboard.house' | transloco }}</h2>
+          <ul class="mt-3 d-flex flex-wrap gap-4">
             @for (item of data.house; track item.key) {
               <li>
-                <a [routerLink]="to(item.link)" class="no-grow block">
-                  <span class="flex items-center gap-1.5 text-sm opacity-70">
+                <a [routerLink]="to(item.link)" class="no-grow d-block">
+                  <span class="d-flex align-items-center gap-1.5 fs-sm opacity-70">
                     <soz-icon [name]="icon(item.key)" [size]="14" />
                     {{ 'admin.work.' + item.key | transloco }}
                   </span>
-                  <span class="numeric text-xl">{{ count(item.count) }}</span>
+                  <span class="numeric fs-xl">{{ count(item.count) }}</span>
                 </a>
               </li>
             }
           </ul>
-          <h3 class="mt-5 text-sm font-medium">{{ 'admin.dashboard.projects' | transloco }}</h3>
+          <h3 class="mt-5 fs-sm fw-medium">{{ 'admin.dashboard.projects' | transloco }}</h3>
           @if (data.projectsPerPhase.length === 0) {
-            <p class="mt-2 text-sm opacity-80">{{ 'admin.dashboard.noProjects' | transloco }}</p>
+            <p class="mt-2 fs-sm opacity-80">{{ 'admin.dashboard.noProjects' | transloco }}</p>
           } @else {
-            <ul class="mt-2 flex flex-col">
+            <ul class="mt-2 d-flex flex-column">
               @for (phase of data.projectsPerPhase; track phase.phase) {
-                <li class="flex items-center gap-3 py-1 text-sm">
-                  <span class="w-32 shrink-0 truncate">{{ 'phase.' + phase.phase | transloco }}</span>
-                  <span class="h-2 flex-1 bg-line" aria-hidden="true">
+                <li class="d-flex align-items-center gap-3 py-1 fs-sm">
+                  <span class="w-32 flex-shrink-0 text-truncate">{{ 'phase.' + phase.phase | transloco }}</span>
+                  <span class="h-2 flex-fill bg-line" aria-hidden="true">
                     <span
-                      class="block h-2 bg-cloth-text"
+                      class="d-block h-2 bg-cloth-text"
                       [style.width.%]="share(phase.count, data.projectsPerPhase)"
                     ></span>
                   </span>
@@ -285,17 +285,17 @@ const WORK_ICONS: Readonly<Record<string, IconName>> = {
         </section>
 
         <!-- Books running low, so a reprint is ordered before the shelf is empty. -->
-        <section class="card card-framed card-still p-5 xl:col-span-4">
-          <h2 class="text-base">{{ 'admin.dashboard.lowStock' | transloco }}</h2>
+        <section class="card card-still g-col-12 g-col-xl-4 p-5">
+          <h2 class="fs-base">{{ 'admin.dashboard.lowStock' | transloco }}</h2>
           @if (data.lowStock.length === 0) {
             <p class="mt-3 opacity-80">{{ 'admin.dashboard.stockFine' | transloco }}</p>
           } @else {
-            <ul class="mt-3 flex flex-col">
+            <ul class="mt-3 d-flex flex-column">
               @for (book of data.lowStock; track book.bookId) {
-                <li class="flex items-center gap-3 border-b border-line py-2 last:border-0">
+                <li class="d-flex align-items-center gap-3 border-bottom border-line py-2 last-border-0">
                   <a
                     [routerLink]="to('/admin/books/' + book.bookId)"
-                    class="link min-w-0 flex-1 truncate"
+                    class="link min-w-0 flex-fill text-truncate"
                     dir="auto"
                   >
                     {{ book.title }}
@@ -307,37 +307,37 @@ const WORK_ICONS: Readonly<Record<string, IconName>> = {
                 </li>
               }
             </ul>
-            <a [routerLink]="to('/admin/stock')" class="link mt-4 inline-block text-sm">
+            <a [routerLink]="to('/admin/stock')" class="link mt-4 d-inline-block fs-sm">
               {{ 'admin.nav.stock' | transloco }}
             </a>
           }
         </section>
 
         <!-- Reviews waiting to be read, with the first words of what was written. -->
-        <section class="card card-framed card-still p-5 xl:col-span-6">
-          <h2 class="text-base">{{ 'admin.dashboard.reviewsToCheck' | transloco }}</h2>
+        <section class="card card-still g-col-12 g-col-xl-6 p-5">
+          <h2 class="fs-base">{{ 'admin.dashboard.reviewsToCheck' | transloco }}</h2>
           @if (data.latestReviews.length === 0) {
             <p class="mt-3 opacity-80">{{ 'admin.dashboard.noReviews' | transloco }}</p>
           } @else {
-            <ul class="mt-3 flex flex-col">
+            <ul class="mt-3 d-flex flex-column">
               @for (review of data.latestReviews; track review.id) {
-                <li class="border-b border-line py-2 last:border-0">
-                  <div class="flex items-baseline justify-between gap-3">
-                    <span class="min-w-0 truncate text-sm font-medium" dir="auto">
+                <li class="border-bottom border-line py-2 last-border-0">
+                  <div class="d-flex align-items-baseline justify-content-between gap-3">
+                    <span class="min-w-0 text-truncate fs-sm fw-medium" dir="auto">
                       {{ review.reader }}
                     </span>
-                    <span class="numeric shrink-0 text-sm opacity-70">
+                    <span class="numeric flex-shrink-0 fs-sm opacity-70">
                       {{ 'admin.dashboard.stars' | transloco: { rating: count(review.rating) } }}
                     </span>
                   </div>
-                  <p class="mt-0.5 truncate text-sm opacity-80" dir="auto">
+                  <p class="mt-0.5 text-truncate fs-sm opacity-80" dir="auto">
                     {{ review.title || review.body }}
                   </p>
-                  <p class="truncate text-xs opacity-70" dir="auto">{{ review.bookTitle }}</p>
+                  <p class="text-truncate fs-xs opacity-70" dir="auto">{{ review.bookTitle }}</p>
                 </li>
               }
             </ul>
-            <a [routerLink]="to('/admin/reviews')" class="link mt-4 inline-block text-sm">
+            <a [routerLink]="to('/admin/reviews')" class="link mt-4 d-inline-block fs-sm">
               {{ 'admin.nav.reviews' | transloco }}
             </a>
           }
@@ -345,9 +345,9 @@ const WORK_ICONS: Readonly<Record<string, IconName>> = {
 
         <!-- How the house stands. The owner's alone, so it rides on the finance request. -->
         @if (session.isOwner()) {
-          <section class="card card-framed card-still p-5 xl:col-span-6">
-            <h2 class="text-base">{{ 'admin.dashboard.result' | transloco }}</h2>
-            <p class="mt-1 text-sm opacity-70">{{ periodLabel() | transloco }}</p>
+          <section class="card card-still g-col-12 g-col-xl-6 p-5">
+            <h2 class="fs-base">{{ 'admin.dashboard.result' | transloco }}</h2>
+            <p class="mt-1 fs-sm opacity-70">{{ periodLabel() | transloco }}</p>
             @if (finance.loading()) {
               <soz-loading [label]="'state.loading' | transloco" />
             } @else if (finance.error()) {
@@ -358,33 +358,33 @@ const WORK_ICONS: Readonly<Record<string, IconName>> = {
                 (retry)="finance.reload()"
               />
             } @else if (finance.data(); as money) {
-              <dl class="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3">
+              <dl class="mt-4 d-grid grid-2 gap-4 grid-sm-3">
                 <div>
-                  <dt class="text-sm opacity-70">{{ 'finance.costs' | transloco }}</dt>
-                  <dd class="numeric text-xl">{{ amount(money.costs) }}</dd>
+                  <dt class="fs-sm opacity-70">{{ 'finance.costs' | transloco }}</dt>
+                  <dd class="numeric fs-xl">{{ amount(money.costs) }}</dd>
                 </div>
                 <div>
-                  <dt class="text-sm opacity-70">{{ 'finance.royalties' | transloco }}</dt>
-                  <dd class="numeric text-xl">{{ amount(money.royaltyEarned) }}</dd>
+                  <dt class="fs-sm opacity-70">{{ 'finance.royalties' | transloco }}</dt>
+                  <dd class="numeric fs-xl">{{ amount(money.royaltyEarned) }}</dd>
                 </div>
                 <div>
-                  <dt class="text-sm opacity-70">{{ 'finance.result' | transloco }}</dt>
-                  <dd class="numeric text-xl">{{ amount(money.result) }}</dd>
+                  <dt class="fs-sm opacity-70">{{ 'finance.result' | transloco }}</dt>
+                  <dd class="numeric fs-xl">{{ amount(money.result) }}</dd>
                 </div>
                 <div>
-                  <dt class="text-sm opacity-70">{{ 'finance.invoicesOpen' | transloco }}</dt>
-                  <dd class="numeric text-xl">{{ amount(money.invoicesOpen) }}</dd>
+                  <dt class="fs-sm opacity-70">{{ 'finance.invoicesOpen' | transloco }}</dt>
+                  <dd class="numeric fs-xl">{{ amount(money.invoicesOpen) }}</dd>
                 </div>
                 <div>
-                  <dt class="text-sm opacity-70">{{ 'finance.owedToAuthors' | transloco }}</dt>
-                  <dd class="numeric text-xl">{{ amount(money.owedToAuthors) }}</dd>
+                  <dt class="fs-sm opacity-70">{{ 'finance.owedToAuthors' | transloco }}</dt>
+                  <dd class="numeric fs-xl">{{ amount(money.owedToAuthors) }}</dd>
                 </div>
                 <div>
-                  <dt class="text-sm opacity-70">{{ 'finance.netSales' | transloco }}</dt>
-                  <dd class="numeric text-xl">{{ amount(money.netSales) }}</dd>
+                  <dt class="fs-sm opacity-70">{{ 'finance.netSales' | transloco }}</dt>
+                  <dd class="numeric fs-xl">{{ amount(money.netSales) }}</dd>
                 </div>
               </dl>
-              <a [routerLink]="to('/admin/finance/reports')" class="link mt-4 inline-block text-sm">
+              <a [routerLink]="to('/admin/finance/reports')" class="link mt-4 d-inline-block fs-sm">
                 {{ 'admin.nav.reports' | transloco }}
               </a>
             }

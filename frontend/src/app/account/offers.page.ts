@@ -35,37 +35,37 @@ import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../u
     } @else if (result.data(); as offers) {
       @if (offers.length === 0) {
         <soz-empty-state
-          class="mt-8 block"
+          class="mt-8 d-block"
           [title]="'account.offers.empty.title' | transloco"
           [description]="'account.offers.empty.description' | transloco"
         />
       } @else {
-        <ul class="mt-8 flex flex-col">
+        <ul class="mt-8 d-flex flex-column">
           @for (offer of offers; track offer.kind + (offer.code ?? offer.bookSlug)) {
-            <li class="flex flex-wrap items-baseline justify-between gap-4 border-b border-line py-4">
+            <li class="d-flex flex-wrap align-items-baseline justify-content-between gap-4 border-bottom border-line py-4">
               @if (offer.kind === 'CODE') {
                 <div>
-                  <p class="numeric text-lg" dir="ltr">{{ offer.code }}</p>
-                  <p class="text-sm opacity-70">
+                  <p class="numeric fs-lg" dir="ltr">{{ offer.code }}</p>
+                  <p class="fs-sm opacity-70">
                     {{ 'account.offers.percentage' | transloco: { percentage: percent(offer.percentage) } }}
                     @if (offer.endsOn) {
                       · {{ 'account.offers.until' | transloco: { date: date(offer.endsOn) } }}
                     }
                   </p>
                 </div>
-                <p class="text-sm opacity-70">{{ 'account.offers.notFixed' | transloco }}</p>
+                <p class="fs-sm opacity-70">{{ 'account.offers.notFixed' | transloco }}</p>
               } @else {
                 <div>
                   <a
                     [routerLink]="['/', language.code(), 'books', offer.bookSlug]"
-                    class="title-link text-lg"
+                    class="title-link fs-lg"
                     dir="auto"
                   >{{ offer.bookTitle }}</a>
-                  <p class="text-sm opacity-70">{{ 'account.offers.lowerPrice' | transloco }}</p>
+                  <p class="fs-sm opacity-70">{{ 'account.offers.lowerPrice' | transloco }}</p>
                 </div>
                 <p class="numeric">
                   {{ money(offer.salePrice) }}
-                  <span class="ms-2 text-sm line-through opacity-60">{{ money(offer.price) }}</span>
+                  <span class="ms-2 fs-sm text-decoration-line-through opacity-60">{{ money(offer.price) }}</span>
                 </p>
               }
             </li>

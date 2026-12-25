@@ -26,13 +26,13 @@ import { ToastService } from '../ui/toast.service';
   template: `
     <h1>{{ 'admin.nav.manuscripts' | transloco }}</h1>
 
-    <label class="mt-6 flex max-w-xs flex-col gap-1.5">
-      <span class="text-sm font-medium">{{ 'admin.manuscript.status' | transloco }}</span>
+    <label class="mt-6 d-flex mw-xs flex-column gap-1.5">
+      <span class="fs-sm fw-medium">{{ 'admin.manuscript.status' | transloco }}</span>
       <select
         name="status"
         [ngModel]="status()"
         (ngModelChange)="setStatus($event)"
-        class="min-h-[44px] border border-line px-3 py-2"
+        class="min-h-44 border border-line px-3 py-2"
       >
         <option value="">{{ 'admin.filter.all' | transloco }}</option>
         @for (value of statuses; track value) {
@@ -42,7 +42,7 @@ import { ToastService } from '../ui/toast.service';
     </label>
 
     @if (problem()) {
-      <p class="mt-6 border border-ink px-3 py-2 text-sm font-medium" role="alert">
+      <p class="mt-6 border border-ink px-3 py-2 fs-sm fw-medium" role="alert">
         {{ problem() | transloco }}
       </p>
     }
@@ -58,15 +58,15 @@ import { ToastService } from '../ui/toast.service';
       />
     } @else if (rows().length === 0) {
       <soz-empty-state
-        class="mt-8 block"
+        class="mt-8 d-block"
         [title]="'admin.manuscript.empty.title' | transloco"
         [description]="'admin.manuscript.empty.description' | transloco"
       />
     } @else {
-      <ul class="mt-8 flex flex-col gap-8">
+      <ul class="mt-8 d-flex flex-column gap-8">
         @for (row of rows(); track row.id) {
           <li class="border border-line p-5">
-            <h2 class="text-lg">{{ row.title }}</h2>
+            <h2 class="fs-lg">{{ row.title }}</h2>
             <p class="mt-1">
               {{ row.name }} ·
               <span dir="ltr">{{ row.email }}</span>
@@ -74,7 +74,7 @@ import { ToastService } from '../ui/toast.service';
                 <span dir="ltr"> · {{ row.phone }}</span>
               }
             </p>
-            <p class="mt-1 text-sm opacity-70">
+            <p class="mt-1 fs-sm opacity-70">
               {{ 'manuscriptStatus.' + row.status | transloco }} · {{ moment(row.createdAt) }}
               @if (row.genre) {
                 <span> · {{ row.genre }}</span>
@@ -82,27 +82,27 @@ import { ToastService } from '../ui/toast.service';
               · {{ 'language.' + row.language | transloco }}
             </p>
             @if (row.summary) {
-              <p class="mt-3 max-w-prose">{{ row.summary }}</p>
+              <p class="mt-3 mw-prose">{{ row.summary }}</p>
             }
             @if (row.note) {
-              <p class="mt-3 max-w-prose text-sm opacity-80">{{ row.note }}</p>
+              <p class="mt-3 mw-prose fs-sm opacity-80">{{ row.note }}</p>
             }
             @if (row.fileId !== null) {
               <p class="mt-3">
-                <button type="button" class="link min-h-[44px]" (click)="download(row.fileId)">
+                <button type="button" class="link min-h-44" (click)="download(row.fileId)">
                   {{ 'admin.manuscript.download' | transloco }}
                 </button>
               </p>
             }
 
             @if (row.handledAt === null) {
-              <form class="mt-5 flex flex-col gap-4 border-t border-line pt-5" (ngSubmit)="decide(row.id)">
-                <label class="flex max-w-xs flex-col gap-1.5">
-                  <span class="text-sm font-medium">{{ 'admin.manuscript.decision' | transloco }}</span>
+              <form class="mt-5 d-flex flex-column gap-4 border-top border-line pt-5" (ngSubmit)="decide(row.id)">
+                <label class="d-flex mw-xs flex-column gap-1.5">
+                  <span class="fs-sm fw-medium">{{ 'admin.manuscript.decision' | transloco }}</span>
                   <select
                     [name]="'decision' + row.id"
                     [(ngModel)]="decisions[row.id]"
-                    class="min-h-[44px] border border-line px-3 py-2"
+                    class="min-h-44 border border-line px-3 py-2"
                   >
                     <option value="">{{ 'admin.filter.none' | transloco }}</option>
                     @for (value of decisionOptions; track value) {
@@ -110,8 +110,8 @@ import { ToastService } from '../ui/toast.service';
                     }
                   </select>
                 </label>
-                <label class="flex flex-col gap-1.5">
-                  <span class="text-sm font-medium">{{ 'admin.manuscript.note' | transloco }}</span>
+                <label class="d-flex flex-column gap-1.5">
+                  <span class="fs-sm fw-medium">{{ 'admin.manuscript.note' | transloco }}</span>
                   <textarea
                     [name]="'note' + row.id"
                     rows="2"
@@ -119,7 +119,7 @@ import { ToastService } from '../ui/toast.service';
                     class="border border-line px-3 py-2"
                   ></textarea>
                 </label>
-                <label class="flex items-start gap-3">
+                <label class="d-flex align-items-start gap-3">
                   <input
                     [name]="'project' + row.id"
                     type="checkbox"
@@ -127,19 +127,19 @@ import { ToastService } from '../ui/toast.service';
                     class="mt-1 size-5"
                   />
                   <span>
-                    <span class="font-medium">{{ 'admin.manuscript.openProject' | transloco }}</span>
-                    <span class="block text-sm opacity-80">
+                    <span class="fw-medium">{{ 'admin.manuscript.openProject' | transloco }}</span>
+                    <span class="d-block fs-sm opacity-80">
                       {{ 'admin.manuscript.openProject.text' | transloco }}
                     </span>
                   </span>
                 </label>
                 @if (openProject[row.id]) {
-                  <label class="flex max-w-sm flex-col gap-1.5">
-                    <span class="text-sm font-medium">{{ 'admin.project.author' | transloco }}</span>
+                  <label class="d-flex mw-sm flex-column gap-1.5">
+                    <span class="fs-sm fw-medium">{{ 'admin.project.author' | transloco }}</span>
                     <select
                       [name]="'author' + row.id"
                       [(ngModel)]="authorIds[row.id]"
-                      class="min-h-[44px] border border-line px-3 py-2"
+                      class="min-h-44 border border-line px-3 py-2"
                     >
                       <option [ngValue]="null">{{ 'admin.filter.none' | transloco }}</option>
                       @for (author of authors.data() ?? []; track author.id) {
@@ -151,13 +151,13 @@ import { ToastService } from '../ui/toast.service';
                 <div>
                   <button
                     type="submit"
-                    class="min-h-[44px] bg-cloth px-5 py-2 text-gold"
+                    class="min-h-44 bg-cloth px-5 py-2 text-gold"
                     [disabled]="busy() || !decisions[row.id]"
                   >{{ 'action.save' | transloco }}</button>
                 </div>
               </form>
             } @else {
-              <p class="mt-4 text-sm">
+              <p class="mt-4 fs-sm">
                 {{ 'admin.manuscript.handledAt' | transloco }}: {{ moment(row.handledAt) }}
               </p>
             }

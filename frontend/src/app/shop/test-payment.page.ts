@@ -18,8 +18,8 @@ import { ErrorStateComponent, LoadingComponent } from '../ui/states';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, TranslocoPipe, LoadingComponent, ErrorStateComponent],
   template: `
-    <div class="shell section-tight max-w-xl">
-      <p class="border-2 border-ink px-4 py-3 text-sm font-medium">
+    <div class="shell section-tight mw-xl">
+      <p class="border-2 border-ink px-4 py-3 fs-sm fw-medium">
         {{ 'testPayment.warning' | transloco }}
       </p>
       <h1 class="mt-6">{{ 'testPayment.title' | transloco }}</h1>
@@ -32,7 +32,7 @@ import { ErrorStateComponent, LoadingComponent } from '../ui/states';
           [description]="'testPayment.gone.description' | transloco"
         />
       } @else if (result.data(); as payment) {
-        <dl class="mt-6 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2">
+        <dl class="mt-6 d-grid grid-auto-1fr column-gap-6 row-gap-2">
           <dt class="opacity-70">{{ 'testPayment.id' | transloco }}</dt>
           <dd class="numeric" dir="ltr">{{ payment.paymentId }}</dd>
           <dt class="opacity-70">{{ 'cart.total' | transloco }}</dt>
@@ -41,7 +41,7 @@ import { ErrorStateComponent, LoadingComponent } from '../ui/states';
           <dd>{{ payment.status }}</dd>
         </dl>
 
-        <div class="mt-8 flex flex-wrap gap-4">
+        <div class="mt-8 d-flex flex-wrap gap-4">
           @for (outcome of outcomes; track outcome) {
             <button
               type="button"

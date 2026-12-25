@@ -38,7 +38,7 @@ import { ErrorStateComponent, LoadingComponent } from '../ui/states';
       </div>
     } @else if (result.data(); as author) {
       <article class="shell section-tight">
-        <header class="grid gap-8 md:grid-cols-[220px_1fr] md:items-start">
+        <header class="d-grid gap-8 grid-md-media align-items-md-start">
           @if (author.photoUrl) {
             <img
               [src]="author.photoUrl"
@@ -47,11 +47,11 @@ import { ErrorStateComponent, LoadingComponent } from '../ui/states';
               height="220"
               fetchpriority="high"
               decoding="async"
-              class="h-[220px] w-[220px] object-cover"
+              class="h-55 w-55 object-fit-cover"
             />
           } @else {
             <p
-              class="on-cloth flex h-[220px] w-[220px] items-center justify-center font-[family-name:var(--font-display)] text-6xl"
+              class="on-cloth d-flex h-55 w-55 align-items-center justify-content-center font-display fs-6xl"
               aria-hidden="true"
             >
               {{ initials(author.name) }}
@@ -59,7 +59,7 @@ import { ErrorStateComponent, LoadingComponent } from '../ui/states';
           }
           <div>
             <h1 dir="auto">{{ author.name }}</h1>
-            <p class="mt-2 text-sm opacity-70">
+            <p class="mt-2 fs-sm opacity-70">
               @if (author.country) {
                 <span>{{ author.country }}</span>
               }
@@ -76,7 +76,7 @@ import { ErrorStateComponent, LoadingComponent } from '../ui/states';
             </p>
             @if (author.bio) {
               <div
-                class="prose-soz mt-5 whitespace-pre-line"
+                class="prose-soz mt-5 text-preline"
                 [attr.lang]="author.bioLanguage"
                 dir="auto"
               >
@@ -110,10 +110,10 @@ import { ErrorStateComponent, LoadingComponent } from '../ui/states';
         @if (author.events.length > 0 || author.news.length > 0) {
           <section class="mt-16">
             <div class="section-head"><h2>{{ 'authors.agenda' | transloco }}</h2></div>
-            <ul class="mt-6 flex flex-col">
+            <ul class="mt-6 d-flex flex-column">
               @for (post of [...author.events, ...author.news]; track post.slug) {
-                <li class="flex flex-wrap gap-x-6 gap-y-1 border-b border-line py-3">
-                  <span class="numeric w-36 shrink-0 opacity-70">
+                <li class="d-flex flex-wrap column-gap-6 row-gap-1 border-bottom border-line py-3">
+                  <span class="numeric w-36 flex-shrink-0 opacity-70">
                     {{ date(post.eventAt ?? post.publishedAt) }}
                   </span>
                   <a

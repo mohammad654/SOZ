@@ -31,7 +31,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
         }
         <h1 [class.mt-3]="eyebrow()">{{ heading() }}</h1>
         @if (intro()) {
-          <p class="measure mt-5 text-lg opacity-90">{{ intro() }}</p>
+          <p class="measure mt-5 fs-lg opacity-90">{{ intro() }}</p>
         }
         <ng-content />
       </div>

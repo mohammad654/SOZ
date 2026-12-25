@@ -25,25 +25,25 @@ import { ErrorStateComponent, LoadingComponent } from '../../ui/states';
   template: `
     <h1>{{ 'finance.nav.reports' | transloco }}</h1>
 
-    <div class="mt-6 flex flex-wrap items-end gap-4">
-      <label class="flex flex-col gap-1.5">
-        <span class="text-sm font-medium">{{ 'finance.year' | transloco }}</span>
+    <div class="mt-6 d-flex flex-wrap align-items-end gap-4">
+      <label class="d-flex flex-column gap-1.5">
+        <span class="fs-sm fw-medium">{{ 'finance.year' | transloco }}</span>
         <input
           name="year"
           type="number"
           min="2000"
           [ngModel]="year()"
           (ngModelChange)="setYear($event)"
-          class="min-h-[44px] border border-line px-3 py-2"
+          class="min-h-44 border border-line px-3 py-2"
         />
       </label>
-      <button type="button" class="min-h-[44px] border border-ink px-5 py-2" (click)="download()">
+      <button type="button" class="min-h-44 border border-ink px-5 py-2" (click)="download()">
         {{ 'finance.export' | transloco }}
       </button>
     </div>
 
     @if (problem()) {
-      <p class="mt-6 border border-ink px-3 py-2 text-sm font-medium" role="alert">
+      <p class="mt-6 border border-ink px-3 py-2 fs-sm fw-medium" role="alert">
         {{ problem() | transloco }}
       </p>
     }
@@ -66,8 +66,8 @@ import { ErrorStateComponent, LoadingComponent } from '../../ui/states';
         />
       </div>
 
-      <table class="soz-table mt-10 w-full">
-        <caption class="sr-only">{{ 'finance.nav.reports' | transloco }}</caption>
+      <table class="soz-table mt-10 w-100">
+        <caption class="visually-hidden">{{ 'finance.nav.reports' | transloco }}</caption>
         <thead>
           <tr>
             <th scope="col" class="text-start">{{ 'finance.month' | transloco }}</th>
@@ -93,11 +93,11 @@ import { ErrorStateComponent, LoadingComponent } from '../../ui/states';
         <tfoot>
           <tr>
             <th scope="row" class="text-start">{{ 'finance.total' | transloco }}</th>
-            <td class="numeric text-end font-bold">{{ count(report.total.copiesSold) }}</td>
-            <td class="numeric text-end font-bold">{{ money(report.total.netSales) }}</td>
-            <td class="numeric text-end font-bold">{{ money(report.total.costs) }}</td>
-            <td class="numeric text-end font-bold">{{ money(report.total.royaltyEarned) }}</td>
-            <td class="numeric text-end font-bold">{{ money(report.total.result) }}</td>
+            <td class="numeric text-end fw-bold">{{ count(report.total.copiesSold) }}</td>
+            <td class="numeric text-end fw-bold">{{ money(report.total.netSales) }}</td>
+            <td class="numeric text-end fw-bold">{{ money(report.total.costs) }}</td>
+            <td class="numeric text-end fw-bold">{{ money(report.total.royaltyEarned) }}</td>
+            <td class="numeric text-end fw-bold">{{ money(report.total.result) }}</td>
           </tr>
         </tfoot>
       </table>

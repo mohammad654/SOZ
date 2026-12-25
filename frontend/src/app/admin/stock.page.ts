@@ -18,10 +18,10 @@ import { ToastService } from '../ui/toast.service';
   imports: [FormsModule, TranslocoPipe, LoadingComponent, ErrorStateComponent],
   template: `
     <h1>{{ 'admin.nav.stock' | transloco }}</h1>
-    <p class="mt-3 max-w-prose opacity-80">{{ 'admin.stock.intro' | transloco }}</p>
+    <p class="mt-3 mw-prose opacity-80">{{ 'admin.stock.intro' | transloco }}</p>
 
     @if (problem()) {
-      <p class="mt-6 border border-ink px-3 py-2 text-sm font-medium" role="alert">
+      <p class="mt-6 border border-ink px-3 py-2 fs-sm fw-medium" role="alert">
         {{ problem() | transloco }}
       </p>
     }
@@ -36,8 +36,8 @@ import { ToastService } from '../ui/toast.service';
         (retry)="stock.reload()"
       />
     } @else {
-      <table class="soz-table mt-8 w-full">
-        <caption class="sr-only">{{ 'admin.nav.stock' | transloco }}</caption>
+      <table class="soz-table mt-8 w-100">
+        <caption class="visually-hidden">{{ 'admin.nav.stock' | transloco }}</caption>
         <thead>
           <tr>
             <th scope="col" class="text-start">{{ 'admin.book.title' | transloco }}</th>
@@ -50,10 +50,10 @@ import { ToastService } from '../ui/toast.service';
             <tr>
               <td>{{ row.title }}</td>
               <td>{{ 'bookStatus.' + row.status | transloco }}</td>
-              <td class="numeric text-end" [class.font-bold]="row.stock < lowStock">
+              <td class="numeric text-end" [class.fw-bold]="row.stock < lowStock">
                 {{ row.stock }}
                 @if (row.stock < lowStock) {
-                  <span class="ms-2 text-sm font-normal">{{ 'admin.stock.low' | transloco }}</span>
+                  <span class="ms-2 fs-sm fw-normal">{{ 'admin.stock.low' | transloco }}</span>
                 }
               </td>
             </tr>
@@ -61,52 +61,52 @@ import { ToastService } from '../ui/toast.service';
         </tbody>
       </table>
 
-      <form class="mt-10 flex flex-col gap-6 border-t border-line pt-8" (ngSubmit)="move()">
+      <form class="mt-10 d-flex flex-column gap-6 border-top border-line pt-8" (ngSubmit)="move()">
         <h2>{{ 'admin.stock.move' | transloco }}</h2>
-        <div class="grid gap-5 md:grid-cols-2">
-          <label class="flex flex-col gap-1.5">
-            <span class="text-sm font-medium">{{ 'admin.book.title' | transloco }}</span>
-            <select name="bookId" [(ngModel)]="bookId" class="min-h-[44px] border border-line px-3 py-2">
+        <div class="d-grid gap-5 grid-md-2">
+          <label class="d-flex flex-column gap-1.5">
+            <span class="fs-sm fw-medium">{{ 'admin.book.title' | transloco }}</span>
+            <select name="bookId" [(ngModel)]="bookId" class="min-h-44 border border-line px-3 py-2">
               <option [ngValue]="null">{{ 'admin.filter.none' | transloco }}</option>
               @for (row of stock.data() ?? []; track row.bookId) {
                 <option [ngValue]="row.bookId">{{ row.title }}</option>
               }
             </select>
           </label>
-          <label class="flex flex-col gap-1.5">
-            <span class="text-sm font-medium">{{ 'admin.stock.quantity' | transloco }}</span>
+          <label class="d-flex flex-column gap-1.5">
+            <span class="fs-sm fw-medium">{{ 'admin.stock.quantity' | transloco }}</span>
             <input
               name="quantity"
               type="number"
               [(ngModel)]="quantity"
-              class="min-h-[44px] border border-line px-3 py-2"
+              class="min-h-44 border border-line px-3 py-2"
             />
           </label>
-          <label class="flex flex-col gap-1.5">
-            <span class="text-sm font-medium">{{ 'admin.stock.reason' | transloco }}</span>
-            <select name="reason" [(ngModel)]="reason" class="min-h-[44px] border border-line px-3 py-2">
+          <label class="d-flex flex-column gap-1.5">
+            <span class="fs-sm fw-medium">{{ 'admin.stock.reason' | transloco }}</span>
+            <select name="reason" [(ngModel)]="reason" class="min-h-44 border border-line px-3 py-2">
               @for (value of reasons; track value) {
                 <option [value]="value">{{ 'stockReason.' + value | transloco }}</option>
               }
             </select>
           </label>
-          <label class="flex flex-col gap-1.5">
-            <span class="text-sm font-medium">{{ 'admin.stock.note' | transloco }}</span>
-            <input name="note" [(ngModel)]="note" class="min-h-[44px] border border-line px-3 py-2" />
+          <label class="d-flex flex-column gap-1.5">
+            <span class="fs-sm fw-medium">{{ 'admin.stock.note' | transloco }}</span>
+            <input name="note" [(ngModel)]="note" class="min-h-44 border border-line px-3 py-2" />
           </label>
         </div>
         <div>
           <button
             type="submit"
-            class="min-h-[44px] bg-cloth px-5 py-2 text-gold"
+            class="min-h-44 bg-cloth px-5 py-2 text-gold"
             [disabled]="saving() || bookId === null"
           >{{ 'admin.stock.save' | transloco }}</button>
         </div>
       </form>
 
       <h2 class="mt-12">{{ 'admin.stock.history' | transloco }}</h2>
-      <table class="soz-table mt-4 w-full">
-        <caption class="sr-only">{{ 'admin.stock.history' | transloco }}</caption>
+      <table class="soz-table mt-4 w-100">
+        <caption class="visually-hidden">{{ 'admin.stock.history' | transloco }}</caption>
         <thead>
           <tr>
             <th scope="col" class="text-start">{{ 'admin.stock.when' | transloco }}</th>
@@ -125,7 +125,7 @@ import { ToastService } from '../ui/toast.service';
               <td>
                 {{ 'stockReason.' + row.reason | transloco }}
                 @if (row.note) {
-                  <span class="block text-sm opacity-70">{{ row.note }}</span>
+                  <span class="d-block fs-sm opacity-70">{{ row.note }}</span>
                 }
               </td>
               <td dir="ltr">{{ row.by ?? '-' }}</td>

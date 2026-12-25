@@ -46,11 +46,11 @@ interface AdminGroup {
   template: `
     <div class="min-h-dvh bg-paper-warm">
       <header
-        class="on-cloth no-print sticky top-0 z-30 flex min-h-[56px] items-center gap-3 px-4"
+        class="on-cloth no-print position-sticky top-0 z-30 d-flex min-h-56 align-items-center gap-3 px-4"
       >
         <button
           type="button"
-          class="grid min-h-[44px] min-w-[44px] place-items-center lg:hidden"
+          class="d-grid min-h-44 min-w-44 place-items-center d-lg-none"
           [attr.aria-label]="'admin.menu' | transloco"
           [attr.aria-expanded]="menuOpen()"
           (click)="toggleMenu()"
@@ -58,49 +58,49 @@ interface AdminGroup {
           <soz-icon [name]="menuOpen() ? 'close' : 'menu'" [size]="20" />
         </button>
 
-        <a [routerLink]="link('')" class="no-grow flex items-center gap-3">
+        <a [routerLink]="link('')" class="no-grow d-flex align-items-center gap-3">
           <soz-logo [height]="26" />
-          <span class="sr-only">{{ 'admin.menu' | transloco }}</span>
+          <span class="visually-hidden">{{ 'admin.menu' | transloco }}</span>
         </a>
 
-        <span class="ms-2 hidden text-sm opacity-80 sm:inline">{{ 'admin.menu' | transloco }}</span>
+        <span class="ms-2 d-none fs-sm opacity-80 d-sm-inline">{{ 'admin.menu' | transloco }}</span>
 
-        <span class="flex-1"></span>
+        <span class="flex-fill"></span>
 
         <a
           [routerLink]="['/', language.code()]"
-          class="no-grow hidden min-h-[40px] items-center gap-2 px-2 text-sm sm:flex"
+          class="no-grow d-none min-h-40 align-items-center gap-2 px-2 fs-sm d-sm-flex"
         >
           <soz-icon [name]="'eye'" [size]="16" />
           {{ 'admin.viewSite' | transloco }}
         </a>
-        <span class="hidden max-w-[16rem] truncate text-sm opacity-80 md:inline" dir="ltr">
+        <span class="d-none mw-16r text-truncate fs-sm opacity-80 d-md-inline" dir="ltr">
           {{ session.me().email }}
         </span>
-        <button type="button" class="no-grow min-h-[40px] px-2 text-sm" (click)="signOut()">
+        <button type="button" class="no-grow min-h-40 px-2 fs-sm" (click)="signOut()">
           {{ 'action.signout' | transloco }}
         </button>
       </header>
 
-      <div class="shell shell-wide grid gap-8 py-8 lg:grid-cols-[15rem_1fr]">
+      <div class="shell shell-wide d-grid gap-8 py-8 grid-lg-side-15r">
         <nav
           [attr.aria-label]="'admin.menu' | transloco"
-          class="lg:sticky lg:top-[72px] lg:self-start"
-          [class]="menuOpen() ? '' : 'hidden lg:block'"
+          class="position-lg-sticky top-lg-header align-self-lg-start"
+          [class]="menuOpen() ? '' : 'd-none d-lg-block'"
         >
           @for (group of visibleGroups(); track group.key) {
             <div class="mb-6">
-              <p class="text-sm font-medium opacity-70">
+              <p class="fs-sm fw-medium opacity-70">
                 {{ 'admin.group.' + group.key | transloco }}
               </p>
-              <ul class="mt-1 flex flex-col">
+              <ul class="mt-1 d-flex flex-column">
                 @for (item of group.links; track item.path) {
                   <li>
                     <a
                       [routerLink]="link(item.path)"
                       routerLinkActive="is-here-side"
                       [routerLinkActiveOptions]="{ exact: item.path === '' }"
-                      class="menu-link no-grow min-h-[40px] gap-2 border-b border-line text-sm"
+                      class="menu-link no-grow min-h-40 gap-2 border-bottom border-line fs-sm"
                       (click)="closeMenu()"
                     >
                       <soz-icon [name]="item.icon" [size]="16" />

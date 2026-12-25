@@ -13,23 +13,23 @@ import { SeoService } from '../core/seo.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, TranslocoPipe],
   template: `
-    <div class="shell section max-w-xl">
+    <div class="shell section mw-xl">
       <h1>{{ 'newsletter.unsubscribe.title' | transloco }}</h1>
       @if (state() === 'busy') {
         <p class="mt-4">{{ 'state.loading' | transloco }}</p>
       } @else if (state() === 'done') {
         <p class="mt-4 measure">{{ 'newsletter.unsubscribe.done' | transloco }}</p>
         @if (email(); as address) {
-          <p class="mt-2 text-sm opacity-80" dir="ltr">{{ address }}</p>
+          <p class="mt-2 fs-sm opacity-80" dir="ltr">{{ address }}</p>
         }
-        <p class="mt-6 measure text-sm opacity-80">{{ 'newsletter.unsubscribe.again' | transloco }}</p>
+        <p class="mt-6 measure fs-sm opacity-80">{{ 'newsletter.unsubscribe.again' | transloco }}</p>
         <a
           [routerLink]="['/', language.code()]"
           class="btn btn-primary btn-sm mt-6"
         >{{ 'newsletter.toHome' | transloco }}</a>
       } @else {
         <p class="mt-4" role="alert">{{ problem() | transloco }}</p>
-        <p class="mt-4 measure text-sm opacity-80">
+        <p class="mt-4 measure fs-sm opacity-80">
           {{ 'newsletter.unsubscribe.failed' | transloco }}
         </p>
       }

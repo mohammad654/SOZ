@@ -35,27 +35,27 @@ import { IsolatePipe } from '../core/i18n/i18n.pipes';
 
       @if (!overview.linkedToAuthor) {
         <soz-empty-state
-          class="mt-8 block"
+          class="mt-8 d-block"
           [title]="'writer.notLinked.title' | transloco"
           [description]="'writer.notLinked.description' | transloco"
         />
       } @else {
-        <dl class="mt-8 grid gap-px border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+        <dl class="mt-8 d-grid gap-px border border-line bg-line grid-sm-2 grid-lg-4">
           <div class="bg-paper p-4">
-            <dt class="text-sm opacity-70">{{ 'writer.overview.projects' | transloco }}</dt>
-            <dd class="numeric mt-1 text-xl lg:text-2xl">{{ count(overview.projects) }}</dd>
+            <dt class="fs-sm opacity-70">{{ 'writer.overview.projects' | transloco }}</dt>
+            <dd class="numeric mt-1 fs-xl fs-lg-2xl">{{ count(overview.projects) }}</dd>
           </div>
           <div class="bg-paper p-4">
-            <dt class="text-sm opacity-70">{{ 'writer.overview.waiting' | transloco }}</dt>
-            <dd class="numeric mt-1 text-xl lg:text-2xl">{{ count(overview.waitingForMyApproval) }}</dd>
+            <dt class="fs-sm opacity-70">{{ 'writer.overview.waiting' | transloco }}</dt>
+            <dd class="numeric mt-1 fs-xl fs-lg-2xl">{{ count(overview.waitingForMyApproval) }}</dd>
           </div>
           <div class="bg-paper p-4">
-            <dt class="text-sm opacity-70">{{ 'writer.overview.copies' | transloco }}</dt>
-            <dd class="numeric mt-1 text-xl lg:text-2xl">{{ count(overview.copiesSold) }}</dd>
+            <dt class="fs-sm opacity-70">{{ 'writer.overview.copies' | transloco }}</dt>
+            <dd class="numeric mt-1 fs-xl fs-lg-2xl">{{ count(overview.copiesSold) }}</dd>
           </div>
           <div class="bg-paper p-4">
-            <dt class="text-sm opacity-70">{{ 'writer.overview.open' | transloco }}</dt>
-            <dd class="numeric mt-1 text-xl lg:text-2xl">{{ money(overview.royaltyOpen) }}</dd>
+            <dt class="fs-sm opacity-70">{{ 'writer.overview.open' | transloco }}</dt>
+            <dd class="numeric mt-1 fs-xl fs-lg-2xl">{{ money(overview.royaltyOpen) }}</dd>
           </div>
         </dl>
 
@@ -71,7 +71,7 @@ import { IsolatePipe } from '../core/i18n/i18n.pipes';
         @if (overview.latestProject; as project) {
           <section class="mt-12">
             <h2>{{ 'writer.overview.latestProject' | transloco }}</h2>
-            <p class="mt-3 font-[family-name:var(--font-display)] text-xl">{{ project.title }}</p>
+            <p class="mt-3 font-display fs-xl">{{ project.title }}</p>
             <p class="mt-1 opacity-80">
               {{ 'phase.' + project.phase | transloco }}
               <span> · {{ date(project.phaseChangedAt) }}</span>

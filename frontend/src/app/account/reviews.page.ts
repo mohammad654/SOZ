@@ -42,32 +42,32 @@ import { IconComponent } from '../ui/icon';
     } @else if (result.data(); as reviews) {
       @if (reviews.length === 0) {
         <soz-empty-state
-          class="mt-8 block"
+          class="mt-8 d-block"
           [title]="'account.reviews.empty.title' | transloco"
           [description]="'account.reviews.empty.description' | transloco"
         />
       } @else {
-        <ul class="mt-8 flex flex-col">
+        <ul class="mt-8 d-flex flex-column">
           @for (review of reviews; track review.id) {
-            <li class="border-b border-line py-5">
-              <div class="flex flex-wrap items-baseline justify-between gap-4">
+            <li class="border-bottom border-line py-5">
+              <div class="d-flex flex-wrap align-items-baseline justify-content-between gap-4">
                 <a
                   [routerLink]="['/', language.code(), 'books', review.bookSlug]"
-                  class="title-link text-lg"
+                  class="title-link fs-lg"
                   dir="auto"
                 >{{ review.bookTitle }}</a>
-                <p class="text-sm">
+                <p class="fs-sm">
                   {{ 'book.reviewStars' | transloco: { rating: review.rating | num } }} ·
                   {{ 'reviewStatus.' + review.status | transloco }}
                 </p>
               </div>
               @if (review.title) {
-                <p class="mt-2 font-medium" dir="auto">{{ review.title }}</p>
+                <p class="mt-2 fw-medium" dir="auto">{{ review.title }}</p>
               }
               @if (review.body) {
                 <p class="mt-1 measure" dir="auto">{{ review.body }}</p>
               }
-              <div class="mt-2 flex flex-wrap items-center gap-4 text-sm">
+              <div class="mt-2 d-flex flex-wrap align-items-center gap-4 fs-sm">
                 <span class="opacity-70">{{ date(review.createdAt) }}</span>
                 <button type="button" class="btn btn-quiet" (click)="remove(review.id)">
                   <soz-icon name="delete" [size]="16" />
@@ -80,7 +80,7 @@ import { IconComponent } from '../ui/icon';
       }
     }
 
-    <p class="mt-10 measure text-sm opacity-70">{{ 'account.reviews.howTo' | transloco }}</p>
+    <p class="mt-10 measure fs-sm opacity-70">{{ 'account.reviews.howTo' | transloco }}</p>
   `,
 })
 export class AccountReviewsPageComponent {

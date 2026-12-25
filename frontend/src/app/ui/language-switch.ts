@@ -16,7 +16,7 @@ import { LanguageService } from '../core/i18n/language.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <nav [attr.aria-label]="label()">
-      <ul class="flex items-center gap-1">
+      <ul class="d-flex align-items-center gap-1">
         @for (option of languages; track option.code) {
           <li>
             <a
@@ -27,9 +27,9 @@ import { LanguageService } from '../core/i18n/language.service';
               [attr.aria-current]="option.code === active() ? 'true' : null"
               [attr.aria-label]="short() ? option.ownName : null"
               [attr.title]="short() ? option.ownName : null"
-              class="inline-flex min-h-[32px] items-center px-2 py-1 text-sm"
+              class="d-inline-flex min-h-32 align-items-center px-2 py-1 fs-sm"
               [class.is-here]="option.code === active()"
-              [class.font-semibold]="option.code === active()"
+              [class.fw-semibold]="option.code === active()"
               (click)="switch($event, option.code)"
             >{{ short() ? option.code.toUpperCase() : option.ownName }}</a>
           </li>

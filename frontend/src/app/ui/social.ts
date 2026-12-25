@@ -76,7 +76,7 @@ export const SOCIAL_LINKS: readonly SocialLink[] = [
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [TranslocoPipe],
   template: `
-    <ul class="flex items-center gap-3">
+    <ul class="d-flex align-items-center gap-3">
       @for (item of links; track item.key) {
         <li>
           <a

@@ -9,8 +9,8 @@ import { IconComponent } from './icon';
   selector: 'soz-empty-state',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="rule flex flex-col items-start gap-3 py-12">
-      <p class="font-[family-name:var(--font-display)] text-xl">{{ title() }}</p>
+    <div class="rule d-flex flex-column align-items-start gap-3 py-12">
+      <p class="font-display fs-xl">{{ title() }}</p>
       @if (description()) {
         <p class="opacity-80">{{ description() }}</p>
       }
@@ -27,7 +27,7 @@ export class EmptyStateComponent {
   selector: 'soz-loading',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="flex items-center gap-3 py-12" role="status" aria-live="polite">
+    <div class="d-flex align-items-center gap-3 py-12" role="status" aria-live="polite">
       <span class="dot" aria-hidden="true"></span>
       <span>{{ label() }}</span>
     </div>
@@ -63,8 +63,8 @@ export class LoadingComponent {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [IconComponent],
   template: `
-    <div class="rule flex flex-col items-start gap-3 py-12" role="alert">
-      <p class="flex items-center gap-2 font-[family-name:var(--font-display)] text-xl">
+    <div class="rule d-flex flex-column align-items-start gap-3 py-12" role="alert">
+      <p class="d-flex align-items-center gap-2 font-display fs-xl">
         <soz-icon name="alert" [size]="24" />
         {{ title() }}
       </p>

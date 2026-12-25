@@ -23,10 +23,10 @@ import { isoDay } from './period';
   imports: [FormsModule, TranslocoPipe, LoadingComponent, ErrorStateComponent],
   template: `
     <h1>{{ 'finance.nav.agreements' | transloco }}</h1>
-    <p class="mt-3 max-w-prose opacity-80">{{ 'finance.agreement.intro' | transloco }}</p>
+    <p class="mt-3 mw-prose opacity-80">{{ 'finance.agreement.intro' | transloco }}</p>
 
     @if (problem()) {
-      <p class="mt-6 border border-ink px-3 py-2 text-sm font-medium" role="alert">
+      <p class="mt-6 border border-ink px-3 py-2 fs-sm fw-medium" role="alert">
         {{ problem() | transloco }}
       </p>
     }
@@ -41,8 +41,8 @@ import { isoDay } from './period';
         (retry)="result.reload()"
       />
     } @else {
-      <table class="soz-table mt-8 w-full">
-        <caption class="sr-only">{{ 'finance.nav.agreements' | transloco }}</caption>
+      <table class="soz-table mt-8 w-100">
+        <caption class="visually-hidden">{{ 'finance.nav.agreements' | transloco }}</caption>
         <thead>
           <tr>
             <th scope="col" class="text-start">{{ 'admin.project.author' | transloco }}</th>
@@ -61,10 +61,10 @@ import { isoDay } from './period';
               <td>
                 {{ 'royaltyModel.' + row.model | transloco }}
                 @if (row.share !== null) {
-                  <span class="block text-sm opacity-70">{{ row.share }}%</span>
+                  <span class="d-block fs-sm opacity-70">{{ row.share }}%</span>
                 }
                 @if (row.amountPerCopy !== null) {
-                  <span class="block text-sm opacity-70">{{ money(row.amountPerCopy) }}</span>
+                  <span class="d-block fs-sm opacity-70">{{ money(row.amountPerCopy) }}</span>
                 }
               </td>
               <td class="numeric text-end">{{ money(row.advance) }}</td>
@@ -74,7 +74,7 @@ import { isoDay } from './period';
               </td>
               <td class="text-end">
                 @if (row.endsOn === null) {
-                  <button type="button" class="link min-h-[44px]" (click)="end(row.id)">
+                  <button type="button" class="link min-h-44" (click)="end(row.id)">
                     {{ 'finance.agreement.end' | transloco }}
                   </button>
                 }
@@ -84,48 +84,48 @@ import { isoDay } from './period';
         </tbody>
       </table>
 
-      <form class="mt-10 flex flex-col gap-6 border-t border-line pt-8" (ngSubmit)="save()">
+      <form class="mt-10 d-flex flex-column gap-6 border-top border-line pt-8" (ngSubmit)="save()">
         <h2>{{ 'finance.agreement.add' | transloco }}</h2>
-        <div class="grid gap-5 md:grid-cols-2">
-          <label class="flex flex-col gap-1.5">
-            <span class="text-sm font-medium">{{ 'admin.project.author' | transloco }}</span>
-            <select name="authorId" [(ngModel)]="form.authorId" class="min-h-[44px] border border-line px-3 py-2">
+        <div class="d-grid gap-5 grid-md-2">
+          <label class="d-flex flex-column gap-1.5">
+            <span class="fs-sm fw-medium">{{ 'admin.project.author' | transloco }}</span>
+            <select name="authorId" [(ngModel)]="form.authorId" class="min-h-44 border border-line px-3 py-2">
               @for (author of authors.data() ?? []; track author.id) {
                 <option [ngValue]="author.id">{{ author.name }}</option>
               }
             </select>
           </label>
-          <label class="flex flex-col gap-1.5">
-            <span class="text-sm font-medium">{{ 'admin.book.title' | transloco }}</span>
-            <select name="bookId" [(ngModel)]="form.bookId" class="min-h-[44px] border border-line px-3 py-2">
+          <label class="d-flex flex-column gap-1.5">
+            <span class="fs-sm fw-medium">{{ 'admin.book.title' | transloco }}</span>
+            <select name="bookId" [(ngModel)]="form.bookId" class="min-h-44 border border-line px-3 py-2">
               @for (book of books(); track book.id) {
                 <option [ngValue]="book.id">{{ book.title }}</option>
               }
             </select>
           </label>
-          <label class="flex flex-col gap-1.5">
-            <span class="text-sm font-medium">{{ 'finance.model' | transloco }}</span>
-            <select name="model" [(ngModel)]="form.model" class="min-h-[44px] border border-line px-3 py-2">
+          <label class="d-flex flex-column gap-1.5">
+            <span class="fs-sm fw-medium">{{ 'finance.model' | transloco }}</span>
+            <select name="model" [(ngModel)]="form.model" class="min-h-44 border border-line px-3 py-2">
               @for (model of models; track model) {
                 <option [value]="model">{{ 'royaltyModel.' + model | transloco }}</option>
               }
             </select>
           </label>
           @if (form.model === 'FIXED_PER_COPY') {
-            <label class="flex flex-col gap-1.5">
-              <span class="text-sm font-medium">{{ 'finance.agreement.amountPerCopy' | transloco }}</span>
+            <label class="d-flex flex-column gap-1.5">
+              <span class="fs-sm fw-medium">{{ 'finance.agreement.amountPerCopy' | transloco }}</span>
               <input
                 name="amountPerCopy"
                 type="number"
                 min="0"
                 step="0.01"
                 [(ngModel)]="form.amountPerCopy"
-                class="min-h-[44px] border border-line px-3 py-2"
+                class="min-h-44 border border-line px-3 py-2"
               />
             </label>
           } @else {
-            <label class="flex flex-col gap-1.5">
-              <span class="text-sm font-medium">{{ 'finance.agreement.share' | transloco }}</span>
+            <label class="d-flex flex-column gap-1.5">
+              <span class="fs-sm fw-medium">{{ 'finance.agreement.share' | transloco }}</span>
               <input
                 name="share"
                 type="number"
@@ -133,39 +133,39 @@ import { isoDay } from './period';
                 max="100"
                 step="0.01"
                 [(ngModel)]="form.share"
-                class="min-h-[44px] border border-line px-3 py-2"
+                class="min-h-44 border border-line px-3 py-2"
               />
             </label>
           }
-          <label class="flex flex-col gap-1.5">
-            <span class="text-sm font-medium">{{ 'finance.advance' | transloco }}</span>
+          <label class="d-flex flex-column gap-1.5">
+            <span class="fs-sm fw-medium">{{ 'finance.advance' | transloco }}</span>
             <input
               name="advance"
               type="number"
               min="0"
               step="0.01"
               [(ngModel)]="form.advance"
-              class="min-h-[44px] border border-line px-3 py-2"
+              class="min-h-44 border border-line px-3 py-2"
             />
           </label>
-          <label class="flex flex-col gap-1.5">
-            <span class="text-sm font-medium">{{ 'finance.agreement.startsOn' | transloco }}</span>
+          <label class="d-flex flex-column gap-1.5">
+            <span class="fs-sm fw-medium">{{ 'finance.agreement.startsOn' | transloco }}</span>
             <input
               name="startsOn"
               type="date"
               [(ngModel)]="form.startsOn"
-              class="min-h-[44px] border border-line px-3 py-2"
+              class="min-h-44 border border-line px-3 py-2"
             />
           </label>
         </div>
-        <label class="flex flex-col gap-1.5">
-          <span class="text-sm font-medium">{{ 'finance.note' | transloco }}</span>
+        <label class="d-flex flex-column gap-1.5">
+          <span class="fs-sm fw-medium">{{ 'finance.note' | transloco }}</span>
           <textarea name="note" rows="2" [(ngModel)]="form.note" class="border border-line px-3 py-2"></textarea>
         </label>
         <div>
           <button
             type="submit"
-            class="min-h-[44px] bg-cloth px-5 py-2 text-gold"
+            class="min-h-44 bg-cloth px-5 py-2 text-gold"
             [disabled]="saving() || form.authorId === 0 || form.bookId === 0"
           >{{ 'action.save' | transloco }}</button>
         </div>

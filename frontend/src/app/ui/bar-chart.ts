@@ -25,31 +25,31 @@ interface Bar {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <figure class="m-0">
-      <figcaption class="text-sm font-medium">
+      <figcaption class="fs-sm fw-medium">
         {{ label() }}
         @if (unit()) {
           <span class="opacity-70">· {{ unit() }}</span>
         }
       </figcaption>
-      <div class="mt-3 flex items-stretch gap-1" [style.height.rem]="height()" role="presentation">
+      <div class="mt-3 d-flex align-items-stretch gap-1" [style.height.rem]="height()" role="presentation">
         @for (bar of bars(); track bar.label) {
-          <div class="flex min-w-0 flex-1 flex-col justify-end" [title]="bar.label + ': ' + bar.text">
-            <div class="flex flex-1 flex-col justify-end">
+          <div class="d-flex min-w-0 flex-fill flex-column justify-content-end" [title]="bar.label + ': ' + bar.text">
+            <div class="d-flex flex-fill flex-column justify-content-end">
               <div class="bg-cloth" [style.height.%]="bar.up"></div>
             </div>
-            <div class="border-t border-ink"></div>
-            <div class="flex flex-1 flex-col justify-start">
+            <div class="border-top border-ink"></div>
+            <div class="d-flex flex-fill flex-column justify-content-start">
               <div class="bg-gold" [style.height.%]="bar.down"></div>
             </div>
           </div>
         }
       </div>
-      <ol class="mt-2 flex gap-1 text-xs opacity-70" aria-hidden="true">
+      <ol class="mt-2 d-flex gap-1 fs-xs opacity-70" aria-hidden="true">
         @for (bar of bars(); track bar.label) {
-          <li class="min-w-0 flex-1 truncate text-center" dir="ltr">{{ bar.short }}</li>
+          <li class="min-w-0 flex-fill text-truncate text-center" dir="ltr">{{ bar.short }}</li>
         }
       </ol>
-      <table class="sr-only">
+      <table class="visually-hidden">
         <caption>
           {{ label() }}
         </caption>

@@ -10,10 +10,10 @@ import { TranslocoPipe } from '@jsverse/transloco';
   selector: 'soz-scroll-area',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [TranslocoPipe],
-  host: { class: 'block min-w-0' },
+  host: { class: 'd-block min-w-0' },
   template: `
     <div
-      class="relative min-w-0 overflow-x-auto"
+      class="position-relative min-w-0 overflow-x-auto"
       role="region"
       tabindex="0"
       [attr.aria-label]="label() | transloco"

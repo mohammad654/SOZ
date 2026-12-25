@@ -17,21 +17,21 @@ import { SocialLinksComponent } from './social';
   imports: [RouterLink, TranslocoPipe, IconComponent, LogoComponent, SocialLinksComponent],
   template: `
     <footer class="on-cloth no-print mt-24">
-      <div class="shell grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-4 lg:gap-12">
-        <div class="flex flex-col gap-4">
+      <div class="shell d-grid gap-10 py-14 grid-md-2 grid-lg-4 gap-lg-12">
+        <div class="d-flex flex-column gap-4">
           <soz-logo [height]="64" [withSubtitle]="true" />
-          <p class="measure text-sm opacity-90">{{ 'footer.tagline' | transloco }}</p>
-          <p class="measure text-sm opacity-80">{{ 'footer.about' | transloco }}</p>
+          <p class="measure fs-sm opacity-90">{{ 'footer.tagline' | transloco }}</p>
+          <p class="measure fs-sm opacity-80">{{ 'footer.about' | transloco }}</p>
         </div>
 
         <nav [attr.aria-label]="'footer.links' | transloco">
-          <h2 class="mb-4 text-lg">{{ 'footer.links' | transloco }}</h2>
-          <ul class="flex flex-col gap-2 text-sm">
+          <h2 class="mb-4 fs-lg">{{ 'footer.links' | transloco }}</h2>
+          <ul class="d-flex flex-column gap-2 fs-sm">
             @for (item of links; track item.key) {
               <li>
                 <a
                   [routerLink]="['/', language.code(), ...item.path]"
-                  class="menu-link min-h-[32px]"
+                  class="menu-link min-h-32"
                 >{{ item.key | transloco }}</a>
               </li>
             }
@@ -39,19 +39,19 @@ import { SocialLinksComponent } from './social';
         </nav>
 
         <nav [attr.aria-label]="'footer.service' | transloco">
-          <h2 class="mb-4 text-lg">{{ 'footer.service' | transloco }}</h2>
-          <ul class="flex flex-col gap-2 text-sm">
+          <h2 class="mb-4 fs-lg">{{ 'footer.service' | transloco }}</h2>
+          <ul class="d-flex flex-column gap-2 fs-sm">
             <li>
               <a
                 [routerLink]="['/', language.code(), 'withdrawal']"
-                class="menu-link min-h-[32px]"
+                class="menu-link min-h-32"
               >{{ 'footer.withdrawal' | transloco }}</a>
             </li>
             @for (page of legalPages; track page) {
               <li>
                 <a
                   [routerLink]="['/', language.code(), 'pages', page]"
-                  class="menu-link min-h-[32px]"
+                  class="menu-link min-h-32"
                 >{{ 'page.' + page | transloco }}</a>
               </li>
             }
@@ -59,22 +59,22 @@ import { SocialLinksComponent } from './social';
         </nav>
 
         <div>
-          <h2 class="mb-4 text-lg">{{ 'footer.contact' | transloco }}</h2>
-          <ul class="flex flex-col gap-2 text-sm">
+          <h2 class="mb-4 fs-lg">{{ 'footer.contact' | transloco }}</h2>
+          <ul class="d-flex flex-column gap-2 fs-sm">
             <li>
-              <a href="mailto:info@sozpublishing.nl" class="menu-link min-h-[32px] gap-2">
+              <a href="mailto:info@sozpublishing.nl" class="menu-link min-h-32 gap-2">
                 <soz-icon name="mail" [size]="16" />
                 info&#64;sozpublishing.nl
               </a>
             </li>
             <li>
-              <a href="tel:+31618255346" class="menu-link min-h-[32px] gap-2">
+              <a href="tel:+31618255346" class="menu-link min-h-32 gap-2">
                 <soz-icon name="phone" [size]="16" />
                 <span class="ltr-number">+31 6 18255346</span>
               </a>
             </li>
           </ul>
-          <soz-social-links class="mt-5 block" />
+          <soz-social-links class="mt-5 d-block" />
           <a
             [routerLink]="['/', language.code(), 'contact']"
             class="btn btn-outline btn-sm mt-4"
@@ -85,7 +85,7 @@ import { SocialLinksComponent } from './social';
         </div>
       </div>
 
-      <div class="shell rule-top flex flex-wrap items-center justify-between gap-3 py-5 text-sm">
+      <div class="shell rule-top d-flex flex-wrap align-items-center justify-content-between gap-3 py-5 fs-sm">
         <p>{{ 'footer.rights' | transloco }}</p>
         <p class="opacity-85">{{ 'footer.company' | transloco }}</p>
       </div>

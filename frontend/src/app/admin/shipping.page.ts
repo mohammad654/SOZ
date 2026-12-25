@@ -20,10 +20,10 @@ import { IconComponent } from '../ui/icon';
   imports: [FormsModule, TranslocoPipe, LoadingComponent, ErrorStateComponent, IconComponent],
   template: `
     <h1>{{ 'admin.nav.shipping' | transloco }}</h1>
-    <p class="mt-3 max-w-prose opacity-80">{{ 'admin.shipping.intro' | transloco }}</p>
+    <p class="mt-3 mw-prose opacity-80">{{ 'admin.shipping.intro' | transloco }}</p>
 
     @if (problem()) {
-      <p class="mt-6 border border-ink px-3 py-2 text-sm font-medium" role="alert">
+      <p class="mt-6 border border-ink px-3 py-2 fs-sm fw-medium" role="alert">
         {{ problem() | transloco }}
       </p>
     }
@@ -38,8 +38,8 @@ import { IconComponent } from '../ui/icon';
         (retry)="result.reload()"
       />
     } @else {
-      <table class="soz-table mt-8 w-full">
-        <caption class="sr-only">{{ 'admin.nav.shipping' | transloco }}</caption>
+      <table class="soz-table mt-8 w-100">
+        <caption class="visually-hidden">{{ 'admin.nav.shipping' | transloco }}</caption>
         <thead>
           <tr>
             <th scope="col" class="text-start">{{ 'admin.shipping.zone' | transloco }}</th>
@@ -56,7 +56,7 @@ import { IconComponent } from '../ui/icon';
               <td>
                 {{ row.zone }}
                 @if (row.toConfirm) {
-                  <span class="block text-sm">{{ 'admin.shipping.toConfirm' | transloco }}</span>
+                  <span class="d-block fs-sm">{{ 'admin.shipping.toConfirm' | transloco }}</span>
                 }
               </td>
               <td dir="ltr">{{ row.countries.join(', ') }}</td>
@@ -64,7 +64,7 @@ import { IconComponent } from '../ui/icon';
               <td class="numeric text-end">{{ money(row.amount) }}</td>
               <td>{{ row.deliveryDays ?? '–' }}</td>
               <td class="text-end">
-                <button type="button" class="link min-h-[44px]" (click)="edit(row)">
+                <button type="button" class="link min-h-44" (click)="edit(row)">
                   <soz-icon name="edit" [size]="16" />
                   {{ 'action.edit' | transloco }}
                 </button>
@@ -74,15 +74,15 @@ import { IconComponent } from '../ui/icon';
         </tbody>
       </table>
 
-      <form class="mt-10 flex flex-col gap-6 border-t border-line pt-8" (ngSubmit)="save()">
+      <form class="mt-10 d-flex flex-column gap-6 border-top border-line pt-8" (ngSubmit)="save()">
         <h2>{{ (editing() === null ? 'admin.shipping.add' : 'admin.shipping.edit') | transloco }}</h2>
-        <div class="grid gap-5 md:grid-cols-2">
-          <label class="flex flex-col gap-1.5">
-            <span class="text-sm font-medium">{{ 'admin.shipping.zone' | transloco }}</span>
-            <input name="zone" dir="ltr" [(ngModel)]="form.zone" class="min-h-[44px] border border-line px-3 py-2" />
+        <div class="d-grid gap-5 grid-md-2">
+          <label class="d-flex flex-column gap-1.5">
+            <span class="fs-sm fw-medium">{{ 'admin.shipping.zone' | transloco }}</span>
+            <input name="zone" dir="ltr" [(ngModel)]="form.zone" class="min-h-44 border border-line px-3 py-2" />
           </label>
-          <label class="flex flex-col gap-1.5">
-            <span class="text-sm font-medium">{{ 'admin.shipping.countries' | transloco }}</span>
+          <label class="d-flex flex-column gap-1.5">
+            <span class="fs-sm fw-medium">{{ 'admin.shipping.countries' | transloco }}</span>
             <select
               name="countries"
               multiple
@@ -95,56 +95,56 @@ import { IconComponent } from '../ui/icon';
               }
             </select>
           </label>
-          <label class="flex flex-col gap-1.5">
-            <span class="text-sm font-medium">{{ 'admin.shipping.maxWeight' | transloco }}</span>
+          <label class="d-flex flex-column gap-1.5">
+            <span class="fs-sm fw-medium">{{ 'admin.shipping.maxWeight' | transloco }}</span>
             <input
               name="maxWeightGrams"
               type="number"
               min="1"
               [(ngModel)]="form.maxWeightGrams"
-              class="min-h-[44px] border border-line px-3 py-2"
+              class="min-h-44 border border-line px-3 py-2"
             />
           </label>
-          <label class="flex flex-col gap-1.5">
-            <span class="text-sm font-medium">{{ 'admin.shipping.amount' | transloco }}</span>
+          <label class="d-flex flex-column gap-1.5">
+            <span class="fs-sm fw-medium">{{ 'admin.shipping.amount' | transloco }}</span>
             <input
               name="amount"
               type="number"
               min="0"
               step="0.01"
               [(ngModel)]="form.amount"
-              class="min-h-[44px] border border-line px-3 py-2"
+              class="min-h-44 border border-line px-3 py-2"
             />
           </label>
-          <label class="flex flex-col gap-1.5">
-            <span class="text-sm font-medium">{{ 'admin.shipping.deliveryDays' | transloco }}</span>
+          <label class="d-flex flex-column gap-1.5">
+            <span class="fs-sm fw-medium">{{ 'admin.shipping.deliveryDays' | transloco }}</span>
             <input
               name="deliveryDays"
               [(ngModel)]="form.deliveryDays"
-              class="min-h-[44px] border border-line px-3 py-2"
+              class="min-h-44 border border-line px-3 py-2"
             />
           </label>
-          <label class="flex flex-col gap-1.5">
-            <span class="text-sm font-medium">{{ 'admin.shipping.sortOrder' | transloco }}</span>
+          <label class="d-flex flex-column gap-1.5">
+            <span class="fs-sm fw-medium">{{ 'admin.shipping.sortOrder' | transloco }}</span>
             <input
               name="sortOrder"
               type="number"
               min="0"
               [(ngModel)]="form.sortOrder"
-              class="min-h-[44px] border border-line px-3 py-2"
+              class="min-h-44 border border-line px-3 py-2"
             />
           </label>
-          <label class="flex items-center gap-3">
+          <label class="d-flex align-items-center gap-3">
             <input name="toConfirm" type="checkbox" [(ngModel)]="form.toConfirm" class="size-5" />
-            <span class="font-medium">{{ 'admin.shipping.toConfirm' | transloco }}</span>
+            <span class="fw-medium">{{ 'admin.shipping.toConfirm' | transloco }}</span>
           </label>
         </div>
-        <div class="flex flex-wrap items-center gap-4">
-          <button type="submit" class="min-h-[44px] bg-cloth px-5 py-2 text-gold" [disabled]="saving()">
+        <div class="d-flex flex-wrap align-items-center gap-4">
+          <button type="submit" class="min-h-44 bg-cloth px-5 py-2 text-gold" [disabled]="saving()">
             {{ 'action.save' | transloco }}
           </button>
           @if (editing() !== null) {
-            <button type="button" class="link min-h-[44px]" (click)="reset()">
+            <button type="button" class="link min-h-44" (click)="reset()">
               {{ 'action.cancel' | transloco }}
             </button>
           }

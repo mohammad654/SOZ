@@ -33,16 +33,16 @@ import { isoDay } from './period';
         (retry)="result.reload()"
       />
     } @else if (detail(); as detail) {
-      <article class="mx-auto max-w-2xl">
-        <header class="flex flex-wrap items-start justify-between gap-6">
+      <article class="mx-auto mw-2xl">
+        <header class="d-flex flex-wrap align-items-start justify-content-between gap-6">
           <div>
-            <h1 class="text-2xl" dir="ltr">{{ detail.invoice.number }}</h1>
+            <h1 class="fs-2xl" dir="ltr">{{ detail.invoice.number }}</h1>
             <p class="mt-1">
               {{ 'invoiceType.' + detail.invoice.type | transloco }} ·
               {{ 'invoiceStatus.' + detail.invoice.status | transloco }}
             </p>
           </div>
-          <dl class="text-sm">
+          <dl class="fs-sm">
             <dt class="opacity-70">{{ 'finance.invoice.issuedOn' | transloco }}</dt>
             <dd>{{ date(detail.invoice.issuedOn) }}</dd>
             @if (detail.invoice.dueOn) {
@@ -53,18 +53,18 @@ import { isoDay } from './period';
         </header>
 
         <section class="mt-8">
-          <h2 class="text-sm font-medium opacity-70">{{ 'finance.invoice.customer' | transloco }}</h2>
+          <h2 class="fs-sm fw-medium opacity-70">{{ 'finance.invoice.customer' | transloco }}</h2>
           <p class="mt-1">{{ detail.invoice.customerName }}</p>
           @if (detail.customerAddress) {
-            <p class="whitespace-pre-line">{{ detail.customerAddress }}</p>
+            <p class="text-preline">{{ detail.customerAddress }}</p>
           }
           @if (detail.customerEmail) {
             <p dir="ltr">{{ detail.customerEmail }}</p>
           }
         </section>
 
-        <table class="soz-table mt-8 w-full">
-          <caption class="sr-only">{{ 'finance.invoice.lines' | transloco }}</caption>
+        <table class="soz-table mt-8 w-100">
+          <caption class="visually-hidden">{{ 'finance.invoice.lines' | transloco }}</caption>
           <thead>
             <tr>
               <th scope="col" class="text-start">{{ 'finance.invoice.description' | transloco }}</th>
@@ -87,13 +87,13 @@ import { isoDay } from './period';
           </tbody>
         </table>
 
-        <dl class="mt-6 grid grid-cols-2 gap-y-1">
+        <dl class="mt-6 d-grid grid-2 row-gap-1">
           <dt>{{ 'finance.invoice.subtotal' | transloco }}</dt>
           <dd class="numeric text-end">{{ money(detail.invoice.subtotal) }}</dd>
           <dt>{{ 'admin.order.vat' | transloco }}</dt>
           <dd class="numeric text-end">{{ money(detail.invoice.vatAmount) }}</dd>
-          <dt class="font-bold">{{ 'finance.invoice.total' | transloco }}</dt>
-          <dd class="numeric text-end font-bold">{{ money(detail.invoice.total) }}</dd>
+          <dt class="fw-bold">{{ 'finance.invoice.total' | transloco }}</dt>
+          <dd class="numeric text-end fw-bold">{{ money(detail.invoice.total) }}</dd>
           <dt>{{ 'finance.invoice.paid' | transloco }}</dt>
           <dd class="numeric text-end">{{ money(detail.invoice.paidAmount) }}</dd>
           <dt>{{ 'finance.invoice.open' | transloco }}</dt>
@@ -101,30 +101,30 @@ import { isoDay } from './period';
         </dl>
 
         @if (detail.note) {
-          <p class="mt-6 max-w-prose whitespace-pre-line">{{ detail.note }}</p>
+          <p class="mt-6 mw-prose text-preline">{{ detail.note }}</p>
         }
         @if (detail.creditOfNumber) {
-          <p class="mt-4 text-sm" dir="ltr">
+          <p class="mt-4 fs-sm" dir="ltr">
             {{ 'finance.invoice.creditOf' | transloco }} {{ detail.creditOfNumber }}
           </p>
         }
       </article>
 
-      <div class="mt-10 border-t border-line pt-8 print:hidden">
+      <div class="mt-10 border-top border-line pt-8 no-print">
         @if (problem()) {
-          <p class="mb-6 border border-ink px-3 py-2 text-sm font-medium" role="alert">
+          <p class="mb-6 border border-ink px-3 py-2 fs-sm fw-medium" role="alert">
             {{ problem() | transloco }}
           </p>
         }
 
-        <div class="flex flex-wrap items-center gap-4">
-          <button type="button" class="min-h-[44px] border border-ink px-5 py-2" (click)="print()">
+        <div class="d-flex flex-wrap align-items-center gap-4">
+          <button type="button" class="min-h-44 border border-ink px-5 py-2" (click)="print()">
             {{ 'finance.invoice.print' | transloco }}
           </button>
           @if (detail.invoice.status === 'DRAFT') {
             <button
               type="button"
-              class="min-h-[44px] bg-cloth px-5 py-2 text-gold"
+              class="min-h-44 bg-cloth px-5 py-2 text-gold"
               [disabled]="busy()"
               (click)="send()"
             >{{ 'finance.invoice.send' | transloco }}</button>
@@ -132,7 +132,7 @@ import { isoDay } from './period';
           @if (detail.invoice.status !== 'CREDITED') {
             <button
               type="button"
-              class="min-h-[44px] border border-ink px-5 py-2"
+              class="min-h-44 border border-ink px-5 py-2"
               [disabled]="busy()"
               (click)="credit()"
             >{{ 'finance.invoice.credit' | transloco }}</button>
@@ -140,30 +140,30 @@ import { isoDay } from './period';
         </div>
 
         @if (detail.invoice.open > 0 && detail.invoice.status !== 'CREDITED') {
-          <form class="mt-8 flex flex-wrap items-end gap-4" (ngSubmit)="pay()">
-            <label class="flex flex-col gap-1.5">
-              <span class="text-sm font-medium">{{ 'finance.invoice.payment' | transloco }}</span>
+          <form class="mt-8 d-flex flex-wrap align-items-end gap-4" (ngSubmit)="pay()">
+            <label class="d-flex flex-column gap-1.5">
+              <span class="fs-sm fw-medium">{{ 'finance.invoice.payment' | transloco }}</span>
               <input
                 name="amount"
                 type="number"
                 min="0.01"
                 step="0.01"
                 [(ngModel)]="amount"
-                class="min-h-[44px] border border-line px-3 py-2"
+                class="min-h-44 border border-line px-3 py-2"
               />
             </label>
-            <label class="flex flex-col gap-1.5">
-              <span class="text-sm font-medium">{{ 'finance.invoice.paidOn' | transloco }}</span>
+            <label class="d-flex flex-column gap-1.5">
+              <span class="fs-sm fw-medium">{{ 'finance.invoice.paidOn' | transloco }}</span>
               <input
                 name="paidOn"
                 type="date"
                 [(ngModel)]="paidOn"
-                class="min-h-[44px] border border-line px-3 py-2"
+                class="min-h-44 border border-line px-3 py-2"
               />
             </label>
             <button
               type="submit"
-              class="min-h-[44px] bg-cloth px-5 py-2 text-gold"
+              class="min-h-44 bg-cloth px-5 py-2 text-gold"
               [disabled]="busy() || amount <= 0"
             >{{ 'action.save' | transloco }}</button>
           </form>

@@ -14,15 +14,15 @@ import { SeoService } from '../core/seo.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, TranslocoPipe],
   template: `
-    <div class="shell section max-w-xl">
+    <div class="shell section mw-xl">
       <h1>{{ 'newsletter.confirm.title' | transloco }}</h1>
       @if (state() === 'busy') {
         <p class="mt-4">{{ 'state.loading' | transloco }}</p>
       } @else if (subscription(); as subscription) {
         <p class="mt-4 measure">{{ 'newsletter.confirm.done' | transloco }}</p>
-        <p class="mt-2 text-sm opacity-80" dir="ltr">{{ subscription.email }}</p>
-        <h2 class="mt-8 text-lg">{{ 'newsletter.interests' | transloco }}</h2>
-        <ul class="mt-2 flex flex-col gap-1 text-sm">
+        <p class="mt-2 fs-sm opacity-80" dir="ltr">{{ subscription.email }}</p>
+        <h2 class="mt-8 fs-lg">{{ 'newsletter.interests' | transloco }}</h2>
+        <ul class="mt-2 d-flex flex-column gap-1 fs-sm">
           @if (subscription.wantsBooks) {
             <li>{{ 'interest.BOOKS' | transloco }}</li>
           }
@@ -33,14 +33,14 @@ import { SeoService } from '../core/seo.service';
             <li>{{ 'interest.OFFERS' | transloco }}</li>
           }
         </ul>
-        <p class="mt-6 measure text-sm opacity-80">{{ 'newsletter.leaveAnyTime' | transloco }}</p>
+        <p class="mt-6 measure fs-sm opacity-80">{{ 'newsletter.leaveAnyTime' | transloco }}</p>
         <a
           [routerLink]="['/', language.code()]"
           class="btn btn-primary btn-sm mt-6"
         >{{ 'newsletter.toHome' | transloco }}</a>
       } @else {
         <p class="mt-4" role="alert">{{ problem() | transloco }}</p>
-        <p class="mt-4 measure text-sm opacity-80">{{ 'newsletter.confirm.failed' | transloco }}</p>
+        <p class="mt-4 measure fs-sm opacity-80">{{ 'newsletter.confirm.failed' | transloco }}</p>
       }
     </div>
   `,

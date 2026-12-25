@@ -33,17 +33,17 @@ import { PageHeadComponent } from '../ui/page-head';
     />
 
     <div class="shell section-tight">
-      <form class="mt-8 flex flex-wrap items-end gap-4 border-y border-line py-6" (ngSubmit)="search()">
-        <label class="field-row grow md:max-w-md">
-          <span class="label">{{ 'authors.search' | transloco }}</span>
+      <form class="mt-8 d-flex flex-wrap align-items-end gap-4 border-top border-bottom border-line py-6" (ngSubmit)="search()">
+        <label class="field-row grow mw-md-md">
+          <span class="form-label">{{ 'authors.search' | transloco }}</span>
           <input
             type="search"
             name="q"
             [(ngModel)]="term"
-            class="field"
+            class="form-control"
           />
         </label>
-        <button type="submit" class="btn btn-primary btn-sm shrink-0">
+        <button type="submit" class="btn btn-primary btn-sm flex-shrink-0">
           {{ 'action.search' | transloco }}
         </button>
       </form>
@@ -64,9 +64,9 @@ import { PageHeadComponent } from '../ui/page-head';
             [description]="'authors.empty.description' | transloco"
           />
         } @else {
-          <ul class="mt-10 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+          <ul class="mt-10 d-grid gap-6 grid-md-2 grid-xl-3">
             @for (author of page.items; track author.slug) {
-              <li class="card card-framed p-5">
+              <li class="card p-5">
                 <soz-author-card
                   [author]="author"
                   [link]="['/', language.code(), 'authors', author.slug]"
@@ -78,7 +78,7 @@ import { PageHeadComponent } from '../ui/page-head';
 
           @if (page.totalPages > 1) {
             <soz-pager
-              class="mt-12 block"
+              class="mt-12 d-block"
               [page]="page.page"
               [totalPages]="page.totalPages"
               [label]="'state.pager' | transloco"

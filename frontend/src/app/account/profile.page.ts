@@ -38,7 +38,7 @@ import { RevealComponent } from '../ui/reveal';
         (retry)="result.reload()"
       />
     } @else if (result.data(); as profile) {
-      <p class="mt-3 text-sm opacity-70">
+      <p class="mt-3 fs-sm opacity-70">
         {{ 'account.profile.email' | transloco }}:
         <span dir="ltr">{{ profile.email }}</span>
         @if (profile.memberSince) {
@@ -48,72 +48,72 @@ import { RevealComponent } from '../ui/reveal';
 
       <section class="mt-10">
         <h2>{{ 'account.profile.details' | transloco }}</h2>
-        <form class="mt-4 flex max-w-xl flex-col gap-5" (ngSubmit)="saveProfile()">
+        <form class="mt-4 d-flex mw-xl flex-column gap-5" (ngSubmit)="saveProfile()">
           @if (profileProblem()) {
-            <p class="border border-ink px-3 py-2 text-sm font-medium" role="alert">
+            <p class="border border-ink px-3 py-2 fs-sm fw-medium" role="alert">
               {{ profileProblem() | transloco }}
             </p>
           }
-          <div class="grid gap-5 md:grid-cols-2">
+          <div class="d-grid gap-5 grid-md-2">
             <label class="field-row">
-              <span class="label">{{ 'form.firstName' | transloco }}</span>
+              <span class="form-label">{{ 'form.firstName' | transloco }}</span>
               <input
                 name="firstName"
                 autocomplete="given-name"
                 [(ngModel)]="form.firstName"
-                class="field"
+                class="form-control"
               />
             </label>
             <label class="field-row">
-              <span class="label">{{ 'form.lastName' | transloco }}</span>
+              <span class="form-label">{{ 'form.lastName' | transloco }}</span>
               <input
                 name="lastName"
                 autocomplete="family-name"
                 [(ngModel)]="form.lastName"
-                class="field"
+                class="form-control"
               />
             </label>
           </div>
 
           <label class="field-row">
-            <span class="label">{{ 'checkout.address' | transloco }}</span>
+            <span class="form-label">{{ 'checkout.address' | transloco }}</span>
             <input
               name="addressLine1"
               autocomplete="street-address"
               [(ngModel)]="form.addressLine1"
-              class="field"
+              class="form-control"
             />
           </label>
 
-          <div class="grid gap-5 md:grid-cols-[1fr_2fr]">
+          <div class="d-grid gap-5 grid-md-1-2">
             <label class="field-row">
-              <span class="label">{{ 'checkout.postalCode' | transloco }}</span>
+              <span class="form-label">{{ 'checkout.postalCode' | transloco }}</span>
               <input
                 name="postalCode"
                 dir="ltr"
                 autocomplete="postal-code"
                 [(ngModel)]="form.postalCode"
-                class="field"
+                class="form-control"
               />
             </label>
             <label class="field-row">
-              <span class="label">{{ 'checkout.city' | transloco }}</span>
+              <span class="form-label">{{ 'checkout.city' | transloco }}</span>
               <input
                 name="city"
                 autocomplete="address-level2"
                 [(ngModel)]="form.city"
-                class="field"
+                class="form-control"
               />
             </label>
           </div>
 
-          <div class="grid gap-5 md:grid-cols-2">
+          <div class="d-grid gap-5 grid-md-2">
             <label class="field-row">
-              <span class="label">{{ 'cart.country' | transloco }}</span>
+              <span class="form-label">{{ 'cart.country' | transloco }}</span>
               <select
                 name="country"
                 [(ngModel)]="form.country"
-                class="field"
+                class="form-select"
               >
                 <option value="">{{ 'form.optional' | transloco }}</option>
                 @for (option of countries; track option.code) {
@@ -122,24 +122,24 @@ import { RevealComponent } from '../ui/reveal';
               </select>
             </label>
             <label class="field-row">
-              <span class="label">{{ 'form.phone' | transloco }}</span>
+              <span class="form-label">{{ 'form.phone' | transloco }}</span>
               <input
                 type="tel"
                 name="phone"
                 dir="ltr"
                 autocomplete="tel"
                 [(ngModel)]="form.phone"
-                class="field"
+                class="form-control"
               />
             </label>
           </div>
 
           <label class="field-row">
-            <span class="label">{{ 'account.profile.language' | transloco }}</span>
+            <span class="form-label">{{ 'account.profile.language' | transloco }}</span>
             <select
               name="locale"
               [(ngModel)]="form.locale"
-              class="field"
+              class="form-select"
             >
               @for (option of languages; track option.code) {
                 <option [value]="option.code">{{ 'language.' + option.code | transloco }}</option>
@@ -147,7 +147,7 @@ import { RevealComponent } from '../ui/reveal';
             </select>
           </label>
 
-          <button type="submit" class="btn btn-primary self-start">
+          <button type="submit" class="btn btn-primary align-self-start">
             {{ 'action.save' | transloco }}
           </button>
         </form>
@@ -156,9 +156,9 @@ import { RevealComponent } from '../ui/reveal';
       <section class="mt-14">
         <h2>{{ 'account.profile.mail' | transloco }}</h2>
         <p class="mt-2 measure opacity-85">{{ 'account.profile.mail.intro' | transloco }}</p>
-        <form class="mt-4 flex max-w-xl flex-col gap-4" (ngSubmit)="saveMail()">
+        <form class="mt-4 d-flex mw-xl flex-column gap-4" (ngSubmit)="saveMail()">
           @for (choice of mailKeys; track choice) {
-            <label class="flex items-start gap-3">
+            <label class="d-flex align-items-start gap-3">
               <input
                 type="checkbox"
                 class="mt-1 size-5"
@@ -168,7 +168,7 @@ import { RevealComponent } from '../ui/reveal';
               <span>{{ 'account.profile.mail.' + choice | transloco }}</span>
             </label>
           }
-          <label class="flex items-start gap-3 border-t border-line pt-4">
+          <label class="d-flex align-items-start gap-3 border-top border-line pt-4">
             <input
               type="checkbox"
               class="mt-1 size-5"
@@ -177,7 +177,7 @@ import { RevealComponent } from '../ui/reveal';
             />
             <span>{{ 'account.profile.mail.consent' | transloco }}</span>
           </label>
-          <button type="submit" class="btn btn-outline border-ink self-start">
+          <button type="submit" class="btn btn-outline border-ink align-self-start">
             {{ 'action.save' | transloco }}
           </button>
         </form>
@@ -185,42 +185,42 @@ import { RevealComponent } from '../ui/reveal';
 
       <section class="mt-14">
         <h2>{{ 'account.profile.password' | transloco }}</h2>
-        <form class="mt-4 flex max-w-xl flex-col gap-5" (ngSubmit)="changePassword()">
+        <form class="mt-4 d-flex mw-xl flex-column gap-5" (ngSubmit)="changePassword()">
           @if (passwordProblem()) {
-            <p class="border border-ink px-3 py-2 text-sm font-medium" role="alert">
+            <p class="border border-ink px-3 py-2 fs-sm fw-medium" role="alert">
               {{ passwordProblem() | transloco }}
             </p>
           }
           <label class="field-row">
-            <span class="label">{{ 'account.profile.currentPassword' | transloco }}</span>
-            <span class="relative flex">
+            <span class="form-label">{{ 'account.profile.currentPassword' | transloco }}</span>
+            <span class="position-relative d-flex">
               <input
                 #pwCurrent
                 type="password"
                 name="currentPassword"
                 autocomplete="current-password"
                 [(ngModel)]="passwords.current"
-                class="field pe-12"
+                class="form-control pe-12"
               />
               <soz-reveal [field]="pwCurrent" />
             </span>
           </label>
           <label class="field-row">
-            <span class="label">{{ 'auth.reset.newPassword' | transloco }}</span>
-            <span class="relative flex">
+            <span class="form-label">{{ 'auth.reset.newPassword' | transloco }}</span>
+            <span class="position-relative d-flex">
               <input
                 #pwNext
                 type="password"
                 name="newPassword"
                 autocomplete="new-password"
                 [(ngModel)]="passwords.next"
-                class="field pe-12"
+                class="form-control pe-12"
               />
               <soz-reveal [field]="pwNext" />
             </span>
           </label>
-          <p class="text-sm opacity-70">{{ 'auth.password.rule' | transloco }}</p>
-          <button type="submit" class="btn btn-outline border-ink self-start">
+          <p class="fs-sm opacity-70">{{ 'auth.password.rule' | transloco }}</p>
+          <button type="submit" class="btn btn-outline border-ink align-self-start">
             {{ 'account.profile.changePassword' | transloco }}
           </button>
         </form>
@@ -234,36 +234,36 @@ import { RevealComponent } from '../ui/reveal';
         </button>
       </section>
 
-      <section class="mt-14 border-t-2 border-ink pt-6">
+      <section class="mt-14 border-top border-2 border-ink pt-6">
         <h2>{{ 'account.profile.delete' | transloco }}</h2>
         <p class="mt-2 measure opacity-85">{{ 'account.profile.delete.text' | transloco }}</p>
-        <form class="mt-4 flex max-w-xl flex-col gap-4" (ngSubmit)="deleteAccount()">
+        <form class="mt-4 d-flex mw-xl flex-column gap-4" (ngSubmit)="deleteAccount()">
           @if (deleteProblem()) {
-            <p class="border border-ink px-3 py-2 text-sm font-medium" role="alert">
+            <p class="border border-ink px-3 py-2 fs-sm fw-medium" role="alert">
               {{ deleteProblem() | transloco }}
             </p>
           }
           <label class="field-row">
-            <span class="label">{{ 'account.profile.deletePassword' | transloco }}</span>
-            <span class="relative flex">
+            <span class="form-label">{{ 'account.profile.deletePassword' | transloco }}</span>
+            <span class="position-relative d-flex">
               <input
                 #pwDelete
                 type="password"
                 name="deletePassword"
                 autocomplete="current-password"
                 [(ngModel)]="deletePassword"
-                class="field pe-12"
+                class="form-control pe-12"
               />
               <soz-reveal [field]="pwDelete" />
             </span>
           </label>
-          <label class="flex items-start gap-3">
+          <label class="d-flex align-items-start gap-3">
             <input type="checkbox" class="mt-1 size-5" name="sure" [(ngModel)]="sure" />
             <span>{{ 'account.profile.deleteConfirm' | transloco }}</span>
           </label>
           <button
             type="submit"
-            class="btn btn-outline border-ink self-start"
+            class="btn btn-outline border-ink align-self-start"
             [disabled]="!sure || busy()"
           >
             {{ 'account.profile.deleteButton' | transloco }}

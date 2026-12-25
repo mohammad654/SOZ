@@ -15,7 +15,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
       fill="none"
       role="img"
       [attr.aria-label]="label()"
-      class="block w-auto"
+      class="d-block w-auto"
     >
       <title>{{ label() }}</title>
 

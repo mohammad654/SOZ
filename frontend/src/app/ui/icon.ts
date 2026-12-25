@@ -211,7 +211,7 @@ const MIRRORED: ReadonlySet<IconName> = new Set<IconName>([
 @Component({
   selector: 'soz-icon',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'inline-flex shrink-0' },
+  host: { class: 'd-inline-flex flex-shrink-0' },
   template: `
     <svg
       [attr.width]="size()"
@@ -224,7 +224,7 @@ const MIRRORED: ReadonlySet<IconName> = new Set<IconName>([
       stroke-linejoin="round"
       aria-hidden="true"
       focusable="false"
-      class="block"
+      class="d-block"
       [class.icon-mirror]="mirrored()"
     >
       @for (d of paths(); track d) {

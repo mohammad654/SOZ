@@ -18,13 +18,13 @@ import { NumberPipe } from '../core/i18n/i18n.pipes';
   template: `
     <h1>{{ 'admin.nav.audit' | transloco }}</h1>
 
-    <label class="mt-6 flex max-w-sm flex-col gap-1.5">
-      <span class="text-sm font-medium">{{ 'admin.audit.action' | transloco }}</span>
+    <label class="mt-6 d-flex mw-sm flex-column gap-1.5">
+      <span class="fs-sm fw-medium">{{ 'admin.audit.action' | transloco }}</span>
       <select
         name="action"
         [ngModel]="action()"
         (ngModelChange)="setAction($event)"
-        class="min-h-[44px] border border-line px-3 py-2"
+        class="min-h-44 border border-line px-3 py-2"
         dir="ltr"
       >
         <option value="">{{ 'admin.filter.all' | transloco }}</option>
@@ -44,8 +44,8 @@ import { NumberPipe } from '../core/i18n/i18n.pipes';
         (retry)="result.reload()"
       />
     } @else if (result.data(); as paged) {
-      <table class="soz-table mt-8 w-full">
-        <caption class="sr-only">{{ 'admin.nav.audit' | transloco }}</caption>
+      <table class="soz-table mt-8 w-100">
+        <caption class="visually-hidden">{{ 'admin.nav.audit' | transloco }}</caption>
         <thead>
           <tr>
             <th scope="col" class="text-start">{{ 'admin.audit.when' | transloco }}</th>
@@ -64,7 +64,7 @@ import { NumberPipe } from '../core/i18n/i18n.pipes';
                 @if (row.entityType) {
                   <span>{{ row.entityType }} {{ row.entityId }}</span>
                 }
-                <span class="block text-sm opacity-70">{{ detail(row.detail) }}</span>
+                <span class="d-block fs-sm opacity-70">{{ detail(row.detail) }}</span>
               </td>
             </tr>
           }
@@ -72,7 +72,7 @@ import { NumberPipe } from '../core/i18n/i18n.pipes';
       </table>
 
       <soz-pager
-        class="mt-10 block"
+        class="mt-10 d-block"
         [page]="paged.page"
         [totalPages]="paged.totalPages"
         [label]="'state.pager' | transloco"

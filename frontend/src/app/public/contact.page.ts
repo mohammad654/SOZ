@@ -25,12 +25,12 @@ import { PageHeadComponent } from '../ui/page-head';
       [eager]="true"
     />
 
-    <div class="shell section-tight grid gap-12 md:grid-cols-[1fr_1.2fr]">
+    <div class="shell section-tight d-grid gap-12 grid-md-1-12">
       <div>
         @if (config.data(); as site) {
-          <dl class="mt-8 flex flex-col gap-4 text-sm">
+          <dl class="mt-8 d-flex flex-column gap-4 fs-sm">
             <div>
-              <dt class="flex items-center gap-2 opacity-70">
+              <dt class="d-flex align-items-center gap-2 opacity-70">
                 <soz-icon name="mail" [size]="16" />
                 {{ 'contact.email' | transloco }}
               </dt>
@@ -38,7 +38,7 @@ import { PageHeadComponent } from '../ui/page-head';
             </div>
             @if (site.contact.phone) {
               <div>
-                <dt class="flex items-center gap-2 opacity-70">
+                <dt class="d-flex align-items-center gap-2 opacity-70">
                   <soz-icon name="phone" [size]="16" />
                   {{ 'contact.phone' | transloco }}
                 </dt>
@@ -46,29 +46,29 @@ import { PageHeadComponent } from '../ui/page-head';
               </div>
             }
           </dl>
-          <soz-social-links class="mt-6 block" />
-          <p class="mt-6 measure text-sm opacity-70">{{ 'contact.answerTime' | transloco }}</p>
+          <soz-social-links class="mt-6 d-block" />
+          <p class="mt-6 measure fs-sm opacity-70">{{ 'contact.answerTime' | transloco }}</p>
         }
       </div>
 
       @if (sent()) {
-        <p class="flex items-start gap-3 border-2 border-ink p-6" role="status">
+        <p class="d-flex align-items-start gap-3 border-2 border-ink p-6" role="status">
           <soz-icon name="check" [size]="20" />
           <span>{{ 'contact.sent' | transloco }}</span>
         </p>
       } @else {
-        <form class="flex flex-col gap-5" (ngSubmit)="submit()">
+        <form class="d-flex flex-column gap-5" (ngSubmit)="submit()">
           @if (problem()) {
-            <p class="flex items-start gap-2 border border-ink px-3 py-2 text-sm font-medium" role="alert">
+            <p class="d-flex align-items-start gap-2 border border-ink px-3 py-2 fs-sm fw-medium" role="alert">
               <soz-icon name="error" [size]="16" />
               <span>{{ problem() | transloco }}</span>
             </p>
           }
 
-          <fieldset class="flex flex-wrap gap-6">
-            <legend class="text-sm font-medium">{{ 'contact.kind' | transloco }}</legend>
+          <fieldset class="d-flex flex-wrap gap-6">
+            <legend class="fs-sm fw-medium">{{ 'contact.kind' | transloco }}</legend>
             @for (kind of kinds; track kind) {
-              <label class="mt-2 flex items-center gap-2">
+              <label class="mt-2 d-flex align-items-center gap-2">
                 <input type="radio" name="kind" class="size-4" [value]="kind" [(ngModel)]="form.kind" />
                 <span>{{ 'contact.kind.' + kind | transloco }}</span>
               </label>
@@ -76,20 +76,20 @@ import { PageHeadComponent } from '../ui/page-head';
           </fieldset>
 
           <label class="field-row">
-            <span class="label">{{ 'form.name' | transloco }}</span>
+            <span class="form-label">{{ 'form.name' | transloco }}</span>
             <input
               name="name"
               required
               maxlength="120"
               autocomplete="name"
               [(ngModel)]="form.name"
-              class="field"
+              class="form-control"
             />
           </label>
 
-          <div class="grid gap-5 md:grid-cols-2">
+          <div class="d-grid gap-5 grid-md-2">
             <label class="field-row">
-              <span class="label">{{ 'form.email' | transloco }}</span>
+              <span class="form-label">{{ 'form.email' | transloco }}</span>
               <input
                 type="email"
                 name="email"
@@ -97,34 +97,34 @@ import { PageHeadComponent } from '../ui/page-head';
                 dir="ltr"
                 autocomplete="email"
                 [(ngModel)]="form.email"
-                class="field"
+                class="form-control"
               />
             </label>
             <label class="field-row">
-              <span class="label">{{ 'form.phone' | transloco }}</span>
+              <span class="form-label">{{ 'form.phone' | transloco }}</span>
               <input
                 type="tel"
                 name="phone"
                 dir="ltr"
                 autocomplete="tel"
                 [(ngModel)]="form.phone"
-                class="field"
+                class="form-control"
               />
             </label>
           </div>
 
           <label class="field-row">
-            <span class="label">{{ 'contact.subject' | transloco }}</span>
+            <span class="form-label">{{ 'contact.subject' | transloco }}</span>
             <input
               name="subject"
               maxlength="160"
               [(ngModel)]="form.subject"
-              class="field"
+              class="form-control"
             />
           </label>
 
           <label class="field-row">
-            <span class="label">{{ 'contact.message' | transloco }}</span>
+            <span class="form-label">{{ 'contact.message' | transloco }}</span>
             <textarea
               name="message"
               rows="7"
@@ -132,16 +132,16 @@ import { PageHeadComponent } from '../ui/page-head';
               maxlength="4000"
               dir="auto"
               [(ngModel)]="form.message"
-              class="field"
+              class="form-control"
             ></textarea>
           </label>
 
-          <label class="hidden" aria-hidden="true">
+          <label class="d-none" aria-hidden="true">
             <span>{{ 'form.trap' | transloco }}</span>
             <input name="website" tabindex="-1" autocomplete="off" [(ngModel)]="form.website" />
           </label>
 
-          <p class="measure text-sm opacity-70">{{ 'contact.privacy' | transloco }}</p>
+          <p class="measure fs-sm opacity-70">{{ 'contact.privacy' | transloco }}</p>
 
           <button type="submit" class="btn btn-primary" [disabled]="busy()">
             <soz-icon name="send" [size]="20" />

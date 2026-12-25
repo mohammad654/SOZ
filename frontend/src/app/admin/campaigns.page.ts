@@ -22,21 +22,21 @@ import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../u
     ErrorStateComponent,
   ],
   template: `
-    <div class="flex flex-wrap items-center justify-between gap-4">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-4">
       <h1>{{ 'admin.nav.campaigns' | transloco }}</h1>
       <a
         [routerLink]="['/', language.code(), 'admin', 'campaigns', 'new']"
-        class="min-h-[44px] bg-cloth px-4 py-2 text-gold"
+        class="min-h-44 bg-cloth px-4 py-2 text-gold"
       >{{ 'admin.campaign.add' | transloco }}</a>
     </div>
 
-    <label class="mt-6 flex max-w-xs flex-col gap-1.5">
-      <span class="text-sm font-medium">{{ 'admin.campaign.status' | transloco }}</span>
+    <label class="mt-6 d-flex mw-xs flex-column gap-1.5">
+      <span class="fs-sm fw-medium">{{ 'admin.campaign.status' | transloco }}</span>
       <select
         name="status"
         [ngModel]="status()"
         (ngModelChange)="setStatus($event)"
-        class="min-h-[44px] border border-line px-3 py-2"
+        class="min-h-44 border border-line px-3 py-2"
       >
         <option value="">{{ 'admin.filter.all' | transloco }}</option>
         @for (value of statuses; track value) {
@@ -56,13 +56,13 @@ import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../u
       />
     } @else if ((result.data() ?? []).length === 0) {
       <soz-empty-state
-        class="mt-8 block"
+        class="mt-8 d-block"
         [title]="'admin.campaign.empty.title' | transloco"
         [description]="'admin.campaign.empty.description' | transloco"
       />
     } @else {
-      <table class="soz-table mt-8 w-full">
-        <caption class="sr-only">{{ 'admin.nav.campaigns' | transloco }}</caption>
+      <table class="soz-table mt-8 w-100">
+        <caption class="visually-hidden">{{ 'admin.nav.campaigns' | transloco }}</caption>
         <thead>
           <tr>
             <th scope="col" class="text-start">{{ 'admin.campaign.subject' | transloco }}</th>

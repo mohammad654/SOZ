@@ -14,11 +14,11 @@ import { ErrorStateComponent, LoadingComponent } from '../ui/states';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, TranslocoPipe, LoadingComponent, ErrorStateComponent],
   template: `
-    <div class="flex flex-wrap items-center justify-between gap-4">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-4">
       <h1>{{ 'admin.nav.pages' | transloco }}</h1>
       <a
         [routerLink]="['/', language.code(), 'admin', 'pages', 'new']"
-        class="min-h-[44px] bg-cloth px-4 py-2 text-gold"
+        class="min-h-44 bg-cloth px-4 py-2 text-gold"
       >{{ 'admin.page.add' | transloco }}</a>
     </div>
 
@@ -32,8 +32,8 @@ import { ErrorStateComponent, LoadingComponent } from '../ui/states';
         (retry)="result.reload()"
       />
     } @else {
-      <table class="soz-table mt-8 w-full">
-        <caption class="sr-only">{{ 'admin.nav.pages' | transloco }}</caption>
+      <table class="soz-table mt-8 w-100">
+        <caption class="visually-hidden">{{ 'admin.nav.pages' | transloco }}</caption>
         <thead>
           <tr>
             <th scope="col" class="text-start">{{ 'admin.page.title' | transloco }}</th>
@@ -51,13 +51,13 @@ import { ErrorStateComponent, LoadingComponent } from '../ui/states';
                   [routerLink]="['/', language.code(), 'admin', 'pages', page.id]"
                   class="link"
                 >{{ page.title }}</a>
-                <span class="block text-sm opacity-70" dir="ltr">{{ page.slug }}</span>
+                <span class="d-block fs-sm opacity-70" dir="ltr">{{ page.slug }}</span>
               </td>
               <td>{{ 'contentStatus.' + page.status | transloco }}</td>
               <td>
                 {{ (page.legal ? 'admin.yes' : 'admin.no') | transloco }}
                 @if (page.concept) {
-                  <span class="block text-sm">{{ 'admin.page.concept' | transloco }}</span>
+                  <span class="d-block fs-sm">{{ 'admin.page.concept' | transloco }}</span>
                 }
               </td>
               <td>

@@ -10,27 +10,26 @@ import { IconComponent } from './icon';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [IconComponent],
   template: `
-    <div class="flex flex-col gap-2">
-      <label [attr.for]="id" class="flex items-center gap-2 text-sm font-medium">
+    <div class="d-flex flex-column gap-2">
+      <label [attr.for]="id" class="d-flex align-items-center gap-2 fs-sm fw-medium">
         <soz-icon name="upload" [size]="16" />
         {{ label() }}
       </label>
-      <p class="text-sm opacity-75">{{ hint() }}</p>
+      <p class="fs-sm opacity-75">{{ hint() }}</p>
       <input
         [id]="id"
         type="file"
         [attr.accept]="accept()"
         [required]="required()"
-        class="block w-full border border-line bg-paper px-3 py-2 file:me-3 file:border-0
-               file:bg-cloth file:px-3 file:py-1.5 file:text-gold"
+        class="file-field d-block w-100 border border-line bg-paper px-3 py-2"
         [attr.aria-describedby]="error() ? id + '-error' : null"
         (change)="onChoose($event)"
       />
       @if (chosenName()) {
-        <p class="text-sm">{{ chosenName() }} ({{ chosenSize() }})</p>
+        <p class="fs-sm">{{ chosenName() }} ({{ chosenSize() }})</p>
       }
       @if (error()) {
-        <p [id]="id + '-error'" class="flex items-center gap-2 text-sm font-medium" role="alert">
+        <p [id]="id + '-error'" class="d-flex align-items-center gap-2 fs-sm fw-medium" role="alert">
           <soz-icon name="error" [size]="16" />
           {{ error() }}
         </p>

@@ -11,7 +11,7 @@ import { IconComponent } from './icon';
   selector: 'soz-reveal',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [TranslocoPipe, IconComponent],
-  host: { class: 'contents' },
+  host: { class: 'd-contents' },
   template: `
     <button
       type="button"

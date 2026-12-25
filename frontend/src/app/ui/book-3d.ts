@@ -37,15 +37,15 @@ import {
               height="330"
               fetchpriority="high"
               decoding="async"
-              class="h-full w-full object-cover"
+              class="h-100 w-100 object-fit-cover"
             />
           } @else {
-            <div class="on-cloth flex h-full w-full flex-col justify-between p-4 text-start">
-              <span class="text-[0.6rem] uppercase tracking-[0.18em] opacity-70">Soz</span>
-              <span class="font-[family-name:var(--font-display)] text-lg leading-tight" dir="auto">
+            <div class="on-cloth d-flex h-100 w-100 flex-column justify-content-between p-4 text-start">
+              <span class="fs-micro text-uppercase ls-wide opacity-70">Soz</span>
+              <span class="font-display fs-lg lh-sm" dir="auto">
                 {{ title() }}
               </span>
-              <span class="text-xs opacity-85" dir="auto">{{ author() }}</span>
+              <span class="fs-xs opacity-85" dir="auto">{{ author() }}</span>
             </div>
           }
         </div>

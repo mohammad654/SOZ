@@ -25,9 +25,9 @@ import { NumberPipe } from '../core/i18n/i18n.pipes';
     EmptyStateComponent,
     ErrorStateComponent, NumberPipe],
   template: `
-    <div class="flex flex-wrap items-center justify-between gap-4">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-4">
       <h1>{{ 'writer.nav.notifications' | transloco }}</h1>
-      <button type="button" class="link min-h-[44px]" (click)="markAllRead()">
+      <button type="button" class="link min-h-44" (click)="markAllRead()">
         {{ 'writer.notifications.markAll' | transloco }}
       </button>
     </div>
@@ -44,25 +44,25 @@ import { NumberPipe } from '../core/i18n/i18n.pipes';
     } @else if (result.data(); as page) {
       @if (page.items.length === 0) {
         <soz-empty-state
-          class="mt-8 block"
+          class="mt-8 d-block"
           [title]="'writer.notifications.empty.title' | transloco"
           [description]="'writer.notifications.empty.description' | transloco"
         />
       } @else {
-        <ul class="mt-8 flex flex-col gap-px border border-line bg-line">
+        <ul class="mt-8 d-flex flex-column gap-px border border-line bg-line">
           @for (item of page.items; track item.id) {
             <li class="bg-paper p-4">
-              <p class="text-sm opacity-70">{{ dateTime(item.createdAt) }}</p>
-              <p [class.font-semibold]="!item.read">{{ text(item) }}</p>
-              <div class="mt-2 flex flex-wrap items-center gap-4">
+              <p class="fs-sm opacity-70">{{ dateTime(item.createdAt) }}</p>
+              <p [class.fw-semibold]="!item.read">{{ text(item) }}</p>
+              <div class="mt-2 d-flex flex-wrap align-items-center gap-4">
                 @if (item.projectId) {
                   <a
                     [routerLink]="['/', language.code(), 'writer', 'projects', item.projectId]"
-                    class="link text-sm"
+                    class="link fs-sm"
                   >{{ 'writer.notifications.openProject' | transloco }}</a>
                 }
                 @if (!item.read) {
-                  <button type="button" class="link text-sm" (click)="markRead(item.id)">
+                  <button type="button" class="link fs-sm" (click)="markRead(item.id)">
                     {{ 'writer.notifications.markRead' | transloco }}
                   </button>
                 }
@@ -73,7 +73,7 @@ import { NumberPipe } from '../core/i18n/i18n.pipes';
 
         @if (page.totalPages > 1) {
           <soz-pager
-            class="mt-10 block"
+            class="mt-10 d-block"
             [page]="page.page"
             [totalPages]="page.totalPages"
             [label]="'state.pager' | transloco"

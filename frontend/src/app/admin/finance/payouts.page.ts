@@ -22,14 +22,14 @@ import { Period, isoDay, thisYear } from './period';
   template: `
     <h1>{{ 'finance.nav.payouts' | transloco }}</h1>
 
-    <div class="mt-6 flex flex-wrap items-end gap-4">
-      <button type="button" class="min-h-[44px] border border-ink px-5 py-2" (click)="download()">
+    <div class="mt-6 d-flex flex-wrap align-items-end gap-4">
+      <button type="button" class="min-h-44 border border-ink px-5 py-2" (click)="download()">
         {{ 'finance.export' | transloco }}
       </button>
     </div>
 
     @if (problem()) {
-      <p class="mt-6 border border-ink px-3 py-2 text-sm font-medium" role="alert">
+      <p class="mt-6 border border-ink px-3 py-2 fs-sm fw-medium" role="alert">
         {{ problem() | transloco }}
       </p>
     }
@@ -45,8 +45,8 @@ import { Period, isoDay, thisYear } from './period';
         (retry)="owed.reload()"
       />
     } @else {
-      <table class="soz-table mt-4 w-full">
-        <caption class="sr-only">{{ 'finance.owed' | transloco }}</caption>
+      <table class="soz-table mt-4 w-100">
+        <caption class="visually-hidden">{{ 'finance.owed' | transloco }}</caption>
         <thead>
           <tr>
             <th scope="col" class="text-start">{{ 'admin.project.author' | transloco }}</th>
@@ -63,7 +63,7 @@ import { Period, isoDay, thisYear } from './period';
               <td class="numeric text-end">{{ money(row.earned) }}</td>
               <td class="numeric text-end">{{ money(row.advances) }}</td>
               <td class="numeric text-end">{{ money(row.paidOut) }}</td>
-              <td class="numeric text-end font-bold">{{ money(row.owed) }}</td>
+              <td class="numeric text-end fw-bold">{{ money(row.owed) }}</td>
             </tr>
           }
         </tbody>
@@ -71,16 +71,16 @@ import { Period, isoDay, thisYear } from './period';
     }
 
     <h2 class="mt-12">{{ 'finance.payout.history' | transloco }}</h2>
-    <form class="mt-4 flex flex-wrap items-end gap-4" (ngSubmit)="apply()">
-      <label class="flex flex-col gap-1.5">
-        <span class="text-sm font-medium">{{ 'finance.from' | transloco }}</span>
-        <input name="from" type="date" [(ngModel)]="draft.from" class="min-h-[44px] border border-line px-3 py-2" />
+    <form class="mt-4 d-flex flex-wrap align-items-end gap-4" (ngSubmit)="apply()">
+      <label class="d-flex flex-column gap-1.5">
+        <span class="fs-sm fw-medium">{{ 'finance.from' | transloco }}</span>
+        <input name="from" type="date" [(ngModel)]="draft.from" class="min-h-44 border border-line px-3 py-2" />
       </label>
-      <label class="flex flex-col gap-1.5">
-        <span class="text-sm font-medium">{{ 'finance.to' | transloco }}</span>
-        <input name="to" type="date" [(ngModel)]="draft.to" class="min-h-[44px] border border-line px-3 py-2" />
+      <label class="d-flex flex-column gap-1.5">
+        <span class="fs-sm fw-medium">{{ 'finance.to' | transloco }}</span>
+        <input name="to" type="date" [(ngModel)]="draft.to" class="min-h-44 border border-line px-3 py-2" />
       </label>
-      <button type="submit" class="min-h-[44px] bg-cloth px-5 py-2 text-gold">
+      <button type="submit" class="min-h-44 bg-cloth px-5 py-2 text-gold">
         {{ 'finance.apply' | transloco }}
       </button>
     </form>
@@ -95,8 +95,8 @@ import { Period, isoDay, thisYear } from './period';
         (retry)="result.reload()"
       />
     } @else {
-      <table class="soz-table mt-4 w-full">
-        <caption class="sr-only">{{ 'finance.payout.history' | transloco }}</caption>
+      <table class="soz-table mt-4 w-100">
+        <caption class="visually-hidden">{{ 'finance.payout.history' | transloco }}</caption>
         <thead>
           <tr>
             <th scope="col" class="text-start">{{ 'finance.payout.date' | transloco }}</th>
@@ -115,7 +115,7 @@ import { Period, isoDay, thisYear } from './period';
               <td>
                 {{ row.method ?? '–' }}
                 @if (row.reference) {
-                  <span class="block text-sm opacity-70" dir="ltr">{{ row.reference }}</span>
+                  <span class="d-block fs-sm opacity-70" dir="ltr">{{ row.reference }}</span>
                 }
               </td>
               <td class="numeric text-end">{{ money(row.amount) }}</td>
@@ -124,55 +124,55 @@ import { Period, isoDay, thisYear } from './period';
         </tbody>
       </table>
 
-      <form class="mt-10 flex flex-col gap-6 border-t border-line pt-8" (ngSubmit)="save()">
+      <form class="mt-10 d-flex flex-column gap-6 border-top border-line pt-8" (ngSubmit)="save()">
         <h2>{{ 'finance.payout.add' | transloco }}</h2>
-        <div class="grid gap-5 md:grid-cols-2">
-          <label class="flex flex-col gap-1.5">
-            <span class="text-sm font-medium">{{ 'admin.project.author' | transloco }}</span>
-            <select name="authorId" [(ngModel)]="form.authorId" class="min-h-[44px] border border-line px-3 py-2">
+        <div class="d-grid gap-5 grid-md-2">
+          <label class="d-flex flex-column gap-1.5">
+            <span class="fs-sm fw-medium">{{ 'admin.project.author' | transloco }}</span>
+            <select name="authorId" [(ngModel)]="form.authorId" class="min-h-44 border border-line px-3 py-2">
               @for (author of authors.data() ?? []; track author.id) {
                 <option [ngValue]="author.id">{{ author.name }}</option>
               }
             </select>
           </label>
-          <label class="flex flex-col gap-1.5">
-            <span class="text-sm font-medium">{{ 'finance.payout.amount' | transloco }}</span>
+          <label class="d-flex flex-column gap-1.5">
+            <span class="fs-sm fw-medium">{{ 'finance.payout.amount' | transloco }}</span>
             <input
               name="amount"
               type="number"
               min="0.01"
               step="0.01"
               [(ngModel)]="form.amount"
-              class="min-h-[44px] border border-line px-3 py-2"
+              class="min-h-44 border border-line px-3 py-2"
             />
           </label>
-          <label class="flex flex-col gap-1.5">
-            <span class="text-sm font-medium">{{ 'finance.payout.date' | transloco }}</span>
+          <label class="d-flex flex-column gap-1.5">
+            <span class="fs-sm fw-medium">{{ 'finance.payout.date' | transloco }}</span>
             <input
               name="paidOn"
               type="date"
               [(ngModel)]="form.paidOn"
-              class="min-h-[44px] border border-line px-3 py-2"
+              class="min-h-44 border border-line px-3 py-2"
             />
           </label>
-          <label class="flex flex-col gap-1.5">
-            <span class="text-sm font-medium">{{ 'finance.payout.method' | transloco }}</span>
-            <input name="method" [(ngModel)]="form.method" class="min-h-[44px] border border-line px-3 py-2" />
+          <label class="d-flex flex-column gap-1.5">
+            <span class="fs-sm fw-medium">{{ 'finance.payout.method' | transloco }}</span>
+            <input name="method" [(ngModel)]="form.method" class="min-h-44 border border-line px-3 py-2" />
           </label>
-          <label class="flex flex-col gap-1.5">
-            <span class="text-sm font-medium">{{ 'finance.payout.reference' | transloco }}</span>
+          <label class="d-flex flex-column gap-1.5">
+            <span class="fs-sm fw-medium">{{ 'finance.payout.reference' | transloco }}</span>
             <input
               name="reference"
               dir="ltr"
               [(ngModel)]="form.reference"
-              class="min-h-[44px] border border-line px-3 py-2"
+              class="min-h-44 border border-line px-3 py-2"
             />
           </label>
         </div>
         <div>
           <button
             type="submit"
-            class="min-h-[44px] bg-cloth px-5 py-2 text-gold"
+            class="min-h-44 bg-cloth px-5 py-2 text-gold"
             [disabled]="saving() || form.authorId === 0 || form.amount <= 0"
           >{{ 'action.save' | transloco }}</button>
         </div>

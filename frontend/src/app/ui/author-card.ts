@@ -15,8 +15,8 @@ export interface AuthorCardData {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink],
   template: `
-    <a [routerLink]="link()" class="media-card no-grow flex items-start gap-4">
-      <span class="media-shot h-24 w-24 flex-none">
+    <a [routerLink]="link()" class="media-card no-grow d-flex align-items-start gap-4">
+      <span class="media-shot h-24 w-24 flex-shrink-0">
         @if (author().photoUrl) {
           <img
             [src]="author().photoUrl"
@@ -25,22 +25,22 @@ export interface AuthorCardData {
             height="96"
             loading="lazy"
             decoding="async"
-            class="h-24 w-24 object-cover"
+            class="h-24 w-24 object-fit-cover"
           />
         } @else {
           <span
-            class="on-cloth flex h-24 w-24 items-center justify-center
-                   font-[family-name:var(--font-display)] text-2xl"
+            class="on-cloth d-flex h-24 w-24 align-items-center justify-content-center
+                   font-display fs-2xl"
             aria-hidden="true"
           >{{ initials() }}</span>
         }
       </span>
-      <span class="flex flex-col gap-1">
-        <span class="font-[family-name:var(--font-display)] text-xl" dir="auto">
+      <span class="d-flex flex-column gap-1">
+        <span class="font-display fs-xl" dir="auto">
           {{ author().name }}
         </span>
-        <span class="text-sm opacity-80 line-clamp-3" dir="auto">{{ author().shortBio }}</span>
-        <span class="text-sm">{{ booksLabel() }}</span>
+        <span class="fs-sm opacity-80 text-clamp-3" dir="auto">{{ author().shortBio }}</span>
+        <span class="fs-sm">{{ booksLabel() }}</span>
       </span>
     </a>
   `,

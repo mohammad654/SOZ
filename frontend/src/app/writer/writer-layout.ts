@@ -15,18 +15,18 @@ import { IconComponent, IconName } from '../ui/icon';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, RouterLinkActive, RouterOutlet, TranslocoPipe, ScrollAreaComponent, IconComponent],
   template: `
-    <div class="shell grid gap-10 py-12 md:grid-cols-[220px_1fr]">
+    <div class="shell d-grid gap-10 py-12 grid-md-media">
       <nav [attr.aria-label]="'writer.menu' | transloco">
-        <p class="text-sm opacity-70">{{ 'writer.signedInAs' | transloco }}</p>
-        <p class="font-medium break-words" dir="ltr">{{ session.me()?.email }}</p>
-        <ul class="mt-6 flex flex-col">
+        <p class="fs-sm opacity-70">{{ 'writer.signedInAs' | transloco }}</p>
+        <p class="fw-medium text-break" dir="ltr">{{ session.me()?.email }}</p>
+        <ul class="mt-6 d-flex flex-column">
           @for (item of items; track item.path) {
             <li>
               <a
                 [routerLink]="link(item.path)"
                 routerLinkActive="is-here-side"
                 [routerLinkActiveOptions]="{ exact: item.path === '' }"
-                class="menu-link no-grow min-h-[44px] gap-2 border-b border-line"
+                class="menu-link no-grow min-h-44 gap-2 border-bottom border-line"
               >
                 <soz-icon [name]="item.icon" [size]="20" />
                 {{ 'writer.nav.' + item.key | transloco }}
@@ -34,7 +34,7 @@ import { IconComponent, IconName } from '../ui/icon';
             </li>
           }
         </ul>
-        <button type="button" class="link mt-6 min-h-[44px]" (click)="signOut()">
+        <button type="button" class="link mt-6 min-h-44" (click)="signOut()">
           <soz-icon name="sign-out" [size]="16" />
           {{ 'action.signout' | transloco }}
         </button>

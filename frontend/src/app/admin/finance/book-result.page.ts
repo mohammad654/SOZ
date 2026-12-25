@@ -37,39 +37,39 @@ import { isoDay } from './period';
         {{ 'admin.book.stock' | transloco }}: {{ count(book.stock) }}
       </p>
 
-      <label class="mt-6 flex max-w-xs flex-col gap-1.5">
-        <span class="text-sm font-medium">{{ 'finance.upTo' | transloco }}</span>
+      <label class="mt-6 d-flex mw-xs flex-column gap-1.5">
+        <span class="fs-sm fw-medium">{{ 'finance.upTo' | transloco }}</span>
         <input
           name="upTo"
           type="date"
           [ngModel]="upTo()"
           (ngModelChange)="setUpTo($event)"
-          class="min-h-[44px] border border-line px-3 py-2"
+          class="min-h-44 border border-line px-3 py-2"
         />
       </label>
 
-      <dl class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      <dl class="mt-8 d-grid gap-6 grid-sm-2 grid-lg-4">
         <div class="border border-line p-4">
-          <dt class="text-sm opacity-70">{{ 'finance.netSales' | transloco }}</dt>
-          <dd class="numeric mt-1 text-xl">{{ money(book.netSales) }}</dd>
-          <dd class="text-sm opacity-70">
+          <dt class="fs-sm opacity-70">{{ 'finance.netSales' | transloco }}</dt>
+          <dd class="numeric mt-1 fs-xl">{{ money(book.netSales) }}</dd>
+          <dd class="fs-sm opacity-70">
             {{ count(book.copiesSold) }} {{ 'finance.copies' | transloco }}
           </dd>
         </div>
         <div class="border border-line p-4">
-          <dt class="text-sm opacity-70">{{ 'finance.costs' | transloco }}</dt>
-          <dd class="numeric mt-1 text-xl">{{ money(book.costs) }}</dd>
+          <dt class="fs-sm opacity-70">{{ 'finance.costs' | transloco }}</dt>
+          <dd class="numeric mt-1 fs-xl">{{ money(book.costs) }}</dd>
         </div>
         <div class="border border-line p-4">
-          <dt class="text-sm opacity-70">{{ 'finance.royalties' | transloco }}</dt>
-          <dd class="numeric mt-1 text-xl">{{ money(book.royaltyEarned) }}</dd>
-          <dd class="text-sm opacity-70">
+          <dt class="fs-sm opacity-70">{{ 'finance.royalties' | transloco }}</dt>
+          <dd class="numeric mt-1 fs-xl">{{ money(book.royaltyEarned) }}</dd>
+          <dd class="fs-sm opacity-70">
             {{ 'finance.owedToAuthors' | transloco }}: {{ money(book.owedToAuthors) }}
           </dd>
         </div>
         <div class="border border-ink p-4">
-          <dt class="text-sm opacity-70">{{ 'finance.result' | transloco }}</dt>
-          <dd class="numeric mt-1 text-xl">{{ money(book.result) }}</dd>
+          <dt class="fs-sm opacity-70">{{ 'finance.result' | transloco }}</dt>
+          <dd class="numeric mt-1 fs-xl">{{ money(book.result) }}</dd>
         </div>
       </dl>
 
@@ -82,8 +82,8 @@ import { isoDay } from './period';
       </div>
 
       <h2 class="mt-12">{{ 'finance.authors' | transloco }}</h2>
-      <table class="soz-table mt-4 w-full">
-        <caption class="sr-only">{{ 'finance.authors' | transloco }}</caption>
+      <table class="soz-table mt-4 w-100">
+        <caption class="visually-hidden">{{ 'finance.authors' | transloco }}</caption>
         <thead>
           <tr>
             <th scope="col" class="text-start">{{ 'admin.project.author' | transloco }}</th>
@@ -102,10 +102,10 @@ import { isoDay } from './period';
                 @if (author.model) {
                   <span>{{ 'royaltyModel.' + author.model | transloco }}</span>
                   @if (author.share !== null) {
-                    <span class="block text-sm opacity-70">{{ author.share }}%</span>
+                    <span class="d-block fs-sm opacity-70">{{ author.share }}%</span>
                   }
                   @if (author.amountPerCopy !== null) {
-                    <span class="block text-sm opacity-70">{{ money(author.amountPerCopy) }}</span>
+                    <span class="d-block fs-sm opacity-70">{{ money(author.amountPerCopy) }}</span>
                   }
                 } @else {
                   <span>–</span>
@@ -121,8 +121,8 @@ import { isoDay } from './period';
       </table>
 
       <h2 class="mt-12">{{ 'finance.nav.costs' | transloco }}</h2>
-      <table class="soz-table mt-4 w-full">
-        <caption class="sr-only">{{ 'finance.nav.costs' | transloco }}</caption>
+      <table class="soz-table mt-4 w-100">
+        <caption class="visually-hidden">{{ 'finance.nav.costs' | transloco }}</caption>
         <thead>
           <tr>
             <th scope="col" class="text-start">{{ 'finance.cost.date' | transloco }}</th>
@@ -138,7 +138,7 @@ import { isoDay } from './period';
               <td>
                 {{ cost.description }}
                 @if (cost.supplier) {
-                  <span class="block text-sm opacity-70">{{ cost.supplier }}</span>
+                  <span class="d-block fs-sm opacity-70">{{ cost.supplier }}</span>
                 }
               </td>
               <td>{{ 'costCategory.' + cost.category | transloco }}</td>

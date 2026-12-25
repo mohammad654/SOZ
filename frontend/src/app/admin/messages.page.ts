@@ -18,13 +18,13 @@ import { ToastService } from '../ui/toast.service';
   template: `
     <h1>{{ 'admin.nav.messages' | transloco }}</h1>
 
-    <label class="mt-6 flex items-center gap-3">
+    <label class="mt-6 d-flex align-items-center gap-3">
       <input type="checkbox" [checked]="openOnly()" (change)="toggleOpen()" class="size-5" />
-      <span class="font-medium">{{ 'admin.message.openOnly' | transloco }}</span>
+      <span class="fw-medium">{{ 'admin.message.openOnly' | transloco }}</span>
     </label>
 
     @if (problem()) {
-      <p class="mt-6 border border-ink px-3 py-2 text-sm font-medium" role="alert">
+      <p class="mt-6 border border-ink px-3 py-2 fs-sm fw-medium" role="alert">
         {{ problem() | transloco }}
       </p>
     }
@@ -40,28 +40,28 @@ import { ToastService } from '../ui/toast.service';
       />
     } @else if (rows().length === 0) {
       <soz-empty-state
-        class="mt-8 block"
+        class="mt-8 d-block"
         [title]="'admin.message.empty.title' | transloco"
         [description]="'admin.message.empty.description' | transloco"
       />
     } @else {
-      <ul class="mt-8 flex flex-col gap-6">
+      <ul class="mt-8 d-flex flex-column gap-6">
         @for (row of rows(); track row.id) {
           <li class="border border-line p-5">
-            <p class="font-medium">{{ row.subject ?? ('admin.message.noSubject' | transloco) }}</p>
-            <p class="mt-1 text-sm">
+            <p class="fw-medium">{{ row.subject ?? ('admin.message.noSubject' | transloco) }}</p>
+            <p class="mt-1 fs-sm">
               {{ row.name }} · <span dir="ltr">{{ row.email }}</span>
               @if (row.phone) {
                 <span dir="ltr"> · {{ row.phone }}</span>
               }
             </p>
-            <p class="text-sm opacity-70">
+            <p class="fs-sm opacity-70">
               {{ moment(row.createdAt) }} · {{ 'messageKind.' + row.kind | transloco }} ·
               {{ 'language.' + row.locale | transloco }}
             </p>
-            <p class="mt-3 max-w-prose whitespace-pre-line">{{ row.message }}</p>
+            <p class="mt-3 mw-prose text-preline">{{ row.message }}</p>
             @if (row.handledAt) {
-              <p class="mt-4 text-sm">
+              <p class="mt-4 fs-sm">
                 {{ 'admin.message.handledAt' | transloco }}: {{ moment(row.handledAt) }}
                 @if (row.handledBy) {
                   <span dir="ltr"> · {{ row.handledBy }}</span>
@@ -70,7 +70,7 @@ import { ToastService } from '../ui/toast.service';
             } @else {
               <button
                 type="button"
-                class="mt-4 min-h-[44px] bg-cloth px-5 py-2 text-gold"
+                class="mt-4 min-h-44 bg-cloth px-5 py-2 text-gold"
                 [disabled]="busy()"
                 (click)="handle(row.id)"
               >{{ 'admin.message.handle' | transloco }}</button>

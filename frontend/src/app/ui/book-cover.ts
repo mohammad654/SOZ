@@ -15,7 +15,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (imageUrl()) {
-      <span class="cover sheet block">
+      <span class="cover sheet d-block">
         <img
           [src]="imageUrl()"
           [alt]="alt()"
@@ -41,17 +41,17 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
       </span>
     } @else {
       <div
-        class="cover on-cloth flex h-full w-full flex-col justify-between overflow-hidden p-[8%] text-start"
+        class="cover on-cloth d-flex h-100 w-100 flex-column justify-content-between overflow-hidden p-cover text-start"
         role="img"
         [attr.aria-label]="alt()"
       >
-        <span class="cover-eyebrow block uppercase tracking-[0.18em] opacity-70">Soz</span>
+        <span class="cover-eyebrow d-block text-uppercase ls-wide opacity-70">Soz</span>
         <span
-          class="block font-[family-name:var(--font-display)] leading-tight {{ titleSize() }}"
+          class="d-block font-display lh-sm {{ titleSize() }}"
           [attr.lang]="language()"
           dir="auto"
         >{{ title() }}</span>
-        <span class="cover-author block" dir="auto">{{ author() }}</span>
+        <span class="cover-author d-block" dir="auto">{{ author() }}</span>
       </div>
     }
   `,

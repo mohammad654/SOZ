@@ -13,12 +13,12 @@ import { ToastService } from './toast.service';
   selector: 'soz-newsletter-form',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FormsModule, TranslocoPipe],
-  host: { class: 'block' },
+  host: { class: 'd-block' },
   template: `
-    <form class="flex flex-col gap-3" (ngSubmit)="subscribe()">
-      <div class="flex flex-col gap-3 sm:flex-row">
+    <form class="d-flex flex-column gap-3" (ngSubmit)="subscribe()">
+      <div class="d-flex flex-column gap-3 flex-sm-row">
         <div class="field-row grow">
-          <label class="sr-only" [attr.for]="id">{{ 'form.email' | transloco }}</label>
+          <label class="visually-hidden" [attr.for]="id">{{ 'form.email' | transloco }}</label>
           <input
             [id]="id"
             type="email"
@@ -27,7 +27,7 @@ import { ToastService } from './toast.service';
             autocomplete="email"
             [attr.placeholder]="'form.email' | transloco"
             [(ngModel)]="email"
-            class="field"
+            class="form-control"
           />
         </div>
         <!-- A field a person never sees: it catches most spam without a CAPTCHA. -->
@@ -38,13 +38,13 @@ import { ToastService } from './toast.service';
           autocomplete="off"
           aria-hidden="true"
           [(ngModel)]="website"
-          class="hidden"
+          class="d-none"
         />
-        <button type="submit" class="btn btn-primary shrink-0" [disabled]="busy()">
+        <button type="submit" class="btn btn-primary flex-shrink-0" [disabled]="busy()">
           {{ 'footer.newsletter.submit' | transloco }}
         </button>
       </div>
-      <label class="flex items-start gap-2 text-sm">
+      <label class="d-flex align-items-start gap-2 fs-sm">
         <input type="checkbox" name="consent" class="mt-1 size-4" [(ngModel)]="consent" />
         <span>{{ 'footer.newsletter.consent' | transloco }}</span>
       </label>

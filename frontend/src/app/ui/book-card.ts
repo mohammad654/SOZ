@@ -62,11 +62,11 @@ export function toCardData(book: BookSummary): BookCardData {
   selector: 'soz-book-card',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [NgTemplateOutlet, RouterLink, TranslocoPipe, BookCoverComponent, IconComponent],
-  host: { class: 'block h-full' },
+  host: { class: 'd-block h-100' },
   template: `
     @if (layout() === 'list') {
-      <article class="card card-framed media-card flex gap-5 p-4">
-        <a [routerLink]="link()" class="media-shot w-24 shrink-0 sm:w-28" tabindex="-1" aria-hidden="true">
+      <article class="card media-card d-flex gap-5 p-4">
+        <a [routerLink]="link()" class="media-shot w-24 flex-shrink-0 w-sm-28" tabindex="-1" aria-hidden="true">
           <soz-book-cover
             [title]="book().title"
             [author]="book().authors"
@@ -77,24 +77,24 @@ export function toCardData(book: BookSummary): BookCardData {
             [height]="168"
           />
         </a>
-        <div class="flex min-w-0 grow flex-col gap-1">
+        <div class="d-flex min-w-0 grow flex-column gap-1">
           <p class="eyebrow">{{ 'language.' + book().language | transloco }}</p>
-          <h3 class="text-lg leading-snug" [attr.lang]="book().titleLanguage" [attr.dir]="direction()">
+          <h3 class="fs-lg lh-sm" [attr.lang]="book().titleLanguage" [attr.dir]="direction()">
             <a [routerLink]="link()" class="title-link">{{ book().title }}</a>
           </h3>
-          <p class="text-sm opacity-80" [attr.dir]="direction()">{{ book().authors }}</p>
+          <p class="fs-sm opacity-80" [attr.dir]="direction()">{{ book().authors }}</p>
           <ng-container *ngTemplateOutlet="priceRow"></ng-container>
-          <div class="mt-auto flex flex-wrap items-center gap-2 pt-3">
+          <div class="mt-auto d-flex flex-wrap align-items-center gap-2 pt-3">
             <ng-container *ngTemplateOutlet="actions"></ng-container>
           </div>
         </div>
       </article>
     } @else {
-      <article class="card card-framed media-card flex h-full flex-col">
-        <div class="relative">
+      <article class="card media-card d-flex h-100 flex-column">
+        <div class="position-relative">
           <a [routerLink]="link()" class="media-shot" tabindex="-1" aria-hidden="true">
             <soz-book-cover
-              class="w-full"
+              class="w-100"
               [title]="book().title"
               [author]="book().authors"
               [imageUrl]="book().coverUrl"
@@ -106,14 +106,14 @@ export function toCardData(book: BookSummary): BookCardData {
           </a>
           <!-- One badge at most, and in this order: sold out, then a sale, then newly out. -->
           @if (badge(); as mark) {
-            <span class="badge absolute top-2 start-2" [class.badge-cloth]="mark.key === 'soldOut'">
+            <span class="badge position-absolute top-2 start-2" [class.badge-cloth]="mark.key === 'soldOut'">
               {{ mark.text }}
             </span>
           }
           <!-- The heart sits on the cover: a narrow card has no room for two buttons in a row. -->
           <button
             type="button"
-            class="btn-icon absolute top-2 end-2"
+            class="btn-icon position-absolute top-2 end-2"
             [attr.aria-pressed]="kept()"
             [attr.aria-label]="(kept() ? 'book.favourite.remove' : 'book.favourite') | transloco"
             [attr.title]="(kept() ? 'book.favourite.remove' : 'book.favourite') | transloco"
@@ -122,25 +122,25 @@ export function toCardData(book: BookSummary): BookCardData {
             <soz-icon [name]="kept() ? 'heart-filled' : 'heart'" />
           </button>
         </div>
-        <div class="flex grow flex-col gap-1 p-3">
+        <div class="d-flex grow flex-column gap-1 p-3">
           <p class="eyebrow">{{ 'language.' + book().language | transloco }}</p>
           <h3
-            class="line-clamp-2 text-base leading-snug"
+            class="text-clamp-2 fs-base lh-sm"
             [attr.lang]="book().titleLanguage"
             [attr.dir]="direction()"
           >
             <a [routerLink]="link()" class="title-link">{{ book().title }}</a>
           </h3>
-          <p class="line-clamp-1 text-sm opacity-80" [attr.dir]="direction()">{{ book().authors }}</p>
+          <p class="text-clamp-1 fs-sm opacity-80" [attr.dir]="direction()">{{ book().authors }}</p>
           <ng-container *ngTemplateOutlet="priceRow"></ng-container>
           <div class="mt-auto pt-3">
             @if (book().availability === 'IN_STOCK') {
-              <button type="button" class="btn btn-primary btn-sm w-full" (click)="addToCart()">
+              <button type="button" class="btn btn-primary btn-sm w-100" (click)="addToCart()">
                 <soz-icon name="bag" [size]="16" />
                 {{ 'book.addToCart' | transloco }}
               </button>
             } @else {
-              <a [routerLink]="link()" class="btn btn-outline btn-sm w-full border-line">
+              <a [routerLink]="link()" class="btn btn-outline btn-sm w-100 border-line">
                 {{ 'home.hero.details' | transloco }}
               </a>
             }
@@ -150,8 +150,8 @@ export function toCardData(book: BookSummary): BookCardData {
     }
 
     <ng-template #priceRow>
-      <p class="mt-1 flex flex-wrap items-baseline gap-2 text-sm">
-        <span class="numeric font-semibold">{{ money(book().salePrice ?? book().price) }}</span>
+      <p class="mt-1 d-flex flex-wrap align-items-baseline gap-2 fs-sm">
+        <span class="numeric fw-semibold">{{ money(book().salePrice ?? book().price) }}</span>
         @if (discount() > 0) {
           <s class="numeric opacity-60">{{ money(book().price) }}</s>
         }
@@ -174,7 +174,7 @@ export function toCardData(book: BookSummary): BookCardData {
       }
       <button
         type="button"
-        class="btn-icon shrink-0"
+        class="btn-icon flex-shrink-0"
         [attr.aria-pressed]="kept()"
         [attr.aria-label]="(kept() ? 'book.favourite.remove' : 'book.favourite') | transloco"
         [attr.title]="(kept() ? 'book.favourite.remove' : 'book.favourite') | transloco"

@@ -27,13 +27,13 @@ import { ToastService } from '../ui/toast.service';
   template: `
     <h1>{{ 'admin.nav.reviews' | transloco }}</h1>
 
-    <label class="mt-6 flex max-w-xs flex-col gap-1.5">
-      <span class="text-sm font-medium">{{ 'admin.review.status' | transloco }}</span>
+    <label class="mt-6 d-flex mw-xs flex-column gap-1.5">
+      <span class="fs-sm fw-medium">{{ 'admin.review.status' | transloco }}</span>
       <select
         name="status"
         [ngModel]="status()"
         (ngModelChange)="setStatus($event)"
-        class="min-h-[44px] border border-line px-3 py-2"
+        class="min-h-44 border border-line px-3 py-2"
       >
         <option value="">{{ 'admin.filter.all' | transloco }}</option>
         @for (value of statuses; track value) {
@@ -43,7 +43,7 @@ import { ToastService } from '../ui/toast.service';
     </label>
 
     @if (problem()) {
-      <p class="mt-6 border border-ink px-3 py-2 text-sm font-medium" role="alert">
+      <p class="mt-6 border border-ink px-3 py-2 fs-sm fw-medium" role="alert">
         {{ problem() | transloco }}
       </p>
     }
@@ -59,49 +59,49 @@ import { ToastService } from '../ui/toast.service';
       />
     } @else if (rows().length === 0) {
       <soz-empty-state
-        class="mt-8 block"
+        class="mt-8 d-block"
         [title]="'admin.review.empty.title' | transloco"
         [description]="'admin.review.empty.description' | transloco"
       />
     } @else {
-      <ul class="mt-8 flex flex-col gap-6">
+      <ul class="mt-8 d-flex flex-column gap-6">
         @for (row of rows(); track row.id) {
           <li class="border border-line p-5">
-            <p class="font-medium">
+            <p class="fw-medium">
               <a
                 [routerLink]="['/', language.code(), 'books', row.bookSlug]"
                 class="link"
               >{{ row.bookTitle }}</a>
             </p>
-            <p class="mt-1 text-sm opacity-70">
+            <p class="mt-1 fs-sm opacity-70">
               {{ row.reader }} · {{ moment(row.createdAt) }} ·
               {{ 'reviewStatus.' + row.status | transloco }}
             </p>
             <p class="mt-2">{{ 'admin.review.rating' | transloco }}: {{ row.rating }}/5</p>
             @if (row.title) {
-              <p class="mt-3 font-medium">{{ row.title }}</p>
+              <p class="mt-3 fw-medium">{{ row.title }}</p>
             }
             @if (row.body) {
-              <p class="mt-1 max-w-prose whitespace-pre-line">{{ row.body }}</p>
+              <p class="mt-1 mw-prose text-preline">{{ row.body }}</p>
             }
 
             @if (row.status === 'PENDING') {
-              <form class="mt-4 flex flex-wrap items-end gap-3" (ngSubmit)="decide(row.id, false)">
-                <label class="flex flex-col gap-1.5">
-                  <span class="text-sm font-medium">{{ 'admin.review.reason' | transloco }}</span>
+              <form class="mt-4 d-flex flex-wrap align-items-end gap-3" (ngSubmit)="decide(row.id, false)">
+                <label class="d-flex flex-column gap-1.5">
+                  <span class="fs-sm fw-medium">{{ 'admin.review.reason' | transloco }}</span>
                   <input
                     [name]="'reason' + row.id"
                     [(ngModel)]="reasons[row.id]"
-                    class="min-h-[44px] border border-line px-3 py-2"
+                    class="min-h-44 border border-line px-3 py-2"
                   />
                 </label>
                 <button
                   type="button"
-                  class="min-h-[44px] bg-cloth px-5 py-2 text-gold"
+                  class="min-h-44 bg-cloth px-5 py-2 text-gold"
                   [disabled]="busy()"
                   (click)="decide(row.id, true)"
                 >{{ 'admin.review.approve' | transloco }}</button>
-                <button type="submit" class="min-h-[44px] border border-ink px-5 py-2" [disabled]="busy()">
+                <button type="submit" class="min-h-44 border border-ink px-5 py-2" [disabled]="busy()">
                   {{ 'admin.review.reject' | transloco }}
                 </button>
               </form>

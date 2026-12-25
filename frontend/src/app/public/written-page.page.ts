@@ -38,25 +38,25 @@ import { ErrorStateComponent, LoadingComponent } from '../ui/states';
         />
       </div>
     } @else if (result.data(); as page) {
-      <article class="shell section-tight max-w-3xl">
+      <article class="shell section-tight mw-3xl">
         <h1 dir="auto">{{ page.title }}</h1>
         @if (page.concept) {
-          <p class="mt-4 border-2 border-ink px-4 py-3 text-sm font-medium">
+          <p class="mt-4 border-2 border-ink px-4 py-3 fs-sm fw-medium">
             {{ 'page.concept' | transloco }}
           </p>
         }
-        <p class="mt-3 text-sm opacity-70">
+        <p class="mt-3 fs-sm opacity-70">
           {{ 'page.updated' | transloco: { date: date(page.updatedAt) } }}
         </p>
         <div
-          class="mt-8 measure whitespace-pre-line"
+          class="mt-8 measure text-preline"
           [attr.lang]="page.bodyLanguage"
           dir="auto"
         >{{ page.body }}</div>
 
         @if (page.slug === 'cookiebeleid') {
-          <section class="mt-10 border-t-2 border-ink pt-6">
-            <h2 class="text-lg">{{ 'cookie.choice.title' | transloco }}</h2>
+          <section class="mt-10 border-top border-2 border-ink pt-6">
+            <h2 class="fs-lg">{{ 'cookie.choice.title' | transloco }}</h2>
             <p class="mt-2 measure">
               {{ 'cookie.choice.' + consent.choice() | transloco }}
             </p>

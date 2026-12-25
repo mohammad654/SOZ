@@ -29,9 +29,9 @@ import { PHASES } from '../writer/phases';
   template: `
     <h1>{{ 'admin.nav.projects' | transloco }}</h1>
 
-    <label class="mt-6 flex max-w-xs flex-col gap-1.5">
-      <span class="text-sm font-medium">{{ 'admin.project.phase' | transloco }}</span>
-      <select [ngModel]="phase()" (ngModelChange)="setPhase($event)" name="phase" class="min-h-[44px] border border-line px-3 py-2">
+    <label class="mt-6 d-flex mw-xs flex-column gap-1.5">
+      <span class="fs-sm fw-medium">{{ 'admin.project.phase' | transloco }}</span>
+      <select [ngModel]="phase()" (ngModelChange)="setPhase($event)" name="phase" class="min-h-44 border border-line px-3 py-2">
         <option value="">{{ 'admin.filter.all' | transloco }}</option>
         @for (value of phases; track value) {
           <option [value]="value">{{ 'phase.' + value | transloco }}</option>
@@ -40,7 +40,7 @@ import { PHASES } from '../writer/phases';
     </label>
 
     @if (problem()) {
-      <p class="mt-6 border border-ink px-3 py-2 text-sm font-medium" role="alert">
+      <p class="mt-6 border border-ink px-3 py-2 fs-sm fw-medium" role="alert">
         {{ problem() | transloco }}
       </p>
     }
@@ -56,13 +56,13 @@ import { PHASES } from '../writer/phases';
       />
     } @else if (rows().length === 0) {
       <soz-empty-state
-        class="mt-8 block"
+        class="mt-8 d-block"
         [title]="'admin.project.empty.title' | transloco"
         [description]="'admin.project.empty.description' | transloco"
       />
     } @else {
-      <table class="soz-table mt-8 w-full">
-        <caption class="sr-only">{{ 'admin.nav.projects' | transloco }}</caption>
+      <table class="soz-table mt-8 w-100">
+        <caption class="visually-hidden">{{ 'admin.nav.projects' | transloco }}</caption>
         <thead>
           <tr>
             <th scope="col" class="text-start">{{ 'admin.project.title' | transloco }}</th>
@@ -84,7 +84,7 @@ import { PHASES } from '../writer/phases';
               <td>{{ row.authorName }}</td>
               <td>
                 {{ 'phase.' + row.phase | transloco }}
-                <span class="block text-sm opacity-70">{{ date(row.phaseChangedAt) }}</span>
+                <span class="d-block fs-sm opacity-70">{{ date(row.phaseChangedAt) }}</span>
               </td>
               <td>
                 {{
@@ -103,41 +103,41 @@ import { PHASES } from '../writer/phases';
       </table>
     }
 
-    <form class="mt-12 flex flex-col gap-6 border-t border-line pt-8" (ngSubmit)="create()">
+    <form class="mt-12 d-flex flex-column gap-6 border-top border-line pt-8" (ngSubmit)="create()">
       <h2>{{ 'admin.project.add' | transloco }}</h2>
-      <div class="grid gap-5 md:grid-cols-2">
-        <label class="flex flex-col gap-1.5">
-          <span class="text-sm font-medium">{{ 'admin.project.title' | transloco }}</span>
-          <input name="title" [(ngModel)]="form.title" class="min-h-[44px] border border-line px-3 py-2" />
+      <div class="d-grid gap-5 grid-md-2">
+        <label class="d-flex flex-column gap-1.5">
+          <span class="fs-sm fw-medium">{{ 'admin.project.title' | transloco }}</span>
+          <input name="title" [(ngModel)]="form.title" class="min-h-44 border border-line px-3 py-2" />
         </label>
-        <label class="flex flex-col gap-1.5">
-          <span class="text-sm font-medium">{{ 'admin.project.author' | transloco }}</span>
-          <select name="authorId" [(ngModel)]="form.authorId" class="min-h-[44px] border border-line px-3 py-2">
+        <label class="d-flex flex-column gap-1.5">
+          <span class="fs-sm fw-medium">{{ 'admin.project.author' | transloco }}</span>
+          <select name="authorId" [(ngModel)]="form.authorId" class="min-h-44 border border-line px-3 py-2">
             @for (author of authors.data() ?? []; track author.id) {
               <option [ngValue]="author.id">{{ author.name }}</option>
             }
           </select>
         </label>
-        <label class="flex flex-col gap-1.5">
-          <span class="text-sm font-medium">{{ 'admin.book.language' | transloco }}</span>
-          <select name="language" [(ngModel)]="form.language" class="min-h-[44px] border border-line px-3 py-2">
+        <label class="d-flex flex-column gap-1.5">
+          <span class="fs-sm fw-medium">{{ 'admin.book.language' | transloco }}</span>
+          <select name="language" [(ngModel)]="form.language" class="min-h-44 border border-line px-3 py-2">
             @for (code of codes; track code) {
               <option [value]="code">{{ 'language.' + code | transloco }}</option>
             }
           </select>
         </label>
-        <label class="flex flex-col gap-1.5">
-          <span class="text-sm font-medium">{{ 'admin.project.expected' | transloco }}</span>
+        <label class="d-flex flex-column gap-1.5">
+          <span class="fs-sm fw-medium">{{ 'admin.project.expected' | transloco }}</span>
           <input
             name="expectedPublication"
             type="date"
             [(ngModel)]="form.expectedPublication"
-            class="min-h-[44px] border border-line px-3 py-2"
+            class="min-h-44 border border-line px-3 py-2"
           />
         </label>
       </div>
-      <label class="flex flex-col gap-1.5">
-        <span class="text-sm font-medium">{{ 'admin.project.internalNote' | transloco }}</span>
+      <label class="d-flex flex-column gap-1.5">
+        <span class="fs-sm fw-medium">{{ 'admin.project.internalNote' | transloco }}</span>
         <textarea
           name="internalNote"
           rows="3"
@@ -148,7 +148,7 @@ import { PHASES } from '../writer/phases';
       <div>
         <button
           type="submit"
-          class="min-h-[44px] bg-cloth px-5 py-2 text-gold"
+          class="min-h-44 bg-cloth px-5 py-2 text-gold"
           [disabled]="saving() || form.authorId === 0 || form.title.trim() === ''"
         >{{ 'action.save' | transloco }}</button>
       </div>

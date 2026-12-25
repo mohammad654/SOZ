@@ -35,10 +35,10 @@ import { PageHeadComponent } from '../ui/page-head';
           <p class="measure mt-2 opacity-85">{{ 'publish.services.intro' | transloco }}</p>
         </div>
       </div>
-      <ul class="mt-8 grid gap-x-10 gap-y-8 md:grid-cols-2">
+      <ul class="mt-8 d-grid column-gap-10 row-gap-8 grid-md-2">
         @for (service of services; track service) {
-          <li class="card card-framed p-5">
-            <h3 class="text-xl">{{ 'service.' + service | transloco }}</h3>
+          <li class="card p-5">
+            <h3 class="fs-xl">{{ 'service.' + service | transloco }}</h3>
             <p class="mt-2 measure opacity-85">{{ 'service.' + service + '.text' | transloco }}</p>
           </li>
         }
@@ -53,11 +53,11 @@ import { PageHeadComponent } from '../ui/page-head';
             <p class="measure mt-2 opacity-85">{{ 'publish.path.intro' | transloco }}</p>
           </div>
         </div>
-        <ol class="mt-8 grid gap-x-10 gap-y-6 md:grid-cols-3">
+        <ol class="mt-8 d-grid column-gap-10 row-gap-6 grid-md-3">
           @for (step of steps; track step; let index = $index) {
-            <li class="border-t-2 border-ink pt-4">
-              <p class="numeric text-sm opacity-60">{{ index + 1 }} / {{ steps.length }}</p>
-              <h3 class="mt-1 text-xl">{{ 'step.' + step | transloco }}</h3>
+            <li class="border-top border-2 border-ink pt-4">
+              <p class="numeric fs-sm opacity-60">{{ index + 1 }} / {{ steps.length }}</p>
+              <h3 class="mt-1 fs-xl">{{ 'step.' + step | transloco }}</h3>
               <p class="mt-2 opacity-85">{{ 'step.' + step + '.text' | transloco }}</p>
             </li>
           }
@@ -72,29 +72,29 @@ import { PageHeadComponent } from '../ui/page-head';
           <p class="measure mt-2 opacity-85">{{ 'publish.packages.intro' | transloco }}</p>
         </div>
       </div>
-      <div class="mt-8 grid gap-8 md:grid-cols-3">
+      <div class="mt-8 d-grid gap-8 grid-md-3">
         @for (bundle of packages; track bundle.key) {
-          <article class="card card-framed flex flex-col p-6">
-            <h3 class="text-2xl">{{ 'package.' + bundle.key | transloco }}</h3>
+          <article class="card d-flex flex-column p-6">
+            <h3 class="fs-2xl">{{ 'package.' + bundle.key | transloco }}</h3>
             <p class="mt-2 opacity-85">{{ 'package.' + bundle.key + '.text' | transloco }}</p>
-            <ul class="mt-4 flex grow flex-col gap-2 text-sm">
+            <ul class="mt-4 d-flex grow flex-column gap-2 fs-sm">
               @for (item of bundle.items; track item) {
-                <li class="border-b border-line pb-2">{{ 'service.' + item | transloco }}</li>
+                <li class="border-bottom border-line pb-2">{{ 'service.' + item | transloco }}</li>
               }
             </ul>
-            <p class="mt-4 text-sm opacity-70">{{ 'publish.packages.priceOnRequest' | transloco }}</p>
+            <p class="mt-4 fs-sm opacity-70">{{ 'publish.packages.priceOnRequest' | transloco }}</p>
           </article>
         }
       </div>
-      <p class="mt-6 measure text-sm opacity-70">{{ 'publish.packages.note' | transloco }}</p>
+      <p class="mt-6 measure fs-sm opacity-70">{{ 'publish.packages.note' | transloco }}</p>
     </section>
 
     <section class="panel" id="manuscript">
-      <div class="shell section grid gap-12 md:grid-cols-[1fr_1.2fr]">
+      <div class="shell section d-grid gap-12 grid-md-1-12">
         <div>
           <h2>{{ 'publish.form.title' | transloco }}</h2>
           <p class="mt-3 measure opacity-85">{{ 'publish.form.intro' | transloco }}</p>
-          <p class="mt-4 measure text-sm opacity-70">{{ 'publish.form.privacy' | transloco }}</p>
+          <p class="mt-4 measure fs-sm opacity-70">{{ 'publish.form.privacy' | transloco }}</p>
           <a [routerLink]="['/', language.code(), 'contact']" class="link mt-4">
             {{ 'publish.form.rather' | transloco }}
           </a>
@@ -103,28 +103,28 @@ import { PageHeadComponent } from '../ui/page-head';
         @if (sent()) {
           <p class="border-2 border-ink p-6" role="status">{{ 'publish.form.sent' | transloco }}</p>
         } @else {
-          <form class="flex flex-col gap-5" (ngSubmit)="submit()">
+          <form class="d-flex flex-column gap-5" (ngSubmit)="submit()">
             @if (problem()) {
-              <p class="border border-ink px-3 py-2 text-sm font-medium" role="alert">
+              <p class="border border-ink px-3 py-2 fs-sm fw-medium" role="alert">
                 {{ problem() | transloco }}
               </p>
             }
 
             <label class="field-row">
-              <span class="label">{{ 'form.name' | transloco }}</span>
+              <span class="form-label">{{ 'form.name' | transloco }}</span>
               <input
                 name="name"
                 required
                 maxlength="120"
                 autocomplete="name"
                 [(ngModel)]="form.name"
-                class="field"
+                class="form-control"
               />
             </label>
 
-            <div class="grid gap-5 md:grid-cols-2">
+            <div class="d-grid gap-5 grid-md-2">
               <label class="field-row">
-                <span class="label">{{ 'form.email' | transloco }}</span>
+                <span class="form-label">{{ 'form.email' | transloco }}</span>
                 <input
                   type="email"
                   name="email"
@@ -132,40 +132,40 @@ import { PageHeadComponent } from '../ui/page-head';
                   dir="ltr"
                   autocomplete="email"
                   [(ngModel)]="form.email"
-                  class="field"
+                  class="form-control"
                 />
               </label>
               <label class="field-row">
-                <span class="label">{{ 'form.phone' | transloco }}</span>
+                <span class="form-label">{{ 'form.phone' | transloco }}</span>
                 <input
                   type="tel"
                   name="phone"
                   dir="ltr"
                   autocomplete="tel"
                   [(ngModel)]="form.phone"
-                  class="field"
+                  class="form-control"
                 />
               </label>
             </div>
 
             <label class="field-row">
-              <span class="label">{{ 'publish.form.bookTitle' | transloco }}</span>
+              <span class="form-label">{{ 'publish.form.bookTitle' | transloco }}</span>
               <input
                 name="title"
                 required
                 maxlength="200"
                 [(ngModel)]="form.title"
-                class="field"
+                class="form-control"
               />
             </label>
 
-            <div class="grid gap-5 md:grid-cols-2">
+            <div class="d-grid gap-5 grid-md-2">
               <label class="field-row">
-                <span class="label">{{ 'publish.form.bookLanguage' | transloco }}</span>
+                <span class="form-label">{{ 'publish.form.bookLanguage' | transloco }}</span>
                 <select
                   name="bookLanguage"
                   [(ngModel)]="form.bookLanguage"
-                  class="field"
+                  class="form-select"
                 >
                   @for (option of bookLanguages; track option) {
                     <option [value]="option">{{ 'language.' + option | transloco }}</option>
@@ -174,25 +174,25 @@ import { PageHeadComponent } from '../ui/page-head';
                 </select>
               </label>
               <label class="field-row">
-                <span class="label">{{ 'publish.form.genre' | transloco }}</span>
+                <span class="form-label">{{ 'publish.form.genre' | transloco }}</span>
                 <input
                   name="genre"
                   maxlength="80"
                   [(ngModel)]="form.genre"
-                  class="field"
+                  class="form-control"
                 />
               </label>
             </div>
 
             <label class="field-row">
-              <span class="label">{{ 'publish.form.summary' | transloco }}</span>
+              <span class="form-label">{{ 'publish.form.summary' | transloco }}</span>
               <textarea
                 name="summary"
                 rows="6"
                 maxlength="4000"
                 dir="auto"
                 [(ngModel)]="form.summary"
-                class="field"
+                class="form-control"
               ></textarea>
             </label>
 
@@ -202,12 +202,12 @@ import { PageHeadComponent } from '../ui/page-head';
               (chosen)="file.set($event)"
             />
 
-            <label class="flex items-start gap-3">
+            <label class="d-flex align-items-start gap-3">
               <input type="checkbox" name="consent" class="mt-1 size-5" [(ngModel)]="form.consent" />
-              <span class="text-sm">{{ 'publish.form.consent' | transloco }}</span>
+              <span class="fs-sm">{{ 'publish.form.consent' | transloco }}</span>
             </label>
 
-            <label class="hidden" aria-hidden="true">
+            <label class="d-none" aria-hidden="true">
               <span>{{ 'form.trap' | transloco }}</span>
               <input name="website" tabindex="-1" autocomplete="off" [(ngModel)]="form.website" />
             </label>

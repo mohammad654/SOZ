@@ -35,27 +35,27 @@ import { NumberPipe } from '../core/i18n/i18n.pipes';
     } @else if (result.data(); as projects) {
       @if (projects.length === 0) {
         <soz-empty-state
-          class="mt-8 block"
+          class="mt-8 d-block"
           [title]="'writer.projects.empty.title' | transloco"
           [description]="'writer.projects.empty.description' | transloco"
         />
       } @else {
-        <ul class="mt-8 flex flex-col gap-px border border-line bg-line">
+        <ul class="mt-8 d-flex flex-column gap-px border border-line bg-line">
           @for (project of projects; track project.id) {
             <li class="bg-paper p-5">
-              <div class="flex flex-wrap items-start justify-between gap-4">
+              <div class="d-flex flex-wrap align-items-start justify-content-between gap-4">
                 <div>
                   <a
                     [routerLink]="['/', language.code(), 'writer', 'projects', project.id]"
-                    class="title-link font-[family-name:var(--font-display)] text-xl"
+                    class="title-link font-display fs-xl"
                   >{{ project.title }}</a>
-                  <p class="mt-1 text-sm opacity-70">
+                  <p class="mt-1 fs-sm opacity-70">
                     {{ 'writer.projects.step' | transloco: { step: project.step | num, steps: project.steps | num } }}
                     · {{ 'phase.' + project.phase | transloco }}
                     · {{ date(project.phaseChangedAt) }}
                   </p>
                   @if (project.expectedPublication) {
-                    <p class="mt-1 text-sm opacity-70">
+                    <p class="mt-1 fs-sm opacity-70">
                       {{
                         'writer.projects.expected'
                           | transloco: { date: date(project.expectedPublication) }

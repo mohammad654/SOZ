@@ -73,7 +73,7 @@ type Tab = 'about' | 'details' | 'reviews';
       </div>
     } @else if (result.data(); as book) {
       <div class="shell section-tight">
-        <nav class="text-sm opacity-70" [attr.aria-label]="'book.trail' | transloco">
+        <nav class="fs-sm opacity-70" [attr.aria-label]="'book.trail' | transloco">
           <a [routerLink]="['/', language.code()]" class="menu-link">{{ 'nav.home' | transloco }}</a>
           <span aria-hidden="true"> / </span>
           <a [routerLink]="['/', language.code(), 'books']" class="menu-link">
@@ -81,19 +81,19 @@ type Tab = 'about' | 'details' | 'reviews';
           </a>
         </nav>
 
-        <article class="mt-6 grid gap-12 md:grid-cols-[minmax(0,22rem)_1fr] md:gap-16">
+        <article class="mt-6 d-grid gap-12 grid-md-side-22r gap-md-16">
           <div>
             @if (current(book); as picture) {
               <!-- The gallery: cover, the printed book, the back. Arrows, a swipe or the arrow
                    keys turn the page; a click opens the picture as large as the screen allows. -->
               <figure
-                class="relative"
+                class="position-relative"
                 (touchstart)="touchStart($event)"
                 (touchend)="touchEnd($event, book)"
               >
                 <button
                   type="button"
-                  class="block w-full cursor-zoom-in border border-line bg-paper-warm p-0"
+                  class="d-block w-100 cursor-zoom-in border border-line bg-paper-warm p-0"
                   [attr.aria-label]="'book.gallery.open' | transloco"
                   (click)="full.set(true)"
                   (keydown)="moveGallery($event, book)"
@@ -106,14 +106,14 @@ type Tab = 'about' | 'details' | 'reviews';
                     loading="eager"
                     fetchpriority="high"
                     decoding="async"
-                    class="aspect-[2/3] w-full object-contain"
+                    class="aspect-2x3 w-100 object-fit-contain"
                   />
                 </button>
 
                 @if (book.images.length > 1) {
                   <button
                     type="button"
-                    class="btn-icon absolute top-1/2 start-2 -translate-y-1/2 bg-paper"
+                    class="btn-icon position-absolute top-50 start-2 translate-middle-y bg-paper"
                     [attr.aria-label]="'action.previous' | transloco"
                     (click)="turn(-1, book)"
                   >
@@ -121,14 +121,14 @@ type Tab = 'about' | 'details' | 'reviews';
                   </button>
                   <button
                     type="button"
-                    class="btn-icon absolute top-1/2 end-2 -translate-y-1/2 bg-paper"
+                    class="btn-icon position-absolute top-50 end-2 translate-middle-y bg-paper"
                     [attr.aria-label]="'action.next' | transloco"
                     (click)="turn(1, book)"
                   >
                     <soz-icon name="arrow-right" />
                   </button>
                 }
-                <figcaption class="sr-only">{{ 'book.image.' + picture.kind | transloco }}</figcaption>
+                <figcaption class="visually-hidden">{{ 'book.image.' + picture.kind | transloco }}</figcaption>
               </figure>
             } @else {
               <soz-book-3d
@@ -140,7 +140,7 @@ type Tab = 'about' | 'details' | 'reviews';
             }
 
             @if (book.images.length > 1) {
-              <ul class="mt-4 flex gap-3" [attr.aria-label]="'book.gallery' | transloco">
+              <ul class="mt-4 d-flex gap-3" [attr.aria-label]="'book.gallery' | transloco">
                 @for (picture of book.images; track picture.url; let index = $index) {
                   <li>
                     <button
@@ -156,9 +156,9 @@ type Tab = 'about' | 'details' | 'reviews';
                         height="120"
                         loading="lazy"
                         decoding="async"
-                        class="aspect-[2/3] w-full object-contain"
+                        class="aspect-2x3 w-100 object-fit-contain"
                       />
-                      <span class="sr-only">{{ 'book.image.' + picture.kind | transloco }}</span>
+                      <span class="visually-hidden">{{ 'book.image.' + picture.kind | transloco }}</span>
                     </button>
                   </li>
                 }
@@ -168,7 +168,7 @@ type Tab = 'about' | 'details' | 'reviews';
             @if (book.previewPages.length > 0) {
               <button
                 type="button"
-                class="btn btn-outline mt-6 w-full border-ink"
+                class="btn btn-outline mt-6 w-100 border-ink"
                 (click)="showPreview.set(!showPreview())"
                 [attr.aria-expanded]="showPreview()"
                 aria-controls="soz-preview"
@@ -181,7 +181,7 @@ type Tab = 'about' | 'details' | 'reviews';
 
           <div class="min-w-0">
             <p class="eyebrow">{{ 'language.' + book.language | transloco }}</p>
-            <p class="mt-2 text-sm opacity-70" [attr.dir]="direction(book)">
+            <p class="mt-2 fs-sm opacity-70" [attr.dir]="direction(book)">
               @for (author of book.authors; track author.slug) {
                 <a [routerLink]="['/', language.code(), 'authors', author.slug]" class="link">
                   {{ author.name }}
@@ -195,15 +195,15 @@ type Tab = 'about' | 'details' | 'reviews';
               {{ book.title }}
             </h1>
             @if (book.titleLatin) {
-              <p class="mt-1 text-lg opacity-70" dir="ltr">{{ book.titleLatin }}</p>
+              <p class="mt-1 fs-lg opacity-70" dir="ltr">{{ book.titleLatin }}</p>
             }
             @if (book.subtitle) {
-              <p class="mt-2 font-[family-name:var(--font-display)] text-2xl" dir="auto">
+              <p class="mt-2 font-display fs-2xl" dir="auto">
                 {{ book.subtitle }}
               </p>
             }
 
-            <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+            <div class="mt-4 d-flex flex-wrap align-items-center column-gap-4 row-gap-2 fs-sm">
               @if (book.rating.count > 0) {
                 <span>
                   {{
@@ -225,33 +225,33 @@ type Tab = 'about' | 'details' | 'reviews';
 
             @if (book.summaryShort) {
               <p
-                class="measure mt-6 text-lg"
+                class="measure mt-6 fs-lg"
                 [attr.lang]="book.titleLanguage"
                 [attr.dir]="direction(book)"
               >{{ book.summaryShort }}</p>
             }
 
             <!-- The price, what is on the shelf, and the basket. -->
-            <div class="card-framed mt-8 p-5">
-              <p class="figures text-3xl">
+            <div class="card mt-8 p-5">
+              <p class="figures fs-3xl">
                 {{ money(book.salePrice ?? book.price) }}
                 @if (discount(book) > 0) {
-                  <s class="ms-3 text-lg opacity-60">{{ money(book.price) }}</s>
+                  <s class="ms-3 fs-lg opacity-60">{{ money(book.price) }}</s>
                   <span class="badge ms-2 align-middle">
                     {{ 'home.hero.discount' | transloco: { percent: discount(book) } }}
                   </span>
                 }
               </p>
-              <p class="mt-1 text-sm opacity-70">
+              <p class="mt-1 fs-sm opacity-70">
                 {{ 'book.priceNote' | transloco: { vat: vat(book.vatRate) } }}
               </p>
               @if (book.fixedPrice) {
-                <p class="mt-1 text-sm opacity-70">{{ 'book.fixedPrice' | transloco }}</p>
+                <p class="mt-1 fs-sm opacity-70">{{ 'book.fixedPrice' | transloco }}</p>
               }
 
               <p class="mt-4">
                 <span
-                  class="badge gap-1.5 px-2.5 py-1 text-sm"
+                  class="badge gap-1.5 px-2.5 py-1 fs-sm"
                   [class.badge-leaf]="book.availability === 'IN_STOCK'"
                   [class.badge-cloth]="book.availability !== 'IN_STOCK'"
                 >
@@ -264,12 +264,12 @@ type Tab = 'about' | 'details' | 'reviews';
               </p>
 
               @if (book.availability === 'IN_STOCK' && book.stock > 0) {
-                <p class="mt-2 text-sm opacity-70">
+                <p class="mt-2 fs-sm opacity-70">
                   {{ 'book.stockLeft' | transloco: { count: number(book.stock) } }}
                 </p>
               }
               @if (book.binding) {
-                <p class="mt-2 text-sm opacity-70">
+                <p class="mt-2 fs-sm opacity-70">
                   {{ 'book.binding' | transloco }}: {{ 'binding.' + book.binding | transloco }}
                   @if (book.pages) {
                     · <span class="figures">{{ 'book.pagesValue' | transloco: { pages: number(book.pages) } }}</span>
@@ -277,13 +277,13 @@ type Tab = 'about' | 'details' | 'reviews';
                 </p>
               }
               @if (book.shippingInfo) {
-                <p class="mt-2 text-sm opacity-70">{{ book.shippingInfo }}</p>
+                <p class="mt-2 fs-sm opacity-70">{{ book.shippingInfo }}</p>
               }
 
               @if (book.orderable && book.availability === 'IN_STOCK') {
-                <form class="mt-5 flex flex-wrap items-end gap-3" (ngSubmit)="addToCart(book)">
+                <form class="mt-5 d-flex flex-wrap align-items-end gap-3" (ngSubmit)="addToCart(book)">
                   <label class="field-row">
-                    <span class="label">{{ 'book.quantity' | transloco }}</span>
+                    <span class="form-label">{{ 'book.quantity' | transloco }}</span>
                     <input
                       type="number"
                       name="quantity"
@@ -291,10 +291,10 @@ type Tab = 'about' | 'details' | 'reviews';
                       max="99"
                       inputmode="numeric"
                       [(ngModel)]="quantity"
-                      class="field numeric w-24"
+                      class="form-control numeric w-24"
                     />
                   </label>
-                  <button type="submit" class="btn btn-primary grow sm:grow-0">
+                  <button type="submit" class="btn btn-primary grow flex-sm-grow-0">
                     <soz-icon name="bag" [size]="18" />
                     {{ 'book.addToCart' | transloco }}
                   </button>
@@ -320,10 +320,10 @@ type Tab = 'about' | 'details' | 'reviews';
             @if (showPreview() && book.previewPages.length > 0) {
               <section id="soz-preview" class="mt-10">
                 <h2>{{ 'book.preview.title' | transloco }}</h2>
-                <p class="mt-2 text-sm opacity-70">{{ 'book.preview.note' | transloco }}</p>
-                <ul class="mt-4 flex gap-4 overflow-x-auto pb-2">
+                <p class="mt-2 fs-sm opacity-70">{{ 'book.preview.note' | transloco }}</p>
+                <ul class="mt-4 d-flex gap-4 overflow-x-auto pb-2">
                   @for (page of book.previewPages; track page) {
-                    <li class="shrink-0">
+                    <li class="flex-shrink-0">
                       <img
                         [src]="previewUrl(book.slug, page)"
                         [alt]="'book.preview.page' | transloco: { page: number(page) }"
@@ -331,7 +331,7 @@ type Tab = 'about' | 'details' | 'reviews';
                         height="594"
                         loading="lazy"
                         decoding="async"
-                        class="h-auto w-[280px] border border-line bg-paper"
+                        class="h-auto w-70 border border-line bg-paper"
                       />
                     </li>
                   }
@@ -342,7 +342,7 @@ type Tab = 'about' | 'details' | 'reviews';
             <!-- Three tabs: the book, its facts, and what readers wrote. -->
             <div class="mt-12">
               <div
-                class="flex flex-wrap gap-x-6 border-b border-line"
+                class="d-flex flex-wrap column-gap-6 border-bottom border-line"
                 role="tablist"
                 [attr.aria-label]="'book.tabs' | transloco"
               >
@@ -373,7 +373,7 @@ type Tab = 'about' | 'details' | 'reviews';
                   >
                     @if (book.summaryLong) {
                       <div
-                        class="prose-soz whitespace-pre-line"
+                        class="prose-soz text-preline"
                         [attr.lang]="book.titleLanguage"
                         [attr.dir]="direction(book)"
                       >{{ book.summaryLong }}</div>
@@ -390,21 +390,21 @@ type Tab = 'about' | 'details' | 'reviews';
                     tabindex="0"
                     class="pt-6"
                   >
-                    <dl class="grid grid-cols-[auto_1fr] gap-x-8 gap-y-3 text-sm">
-                      <dt class="flex items-center gap-2 opacity-70">
+                    <dl class="d-grid grid-auto-1fr column-gap-8 row-gap-3 fs-sm">
+                      <dt class="d-flex align-items-center gap-2 opacity-70">
                           <soz-icon name="language" [size]="16" />
                           {{ 'book.language' | transloco }}
                         </dt>
                       <dd>{{ 'language.' + book.language | transloco }}</dd>
                       @if (book.pages) {
-                        <dt class="flex items-center gap-2 opacity-70">
+                        <dt class="d-flex align-items-center gap-2 opacity-70">
                           <soz-icon name="pages" [size]="16" />
                           {{ 'book.pages' | transloco }}
                         </dt>
                         <dd><span class="figures">{{ number(book.pages) }}</span></dd>
                       }
                       @if (book.size) {
-                        <dt class="flex items-center gap-2 opacity-70">
+                        <dt class="d-flex align-items-center gap-2 opacity-70">
                           <soz-icon name="book" [size]="16" />
                           {{ 'book.format' | transloco }}
                         </dt>
@@ -412,7 +412,7 @@ type Tab = 'about' | 'details' | 'reviews';
                         <dd><span class="figures" dir="ltr">{{ book.size }}</span></dd>
                       }
                       @if (book.weightGrams) {
-                        <dt class="flex items-center gap-2 opacity-70">
+                        <dt class="d-flex align-items-center gap-2 opacity-70">
                           <soz-icon name="truck" [size]="16" />
                           {{ 'book.weight' | transloco }}
                         </dt>
@@ -423,56 +423,56 @@ type Tab = 'about' | 'details' | 'reviews';
                         </dd>
                       }
                       @if (book.binding) {
-                        <dt class="flex items-center gap-2 opacity-70">
+                        <dt class="d-flex align-items-center gap-2 opacity-70">
                           <soz-icon name="package" [size]="16" />
                           {{ 'book.binding' | transloco }}
                         </dt>
                         <dd>{{ 'binding.' + book.binding | transloco }}</dd>
                       }
                       @if (book.isbn) {
-                        <dt class="flex items-center gap-2 opacity-70">
+                        <dt class="d-flex align-items-center gap-2 opacity-70">
                           <soz-icon name="hash" [size]="16" />
                           {{ 'book.isbn' | transloco }}
                         </dt>
                         <dd><span class="figures">{{ book.isbn }}</span></dd>
                       }
                       @if (book.sku) {
-                        <dt class="flex items-center gap-2 opacity-70">
+                        <dt class="d-flex align-items-center gap-2 opacity-70">
                           <soz-icon name="package" [size]="16" />
                           {{ 'book.sku' | transloco }}
                         </dt>
                         <dd><span class="figures" dir="ltr">{{ book.sku }}</span></dd>
                       }
                       @if (book.publishedOn) {
-                        <dt class="flex items-center gap-2 opacity-70">
+                        <dt class="d-flex align-items-center gap-2 opacity-70">
                           <soz-icon name="calendar" [size]="16" />
                           {{ 'book.published' | transloco }}
                         </dt>
                         <dd>{{ date(book.publishedOn) }}</dd>
                       }
                       @if (book.publisher) {
-                        <dt class="flex items-center gap-2 opacity-70">
+                        <dt class="d-flex align-items-center gap-2 opacity-70">
                           <soz-icon name="feather" [size]="16" />
                           {{ 'book.publisher' | transloco }}
                         </dt>
                         <dd>{{ book.publisher }}</dd>
                       }
                       @if (book.edition) {
-                        <dt class="flex items-center gap-2 opacity-70">
+                        <dt class="d-flex align-items-center gap-2 opacity-70">
                           <soz-icon name="book-open" [size]="16" />
                           {{ 'book.edition' | transloco }}
                         </dt>
                         <dd>{{ book.edition }}</dd>
                       }
                       @if (book.ageGroup) {
-                        <dt class="flex items-center gap-2 opacity-70">
+                        <dt class="d-flex align-items-center gap-2 opacity-70">
                           <soz-icon name="users" [size]="16" />
                           {{ 'book.ageGroup' | transloco }}
                         </dt>
                         <dd>{{ book.ageGroup }}</dd>
                       }
                       @if (book.genres.length > 0) {
-                        <dt class="flex items-center gap-2 opacity-70">
+                        <dt class="d-flex align-items-center gap-2 opacity-70">
                           <soz-icon name="list" [size]="16" />
                           {{ 'book.genres' | transloco }}
                         </dt>
@@ -490,7 +490,7 @@ type Tab = 'about' | 'details' | 'reviews';
                         </dd>
                       }
                       @if (book.tags.length > 0) {
-                        <dt class="flex items-center gap-2 opacity-70">
+                        <dt class="d-flex align-items-center gap-2 opacity-70">
                           <soz-icon name="hash" [size]="16" />
                           {{ 'book.tags' | transloco }}
                         </dt>
@@ -519,15 +519,15 @@ type Tab = 'about' | 'details' | 'reviews';
                       </button>
 
                       @if (writing()) {
-                        <form class="mt-6 flex max-w-xl flex-col gap-4" (ngSubmit)="saveReview(book)">
+                        <form class="mt-6 d-flex mw-xl flex-column gap-4" (ngSubmit)="saveReview(book)">
                           @if (reviewProblem()) {
-                            <p class="border border-ink px-3 py-2 text-sm font-medium" role="alert">
+                            <p class="border border-ink px-3 py-2 fs-sm fw-medium" role="alert">
                               {{ reviewProblem() | transloco }}
                             </p>
                           }
                           <label class="field-row">
-                            <span class="label">{{ 'book.yourRating' | transloco }}</span>
-                            <select name="rating" class="field w-40" [(ngModel)]="review.rating">
+                            <span class="form-label">{{ 'book.yourRating' | transloco }}</span>
+                            <select name="rating" class="form-select w-40" [(ngModel)]="review.rating">
                               @for (value of [5, 4, 3, 2, 1]; track value) {
                                 <option [value]="value">
                                   {{ 'book.reviewStars' | transloco: { rating: number(value) } }}
@@ -536,39 +536,39 @@ type Tab = 'about' | 'details' | 'reviews';
                             </select>
                           </label>
                           <label class="field-row">
-                            <span class="label">{{ 'book.reviewTitle' | transloco }}</span>
+                            <span class="form-label">{{ 'book.reviewTitle' | transloco }}</span>
                             <input
                               name="reviewTitle"
                               maxlength="120"
                               dir="auto"
                               [(ngModel)]="review.title"
-                              class="field"
+                              class="form-control"
                             />
                           </label>
                           <label class="field-row">
-                            <span class="label">{{ 'book.reviewBody' | transloco }}</span>
+                            <span class="form-label">{{ 'book.reviewBody' | transloco }}</span>
                             <textarea
                               name="reviewBody"
                               rows="5"
                               maxlength="4000"
                               dir="auto"
                               [(ngModel)]="review.body"
-                              class="field"
+                              class="form-control"
                             ></textarea>
                           </label>
-                          <button type="submit" class="btn btn-primary self-start">
+                          <button type="submit" class="btn btn-primary align-self-start">
                             {{ 'book.sendReview' | transloco }}
                           </button>
-                          <p class="text-sm opacity-70">{{ 'book.reviewWaits' | transloco }}</p>
+                          <p class="fs-sm opacity-70">{{ 'book.reviewWaits' | transloco }}</p>
                         </form>
                       }
                     }
 
                     @if (book.reviews.length > 0) {
-                      <ul class="mt-6 flex flex-col gap-6">
+                      <ul class="mt-6 d-flex flex-column gap-6">
                         @for (item of book.reviews; track item.id) {
-                          <li class="border-t border-line pt-4">
-                            <p class="text-sm opacity-70">
+                          <li class="border-top border-line pt-4">
+                            <p class="fs-sm opacity-70">
                               {{
                                 'book.reviewBy'
                                   | transloco: { reader: isolateText(item.reader), date: date(item.date) }
@@ -576,7 +576,7 @@ type Tab = 'about' | 'details' | 'reviews';
                               · {{ 'book.reviewStars' | transloco: { rating: number(item.rating) } }}
                             </p>
                             @if (item.title) {
-                              <h3 class="mt-1 text-lg" dir="auto">{{ item.title }}</h3>
+                              <h3 class="mt-1 fs-lg" dir="auto">{{ item.title }}</h3>
                             }
                             @if (item.body) {
                               <p class="measure mt-1" dir="auto">{{ item.body }}</p>
@@ -596,8 +596,8 @@ type Tab = 'about' | 'details' | 'reviews';
 
         <!-- Who wrote it. -->
         @if (writer(); as person) {
-          <section class="panel mt-20 p-6 md:p-10">
-            <div class="grid gap-8 md:grid-cols-[9rem_1fr] md:items-start">
+          <section class="panel mt-20 p-6 p-md-10">
+            <div class="d-grid gap-8 grid-md-side-9r align-items-md-start">
               @if (person.photoUrl) {
                 <img
                   [src]="person.photoUrl"
@@ -606,19 +606,19 @@ type Tab = 'about' | 'details' | 'reviews';
                   height="144"
                   loading="lazy"
                   decoding="async"
-                  class="h-36 w-36 object-cover"
+                  class="h-36 w-36 object-fit-cover"
                 />
               } @else {
                 <p
-                  class="on-cloth flex h-36 w-36 items-center justify-center font-[family-name:var(--font-display)] text-4xl"
+                  class="on-cloth d-flex h-36 w-36 align-items-center justify-content-center font-display fs-4xl"
                   aria-hidden="true"
                 >{{ initials(person.name) }}</p>
               }
               <div>
                 <p class="eyebrow">{{ 'book.aboutAuthor' | transloco }}</p>
-                <h2 class="mt-2 text-2xl" dir="auto">{{ person.name }}</h2>
+                <h2 class="mt-2 fs-2xl" dir="auto">{{ person.name }}</h2>
                 @if (person.bio) {
-                  <p class="measure mt-3 line-clamp-5 opacity-85" [attr.lang]="person.bioLanguage" dir="auto">
+                  <p class="measure mt-3 text-clamp-5 opacity-85" [attr.lang]="person.bioLanguage" dir="auto">
                     {{ person.bio }}
                   </p>
                 }
@@ -704,7 +704,7 @@ type Tab = 'about' | 'details' | 'reviews';
           }
           <button
             type="button"
-            class="btn-icon absolute top-4 end-4"
+            class="btn-icon position-absolute top-4 end-4"
             [attr.aria-label]="'action.close' | transloco"
             (click)="full.set(false)"
           >

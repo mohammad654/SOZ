@@ -22,22 +22,22 @@ import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../u
     ErrorStateComponent,
   ],
   template: `
-    <div class="flex flex-wrap items-center justify-between gap-4">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-4">
       <h1>{{ 'admin.nav.posts' | transloco }}</h1>
       <a
         [routerLink]="['/', language.code(), 'admin', 'posts', 'new']"
-        class="min-h-[44px] bg-cloth px-4 py-2 text-gold"
+        class="min-h-44 bg-cloth px-4 py-2 text-gold"
       >{{ 'admin.post.add' | transloco }}</a>
     </div>
 
-    <div class="mt-6 flex flex-wrap gap-4">
-      <label class="flex flex-col gap-1.5">
-        <span class="text-sm font-medium">{{ 'admin.post.type' | transloco }}</span>
+    <div class="mt-6 d-flex flex-wrap gap-4">
+      <label class="d-flex flex-column gap-1.5">
+        <span class="fs-sm fw-medium">{{ 'admin.post.type' | transloco }}</span>
         <select
           name="type"
           [ngModel]="type()"
           (ngModelChange)="setType($event)"
-          class="min-h-[44px] border border-line px-3 py-2"
+          class="min-h-44 border border-line px-3 py-2"
         >
           <option value="">{{ 'admin.filter.all' | transloco }}</option>
           @for (value of types; track value) {
@@ -45,13 +45,13 @@ import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../u
           }
         </select>
       </label>
-      <label class="flex flex-col gap-1.5">
-        <span class="text-sm font-medium">{{ 'admin.post.status' | transloco }}</span>
+      <label class="d-flex flex-column gap-1.5">
+        <span class="fs-sm fw-medium">{{ 'admin.post.status' | transloco }}</span>
         <select
           name="status"
           [ngModel]="status()"
           (ngModelChange)="setStatus($event)"
-          class="min-h-[44px] border border-line px-3 py-2"
+          class="min-h-44 border border-line px-3 py-2"
         >
           <option value="">{{ 'admin.filter.all' | transloco }}</option>
           @for (value of statuses; track value) {
@@ -72,13 +72,13 @@ import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../u
       />
     } @else if ((result.data() ?? []).length === 0) {
       <soz-empty-state
-        class="mt-8 block"
+        class="mt-8 d-block"
         [title]="'admin.post.empty.title' | transloco"
         [description]="'admin.post.empty.description' | transloco"
       />
     } @else {
-      <table class="soz-table mt-8 w-full">
-        <caption class="sr-only">{{ 'admin.nav.posts' | transloco }}</caption>
+      <table class="soz-table mt-8 w-100">
+        <caption class="visually-hidden">{{ 'admin.nav.posts' | transloco }}</caption>
         <thead>
           <tr>
             <th scope="col" class="text-start">{{ 'admin.post.title' | transloco }}</th>
@@ -96,7 +96,7 @@ import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../u
                   [routerLink]="['/', language.code(), 'admin', 'posts', post.id]"
                   class="link"
                 >{{ post.title }}</a>
-                <span class="block text-sm opacity-70" dir="ltr">{{ post.slug }}</span>
+                <span class="d-block fs-sm opacity-70" dir="ltr">{{ post.slug }}</span>
               </td>
               <td>{{ 'news.type.' + post.type | transloco }}</td>
               <td>{{ 'contentStatus.' + post.status | transloco }}</td>

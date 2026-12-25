@@ -13,21 +13,21 @@ import { SeoService } from '../core/seo.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FormsModule, TranslocoPipe],
   template: `
-    <div class="shell section max-w-xl">
+    <div class="shell section mw-xl">
       <h1>{{ 'auth.forgot.title' | transloco }}</h1>
 
       @if (done()) {
         <p class="mt-6 border border-ink px-4 py-3">{{ 'auth.forgot.sent' | transloco }}</p>
       } @else {
         <p class="mt-3 measure opacity-80">{{ 'auth.forgot.intro' | transloco }}</p>
-        <form class="card-framed mt-8 flex flex-col gap-5 p-6 sm:p-8" (ngSubmit)="submit()">
+        <form class="card mt-8 d-flex flex-column gap-5 p-6 p-sm-8" (ngSubmit)="submit()">
           @if (problem()) {
-            <p class="border border-ink px-3 py-2 text-sm font-medium" role="alert">
+            <p class="border border-ink px-3 py-2 fs-sm fw-medium" role="alert">
               {{ problem() | transloco }}
             </p>
           }
           <label class="field-row">
-            <span class="label">{{ 'form.email' | transloco }}</span>
+            <span class="form-label">{{ 'form.email' | transloco }}</span>
             <input
               type="email"
               name="email"
@@ -35,7 +35,7 @@ import { SeoService } from '../core/seo.service';
               dir="ltr"
               autocomplete="email"
               [(ngModel)]="email"
-              class="field"
+              class="form-control"
             />
           </label>
           <input
@@ -45,7 +45,7 @@ import { SeoService } from '../core/seo.service';
             autocomplete="off"
             aria-hidden="true"
             [(ngModel)]="website"
-            class="hidden"
+            class="d-none"
           />
           <button type="submit" class="btn btn-primary" [disabled]="busy()">
             {{ 'auth.forgot.submit' | transloco }}

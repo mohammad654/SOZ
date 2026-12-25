@@ -14,25 +14,25 @@ import { LANGUAGES } from '../core/i18n/languages';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FormsModule, TranslocoPipe],
   template: `
-    <div class="flex flex-col gap-2">
-      <div class="flex flex-wrap items-baseline justify-between gap-2">
-        <span [id]="name() + '-label'" class="text-sm font-medium">{{ label() }}</span>
+    <div class="d-flex flex-column gap-2">
+      <div class="d-flex flex-wrap align-items-baseline justify-content-between gap-2">
+        <span [id]="name() + '-label'" class="fs-sm fw-medium">{{ label() }}</span>
         @if (missing().length > 0) {
-          <span class="text-sm">
+          <span class="fs-sm">
             {{ 'admin.text.missing' | transloco: { languages: missingNames() } }}
           </span>
         }
       </div>
 
-      <div role="tablist" class="flex flex-wrap gap-px bg-line" [attr.aria-label]="label()">
+      <div role="tablist" class="d-flex flex-wrap gap-px bg-line" [attr.aria-label]="label()">
         @for (code of codes; track code) {
           <button
             type="button"
             role="tab"
             [attr.aria-selected]="code === open()"
             [attr.aria-controls]="name() + '-field'"
-            class="min-h-[44px] bg-paper px-3 py-2 text-sm"
-            [class.font-semibold]="code === open()"
+            class="min-h-44 bg-paper px-3 py-2 fs-sm"
+            [class.fw-semibold]="code === open()"
             [class.is-here]="code === open()"
             (click)="open.set(code)"
           >
@@ -54,7 +54,7 @@ import { LANGUAGES } from '../core/i18n/languages';
           [ngModel]="current()"
           (ngModelChange)="write($event)"
           [attr.name]="name() + '-' + open()"
-          class="w-full border border-line px-3 py-2"
+          class="w-100 border border-line px-3 py-2"
         ></textarea>
       } @else {
         <input
@@ -65,7 +65,7 @@ import { LANGUAGES } from '../core/i18n/languages';
           [ngModel]="current()"
           (ngModelChange)="write($event)"
           [attr.name]="name() + '-' + open()"
-          class="min-h-[44px] w-full border border-line px-3 py-2"
+          class="min-h-44 w-100 border border-line px-3 py-2"
         />
       }
     </div>

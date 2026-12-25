@@ -51,11 +51,11 @@ const TILE_ICONS: Readonly<Record<string, IconName>> = {
     NumberPipe,
   ],
   template: `
-    <header class="flex flex-wrap items-end justify-between gap-4">
+    <header class="d-flex flex-wrap align-items-end justify-content-between gap-4">
       <div>
         <h1>{{ 'admin.nav.orders' | transloco }}</h1>
         @if (result.data(); as paged) {
-          <p class="mt-1 text-sm opacity-70">
+          <p class="mt-1 fs-sm opacity-70">
             {{ 'admin.order.found' | transloco: { count: paged.total | num } }}
           </p>
         }
@@ -67,8 +67,8 @@ const TILE_ICONS: Readonly<Record<string, IconName>> = {
     </header>
 
     <!-- Orders history: how many orders stand in each status. A tile is also the filter on it. -->
-    <h2 class="mt-8 text-base">{{ 'admin.order.history' | transloco }}</h2>
-    <ul class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
+    <h2 class="mt-8 fs-base">{{ 'admin.order.history' | transloco }}</h2>
+    <ul class="mt-3 d-grid grid-2 gap-3 grid-sm-3 grid-xl-6">
       @for (tab of tabs(); track tab.status) {
         <li>
           <button
@@ -77,13 +77,13 @@ const TILE_ICONS: Readonly<Record<string, IconName>> = {
             [attr.aria-pressed]="query().status === tab.status"
             (click)="pick(tab.status)"
           >
-            <span class="flex items-start justify-between gap-2">
-              <span class="numeric text-2xl font-semibold">{{ (tab.count ?? 0) | num }}</span>
+            <span class="d-flex align-items-start justify-content-between gap-2">
+              <span class="numeric fs-2xl fw-semibold">{{ (tab.count ?? 0) | num }}</span>
               <span [class]="markClass(tab.status)" aria-hidden="true">
                 <soz-icon [name]="markIcon(tab.status)" [size]="14" />
               </span>
             </span>
-            <span class="mt-1 block truncate text-sm opacity-70">
+            <span class="mt-1 d-block text-truncate fs-sm opacity-70">
               {{ tab.status === '' ? ('admin.filter.all' | transloco) : ('orderStatus.' + tab.status | transloco) }}
             </span>
           </button>
@@ -91,21 +91,21 @@ const TILE_ICONS: Readonly<Record<string, IconName>> = {
       }
     </ul>
 
-    <div class="mt-8 flex flex-wrap items-center justify-between gap-3">
-      <h2 class="text-base">{{ 'admin.order.table' | transloco }}</h2>
-      <form class="flex flex-wrap items-center gap-2" (ngSubmit)="apply()">
-        <div class="relative grow sm:grow-0">
-          <label class="sr-only" for="order-search">{{ 'admin.filter.search' | transloco }}</label>
+    <div class="mt-8 d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <h2 class="fs-base">{{ 'admin.order.table' | transloco }}</h2>
+      <form class="d-flex flex-wrap align-items-center gap-2" (ngSubmit)="apply()">
+        <div class="position-relative grow flex-sm-grow-0">
+          <label class="visually-hidden" for="order-search">{{ 'admin.filter.search' | transloco }}</label>
           <soz-icon
             [name]="'search'"
             [size]="16"
-            class="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 opacity-60"
+            class="pe-none position-absolute start-3 top-50 translate-middle-y opacity-60"
           />
           <input
             id="order-search"
             name="search"
             [(ngModel)]="searchDraft"
-            class="field ps-9 sm:w-80"
+            class="form-control ps-9 w-sm-80"
             [placeholder]="'admin.order.searchHint' | transloco"
           />
         </div>
@@ -121,7 +121,7 @@ const TILE_ICONS: Readonly<Record<string, IconName>> = {
     </div>
 
     @if (problem()) {
-      <p class="mt-4 border border-bad px-3 py-2 text-sm font-medium" role="alert">
+      <p class="mt-4 border border-bad px-3 py-2 fs-sm fw-medium" role="alert">
         {{ problem() | transloco }}
       </p>
     }
@@ -138,14 +138,14 @@ const TILE_ICONS: Readonly<Record<string, IconName>> = {
     } @else if (result.data(); as paged) {
       @if (paged.items.length === 0) {
         <soz-empty-state
-          class="mt-8 block"
+          class="mt-8 d-block"
           [title]="'admin.order.empty.title' | transloco"
           [description]="'admin.order.empty.description' | transloco"
         />
       } @else {
         <div class="table-card mt-4">
-          <table class="soz-table w-full">
-            <caption class="sr-only">{{ 'admin.nav.orders' | transloco }}</caption>
+          <table class="soz-table w-100">
+            <caption class="visually-hidden">{{ 'admin.nav.orders' | transloco }}</caption>
             <thead>
               <tr>
                 <th scope="col">{{ 'admin.order.number' | transloco }}</th>
@@ -164,16 +164,16 @@ const TILE_ICONS: Readonly<Record<string, IconName>> = {
                   <td>
                     <a
                       [routerLink]="['/', language.code(), 'admin', 'orders', order.id]"
-                      class="link font-semibold"
+                      class="link fw-semibold"
                       dir="ltr"
                     >{{ order.number }}</a>
                   </td>
                   <td>
-                    <span class="flex items-center gap-3">
+                    <span class="d-flex align-items-center gap-3">
                       <span class="avatar" aria-hidden="true">{{ initials(order) }}</span>
                       <span class="min-w-0">
-                        <span class="block truncate">{{ order.name }}</span>
-                        <span class="block truncate text-sm opacity-70" dir="ltr">{{ order.email }}</span>
+                        <span class="d-block text-truncate">{{ order.name }}</span>
+                        <span class="d-block text-truncate fs-sm opacity-70" dir="ltr">{{ order.email }}</span>
                       </span>
                     </span>
                   </td>
@@ -183,24 +183,24 @@ const TILE_ICONS: Readonly<Record<string, IconName>> = {
                       [tone]="tone(order.status)"
                     />
                   </td>
-                  <td class="whitespace-nowrap">
-                    <span class="block">{{ date(order.createdAt) }}</span>
-                    <span class="block text-sm opacity-70">{{ time(order.createdAt) }}</span>
+                  <td class="text-nowrap">
+                    <span class="d-block">{{ date(order.createdAt) }}</span>
+                    <span class="d-block fs-sm opacity-70">{{ time(order.createdAt) }}</span>
                   </td>
-                  <td class="numeric text-end font-semibold">{{ money(order.total) }}</td>
+                  <td class="numeric text-end fw-semibold">{{ money(order.total) }}</td>
                   <td class="numeric text-end">{{ order.items | num }}</td>
-                  <td class="text-sm">
+                  <td class="fs-sm">
                     @if (order.carrier) {
-                      <span class="block">{{ order.carrier }}</span>
+                      <span class="d-block">{{ order.carrier }}</span>
                       @if (order.trackingCode) {
-                        <span class="block opacity-70" dir="ltr">{{ order.trackingCode }}</span>
+                        <span class="d-block opacity-70" dir="ltr">{{ order.trackingCode }}</span>
                       }
                     } @else {
                       <span dir="ltr">{{ order.country }}</span>
                     }
                   </td>
                   <td>
-                    <span class="flex items-center justify-end gap-1">
+                    <span class="d-flex align-items-center justify-content-end gap-1">
                       @if (asked() === order.id) {
                         <button
                           type="button"
@@ -250,7 +250,7 @@ const TILE_ICONS: Readonly<Record<string, IconName>> = {
         </div>
 
         <soz-pager
-          class="mt-8 block"
+          class="mt-8 d-block"
           [page]="paged.page"
           [totalPages]="paged.totalPages"
           [label]="'state.pager' | transloco"

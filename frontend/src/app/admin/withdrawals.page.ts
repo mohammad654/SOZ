@@ -26,15 +26,15 @@ import { ToastService } from '../ui/toast.service';
   ],
   template: `
     <h1>{{ 'admin.nav.withdrawals' | transloco }}</h1>
-    <p class="mt-3 max-w-prose opacity-80">{{ 'admin.withdrawal.intro' | transloco }}</p>
+    <p class="mt-3 mw-prose opacity-80">{{ 'admin.withdrawal.intro' | transloco }}</p>
 
-    <label class="mt-6 flex items-center gap-3">
+    <label class="mt-6 d-flex align-items-center gap-3">
       <input type="checkbox" [checked]="openOnly()" (change)="toggleOpen()" class="size-5" />
-      <span class="font-medium">{{ 'admin.withdrawal.openOnly' | transloco }}</span>
+      <span class="fw-medium">{{ 'admin.withdrawal.openOnly' | transloco }}</span>
     </label>
 
     @if (problem()) {
-      <p class="mt-6 border border-ink px-3 py-2 text-sm font-medium" role="alert">
+      <p class="mt-6 border border-ink px-3 py-2 fs-sm fw-medium" role="alert">
         {{ problem() | transloco }}
       </p>
     }
@@ -50,48 +50,48 @@ import { ToastService } from '../ui/toast.service';
       />
     } @else if (rows().length === 0) {
       <soz-empty-state
-        class="mt-8 block"
+        class="mt-8 d-block"
         [title]="'admin.withdrawal.empty.title' | transloco"
         [description]="'admin.withdrawal.empty.description' | transloco"
       />
     } @else {
-      <ul class="mt-8 flex flex-col gap-6">
+      <ul class="mt-8 d-flex flex-column gap-6">
         @for (row of rows(); track row.id) {
           <li class="border border-line p-5">
-            <p class="font-medium">
+            <p class="fw-medium">
               <a
                 [routerLink]="['/', language.code(), 'admin', 'orders', row.orderId]"
                 class="link"
                 dir="ltr"
               >{{ row.orderNumber }}</a>
             </p>
-            <p class="text-sm opacity-70" dir="ltr">{{ row.email }}</p>
-            <p class="mt-2 text-sm">
+            <p class="fs-sm opacity-70" dir="ltr">{{ row.email }}</p>
+            <p class="mt-2 fs-sm">
               {{ 'admin.withdrawal.confirmedAt' | transloco }}: {{ moment(row.confirmedAt) }}
             </p>
             @if (row.reason) {
-              <p class="mt-2 max-w-prose">{{ row.reason }}</p>
+              <p class="mt-2 mw-prose">{{ row.reason }}</p>
             }
             @if (row.handledAt) {
-              <p class="mt-3 text-sm">
+              <p class="mt-3 fs-sm">
                 {{ 'admin.withdrawal.handledAt' | transloco }}: {{ moment(row.handledAt) }}
                 @if (row.note) {
-                  <span class="block opacity-80">{{ row.note }}</span>
+                  <span class="d-block opacity-80">{{ row.note }}</span>
                 }
               </p>
             } @else {
-              <form class="mt-4 flex flex-wrap items-end gap-3" (ngSubmit)="handle(row.id)">
-                <label class="flex flex-col gap-1.5">
-                  <span class="text-sm font-medium">{{ 'admin.order.note' | transloco }}</span>
+              <form class="mt-4 d-flex flex-wrap align-items-end gap-3" (ngSubmit)="handle(row.id)">
+                <label class="d-flex flex-column gap-1.5">
+                  <span class="fs-sm fw-medium">{{ 'admin.order.note' | transloco }}</span>
                   <input
                     [name]="'note' + row.id"
                     [(ngModel)]="notes[row.id]"
-                    class="min-h-[44px] border border-line px-3 py-2"
+                    class="min-h-44 border border-line px-3 py-2"
                   />
                 </label>
                 <button
                   type="submit"
-                  class="min-h-[44px] bg-cloth px-5 py-2 text-gold"
+                  class="min-h-44 bg-cloth px-5 py-2 text-gold"
                   [disabled]="busy()"
                 >{{ 'admin.withdrawal.handle' | transloco }}</button>
               </form>

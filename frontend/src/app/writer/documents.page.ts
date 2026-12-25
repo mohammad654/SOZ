@@ -31,17 +31,17 @@ import { IconComponent } from '../ui/icon';
     } @else if (result.data(); as documents) {
       @if (documents.length === 0) {
         <soz-empty-state
-          class="mt-8 block"
+          class="mt-8 d-block"
           [title]="'writer.documents.empty.title' | transloco"
           [description]="'writer.documents.empty.description' | transloco"
         />
       } @else {
-        <ul class="mt-8 flex flex-col gap-px border border-line bg-line">
+        <ul class="mt-8 d-flex flex-column gap-px border border-line bg-line">
           @for (document of documents; track document.id) {
-            <li class="flex flex-wrap items-center justify-between gap-4 bg-paper p-4">
+            <li class="d-flex flex-wrap align-items-center justify-content-between gap-4 bg-paper p-4">
               <span>
-                <span class="font-medium">{{ document.title }}</span>
-                <span class="block text-sm opacity-70">
+                <span class="fw-medium">{{ document.title }}</span>
+                <span class="d-block fs-sm opacity-70">
                   {{ 'documentKind.' + document.kind | transloco }}
                   @if (document.projectTitle) {
                     · {{ document.projectTitle }}
@@ -52,7 +52,7 @@ import { IconComponent } from '../ui/icon';
               </span>
               <button
                 type="button"
-                class="min-h-[44px] border border-cloth px-4 py-2"
+                class="min-h-44 border border-cloth px-4 py-2"
                 (click)="download(document.id, document.fileName)"
               >
                 <soz-icon name="download" [size]="16" />

@@ -39,7 +39,7 @@ import { PageHeadComponent } from '../ui/page-head';
     />
 
     <div class="shell section-tight">
-      <div class="rule-b flex justify-end pb-3.5">
+      <div class="rule-b d-flex justify-content-end pb-3.5">
         <a [routerLink]="['/', language.code(), 'cart']" class="btn btn-outline btn-sm border-line">
           {{ 'nav.cart' | transloco }} (<span class="numeric">{{ cart.count() }}</span>)
         </a>
@@ -79,8 +79,8 @@ import { PageHeadComponent } from '../ui/page-head';
         <div class="section-head"><h2>{{ 'store.shipping.title' | transloco }}</h2></div>
         @if (rates.data(); as list) {
           <soz-scroll-area>
-            <table class="soz-table mt-4 w-full max-w-2xl">
-            <caption class="sr-only">{{ 'store.shipping.title' | transloco }}</caption>
+            <table class="soz-table mt-4 w-100 mw-2xl">
+            <caption class="visually-hidden">{{ 'store.shipping.title' | transloco }}</caption>
             <thead>
             <tr>
             <th scope="col" class="text-start">{{ 'store.shipping.zone' | transloco }}</th>
@@ -102,10 +102,10 @@ import { PageHeadComponent } from '../ui/page-head';
             </table>
           </soz-scroll-area>
           @if (toConfirm(list)) {
-            <p class="mt-3 measure text-sm opacity-70">{{ 'store.shipping.toConfirm' | transloco }}</p>
+            <p class="mt-3 measure fs-sm opacity-70">{{ 'store.shipping.toConfirm' | transloco }}</p>
           }
         }
-        <p class="mt-6 measure text-sm opacity-70">{{ 'store.returns' | transloco }}</p>
+        <p class="mt-6 measure fs-sm opacity-70">{{ 'store.returns' | transloco }}</p>
       </section>
     </div>
   `,

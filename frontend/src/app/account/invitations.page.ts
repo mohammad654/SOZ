@@ -35,22 +35,22 @@ import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../u
     } @else if (result.data(); as events) {
       @if (events.length === 0) {
         <soz-empty-state
-          class="mt-8 block"
+          class="mt-8 d-block"
           [title]="'account.invitations.empty.title' | transloco"
           [description]="'account.invitations.empty.description' | transloco"
         />
       } @else {
-        <ul class="mt-8 flex flex-col gap-6">
+        <ul class="mt-8 d-flex flex-column gap-6">
           @for (event of events; track event.slug) {
-            <li class="border-b border-line pb-6">
-              <p class="text-sm opacity-70">
+            <li class="border-bottom border-line pb-6">
+              <p class="fs-sm opacity-70">
                 {{ dateTime(event.eventAt) }}
                 @if (event.place) {
                   · {{ event.place }}
                 }
                 · {{ 'news.type.' + event.type | transloco }}
               </p>
-              <h2 class="mt-1 text-xl" [attr.lang]="event.titleLanguage" dir="auto">
+              <h2 class="mt-1 fs-xl" [attr.lang]="event.titleLanguage" dir="auto">
                 <a
                   [routerLink]="['/', language.code(), 'news', event.slug]"
                   class="title-link"

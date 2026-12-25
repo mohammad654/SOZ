@@ -18,13 +18,13 @@ import { ToastService } from '../ui/toast.service';
   template: `
     <h1>{{ 'admin.nav.newsletter' | transloco }}</h1>
 
-    <label class="mt-6 flex items-center gap-3">
+    <label class="mt-6 d-flex align-items-center gap-3">
       <input type="checkbox" [checked]="activeOnly()" (change)="toggleActive()" class="size-5" />
-      <span class="font-medium">{{ 'admin.subscriber.activeOnly' | transloco }}</span>
+      <span class="fw-medium">{{ 'admin.subscriber.activeOnly' | transloco }}</span>
     </label>
 
     @if (problem()) {
-      <p class="mt-6 border border-ink px-3 py-2 text-sm font-medium" role="alert">
+      <p class="mt-6 border border-ink px-3 py-2 fs-sm fw-medium" role="alert">
         {{ problem() | transloco }}
       </p>
     }
@@ -40,13 +40,13 @@ import { ToastService } from '../ui/toast.service';
       />
     } @else if (rows().length === 0) {
       <soz-empty-state
-        class="mt-8 block"
+        class="mt-8 d-block"
         [title]="'admin.subscriber.empty.title' | transloco"
         [description]="'admin.subscriber.empty.description' | transloco"
       />
     } @else {
-      <table class="soz-table mt-8 w-full">
-        <caption class="sr-only">{{ 'admin.nav.newsletter' | transloco }}</caption>
+      <table class="soz-table mt-8 w-100">
+        <caption class="visually-hidden">{{ 'admin.nav.newsletter' | transloco }}</caption>
         <thead>
           <tr>
             <th scope="col" class="text-start">{{ 'admin.subscriber.email' | transloco }}</th>
@@ -62,24 +62,24 @@ import { ToastService } from '../ui/toast.service';
               <td dir="ltr">
                 {{ row.email }}
                 @if (row.name) {
-                  <span class="block text-sm opacity-70">{{ row.name }}</span>
+                  <span class="d-block fs-sm opacity-70">{{ row.name }}</span>
                 }
               </td>
               <td>
                 @if (row.wantsBooks) {
-                  <span class="block text-sm">{{ 'admin.subscriber.books' | transloco }}</span>
+                  <span class="d-block fs-sm">{{ 'admin.subscriber.books' | transloco }}</span>
                 }
                 @if (row.wantsEvents) {
-                  <span class="block text-sm">{{ 'admin.subscriber.events' | transloco }}</span>
+                  <span class="d-block fs-sm">{{ 'admin.subscriber.events' | transloco }}</span>
                 }
                 @if (row.wantsOffers) {
-                  <span class="block text-sm">{{ 'admin.subscriber.offers' | transloco }}</span>
+                  <span class="d-block fs-sm">{{ 'admin.subscriber.offers' | transloco }}</span>
                 }
               </td>
               <td>
                 {{ (row.confirmed ? 'admin.yes' : 'admin.no') | transloco }}
                 @if (row.unsubscribed) {
-                  <span class="block text-sm">{{ 'admin.subscriber.unsubscribed' | transloco }}</span>
+                  <span class="d-block fs-sm">{{ 'admin.subscriber.unsubscribed' | transloco }}</span>
                 }
               </td>
               <td>{{ date(row.createdAt) }}</td>
@@ -87,7 +87,7 @@ import { ToastService } from '../ui/toast.service';
                 @if (!row.unsubscribed) {
                   <button
                     type="button"
-                    class="link min-h-[44px]"
+                    class="link min-h-44"
                     [disabled]="busy()"
                     (click)="unsubscribe(row.id)"
                   >{{ 'admin.subscriber.unsubscribe' | transloco }}</button>

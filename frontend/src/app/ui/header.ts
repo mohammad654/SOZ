@@ -52,28 +52,28 @@ interface AccountItem extends MenuItem {
     LanguageSwitchComponent,
   ],
   template: `
-    <header class="on-cloth no-print sticky top-0 z-40">
+    <header class="on-cloth no-print position-sticky top-0 z-40">
       <div
-        class="shell header-row flex items-center gap-3 md:gap-6"
+        class="shell header-row d-flex align-items-center gap-3 gap-md-6"
         [class.header-row-compact]="compact()"
       >
         <!-- The logo names the link itself, so a second label would not match its visible text. -->
-        <a [routerLink]="['/', language.code()]" class="flex shrink-0 items-center">
+        <a [routerLink]="['/', language.code()]" class="d-flex flex-shrink-0 align-items-center">
           <soz-logo [height]="compact() ? 32 : 44" />
         </a>
 
         <!-- Search over the whole catalogue: a genre and a word, both optional. -->
         <form
           role="search"
-          class="header-search hidden min-w-0 flex-1 items-stretch md:flex"
+          class="header-search d-none min-w-0 flex-fill align-items-stretch d-md-flex"
           [attr.aria-label]="'books.filter.search' | transloco"
           (ngSubmit)="search()"
         >
-          <label class="sr-only" for="soz-search-genre">{{ 'books.filter.genre' | transloco }}</label>
+          <label class="visually-hidden" for="soz-search-genre">{{ 'books.filter.genre' | transloco }}</label>
           <select
             id="soz-search-genre"
             name="genre"
-            class="field w-auto shrink-0 max-w-[9rem] rounded-e-none"
+            class="form-select w-auto flex-shrink-0 mw-9r rounded-end-0"
             [ngModel]="genre()"
             (ngModelChange)="genre.set($event)"
           >
@@ -83,82 +83,81 @@ interface AccountItem extends MenuItem {
             }
           </select>
 
-          <label class="sr-only" for="soz-search-q">{{ 'books.filter.search' | transloco }}</label>
+          <label class="visually-hidden" for="soz-search-q">{{ 'books.filter.search' | transloco }}</label>
           <input
             id="soz-search-q"
             name="q"
             type="search"
-            class="field flex-1 rounded-none border-s-0"
+            class="form-control flex-fill rounded-0 border-start-0"
             [attr.placeholder]="'books.filter.searchHint' | transloco"
             [ngModel]="term()"
             (ngModelChange)="term.set($event)"
           />
-          <button type="submit" class="btn btn-gold shrink-0 rounded-s-none px-5">
+          <button type="submit" class="btn btn-gold flex-shrink-0 rounded-start-0 px-5">
             <soz-icon name="search" [size]="20" />
-            <span class="sr-only lg:not-sr-only">{{ 'action.search' | transloco }}</span>
+            <span class="hidden-until-lg">{{ 'action.search' | transloco }}</span>
           </button>
         </form>
 
-        <div class="flex shrink-0 items-center gap-1 ms-auto md:ms-0">
+        <div class="d-flex flex-shrink-0 align-items-center gap-1 ms-auto ms-md-0">
           <soz-language-switch
-            class="hidden xl:block"
+            class="d-none d-xl-block"
             [short]="true"
             [label]="'nav.language' | transloco"
           />
 
           <a
             [routerLink]="['/', language.code(), 'account', 'favourites']"
-            class="hidden min-h-[44px] items-center gap-2 px-2 text-sm sm:inline-flex"
+            class="d-none min-h-44 align-items-center gap-2 px-2 fs-sm d-sm-inline-flex"
           >
             <soz-icon name="heart" [size]="24" />
-            <span class="hidden xl:inline">{{ 'nav.wishlist' | transloco }}</span>
+            <span class="d-none d-xl-inline">{{ 'nav.wishlist' | transloco }}</span>
           </a>
 
           <a
             [routerLink]="['/', language.code(), 'cart']"
-            class="inline-flex min-h-[44px] items-center gap-2 px-2 text-sm"
+            class="d-inline-flex min-h-44 align-items-center gap-2 px-2 fs-sm"
           >
-            <span class="relative">
+            <span class="position-relative">
               <soz-icon name="bag" [size]="24" />
               @if (cart.count() > 0) {
                 <span
-                  class="numeric absolute -top-1.5 -end-2 min-w-[1.1rem] bg-gold px-1 text-[0.65rem]
-                         font-semibold leading-[1.1rem] text-cloth"
+                  class="numeric cart-count"
                   aria-hidden="true"
                 >{{ cart.count() }}</span>
               }
             </span>
-            <span class="hidden xl:inline">{{ 'nav.cart' | transloco }}</span>
+            <span class="d-none d-xl-inline">{{ 'nav.cart' | transloco }}</span>
             @if (cart.count() > 0) {
-              <span class="sr-only">{{ 'nav.cartCount' | transloco: { count: cart.count() } }}</span>
+              <span class="visually-hidden">{{ 'nav.cartCount' | transloco: { count: cart.count() } }}</span>
             }
           </a>
 
           <!-- The account: one button that opens the reader's own pages, or the way in. -->
-          <div class="relative" (focusout)="closeAccountOnLeave($event)">
+          <div class="position-relative" (focusout)="closeAccountOnLeave($event)">
             <button
               type="button"
-              class="inline-flex min-h-[44px] items-center gap-2 px-2 text-sm"
+              class="d-inline-flex min-h-44 align-items-center gap-2 px-2 fs-sm"
               aria-haspopup="menu"
               [attr.aria-expanded]="accountOpen()"
               aria-controls="soz-account-menu"
               (click)="accountOpen.set(!accountOpen())"
             >
               <soz-icon name="user" [size]="24" />
-              <span class="hidden max-w-[10rem] truncate lg:inline">{{ accountLabel() }}</span>
+              <span class="d-none mw-10r text-truncate d-lg-inline">{{ accountLabel() }}</span>
             </button>
 
             @if (accountOpen()) {
               <div
                 id="soz-account-menu"
-                class="absolute end-0 top-full z-50 mt-1 w-56 border border-line bg-paper p-2 text-ink shadow-[var(--shadow-lift)]"
+                class="position-absolute end-0 top-100 z-50 mt-1 w-56 border border-line bg-paper p-2 text-ink shadow-lift"
               >
-                <ul class="flex flex-col">
+                <ul class="d-flex flex-column">
                   @for (item of accountMenu(); track item.key) {
                     <li>
                       <a
                         [routerLink]="item.path"
-                        class="menu-link no-grow min-h-[44px] gap-2 px-2 text-sm hover:bg-paper-warm"
+                        class="menu-link no-grow min-h-44 gap-2 px-2 fs-sm hover-paper-warm"
                       >
                         <soz-icon [name]="item.icon" [size]="20" />
                         {{ item.key | transloco }}
@@ -169,7 +168,7 @@ interface AccountItem extends MenuItem {
                 @if (session.signedIn()) {
                   <button
                     type="button"
-                    class="mt-1 flex min-h-[44px] w-full items-center gap-2 border-t border-line px-2 text-start text-sm hover:bg-paper-warm"
+                    class="mt-1 d-flex min-h-44 w-100 align-items-center gap-2 border-top border-line px-2 text-start fs-sm hover-paper-warm"
                     (click)="signOut()"
                   >
                     <soz-icon name="sign-out" [size]="20" />
@@ -182,35 +181,35 @@ interface AccountItem extends MenuItem {
 
           <button
             type="button"
-            class="inline-flex min-h-[44px] items-center gap-2 px-2 text-sm lg:hidden"
+            class="d-inline-flex min-h-44 align-items-center gap-2 px-2 fs-sm d-lg-none"
             [attr.aria-expanded]="open()"
             aria-controls="soz-mobile-menu"
             (click)="openMenu()"
           >
             <soz-icon name="menu" [size]="24" />
-            <span class="sr-only">{{ 'nav.menu' | transloco }}</span>
+            <span class="visually-hidden">{{ 'nav.menu' | transloco }}</span>
           </button>
         </div>
       </div>
 
-      <div class="hidden border-t border-current/15 lg:block">
-        <div class="shell flex items-center justify-between gap-6">
+      <div class="d-none border-top border-current-15 d-lg-block">
+        <div class="shell d-flex align-items-center justify-content-between gap-6">
           <nav [attr.aria-label]="'nav.main' | transloco">
-            <ul class="flex flex-wrap items-center gap-x-5 gap-y-1">
+            <ul class="d-flex flex-wrap align-items-center column-gap-5 row-gap-1">
               @for (item of menu; track item.key) {
                 <li>
                   <a
                     [routerLink]="link(item)"
                     routerLinkActive="is-here"
                     [routerLinkActiveOptions]="{ exact: item.path.length === 0 }"
-                    class="menu-link min-h-[44px] text-sm"
+                    class="menu-link min-h-44 fs-sm"
                   >{{ item.key | transloco }}</a>
                 </li>
               }
             </ul>
           </nav>
 
-          <a [routerLink]="['/', language.code(), 'publish']" class="btn btn-gold btn-sm my-2 shrink-0">
+          <a [routerLink]="['/', language.code(), 'publish']" class="btn btn-gold btn-sm my-2 flex-shrink-0">
             {{ 'nav.publish' | transloco }}
           </a>
         </div>
@@ -219,16 +218,16 @@ interface AccountItem extends MenuItem {
       <!-- The shelves of the shop, one click from every page. It makes way as soon as the
            page scrolls, so the sticky header stays a band and not a wall. -->
       @if (genres().length > 0 && !compact()) {
-        <div class="hidden border-t border-current/10 lg:block">
-          <nav class="shell flex items-center gap-4 py-1.5" [attr.aria-label]="'nav.genres' | transloco">
-            <span class="eyebrow shrink-0">{{ 'nav.genres' | transloco }}</span>
-            <ul class="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-1">
+        <div class="d-none border-top border-current-10 d-lg-block">
+          <nav class="shell d-flex align-items-center gap-4 py-1.5" [attr.aria-label]="'nav.genres' | transloco">
+            <span class="eyebrow flex-shrink-0">{{ 'nav.genres' | transloco }}</span>
+            <ul class="d-flex min-w-0 flex-fill flex-wrap align-items-center column-gap-4 row-gap-1">
               @for (option of genres(); track option.slug) {
                 <li>
                   <a
                     [routerLink]="['/', language.code(), 'books']"
                     [queryParams]="{ genre: option.slug }"
-                    class="menu-link min-h-[36px] text-sm opacity-85 hover:opacity-100"
+                    class="menu-link min-h-36 fs-sm opacity-85 hover-opaque"
                   >{{ option.name }}</a>
                 </li>
               }
@@ -239,56 +238,56 @@ interface AccountItem extends MenuItem {
     </header>
 
     @if (open()) {
-      <div class="drawer-scrim lg:hidden" (click)="open.set(false)" aria-hidden="true"></div>
+      <div class="drawer-scrim d-lg-none" (click)="open.set(false)" aria-hidden="true"></div>
       <div
         id="soz-mobile-menu"
-        class="drawer lg:hidden"
+        class="drawer d-lg-none"
         role="dialog"
         aria-modal="true"
         [attr.aria-label]="'nav.main' | transloco"
       >
-        <div class="on-cloth flex items-center justify-between gap-4 px-5 py-3">
+        <div class="on-cloth d-flex align-items-center justify-content-between gap-4 px-5 py-3">
           <soz-logo [height]="36" />
           <button
             type="button"
             id="soz-drawer-close"
-            class="inline-flex min-h-[44px] items-center gap-2 px-2"
+            class="d-inline-flex min-h-44 align-items-center gap-2 px-2"
             (click)="open.set(false)"
           >
             <soz-icon name="close" [size]="24" />
-            <span class="sr-only">{{ 'nav.close' | transloco }}</span>
+            <span class="visually-hidden">{{ 'nav.close' | transloco }}</span>
           </button>
         </div>
 
         <form
           role="search"
-          class="flex items-stretch px-5 pt-5"
+          class="d-flex align-items-stretch px-5 pt-5"
           [attr.aria-label]="'books.filter.search' | transloco"
           (ngSubmit)="search()"
         >
-          <label class="sr-only" for="soz-search-q-small">{{ 'books.filter.search' | transloco }}</label>
+          <label class="visually-hidden" for="soz-search-q-small">{{ 'books.filter.search' | transloco }}</label>
           <input
             id="soz-search-q-small"
             name="q"
             type="search"
-            class="field rounded-e-none text-sm"
+            class="form-control rounded-end-0 fs-sm"
             [attr.placeholder]="'books.filter.searchHint' | transloco"
             [ngModel]="term()"
             (ngModelChange)="term.set($event)"
           />
-          <button type="submit" class="btn btn-primary shrink-0 rounded-s-none px-4">
+          <button type="submit" class="btn btn-primary flex-shrink-0 rounded-start-0 px-4">
             <soz-icon name="search" [size]="18" />
-            <span class="sr-only">{{ 'action.search' | transloco }}</span>
+            <span class="visually-hidden">{{ 'action.search' | transloco }}</span>
           </button>
         </form>
 
         <nav class="px-5 py-4" [attr.aria-label]="'nav.main' | transloco">
-          <ul class="flex flex-col">
+          <ul class="d-flex flex-column">
             @for (item of menu; track item.key) {
               <li>
                 <a
                   [routerLink]="link(item)"
-                  class="menu-link no-grow w-full border-b border-line py-3"
+                  class="menu-link no-grow w-100 border-bottom border-line py-3"
                   (click)="open.set(false)"
                 >{{ item.key | transloco }}</a>
               </li>
@@ -296,7 +295,7 @@ interface AccountItem extends MenuItem {
             <li>
               <a
                 [routerLink]="['/', language.code(), 'account', 'favourites']"
-                class="menu-link no-grow w-full border-b border-line py-3"
+                class="menu-link no-grow w-100 border-bottom border-line py-3"
                 (click)="open.set(false)"
               >{{ 'nav.wishlist' | transloco }}</a>
             </li>
@@ -306,7 +305,7 @@ interface AccountItem extends MenuItem {
         @if (genres().length > 0) {
           <div class="px-5 pb-4">
             <p class="eyebrow">{{ 'nav.genres' | transloco }}</p>
-            <ul class="mt-3 flex flex-wrap gap-2">
+            <ul class="mt-3 d-flex flex-wrap gap-2">
               @for (option of genres(); track option.slug) {
                 <li>
                   <a
@@ -321,7 +320,7 @@ interface AccountItem extends MenuItem {
           </div>
         }
 
-        <soz-language-switch class="mt-auto block border-t border-line px-5 py-4" [label]="'nav.language' | transloco" />
+        <soz-language-switch class="mt-auto d-block border-top border-line px-5 py-4" [label]="'nav.language' | transloco" />
       </div>
     }
   `,

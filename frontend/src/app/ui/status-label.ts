@@ -13,7 +13,7 @@ export type StatusTone = 'neutral' | 'wait' | 'progress' | 'done' | 'attention';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <span [class]="classes()">
-      <span aria-hidden="true" class="text-[0.9em] leading-none">{{ mark() }}</span>
+      <span aria-hidden="true" class="fs-mark lh-1">{{ mark() }}</span>
       <span>{{ label() }}</span>
     </span>
   `,

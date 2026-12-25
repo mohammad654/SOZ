@@ -20,11 +20,11 @@ import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../u
     ErrorStateComponent,
   ],
   template: `
-    <div class="flex flex-wrap items-center justify-between gap-4">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-4">
       <h1>{{ 'admin.nav.authors' | transloco }}</h1>
       <a
         [routerLink]="['/', language.code(), 'admin', 'authors', 'new']"
-        class="min-h-[44px] bg-cloth px-4 py-2 text-gold"
+        class="min-h-44 bg-cloth px-4 py-2 text-gold"
       >{{ 'admin.author.add' | transloco }}</a>
     </div>
 
@@ -40,13 +40,13 @@ import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../u
     } @else if (result.data(); as authors) {
       @if (authors.length === 0) {
         <soz-empty-state
-          class="mt-8 block"
+          class="mt-8 d-block"
           [title]="'admin.author.empty.title' | transloco"
           [description]="'admin.author.empty.description' | transloco"
         />
       } @else {
-        <table class="soz-table mt-8 w-full">
-          <caption class="sr-only">{{ 'admin.nav.authors' | transloco }}</caption>
+        <table class="soz-table mt-8 w-100">
+          <caption class="visually-hidden">{{ 'admin.nav.authors' | transloco }}</caption>
           <thead>
             <tr>
               <th scope="col" class="text-start">{{ 'admin.author.name' | transloco }}</th>
@@ -64,7 +64,7 @@ import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../u
                     [routerLink]="['/', language.code(), 'admin', 'authors', author.id]"
                     class="link"
                   >{{ author.name }}</a>
-                  <span class="block text-sm opacity-70" dir="ltr">{{ author.slug }}</span>
+                  <span class="d-block fs-sm opacity-70" dir="ltr">{{ author.slug }}</span>
                 </td>
                 <td dir="ltr">{{ author.email ?? '-' }}</td>
                 <td class="numeric text-end">{{ author.books }}</td>
