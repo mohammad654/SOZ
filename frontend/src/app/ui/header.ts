@@ -72,7 +72,7 @@ interface AccountItem extends MenuItem {
           <select
             id="soz-search-genre"
             name="genre"
-            class="field max-w-[9rem] rounded-e-none lg:max-w-[12rem]"
+            class="field w-auto shrink-0 max-w-[9rem] rounded-e-none"
             [ngModel]="genre()"
             (ngModelChange)="genre.set($event)"
           >
@@ -87,7 +87,7 @@ interface AccountItem extends MenuItem {
             id="soz-search-q"
             name="q"
             type="search"
-            class="field rounded-none border-s-0"
+            class="field flex-1 rounded-none border-s-0"
             [attr.placeholder]="'books.filter.searchHint' | transloco"
             [ngModel]="term()"
             (ngModelChange)="term.set($event)"
@@ -99,7 +99,11 @@ interface AccountItem extends MenuItem {
         </form>
 
         <div class="flex shrink-0 items-center gap-1 ms-auto md:ms-0">
-          <soz-language-switch class="hidden xl:block" [label]="'nav.language' | transloco" />
+          <soz-language-switch
+            class="hidden xl:block"
+            [short]="true"
+            [label]="'nav.language' | transloco"
+          />
 
           <a
             [routerLink]="['/', language.code(), 'account', 'favourites']"

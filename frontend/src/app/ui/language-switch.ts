@@ -6,6 +6,10 @@ import { LanguageService } from '../core/i18n/language.service';
 /**
  * The language switch (R3.3). It keeps the visitor on the same page: only the first part of
  * the address changes, and the query stays as it was.
+ *
+ * In the header row it stands short, as NL KU AR EN, so the search over the catalogue has the
+ * room; everywhere else it gives each language its own name in full. The short form still
+ * carries the full name for a screen reader and under the pointer.
  */
 @Component({
   selector: 'soz-language-switch',
@@ -21,11 +25,13 @@ import { LanguageService } from '../core/i18n/language.service';
               [attr.dir]="option.dir"
               [attr.hreflang]="option.code"
               [attr.aria-current]="option.code === active() ? 'true' : null"
+              [attr.aria-label]="short() ? option.ownName : null"
+              [attr.title]="short() ? option.ownName : null"
               class="inline-flex min-h-[32px] items-center px-2 py-1 text-sm"
               [class.is-here]="option.code === active()"
               [class.font-semibold]="option.code === active()"
               (click)="switch($event, option.code)"
-            >{{ option.ownName }}</a>
+            >{{ short() ? option.code.toUpperCase() : option.ownName }}</a>
           </li>
         }
       </ul>
@@ -34,6 +40,8 @@ import { LanguageService } from '../core/i18n/language.service';
 })
 export class LanguageSwitchComponent {
   readonly label = input('');
+  /** Short: the code alone, for the one row where every pixel is spoken for. */
+  readonly short = input(false);
 
   protected readonly languages = LANGUAGES;
   private readonly router = inject(Router);
