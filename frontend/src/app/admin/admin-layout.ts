@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
-import { TranslocoPipe } from '@jsverse/transloco';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { LanguageService } from '../core/i18n/language.service';
 import { SessionService } from '../core/session.service';
 import { IconComponent, IconName } from '../ui/icon';
@@ -44,13 +44,16 @@ interface AdminGroup {
     LogoComponent,
   ],
   template: `
-    <div class="min-h-dvh bg-paper-warm">
-      <header
-        class="on-cloth no-print position-sticky top-0 z-30 d-flex min-h-56 align-items-center gap-3 px-4"
-      >
+    <div class="admin-shell min-h-dvh">
+      <header class="admin-bar no-print">
+        <a [routerLink]="link('')" class="admin-brand no-grow">
+          <soz-logo [height]="26" />
+          <span class="fs-sm fw-semibold">{{ 'admin.menu' | transloco }}</span>
+        </a>
+
         <button
           type="button"
-          class="d-grid min-h-44 min-w-44 place-items-center d-lg-none"
+          class="admin-round d-lg-none"
           [attr.aria-label]="'admin.menu' | transloco"
           [attr.aria-expanded]="menuOpen()"
           (click)="toggleMenu()"
@@ -58,49 +61,62 @@ interface AdminGroup {
           <soz-icon [name]="menuOpen() ? 'close' : 'menu'" [size]="20" />
         </button>
 
-        <a [routerLink]="link('')" class="no-grow d-flex align-items-center gap-3">
-          <soz-logo [height]="26" />
-          <span class="visually-hidden">{{ 'admin.menu' | transloco }}</span>
-        </a>
-
-        <span class="ms-2 d-none fs-sm opacity-80 d-sm-inline">{{ 'admin.menu' | transloco }}</span>
+        <!-- The search sifts the column of work, so a screen is reached by name, not by eye. -->
+        <label class="admin-search">
+          <span class="visually-hidden">{{ 'admin.search' | transloco }}</span>
+          <soz-icon class="admin-search-mark" [name]="'search'" [size]="18" />
+          <input
+            type="search"
+            name="adminSearch"
+            autocomplete="off"
+            [value]="query()"
+            [attr.placeholder]="'admin.search' | transloco"
+            (input)="onSearch($event)"
+          />
+        </label>
 
         <span class="flex-fill"></span>
 
         <a
           [routerLink]="['/', language.code()]"
-          class="no-grow d-none min-h-40 align-items-center gap-2 px-2 fs-sm d-sm-flex"
+          class="admin-round no-grow"
+          [attr.title]="'admin.viewSite' | transloco"
+          [attr.aria-label]="'admin.viewSite' | transloco"
         >
-          <soz-icon [name]="'eye'" [size]="16" />
-          {{ 'admin.viewSite' | transloco }}
+          <soz-icon [name]="'eye'" [size]="18" />
         </a>
-        <span class="d-none mw-16r text-truncate fs-sm opacity-80 d-md-inline" dir="ltr">
+        <span class="d-none mw-16r text-truncate fs-sm opacity-80 d-xl-inline" dir="ltr">
           {{ session.me().email }}
         </span>
-        <button type="button" class="no-grow min-h-40 px-2 fs-sm" (click)="signOut()">
-          {{ 'action.signout' | transloco }}
+        <span class="admin-face" aria-hidden="true">{{ initial() }}</span>
+        <button
+          type="button"
+          class="admin-round no-grow"
+          [attr.title]="'action.signout' | transloco"
+          [attr.aria-label]="'action.signout' | transloco"
+          (click)="signOut()"
+        >
+          <soz-icon [name]="'sign-out'" [size]="18" />
         </button>
       </header>
 
-      <div class="shell shell-wide d-grid gap-8 py-8 grid-lg-side-15r">
+      <div class="shell shell-wide d-grid gap-5 py-5 grid-lg-side-15r">
         <nav
           [attr.aria-label]="'admin.menu' | transloco"
-          class="position-lg-sticky top-lg-header align-self-lg-start"
+          class="admin-side position-lg-sticky top-lg-header align-self-lg-start"
           [class]="menuOpen() ? '' : 'd-none d-lg-block'"
         >
           @for (group of visibleGroups(); track group.key) {
-            <div class="mb-6">
-              <p class="fs-sm fw-medium opacity-70">
-                {{ 'admin.group.' + group.key | transloco }}
-              </p>
-              <ul class="mt-1 d-flex flex-column">
+            <div class="mb-3">
+              <p class="admin-group-label">{{ 'admin.group.' + group.key | transloco }}</p>
+              <ul class="mt-1 d-flex flex-column gap-1">
                 @for (item of group.links; track item.path) {
                   <li>
                     <a
                       [routerLink]="link(item.path)"
-                      routerLinkActive="is-here-side"
+                      routerLinkActive="admin-link-here"
                       [routerLinkActiveOptions]="{ exact: item.path === '' }"
-                      class="menu-link no-grow min-h-40 gap-2 border-bottom border-line fs-sm"
+                      class="admin-link no-grow"
                       (click)="closeMenu()"
                     >
                       <soz-icon [name]="item.icon" [size]="16" />
@@ -110,6 +126,8 @@ interface AdminGroup {
                 }
               </ul>
             </div>
+          } @empty {
+            <p class="p-3 fs-sm opacity-70">{{ 'admin.searchNothing' | transloco }}</p>
           }
         </nav>
 
@@ -131,6 +149,7 @@ export class AdminLayoutComponent {
   protected readonly language = inject(LanguageService);
   protected readonly session = inject(SessionService);
   private readonly router = inject(Router);
+  private readonly transloco = inject(TranslocoService);
 
   private readonly groups: readonly AdminGroup[] = [
     {
@@ -199,6 +218,12 @@ export class AdminLayoutComponent {
   /** Shut on a telephone, open on a laptop, where the column is always there. */
   protected readonly menuOpen = signal(false);
 
+  /** What was typed in the band's search; it sifts the column of work and nothing else. */
+  protected readonly query = signal('');
+
+  /** The first letter of the address, in the circle on the band. */
+  protected readonly initial = computed(() => (this.session.me().email ?? '').charAt(0) || '?');
+
   constructor() {
     this.router.events
       .pipe(
@@ -216,15 +241,28 @@ export class AdminLayoutComponent {
     this.menuOpen.set(false);
   }
 
+  protected onSearch(event: Event): void {
+    this.query.set((event.target as HTMLInputElement).value);
+  }
+
   protected readonly visibleGroups = computed(() => {
     const owner = this.session.isOwner();
+    const needle = this.query().trim().toLowerCase();
     return this.groups
       .map((group) => ({
         key: group.key,
-        links: group.links.filter((item) => owner || !item.ownerOnly),
+        links: group.links.filter(
+          (item) =>
+            (owner || !item.ownerOnly) && (needle === '' || this.matches(item.key, needle)),
+        ),
       }))
       .filter((group) => group.links.length > 0);
   });
+
+  /** A link stays when its own name carries what was typed. */
+  private matches(key: string, needle: string): boolean {
+    return this.transloco.translate('admin.nav.' + key).toLowerCase().includes(needle);
+  }
 
   protected link(path: string): unknown[] {
     const base = ['/', this.language.code(), 'admin'];

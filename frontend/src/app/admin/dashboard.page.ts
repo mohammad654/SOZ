@@ -67,23 +67,27 @@ const WORK_ICONS: Readonly<Record<string, IconName>> = {
       />
     } @else if (board.data(); as data) {
       <!-- What is waiting today. Every tile is the door to the screen where the work is done. -->
-      <ul class="mt-6 d-grid grid-2 gap-4 grid-sm-3 grid-xl-6">
+      <ul class="mt-5 d-grid grid-2 gap-4 grid-sm-3 grid-xl-6">
         @for (item of data.work; track item.key) {
           <li class="card card-still">
-            <a [routerLink]="to(item.link)" class="no-grow d-block p-4">
-              <span class="d-flex align-items-center gap-2 fs-sm opacity-70">
-                <soz-icon [name]="icon(item.key)" [size]="16" />
-                {{ 'admin.work.' + item.key | transloco }}
+            <a [routerLink]="to(item.link)" class="no-grow d-flex align-items-center gap-3 p-4">
+              <span class="admin-tile-mark">
+                <soz-icon [name]="icon(item.key)" [size]="20" />
               </span>
-              <span class="numeric mt-2 d-block fs-3xl" [class.fw-semibold]="item.count > 0">
-                {{ count(item.count) }}
+              <span class="min-w-0">
+                <span class="d-block text-truncate fs-sm opacity-70">
+                  {{ 'admin.work.' + item.key | transloco }}
+                </span>
+                <span class="numeric d-block fs-2xl" [class.fw-semibold]="item.count > 0">
+                  {{ count(item.count) }}
+                </span>
               </span>
             </a>
           </li>
         }
       </ul>
 
-      <div class="grid mt-6 gap-4">
+      <div class="grid mt-4 gap-4">
         <!-- Sales over time: the owner's, so it is asked for separately and only by an owner. -->
         @if (session.isOwner()) {
           <section class="card card-still g-col-12 g-col-xl-7 p-5">

@@ -523,3 +523,163 @@ dd a,
 
 .media-card:hover,
 .media-card:focus-within { transform: none; }
+
+/* -- admin ----------------------------------------------------------- 
+   The admin wears another suit than the shop: a band that carries the search and round
+   buttons, one white sheet for the column of work, and panels with soft corners. The house
+   colours are untouched; only the shape belongs to the admin. */
+
+.admin-shell {
+  /* Inside the admin a sheet has soft corners. Buttons, fields and cards read it. */
+  --radius-sheet: 0.85rem;
+  background: var(--paper-warm);
+}
+
+.admin-shell .card {
+  --bs-card-border-radius: var(--radius-sheet);
+  --bs-card-inner-border-radius: calc(var(--radius-sheet) - 1px);
+  border-radius: var(--radius-sheet);
+}
+
+.admin-shell .form-control,
+.admin-shell .form-select,
+.admin-shell select,
+.admin-shell textarea { border-radius: 0.55rem; }
+
+.admin-bar {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-block-size: 4.5rem;
+  padding-inline: 1rem;
+  background: var(--cloth);
+  color: var(--on-cloth);
+  box-shadow: var(--shadow-soft);
+}
+
+/* The name of the house stands over the column of work, so band and column read as one piece. */
+.admin-brand {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+@media (min-width: 1024px) {
+  .admin-brand {
+    inline-size: 14rem;
+    margin-inline-end: 0.25rem;
+    border-inline-end: 1px solid color-mix(in srgb, var(--on-cloth) 25%, transparent);
+  }
+}
+
+/* A round button on the band: the menu, the way back to the site, the way out. */
+.admin-round {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  border-radius: 999px;
+  color: inherit;
+  background: color-mix(in srgb, var(--on-cloth) 10%, transparent);
+  transition: background 200ms ease;
+}
+
+.admin-round:hover { background: color-mix(in srgb, var(--on-cloth) 22%, transparent); }
+
+/* The search lies in the middle of the band, as wide as the band allows. */
+.admin-search {
+  position: relative;
+  flex: 1 1 auto;
+  max-inline-size: 34rem;
+}
+
+.admin-search-mark {
+  position: absolute;
+  inset-inline-start: 0.875rem;
+  inset-block-start: 50%;
+  transform: translateY(-50%);
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.admin-search input {
+  inline-size: 100%;
+  min-block-size: 2.75rem;
+  padding-inline: 2.75rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--on-cloth) 25%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--on-cloth) 8%, transparent);
+  color: inherit;
+}
+
+.admin-search input::placeholder { color: inherit; opacity: 0.65; }
+
+/* Who is signed in: the first letter of the address in a circle. */
+.admin-face {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--on-cloth) 30%, transparent);
+  background: color-mix(in srgb, var(--on-cloth) 18%, transparent);
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+/* The column of work: one white sheet with the groups set small above their links. */
+.admin-side {
+  padding: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sheet);
+  background: var(--paper);
+  box-shadow: var(--shadow-soft);
+}
+
+.admin-group-label {
+  padding-inline: 0.75rem;
+  font-size: 0.65rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+
+.admin-link {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-block-size: 2.5rem;
+  padding-inline: 0.75rem;
+  border-radius: 0.6rem;
+  font-size: 0.875rem;
+  transition: background 200ms ease, color 200ms ease;
+}
+
+.admin-link:hover { background: var(--paper-warm); color: var(--cloth-text); }
+
+/* The screen you are on: the cloth itself, with the band's own text colour on it. */
+.admin-link-here {
+  font-weight: 600;
+  background: var(--cloth);
+  color: var(--on-cloth);
+}
+
+.admin-link-here:hover { background: var(--cloth); color: var(--on-cloth); }
+
+/* The sign beside a figure on the board, in a circle of thinned cloth. */
+.admin-tile-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--cloth) 25%, var(--paper));
+  color: var(--cloth-text);
+}

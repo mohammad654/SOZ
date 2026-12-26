@@ -264,6 +264,8 @@
   "admin.manuscript.openProject.text": "On acceptance a project can open in an author’s name right away.",
   "admin.manuscript.status": "Status",
   "admin.menu": "Admin",
+  "admin.search": "Search the admin",
+  "admin.searchNothing": "No screen with that name.",
   "admin.message.empty.description": "Nothing is open from the contact form.",
   "admin.message.empty.title": "No messages",
   "admin.message.handle": "Mark as handled",
