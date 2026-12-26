@@ -1,0 +1,118 @@
+// Three buttons for the whole site: the cloth one asks for the main step, the outlined one for a
+// second step, the quiet one for everything else. Text on the cloth is always ink.
+
+%soz-btn-base {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-family: var(--font-body);
+  font-weight: 600;
+  line-height: 1.3;
+  padding: 0.5625rem 1.25rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sheet);
+  cursor: pointer;
+  transition:
+    transform var(--grow-ms) ease,
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
+  transform-origin: var(--grow-origin);
+
+  &:hover:not(:disabled),
+  &:focus-visible:not(:disabled) {
+    transform: scale(var(--grow));
+  }
+
+  &:disabled,
+  &.disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
+  }
+}
+
+.btn-cloth {
+  @extend %soz-btn-base;
+
+  background: var(--cloth);
+  color: var(--on-cloth);
+
+  &:hover:not(:disabled),
+  &:focus-visible:not(:disabled) {
+    background: var(--cloth-deep);
+    color: var(--on-cloth-hover);
+  }
+}
+
+.btn-outline-cloth {
+  @extend %soz-btn-base;
+
+  background: transparent;
+  border-color: var(--cloth-text);
+  color: var(--cloth-text);
+
+  &:hover:not(:disabled),
+  &:focus-visible:not(:disabled) {
+    background: color-mix(in srgb, var(--cloth) 22%, transparent);
+    color: var(--cloth-text);
+  }
+}
+
+.btn-quiet {
+  @extend %soz-btn-base;
+
+  background: transparent;
+  color: var(--cloth-text);
+  padding-inline: 0.625rem;
+
+  &:hover:not(:disabled),
+  &:focus-visible:not(:disabled) {
+    background: var(--paper-warm);
+  }
+}
+
+// A button that is only an icon: square, and it always carries an aria-label.
+.btn-icon {
+  @extend %soz-btn-base;
+
+  background: transparent;
+  color: var(--ink);
+  padding: 0.4375rem;
+  line-height: 0;
+
+  &:hover:not(:disabled),
+  &:focus-visible:not(:disabled) {
+    background: var(--paper-warm);
+    color: var(--cloth-text);
+  }
+}
+
+.btn-sm-soz {
+  padding: 0.375rem 0.875rem;
+  font-size: 0.875rem;
+}
+
+.btn-lg-soz {
+  padding: 0.75rem 1.75rem;
+  font-size: 1.0625rem;
+}
+
+.btn-block-soz {
+  width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-cloth,
+  .btn-outline-cloth,
+  .btn-quiet,
+  .btn-icon {
+    transition: background-color 150ms ease, color 150ms ease;
+
+    &:hover,
+    &:focus-visible {
+      transform: none;
+    }
+  }
+}

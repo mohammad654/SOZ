@@ -1,0 +1,99 @@
+// Bootstrap, built from source and bound to the Soz tokens.
+//
+// Two rules keep the colours in one place: the Sass settings below carry only measures, faces and
+// behaviour, and every colour Bootstrap puts on the page is re-pointed afterwards to a token from
+// _tokens.scss. Bootstrap's own Sass colours stay at their defaults and are never shown: the parts
+// that would use them are either not imported or restyled in components/.
+
+$prefix: bs-;
+$enable-dark-mode: false;
+$enable-shadows: false;
+$enable-gradients: false;
+
+$font-family-sans-serif: var(--font-body);
+$headings-font-family: var(--font-display);
+$headings-font-weight: 400;
+$headings-line-height: 1.15;
+$headings-margin-bottom: 0.75rem;
+$line-height-base: 1.65;
+$font-size-base: 1rem;
+
+// A printed page has corners, not pillows.
+$border-radius: 2px;
+$border-radius-sm: 2px;
+$border-radius-lg: 2px;
+$border-radius-xl: 3px;
+$border-radius-xxl: 3px;
+$border-radius-pill: 50rem;
+$border-width: 1px;
+
+$link-decoration: none;
+$link-hover-decoration: none;
+$btn-font-weight: 600;
+$btn-border-radius: 2px;
+$btn-padding-y: 0.5625rem;
+$btn-padding-x: 1.25rem;
+
+$table-cell-padding-y: 0.75rem;
+$table-cell-padding-x: 0.875rem;
+
+$container-max-widths: (
+  sm: 540px,
+  md: 720px,
+  lg: 960px,
+  xl: 1160px,
+  xxl: 1280px,
+);
+
+@import "bootstrap/scss/functions";
+@import "bootstrap/scss/variables";
+@import "bootstrap/scss/variables-dark";
+@import "bootstrap/scss/maps";
+@import "bootstrap/scss/mixins";
+@import "bootstrap/scss/utilities";
+
+@import "bootstrap/scss/root";
+@import "bootstrap/scss/reboot";
+@import "bootstrap/scss/type";
+@import "bootstrap/scss/images";
+@import "bootstrap/scss/containers";
+@import "bootstrap/scss/grid";
+@import "bootstrap/scss/tables";
+@import "bootstrap/scss/forms";
+@import "bootstrap/scss/buttons";
+@import "bootstrap/scss/transitions";
+@import "bootstrap/scss/nav";
+@import "bootstrap/scss/card";
+@import "bootstrap/scss/badge";
+@import "bootstrap/scss/spinners";
+@import "bootstrap/scss/helpers";
+@import "bootstrap/scss/utilities/api";
+
+// Every colour Bootstrap reads while the page runs now comes from a token, so a language theme
+// changes the whole framework with it.
+:root {
+  --bs-body-font-family: var(--font-body);
+  --bs-body-color: var(--ink);
+  --bs-body-bg: var(--paper);
+  --bs-emphasis-color: var(--ink);
+  --bs-secondary-color: color-mix(in srgb, var(--ink) 62%, transparent);
+  --bs-secondary-bg: var(--paper-warm);
+  --bs-tertiary-color: color-mix(in srgb, var(--ink) 48%, transparent);
+  --bs-tertiary-bg: var(--paper-warm);
+  --bs-heading-color: var(--ink);
+  --bs-border-color: var(--line);
+  --bs-border-color-translucent: var(--line);
+  --bs-link-color: var(--cloth-text);
+  --bs-link-hover-color: var(--cloth-text);
+  --bs-code-color: var(--cloth-text);
+  --bs-highlight-bg: color-mix(in srgb, var(--sun) 30%, var(--paper));
+  --bs-focus-ring-color: color-mix(in srgb, var(--focus) 35%, transparent);
+  --bs-primary: var(--cloth);
+  --bs-table-color: var(--ink);
+  --bs-table-bg: transparent;
+  --bs-table-border-color: var(--line);
+  --bs-table-striped-bg: var(--paper-warm);
+  --bs-table-striped-color: var(--ink);
+  --bs-table-hover-bg: color-mix(in srgb, var(--cloth) 12%, transparent);
+  --bs-table-hover-color: var(--ink);
+}

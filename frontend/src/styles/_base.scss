@@ -1,0 +1,190 @@
+// The ground the whole site stands on: rhythm, type, focus and the one hover language.
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  // No page ever scrolls sideways.
+  overflow-x: hidden;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+h1 {
+  font-size: clamp(2.1rem, 1.5rem + 2.4vw, 3.3rem);
+}
+
+h2 {
+  font-size: clamp(1.6rem, 1.25rem + 1.4vw, 2.3rem);
+}
+
+h3 {
+  font-size: clamp(1.2rem, 1.05rem + 0.6vw, 1.5rem);
+}
+
+h5,
+h6 {
+  font-family: var(--font-body);
+  font-weight: 600;
+}
+
+a {
+  text-decoration: none;
+}
+
+strong,
+b {
+  font-weight: 600;
+}
+
+// Sharp, never stretched.
+img,
+svg {
+  max-width: 100%;
+}
+
+img {
+  height: auto;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--cloth) 55%, transparent);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-sheet);
+}
+
+// A page is built from bands; a band keeps the same air everywhere.
+.soz-section {
+  padding-block: clamp(2.5rem, 1.5rem + 4vw, 5rem);
+}
+
+.soz-section-tight {
+  padding-block: clamp(1.5rem, 1rem + 2vw, 2.75rem);
+}
+
+.soz-band-warm {
+  background: var(--paper-warm);
+}
+
+.soz-band-cloth {
+  background: var(--cloth);
+  color: var(--on-cloth);
+}
+
+// One line of text above a heading: what this part of the page is.
+.soz-eyebrow {
+  display: block;
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--cloth-text);
+  margin-bottom: 0.5rem;
+}
+
+.soz-lead {
+  font-size: 1.125rem;
+  color: color-mix(in srgb, var(--ink) 78%, transparent);
+}
+
+// Reading text keeps its measure, whatever the screen does.
+.soz-prose {
+  max-width: var(--measure);
+
+  p,
+  ul,
+  ol {
+    margin-bottom: 1rem;
+  }
+}
+
+.soz-rule {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin-block: 1.5rem;
+  opacity: 1;
+}
+
+.soz-muted {
+  color: color-mix(in srgb, var(--ink) 62%, transparent);
+}
+
+// The first thing a keyboard reaches on every page.
+.soz-skip {
+  position: absolute;
+  inset-inline-start: 0.5rem;
+  top: -4rem;
+  z-index: 1080;
+  padding: 0.5rem 1rem;
+  background: var(--paper);
+  color: var(--cloth-text);
+  border: 1px solid var(--cloth-text);
+  border-radius: var(--radius-sheet);
+  transition: top 150ms ease;
+
+  &:focus {
+    top: 0.5rem;
+  }
+}
+
+// The one hover language of the site: only transform moves, and it starts at the reading edge.
+.soz-grow {
+  transition: transform var(--grow-ms) ease;
+  transform-origin: var(--grow-origin);
+
+  &:hover,
+  &:focus-visible {
+    transform: scale(var(--grow));
+  }
+}
+
+// On a card only the picture grows; the frame stays still.
+.soz-grow-media {
+  overflow: hidden;
+
+  img {
+    display: block;
+    transition: transform var(--grow-media-ms) ease;
+  }
+
+  &:hover img,
+  &:focus-visible img {
+    transform: scale(var(--grow-media));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .soz-grow,
+  .soz-grow-media img {
+    transition: none;
+  }
+
+  .soz-grow:hover,
+  .soz-grow:focus-visible,
+  .soz-grow-media:hover img,
+  .soz-grow-media:focus-visible img {
+    transform: none;
+  }
+}

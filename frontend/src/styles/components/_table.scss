@@ -1,0 +1,50 @@
+// One table for the whole administration: a quiet head, a hairline under every row, and the row
+// under the pointer lifted by the cloth colour. On a narrow screen the table scrolls, not the page.
+
+.soz-table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.soz-table {
+  width: 100%;
+  margin: 0;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+
+  th,
+  td {
+    padding: 0.75rem 0.875rem;
+    text-align: start;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--line);
+  }
+
+  thead th {
+    font-family: var(--font-body);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--ink) 66%, transparent);
+    background: var(--paper-warm);
+    white-space: nowrap;
+  }
+
+  tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  tbody tr:hover {
+    background: color-mix(in srgb, var(--cloth) 12%, transparent);
+  }
+
+  .soz-cell-number {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .soz-cell-end {
+    text-align: end;
+  }
+}
