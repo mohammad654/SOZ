@@ -35,7 +35,7 @@
             },
             "assets": [{ "glob": "**/*", "input": "public" }],
             "styles": ["src/styles.scss"],
-            "security": { "allowedHosts": [] }
+            "security": { "allowedHosts": ["localhost", "127.0.0.1"] }
           },
           "configurations": {
             "production": {
