@@ -1,7 +1,9 @@
 import { BootstrapContext, bootstrapApplication } from '@angular/platform-browser';
+import { AppComponent } from './app/app';
+import { config } from './app/app.config.server';
 
-import { App } from './app/app';
-import { serverConfig } from './app/app.config.server';
-
-/** The renderer hands over its platform; without that context Angular has nothing to render in. */
-export default (context: BootstrapContext) => bootstrapApplication(App, serverConfig, context);
+/**
+ * Starts the application for one rendered answer. The context belongs to that answer: without it
+ * Angular has no platform to render on (NG0401).
+ */
+export default (context: BootstrapContext) => bootstrapApplication(AppComponent, config, context);

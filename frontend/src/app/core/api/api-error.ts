@@ -1,58 +1,54 @@
 import { HttpErrorResponse } from '@angular/common/http';
 
-/**
- * What the API says went wrong. The server sends a ProblemDetail with a stable {@code code} and,
- * for a form, a code per field. The browser shows the text of that code and never the server's own
- * message (CLAUDE.md §3).
- */
-export interface ApiError {
-  readonly status: number;
+export interface FieldProblem {
+  readonly field: string;
   readonly code: string;
-  readonly fieldErrors: Readonly<Record<string, string>>;
-  readonly retryAfterSeconds?: number;
 }
 
-interface ProblemBody {
-  code?: string;
-  fieldErrors?: { field?: string; code?: string }[];
-  retryAfter?: number;
-}
+/**
+ * What the API answers when something goes wrong (§12): a stable code the browser translates,
+ * and the fields that were refused. The message from the server is never shown to a visitor.
+ */
+export class ApiError {
+  constructor(
+    readonly status: number,
+    readonly code: string,
+    readonly fieldErrors: readonly FieldProblem[] = [],
+    readonly retryAfter: number | null = null,
+  ) {}
 
-/** The key of the text that belongs to an error code. */
-export function errorTextKey(code: string): string {
-  return `error.${code}`;
-}
-
-export function isApiError(value: unknown): value is ApiError {
-  return typeof value === 'object' && value !== null && 'code' in value && 'status' in value;
-}
-
-/** Turns anything the HttpClient throws into one shape the screens can read. */
-export function toApiError(failure: unknown): ApiError {
-  if (!(failure instanceof HttpErrorResponse)) {
-    return { status: 0, code: 'internal.error', fieldErrors: {} };
-  }
-
-  const body: ProblemBody = typeof failure.error === 'object' && failure.error !== null
-    ? (failure.error as ProblemBody)
-    : {};
-
-  const fieldErrors: Record<string, string> = {};
-  for (const problem of body.fieldErrors ?? []) {
-    if (problem.field) {
-      fieldErrors[problem.field] = problem.code ?? 'field.invalid';
+  static from(error: unknown): ApiError {
+    if (error instanceof ApiError) {
+      return error;
     }
+    if (error instanceof HttpErrorResponse) {
+      const body = (error.error ?? {}) as {
+        code?: string;
+        fieldErrors?: FieldProblem[];
+        retryAfter?: number;
+      };
+      return new ApiError(
+        error.status,
+        body.code ?? fallbackCode(error.status),
+        body.fieldErrors ?? [],
+        body.retryAfter ?? null,
+      );
+    }
+    return new ApiError(0, 'internal.error');
   }
 
-  return {
-    status: failure.status,
-    code: body.code ?? codeForStatus(failure.status),
-    fieldErrors,
-    retryAfterSeconds: body.retryAfter,
-  };
+  /** The translation key for the message shown to the visitor. */
+  get messageKey(): string {
+    return `error.${this.code}`;
+  }
+
+  fieldKey(field: string): string | null {
+    const found = this.fieldErrors.find((problem) => problem.field === field);
+    return found ? `error.field.${found.code}` : null;
+  }
 }
 
-function codeForStatus(status: number): string {
+function fallbackCode(status: number): string {
   switch (status) {
     case 0:
       return 'network';
@@ -62,12 +58,6 @@ function codeForStatus(status: number): string {
       return 'auth.forbidden';
     case 404:
       return 'not.found';
-    case 409:
-      return 'conflict';
-    case 413:
-      return 'payload.too.large';
-    case 422:
-      return 'validation.failed';
     case 429:
       return 'rate.limited';
     default:

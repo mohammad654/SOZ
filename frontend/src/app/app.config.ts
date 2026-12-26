@@ -1,4 +1,9 @@
-import { provideHttpClient, withFetch, withInterceptors, withXsrfConfiguration } from '@angular/common/http';
+import {
+  provideHttpClient,
+  withFetch,
+  withInterceptors,
+  withXsrfConfiguration,
+} from '@angular/common/http';
 import {
   ApplicationConfig,
   provideBrowserGlobalErrorListeners,
@@ -6,29 +11,38 @@ import {
 } from '@angular/core';
 import { provideClientHydration, withEventReplay } from '@angular/platform-browser';
 import { provideRouter, withComponentInputBinding, withInMemoryScrolling } from '@angular/router';
-
-import { API_BASE_URL } from './core/api/api';
-import { apiInterceptor } from './core/api/api.interceptor';
+import { provideTransloco } from '@jsverse/transloco';
 import { routes } from './app.routes';
+import { apiOriginInterceptor } from './core/api/api-origin';
+import { HttpTranslocoLoader } from './core/i18n/transloco-loader';
+import { DEFAULT_LANGUAGE, LANGUAGE_CODES } from './core/i18n/languages';
 
 export const appConfig: ApplicationConfig = {
   providers: [
-    provideBrowserGlobalErrorListeners(),
     provideZonelessChangeDetection(),
+    provideBrowserGlobalErrorListeners(),
     provideRouter(
       routes,
       withComponentInputBinding(),
       withInMemoryScrolling({ scrollPositionRestoration: 'enabled', anchorScrolling: 'enabled' }),
     ),
-    provideClientHydration(withEventReplay()),
     provideHttpClient(
       withFetch(),
-      withInterceptors([apiInterceptor]),
-      // The sign-in is a session cookie; a changing request carries the CSRF cookie back in this
-      // header, as the backend's security configuration expects.
+      withInterceptors([apiOriginInterceptor]),
+      // Spring Security writes XSRF-TOKEN; Angular sends it back in X-XSRF-TOKEN.
       withXsrfConfiguration({ cookieName: 'XSRF-TOKEN', headerName: 'X-XSRF-TOKEN' }),
     ),
-    // In the browser the API is a path on the same host, so the cookies travel with it.
-    { provide: API_BASE_URL, useValue: '/api/v1' },
+    provideClientHydration(withEventReplay()),
+    provideTransloco({
+      config: {
+        availableLangs: [...LANGUAGE_CODES],
+        defaultLang: DEFAULT_LANGUAGE,
+        fallbackLang: DEFAULT_LANGUAGE,
+        reRenderOnLangChange: true,
+        missingHandler: { useFallbackTranslation: true, logMissingKey: false },
+        prodMode: true,
+      },
+      loader: HttpTranslocoLoader,
+    }),
   ],
 };

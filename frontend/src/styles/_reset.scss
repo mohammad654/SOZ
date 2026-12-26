@@ -1,0 +1,55 @@
+// The flat start the design is drawn on, restored over Bootstrap's reboot.
+//
+// Bootstrap's reboot leaves a list with its bullets and its indent, a button with the chrome the
+// browser gives it, and a margin under a list, a figure and a definition. The Soz pages are built
+// on a page where none of that is there, and where spacing is written out in the template. This
+// is that page; a written text takes its bullets back in .prose-soz.
+
+ol, ul, dl, figure, blockquote, dd, fieldset, legend, pre, address {
+  margin: 0;
+}
+
+ol, ul {
+  padding-inline-start: 0;
+  list-style: none;
+}
+
+/* A legend is a label, not a heading with a line of its own. */
+legend {
+  float: none;
+  inline-size: auto;
+  padding: 0;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+/* A picture is a block, so it never sits on the text's baseline with a gap under it. */
+img, svg, video, canvas, audio, iframe, embed, object {
+  display: block;
+  vertical-align: middle;
+}
+
+img, video {
+  max-inline-size: 100%;
+  block-size: auto;
+}
+
+/* A button is a surface the page draws itself; nothing of the browser's own is kept. */
+button,
+[type="button"],
+[type="reset"],
+[type="submit"] {
+  appearance: button;
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  background-image: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+
+button:disabled { cursor: not-allowed; }
+
+address { font-style: normal; }

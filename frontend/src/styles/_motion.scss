@@ -1,0 +1,50 @@
+// One hover language for the whole site, written here once and never repeated in a component.
+// Only `transform` is animated, so a link that grows never pushes its neighbours aside, and
+// growth starts at the reading edge, so a link at the edge of the screen is not cut off and no
+// page scrolls sideways because of it.
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  a,
+  .btn,
+  .btn-icon,
+  .chip,
+  .grow {
+    transition:
+      color 200ms ease,
+      background-color 200ms ease,
+      border-color 200ms ease,
+      transform var(--grow-ms) ease-out;
+    transform-origin: var(--grow-origin);
+  }
+
+  a:hover,
+  .btn:hover:not(:disabled):not([aria-disabled="true"]),
+  .btn-icon:hover,
+  .chip:hover,
+  .grow:hover {
+    transform: scale(var(--grow));
+  }
+
+  /* What never grows: running text, a table cell, a card's own title, the skip link, and
+     anything asked to stay still. An icon inside a link or a button grows with it and is
+     never given a second scale of its own. */
+  .prose-soz a:hover,
+  p a:hover,
+  dd a:hover,
+  .soz-table a:hover,
+  .title-link:hover,
+  .skip-link:hover,
+  .no-grow:hover,
+  .media-card a:hover,
+  .media-card .btn:hover,
+  soz-icon:hover {
+    transform: none;
+  }
+
+  /* The picture inside such a card, and the soft shadow that comes with it. */
+  /* The soft shadow comes from .card, which such a card already carries; here only the
+     picture moves, and a touch more slowly than a link. */
+  .media-card { transition: box-shadow var(--grow-media-ms) ease-out; }
+  .media-shot > * { transition: transform var(--grow-media-ms) ease-out; }
+  .media-card:hover .media-shot > * { transform: scale(var(--grow-media)); }
+}

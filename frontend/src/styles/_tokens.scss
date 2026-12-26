@@ -65,7 +65,7 @@
   --cloth-deep: #4fb488;
   --cloth-text: #1f5c3a;
   --on-cloth: var(--ink);
-  --on-cloth-hover: var(--ink);
+  --on-cloth-hover: var(--cloth-text);
 }
 [data-theme="nl"] { --cloth: #14284b; --cloth-deep: #0c1a33; }
 [data-theme="ar"] { --cloth: #0f3d2e; --cloth-deep: #092a1f; }

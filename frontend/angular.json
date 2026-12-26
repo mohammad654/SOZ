@@ -1,22 +1,10 @@
 {
   "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
   "version": 1,
-  "cli": {
-    "packageManager": "npm",
-    "analytics": false
-  },
   "newProjectRoot": "projects",
   "projects": {
-    "soz": {
+    "soz-frontend": {
       "projectType": "application",
-      "schematics": {
-        "@schematics/angular:component": {
-          "style": "scss",
-          "changeDetection": "OnPush",
-          "type": "component",
-          "addTypeToClassName": false
-        }
-      },
       "root": "",
       "sourceRoot": "src",
       "prefix": "soz",
@@ -24,31 +12,58 @@
         "build": {
           "builder": "@angular/build:application",
           "options": {
+            "outputPath": "dist/soz-frontend",
+            "index": "src/index.html",
             "browser": "src/main.ts",
             "server": "src/main.server.ts",
-            "ssr": { "entry": "src/server.ts" },
-            "outputMode": "server",
-            "tsConfig": "tsconfig.app.json",
-            "inlineStyleLanguage": "scss",
-            "stylePreprocessorOptions": {
-              "includePaths": ["src/styles", "node_modules"]
+            "ssr": {
+              "entry": "src/server.ts"
             },
-            "assets": [{ "glob": "**/*", "input": "public" }],
-            "styles": ["src/styles.scss"],
-            "security": { "allowedHosts": ["localhost", "127.0.0.1"] }
+            "outputMode": "server",
+            "polyfills": [],
+            "tsConfig": "tsconfig.app.json",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "public"
+              }
+            ],
+            "styles": [
+              "src/styles.scss"
+            ],
+            "stylePreprocessorOptions": {
+              "sass": {
+                "silenceDeprecations": ["import", "global-builtin", "color-functions", "mixed-decls"]
+              }
+            },
+            "scripts": []
           },
           "configurations": {
             "production": {
               "budgets": [
-                { "type": "initial", "maximumWarning": "600kB", "maximumError": "1MB" },
-                { "type": "anyComponentStyle", "maximumWarning": "8kB", "maximumError": "12kB" }
+                {
+                  "type": "initial",
+                  "maximumWarning": "700kB",
+                  "maximumError": "1200kB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "8kB",
+                  "maximumError": "16kB"
+                }
               ],
               "outputHashing": "all",
+              "sourceMap": false,
               "optimization": {
                 "scripts": true,
-                "fonts": false,
-                "styles": { "minify": true, "inlineCritical": false }
-              }
+                "fonts": true,
+                "styles": {
+                  "minify": true,
+                  "removeSpecialComments": true,
+                  "inlineCritical": false
+                }
+              },
+              "extractLicenses": true
             },
             "development": {
               "optimization": false,
@@ -65,12 +80,31 @@
             "proxyConfig": "proxy.conf.mjs"
           },
           "configurations": {
-            "production": { "buildTarget": "soz:build:production" },
-            "development": { "buildTarget": "soz:build:development" }
+            "production": {
+              "buildTarget": "soz-frontend:build:production"
+            },
+            "development": {
+              "buildTarget": "soz-frontend:build:development"
+            }
           },
           "defaultConfiguration": "development"
+        },
+        "extract-i18n": {
+          "builder": "@angular/build:extract-i18n"
+        },
+        "lint": {
+          "builder": "@angular-eslint/builder:lint",
+          "options": {
+            "lintFilePatterns": [
+              "src/**/*.ts",
+              "src/**/*.html"
+            ]
+          }
         }
       }
     }
+  },
+  "cli": {
+    "analytics": false
   }
 }

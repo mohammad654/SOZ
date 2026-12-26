@@ -34,6 +34,3 @@ graphify-out/
 
 # local development database (PostgreSQL unpacked and run inside this folder, never committed)
 .localdb/
-
-# local run configuration, never committed
-backend/config/
