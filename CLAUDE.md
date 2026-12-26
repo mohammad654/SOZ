@@ -1,3 +1,7 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
 # Soz Publishing — working rules
 
 Short version of §2, §3 and §5 of `SOZ-INSTRUCTIONS.md`. That file decides; this one reminds.
@@ -108,3 +112,81 @@ breaking a guardrail, or a live secret found in the code or in git history.
 - Frontend: no visible text in a template, only translation keys. Bootstrap utilities, never a
   Tailwind one. No `ml-`, `mr-`, `left-`, `right-`, `text-left`. API calls only in services.
 - Colour: `--cloth` per language, `--gold` and `--ink` for text. Never gold text on white (D-05).
+
+## Commands
+
+Nothing but docker-compose reads `.env`, so Maven and npm are started through `scripts/dev.sh`,
+which loads it first. Copy `.env.example` to `.env` before anything else.
+
+| Job | Command |
+| --- | --- |
+| Local PostgreSQL (no sudo, lives in `.localdb/`, port taken from `SOZ_DB_URL`) | `./scripts/localdb.sh start \| stop \| status \| psql` |
+| API (Spring Boot, port `SOZ_API_PORT`) | `./scripts/dev.sh api` |
+| Frontend dev server (4200, `/api` proxied to `SOZ_API_ORIGIN`) | `./scripts/dev.sh web` |
+| Backend build | `cd backend && mvn -q package` |
+| Frontend build (browser + SSR into `dist/soz-frontend`) | `cd frontend && npm run build` |
+| Run the built SSR bundle | `cd frontend && npm run serve:ssr` |
+| Lint (angular-eslint) | `cd frontend && npm run lint` |
+| Unused exports | `cd frontend && npx knip` |
+| Whole stack (db, api, SSR web, Caddy) | `docker compose up --build` |
+| Backup | `./scripts/backup.sh` |
+
+There are no tests in the repository, and Claude writes and runs none; what is missing is listed
+in §17 of `SOZ-INSTRUCTIONS.md`. A schema change is a new
+`backend/src/main/resources/db/migration/V<n>__name.sql`; Flyway runs it at startup.
+
+## Architecture
+
+Two deployables behind Caddy: the Spring Boot API (`backend/`) and the Angular SSR renderer
+(`frontend/`). Caddy sends `/api`, `/sitemap.xml` and `/robots.txt` to the API and everything else
+to the renderer; `src/server.ts` refuses anything under `/api` itself and sets its own security
+headers, so it is safe when reached directly.
+
+### Backend (`nl.sozpublishing.api`)
+
+One application, split by feature package: `account`, `admin`, `auth`, `catalogue`, `content`,
+`finance`, `marketing`, `owner`, `publishing`, `seo`, `shop`, `writer`. Shared machinery lives in
+`common/` (`audit`, `config`, `db`, `demo`, `error`, `export`, `mail`, `money`, `page`, `privacy`,
+`ratelimit`, `security`, `storage`, `text`).
+
+A feature follows the same shape: `XController` takes the request (`XRequests` holds the input
+records), `XService` has the rules, `XRepository` runs plain SQL through `JdbcClient` into `*Row`
+records, and `*Mapper`/`*Dto` shape the answer. Paging goes through `common/page`, sorting through
+`common/db/SortColumns` (a request name is mapped to a column from a fixed list, or refused),
+failures through `ApiException` + `ErrorCodes` + `GlobalExceptionHandler`, which returns a code the
+frontend translates. Multilingual `jsonb` columns are read with `common/text/LocalizedText` and
+`RequestLanguage`.
+
+`common/security/SecurityConfig` is the one filter chain, and the URL prefix decides access:
+`/api/v1/public/**`, `/api/v1/webhooks/**` and the unauthenticated `auth` endpoints are open,
+`/api/v1/account/**` needs a session, `/writer/**` WRITER, `/admin/**` STAFF or OWNER, `/owner/**`
+OWNER (`Roles`). The session is Spring Session JDBC in `SPRING_SESSION`, whose schema belongs to
+Flyway V1, with the HttpOnly cookie `SOZSESSION`; the CSRF cookie is readable and comes back as
+`X-XSRF-TOKEN`. Configuration flows `.env` → `application{,-dev,-prod}.yml` → `SozProperties`, and
+`ProductionStartupCheck` stops the prod profile starting with a missing or unsafe value.
+
+### Frontend (`frontend/src/app`)
+
+Standalone components, signals, zoneless. `app.routes.ts` holds the whole route tree: every path
+starts with `:lang` and passes `languageGuard`, `/` redirects to the browser's language, and
+`:lang/admin` is matched before the public `:lang` branch so the admin gets its own layout instead
+of the shop chrome. `app.routes.server.ts` decides where a page renders: public pages on the
+server, account, writer, admin, cart, checkout, order, quote and newsletter in the browser.
+
+The API is only reached through `core/api/`: `ApiService` (base `/api/v1`, `withCredentials`) with
+one service plus `*.models.ts` per area. While rendering on the server, `apiOriginInterceptor`
+prefixes `/api/...` with `API_ORIGIN` (`SOZ_API_ORIGIN`), so the renderer calls the API container
+straight instead of going back out through Caddy. Cross-cutting state sits in `core/` services
+(`session`, `cart`, `favourites`, `consent`, `analytics`, `seo`), guards in `core/guards.ts`.
+
+`core/i18n/languages.ts` is the only list of languages (nl, ku, ar, en, each with `dir` and the
+`data-theme` that picks its cloth colour); each has one file in `frontend/public/i18n/`. Reusable
+pieces live in `app/ui/`, pages in `app/public`, `app/shop`, `app/account`, `app/writer`,
+`app/admin`. Bootstrap 5.3 is built from source through `src/styles/_bootstrap-config.scss`, with
+the Soz scale and colours in `_tokens.scss` and shared pieces in `_components.scss`.
+
+### Documents
+
+`SOZ-INSTRUCTIONS.md` decides: §6 decisions already taken, §7 design system, §8 data model,
+§10 flows, §11 access, §14 endpoint inventory, §15 route inventory, §16 log, §17 what still needs
+Mohammad or the client, §18 readiness. Keep §16, §17 and §18 up to date as work lands.
