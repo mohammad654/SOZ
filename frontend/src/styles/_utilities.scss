@@ -103,6 +103,8 @@
 }
 
 @media (min-width: 1024px) {
+  /* The work and what stands beside it: a form and the panel that explains what follows. */
+  .grid-lg-2-1 { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
   .grid-lg-side-15r { display: grid; grid-template-columns: 15rem minmax(0, 1fr); }
   .grid-lg-side-16r { display: grid; grid-template-columns: 16rem minmax(0, 1fr); }
   .grid-lg-34-20 { display: grid; grid-template-columns: minmax(0, 34rem) 20rem; }

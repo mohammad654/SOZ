@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { ApiError } from '../core/api/api-error';
 import { PublicApiService } from '../core/api/public-api.service';
@@ -16,141 +16,230 @@ import { PageHeadComponent } from '../ui/page-head';
 @Component({
   selector: 'soz-contact-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, TranslocoPipe, IconComponent, SocialLinksComponent, PageHeadComponent],
+  imports: [
+    FormsModule,
+    RouterLink,
+    TranslocoPipe,
+    IconComponent,
+    SocialLinksComponent,
+    PageHeadComponent,
+  ],
   template: `
     <soz-page-head
       [image]="'contact-header'"
       [heading]="'contact.title' | transloco"
-      [intro]="'contact.intro' | transloco"
       [eager]="true"
     />
 
-    <div class="shell section-tight d-grid gap-12 grid-md-1-12">
+    <!-- ---------------------------------------------------------- what we can do for you -->
+    <div class="shell section">
+      <div class="text-center">
+        <p class="eyebrow text-cloth-text">{{ 'contact.title' | transloco }}</p>
+        <h2 class="mt-3">{{ 'contact.ask.title' | transloco }}</h2>
+        <p class="measure mx-auto mt-4 opacity-85">{{ 'contact.intro' | transloco }}</p>
+      </div>
+
+      @if (config.data(); as site) {
+        <ul class="mt-12 d-grid gap-6 grid-sm-2 grid-lg-4">
+          @if (site.contact.phone) {
+            <li class="panel h-100 p-6 text-center">
+              <span class="promise-tile" aria-hidden="true">
+                <soz-icon [name]="'phone'" [size]="24" />
+              </span>
+              <p class="eyebrow mt-5">{{ 'contact.phone' | transloco }}</p>
+              <p class="mt-2 fw-semibold">
+                <a [href]="'tel:' + site.contact.phone" class="link d-inline" dir="ltr">
+                  {{ site.contact.phone }}
+                </a>
+              </p>
+              <span class="d-block mx-auto mt-4 w-8 border-top border-line"></span>
+              <p class="mt-4 fs-sm opacity-70">{{ 'contact.phone.note' | transloco }}</p>
+            </li>
+          }
+
+          <li class="panel h-100 p-6 text-center">
+            <span class="promise-tile" aria-hidden="true">
+              <soz-icon [name]="'mail'" [size]="24" />
+            </span>
+            <p class="eyebrow mt-5">{{ 'contact.email' | transloco }}</p>
+            <p class="mt-2 fw-semibold text-break">
+              <a [href]="'mailto:' + site.contact.email" class="link d-inline" dir="ltr">
+                {{ site.contact.email }}
+              </a>
+            </p>
+            <span class="d-block mx-auto mt-4 w-8 border-top border-line"></span>
+            <p class="mt-4 fs-sm opacity-70">{{ 'contact.email.note' | transloco }}</p>
+          </li>
+
+          @if (site.contact.whatsapp) {
+            <li class="panel h-100 p-6 text-center">
+              <span class="promise-tile" aria-hidden="true">
+                <soz-icon [name]="'send'" [size]="24" />
+              </span>
+              <p class="eyebrow mt-5">{{ 'contact.whatsapp' | transloco }}</p>
+              <p class="mt-2 fw-semibold">
+                <a [href]="site.contact.whatsapp" class="link d-inline" rel="noopener" target="_blank">
+                  {{ 'contact.whatsapp.open' | transloco }}
+                </a>
+              </p>
+              <span class="d-block mx-auto mt-4 w-8 border-top border-line"></span>
+              <p class="mt-4 fs-sm opacity-70">{{ 'contact.whatsapp.note' | transloco }}</p>
+            </li>
+          }
+
+          <li class="panel h-100 p-6 text-center">
+            <span class="promise-tile" aria-hidden="true">
+              <soz-icon [name]="'clock'" [size]="24" />
+            </span>
+            <p class="eyebrow mt-5">{{ 'contact.answer' | transloco }}</p>
+            <p class="mt-2 fw-semibold">{{ 'contact.answer.value' | transloco }}</p>
+            <span class="d-block mx-auto mt-4 w-8 border-top border-line"></span>
+            <p class="mt-4 fs-sm opacity-70">{{ 'contact.answerTime' | transloco }}</p>
+          </li>
+        </ul>
+      }
+    </div>
+
+    <!-- ---------------------------------------------------------- the message itself -->
+    <div class="shell section pt-0 d-grid gap-12 grid-lg-2-1">
       <div>
-        @if (config.data(); as site) {
-          <dl class="mt-8 d-flex flex-column gap-4 fs-sm">
-            <div>
-              <dt class="d-flex align-items-center gap-2 opacity-70">
-                <soz-icon name="mail" [size]="16" />
-                {{ 'contact.email' | transloco }}
-              </dt>
-              <dd><a [href]="'mailto:' + site.contact.email" class="link" dir="ltr">{{ site.contact.email }}</a></dd>
-            </div>
-            @if (site.contact.phone) {
-              <div>
-                <dt class="d-flex align-items-center gap-2 opacity-70">
-                  <soz-icon name="phone" [size]="16" />
-                  {{ 'contact.phone' | transloco }}
-                </dt>
-                <dd><a [href]="'tel:' + site.contact.phone" class="link" dir="ltr">{{ site.contact.phone }}</a></dd>
-              </div>
+        @if (sent()) {
+          <p class="d-flex align-items-start gap-3 border-2 border-ink p-6" role="status">
+            <soz-icon [name]="'check'" [size]="20" />
+            <span>{{ 'contact.sent' | transloco }}</span>
+          </p>
+        } @else {
+          <form class="d-flex flex-column gap-5" (ngSubmit)="submit()">
+            @if (problem()) {
+              <p class="d-flex align-items-start gap-2 border border-ink px-3 py-2 fs-sm fw-medium" role="alert">
+                <soz-icon [name]="'error'" [size]="16" />
+                <span>{{ problem() | transloco }}</span>
+              </p>
             }
-          </dl>
-          <soz-social-links class="mt-6 d-block" />
-          <p class="mt-6 measure fs-sm opacity-70">{{ 'contact.answerTime' | transloco }}</p>
+
+            <div class="d-grid gap-5 grid-md-2">
+              <label class="field-row">
+                <span class="form-label">{{ 'form.name' | transloco }}</span>
+                <input
+                  name="name"
+                  required
+                  maxlength="120"
+                  autocomplete="name"
+                  [(ngModel)]="form.name"
+                  class="form-control"
+                />
+              </label>
+              <label class="field-row">
+                <span class="form-label">{{ 'form.email' | transloco }}</span>
+                <input
+                  type="email"
+                  name="email"
+                  required
+                  dir="ltr"
+                  autocomplete="email"
+                  [(ngModel)]="form.email"
+                  class="form-control"
+                />
+              </label>
+            </div>
+
+            <div class="d-grid gap-5 grid-md-2">
+              <label class="field-row">
+                <span class="form-label">{{ 'form.phone' | transloco }}</span>
+                <input
+                  type="tel"
+                  name="phone"
+                  dir="ltr"
+                  autocomplete="tel"
+                  [(ngModel)]="form.phone"
+                  class="form-control"
+                />
+              </label>
+              <label class="field-row">
+                <span class="form-label">{{ 'contact.kind' | transloco }}</span>
+                <select name="kind" class="form-select" [(ngModel)]="form.kind">
+                  @for (kind of kinds; track kind) {
+                    <option [value]="kind">{{ 'contact.kind.' + kind | transloco }}</option>
+                  }
+                </select>
+              </label>
+            </div>
+
+            <label class="field-row">
+              <span class="form-label">{{ 'contact.subject' | transloco }}</span>
+              <input
+                name="subject"
+                maxlength="160"
+                [(ngModel)]="form.subject"
+                class="form-control"
+              />
+            </label>
+
+            <label class="field-row">
+              <span class="form-label">{{ 'contact.message' | transloco }}</span>
+              <textarea
+                name="message"
+                rows="7"
+                required
+                maxlength="4000"
+                dir="auto"
+                [(ngModel)]="form.message"
+                class="form-control"
+              ></textarea>
+            </label>
+
+            <label class="d-none" aria-hidden="true">
+              <span>{{ 'form.trap' | transloco }}</span>
+              <input name="website" tabindex="-1" autocomplete="off" [(ngModel)]="form.website" />
+            </label>
+
+            <p class="measure fs-sm opacity-70">{{ 'contact.privacy' | transloco }}</p>
+
+            <button type="submit" class="btn btn-primary align-self-start" [disabled]="busy()">
+              <soz-icon [name]="'send'" [size]="20" />
+              {{ 'contact.submit' | transloco }}
+            </button>
+          </form>
         }
       </div>
 
-      @if (sent()) {
-        <p class="d-flex align-items-start gap-3 border-2 border-ink p-6" role="status">
-          <soz-icon name="check" [size]="20" />
-          <span>{{ 'contact.sent' | transloco }}</span>
-        </p>
-      } @else {
-        <form class="d-flex flex-column gap-5" (ngSubmit)="submit()">
-          @if (problem()) {
-            <p class="d-flex align-items-start gap-2 border border-ink px-3 py-2 fs-sm fw-medium" role="alert">
-              <soz-icon name="error" [size]="16" />
-              <span>{{ problem() | transloco }}</span>
-            </p>
+      <!-- What a message turns into, beside the form, so nobody has to guess. -->
+      <aside class="panel p-8">
+        <h3 class="fs-xl">{{ 'contact.next.title' | transloco }}</h3>
+        <ol class="steps mt-5">
+          @for (step of steps; track step) {
+            <li>{{ 'contact.next.' + step | transloco }}</li>
           }
+        </ol>
 
-          <fieldset class="d-flex flex-wrap gap-6">
-            <legend class="fs-sm fw-medium">{{ 'contact.kind' | transloco }}</legend>
-            @for (kind of kinds; track kind) {
-              <label class="mt-2 d-flex align-items-center gap-2">
-                <input type="radio" name="kind" class="size-4" [value]="kind" [(ngModel)]="form.kind" />
-                <span>{{ 'contact.kind.' + kind | transloco }}</span>
-              </label>
-            }
-          </fieldset>
+        <div class="on-cloth mt-8 p-6">
+          <p class="fw-semibold">{{ 'contact.manuscript.title' | transloco }}</p>
+          <p class="mt-2 fs-sm">{{ 'contact.manuscript.text' | transloco }}</p>
+          <a [routerLink]="['/', language.code(), 'publish']" class="link mt-4 fs-sm">
+            {{ 'contact.manuscript.cta' | transloco }}
+            <soz-icon [name]="'arrow-right'" [size]="16" />
+          </a>
+        </div>
 
-          <label class="field-row">
-            <span class="form-label">{{ 'form.name' | transloco }}</span>
-            <input
-              name="name"
-              required
-              maxlength="120"
-              autocomplete="name"
-              [(ngModel)]="form.name"
-              class="form-control"
-            />
-          </label>
-
-          <div class="d-grid gap-5 grid-md-2">
-            <label class="field-row">
-              <span class="form-label">{{ 'form.email' | transloco }}</span>
-              <input
-                type="email"
-                name="email"
-                required
-                dir="ltr"
-                autocomplete="email"
-                [(ngModel)]="form.email"
-                class="form-control"
-              />
-            </label>
-            <label class="field-row">
-              <span class="form-label">{{ 'form.phone' | transloco }}</span>
-              <input
-                type="tel"
-                name="phone"
-                dir="ltr"
-                autocomplete="tel"
-                [(ngModel)]="form.phone"
-                class="form-control"
-              />
-            </label>
-          </div>
-
-          <label class="field-row">
-            <span class="form-label">{{ 'contact.subject' | transloco }}</span>
-            <input
-              name="subject"
-              maxlength="160"
-              [(ngModel)]="form.subject"
-              class="form-control"
-            />
-          </label>
-
-          <label class="field-row">
-            <span class="form-label">{{ 'contact.message' | transloco }}</span>
-            <textarea
-              name="message"
-              rows="7"
-              required
-              maxlength="4000"
-              dir="auto"
-              [(ngModel)]="form.message"
-              class="form-control"
-            ></textarea>
-          </label>
-
-          <label class="d-none" aria-hidden="true">
-            <span>{{ 'form.trap' | transloco }}</span>
-            <input name="website" tabindex="-1" autocomplete="off" [(ngModel)]="form.website" />
-          </label>
-
-          <p class="measure fs-sm opacity-70">{{ 'contact.privacy' | transloco }}</p>
-
-          <button type="submit" class="btn btn-primary" [disabled]="busy()">
-            <soz-icon name="send" [size]="20" />
-            {{ 'contact.submit' | transloco }}
-          </button>
-        </form>
-      }
+        @if (config.data()) {
+          <soz-social-links class="mt-8 d-block" />
+        }
+      </aside>
     </div>
   `,
+  styles: [
+    `
+      /* What happens to a message, counted, so the three steps read as an order and not a list. */
+      .steps {
+        list-style: decimal;
+        padding-inline-start: 1.25rem;
+      }
+
+      .steps li + li {
+        margin-block-start: 0.75rem;
+      }
+    `,
+  ],
 })
 export class ContactPageComponent {
   protected readonly language = inject(LanguageService);
@@ -161,6 +250,8 @@ export class ContactPageComponent {
 
   protected readonly config = load(() => this.api.config());
   protected readonly kinds = ['CONTACT', 'BUSINESS'];
+  /** What happens to a message once it is sent, in the order it happens. */
+  protected readonly steps = ['read', 'answer', 'manuscript'];
   protected readonly busy = signal(false);
   protected readonly sent = signal(false);
   protected readonly problem = signal<string | null>(null);
