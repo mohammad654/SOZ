@@ -9,7 +9,7 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
       <nav class="mt-8 d-flex align-items-center justify-content-between gap-4" [attr.aria-label]="label()">
         <button
           type="button"
-          [class]="page() === 0 ? 'btn btn-outline-primary btn-sm' : 'btn btn-primary btn-sm'"
+          [class]="page() === 0 ? 'btn btn-outline-info btn-sm' : 'btn btn-info btn-sm'"
           [disabled]="page() === 0"
           (click)="goTo.emit(page() - 1)"
         >
@@ -18,7 +18,7 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
         <p class="fs-sm">{{ positionLabel() }}</p>
         <button
           type="button"
-          [class]="isLast() ? 'btn btn-outline-primary btn-sm' : 'btn btn-primary btn-sm'"
+          [class]="isLast() ? 'btn btn-outline-info btn-sm' : 'btn btn-info btn-sm'"
           [disabled]="isLast()"
           (click)="goTo.emit(page() + 1)"
         >

@@ -117,23 +117,39 @@
   --bs-btn-disabled-border-color: var(--gold);
 }
 
-/* The same step when it leads nowhere: the primary button with its ground taken away, so a
-   reader sees at once which way the list still goes. */
-.btn-outline-primary {
-  --bs-btn-color: var(--cloth-text);
+/* Paging stands apart from the work on the screen, so it is drawn in the info blue and not in
+   the cloth of the language: filled while the step can be taken, outlined when it leads
+   nowhere. */
+.btn-info {
+  --bs-btn-color: var(--paper);
+  --bs-btn-bg: var(--info);
+  --bs-btn-border-color: var(--info);
+  --bs-btn-hover-color: var(--paper);
+  --bs-btn-hover-bg: color-mix(in srgb, var(--info) 85%, var(--ink));
+  --bs-btn-hover-border-color: color-mix(in srgb, var(--info) 85%, var(--ink));
+  --bs-btn-active-color: var(--paper);
+  --bs-btn-active-bg: color-mix(in srgb, var(--info) 85%, var(--ink));
+  --bs-btn-active-border-color: color-mix(in srgb, var(--info) 85%, var(--ink));
+  --bs-btn-disabled-color: var(--paper);
+  --bs-btn-disabled-bg: var(--info);
+  --bs-btn-disabled-border-color: var(--info);
+}
+
+.btn-outline-info {
+  --bs-btn-color: var(--info);
   --bs-btn-bg: transparent;
-  --bs-btn-border-color: var(--cloth-text);
-  --bs-btn-hover-color: var(--cloth-text);
-  --bs-btn-hover-bg: color-mix(in srgb, var(--cloth) 8%, var(--paper));
-  --bs-btn-hover-border-color: var(--cloth-text);
-  --bs-btn-active-color: var(--cloth-text);
-  --bs-btn-active-bg: color-mix(in srgb, var(--cloth) 14%, var(--paper));
-  --bs-btn-active-border-color: var(--cloth-text);
+  --bs-btn-border-color: var(--info);
+  --bs-btn-hover-color: var(--info);
+  --bs-btn-hover-bg: color-mix(in srgb, var(--info) 8%, var(--paper));
+  --bs-btn-hover-border-color: var(--info);
+  --bs-btn-active-color: var(--info);
+  --bs-btn-active-bg: color-mix(in srgb, var(--info) 14%, var(--paper));
+  --bs-btn-active-border-color: var(--info);
   /* It is the end of the list, not a button out of order: it keeps its full colour, because
      Bootstrap would otherwise fade it until it cannot be read. */
-  --bs-btn-disabled-color: var(--cloth-text);
+  --bs-btn-disabled-color: var(--info);
   --bs-btn-disabled-bg: transparent;
-  --bs-btn-disabled-border-color: var(--cloth-text);
+  --bs-btn-disabled-border-color: var(--info);
   --bs-btn-disabled-opacity: 1;
 }
 

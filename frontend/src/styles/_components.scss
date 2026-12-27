@@ -92,15 +92,20 @@
 
 .soz-table tbody tr:hover { background: var(--paper-warm); }
 
-/* A long list reads better inside a sheet of its own. The sheet itself does not scroll: the
-   strip around the work already scrolls sideways, and a bar of its own would draw a second one
-   over the sheet. Cells in such a list sit on one line, beside the pill and the mark. */
+/* A long list reads better inside a sheet of its own, with the sideways scroll on the sheet
+   and not on the page, so what stands under the sheet keeps its place. The sheet scrolls with
+   the wheel, a finger and the keyboard, and draws no bar over itself. Cells in such a list sit
+   on one line, beside the pill and the mark. */
 .table-card {
   background: var(--paper);
   border: 1px solid var(--line);
   border-radius: var(--radius-sheet);
   box-shadow: var(--shadow-soft);
+  overflow-x: auto;
+  scrollbar-width: none;
 }
+
+.table-card::-webkit-scrollbar { inline-size: 0; block-size: 0; }
 
 .table-card .soz-table td { vertical-align: middle; }
 .table-card .soz-table tbody tr:last-child td { border-bottom: 0; }
