@@ -430,11 +430,27 @@
    under the cloth, and the field and the button held in a single hairline frame. */
 .newsletter-band { border-radius: var(--radius-soft); }
 
+/* The picture is a texture here and nothing more: the words have to be read over it, so the
+   cloth lies thicker on this band than on a band that carries only a title. */
+.newsletter-band > .photo-veil {
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--cloth-deep) 95%, transparent),
+    color-mix(in srgb, var(--cloth-deep) 88%, transparent)
+  );
+}
+
 .newsletter-group {
   border: 1px solid color-mix(in srgb, var(--on-cloth) 55%, transparent);
   border-radius: var(--radius-soft);
   padding: 0.3125rem;
   align-items: center;
+}
+
+/* The field takes whatever the button leaves, so the button always sits at the far end. */
+.newsletter-group .field-row {
+  flex: 1 1 auto;
+  min-inline-size: 0;
 }
 
 .newsletter-group .form-control {
