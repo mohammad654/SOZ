@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { of } from 'rxjs';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { AdminApiService } from '../core/api/admin-api.service';
@@ -16,9 +16,23 @@ import { DonutChartComponent, DonutSlice } from '../ui/donut-chart';
 import { IconComponent, IconName } from '../ui/icon';
 import { ErrorStateComponent, LoadingComponent } from '../ui/states';
 import { StatusLabelComponent, StatusTone, orderStatusTone } from '../ui/status-label';
+import { AdminHeaderComponent, AdminTile, AdminTilesComponent } from './admin-ui';
 import { thisMonth, thisYear } from './finance/period';
 
 /** The icon beside each tile of work, in the order the tiles stand. */
+/** The ground each tile of work reads on, in the order the tiles stand. */
+const WORK_TONES: Readonly<Record<string, string>> = {
+  ordersToSend: 'primary',
+  openWithdrawals: 'bad',
+  newManuscripts: 'info',
+  openMessages: 'wait',
+  reviewsToCheck: 'wait',
+  lowStock: 'bad',
+  books: 'ok',
+  authors: 'info',
+  projects: '',
+};
+
 const WORK_ICONS: Readonly<Record<string, IconName>> = {
   ordersToSend: 'package',
   openWithdrawals: 'return',
@@ -52,17 +66,12 @@ const WORK_ICONS: Readonly<Record<string, IconName>> = {
     LoadingComponent,
     ErrorStateComponent,
     StatusLabelComponent,
+    AdminHeaderComponent,
+    AdminTilesComponent,
   ],
   template: `
-    <!-- The name of the screen on its own sheet, with the way back to it in words. -->
-    <header class="admin-head">
-      <div>
-        <h1 class="fs-2xl">{{ 'admin.nav.dashboard' | transloco }}</h1>
-        <p class="mt-1 fs-sm opacity-70">
-          {{ 'admin.menu' | transloco }} · {{ 'admin.nav.dashboard' | transloco }}
-        </p>
-      </div>
-    </header>
+    <!-- The name of the screen, with the refresh every admin screen carries. -->
+    <soz-admin-header [title]="'admin.nav.dashboard' | transloco" (refresh)="refresh()" />
 
     @if (board.loading()) {
       <soz-loading [label]="'state.loading' | transloco" />
@@ -75,25 +84,7 @@ const WORK_ICONS: Readonly<Record<string, IconName>> = {
       />
     } @else if (board.data(); as data) {
       <!-- What is waiting today. Every tile is the door to the screen where the work is done. -->
-      <ul class="mt-5 d-grid grid-2 gap-4 grid-sm-3 grid-xl-6">
-        @for (item of data.work; track item.key) {
-          <li class="card card-still">
-            <a [routerLink]="to(item.link)" class="no-grow d-flex align-items-center gap-3 p-4">
-              <span class="admin-tile-mark">
-                <soz-icon [name]="icon(item.key)" [size]="20" />
-              </span>
-              <span class="min-w-0">
-                <span class="d-block text-truncate fs-sm opacity-70">
-                  {{ 'admin.work.' + item.key | transloco }}
-                </span>
-                <span class="numeric d-block fs-2xl" [class.fw-semibold]="item.count > 0">
-                  {{ count(item.count) }}
-                </span>
-              </span>
-            </a>
-          </li>
-        }
-      </ul>
+      <soz-admin-tiles [tiles]="workTiles()" (picked)="open($event)" />
 
       <div class="grid mt-4 gap-4">
         <!-- Sales over time: the owner's, so it is asked for separately and only by an owner. -->
@@ -107,7 +98,7 @@ const WORK_ICONS: Readonly<Record<string, IconName>> = {
                   name="period"
                   [ngModel]="period()"
                   (ngModelChange)="choosePeriod($event)"
-                  class="min-h-40 border border-line px-2 py-1 fs-sm"
+                  class="form-select form-select-sm w-auto"
                 >
                   <option value="month">{{ 'admin.dashboard.thisMonth' | transloco }}</option>
                   <option value="year">{{ 'admin.dashboard.thisYear' | transloco }}</option>
@@ -177,7 +168,8 @@ const WORK_ICONS: Readonly<Record<string, IconName>> = {
           @if (data.latestOrders.length === 0) {
             <p class="mt-3 opacity-80">{{ 'admin.dashboard.noOrders' | transloco }}</p>
           } @else {
-            <table class="soz-table mt-4 w-100">
+            <div class="table-card mt-4">
+            <table class="soz-table w-100">
               <caption class="visually-hidden">
                 {{ 'admin.dashboard.latestOrders' | transloco }}
               </caption>
@@ -209,6 +201,7 @@ const WORK_ICONS: Readonly<Record<string, IconName>> = {
                 }
               </tbody>
             </table>
+            </div>
             <a [routerLink]="to('/admin/orders')" class="link mt-4 d-inline-block fs-sm">
               {{ 'admin.dashboard.allOrders' | transloco }}
             </a>
@@ -412,6 +405,7 @@ export class AdminDashboardPageComponent {
   private readonly api = inject(AdminApiService);
   private readonly financeApi = inject(FinanceApiService);
   private readonly transloco = inject(TranslocoService);
+  private readonly router = inject(Router);
 
   protected readonly board = load(() => this.api.dashboard());
 
@@ -445,6 +439,17 @@ export class AdminDashboardPageComponent {
     (this.board.data()?.ordersByStatus ?? []).reduce((sum, row) => sum + row.count, 0),
   );
 
+  /** What is waiting today, in the tiles every other admin screen wears. */
+  protected readonly workTiles = computed<readonly AdminTile[]>(() =>
+    (this.board.data()?.work ?? []).map((item) => ({
+      key: item.key,
+      label: this.transloco.translate('admin.work.' + item.key),
+      count: item.count,
+      icon: this.icon(item.key),
+      tone: WORK_TONES[item.key] ?? '',
+    })),
+  );
+
   protected readonly dayPoints = computed<BarPoint[]>(() =>
     (this.board.data()?.ordersPerDay ?? []).map((row) => ({
       label: row.day,
@@ -457,6 +462,21 @@ export class AdminDashboardPageComponent {
       { title: this.transloco.translate('admin.menu'), path: '/admin', noindex: true },
       this.language.code(),
     );
+  }
+
+  protected refresh(): void {
+    this.board.reload();
+    if (this.session.isOwner()) {
+      this.finance.reload();
+    }
+  }
+
+  /** A tile of work is the door to its screen: the server sent the path with the count. */
+  protected open(key: string): void {
+    const item = (this.board.data()?.work ?? []).find((row) => row.key === key);
+    if (item) {
+      void this.router.navigate(this.to(item.link));
+    }
   }
 
   /** The server sends a path such as /admin/orders; the language goes in front of it. */
