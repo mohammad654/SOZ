@@ -64,11 +64,13 @@ export class AdminApiService {
     search: string | null,
     page: number,
     sort: string | null,
+    size: number | null = null,
   ): Observable<Paged<AdminBookRow>> {
     return this.api.get<Paged<AdminBookRow>>('/admin/books', {
       status,
       search,
       page,
+      size,
       sort,
       lang: this.language.code(),
     });
