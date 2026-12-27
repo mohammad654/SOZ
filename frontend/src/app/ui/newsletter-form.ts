@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { ApiError } from '../core/api/api-error';
@@ -16,7 +16,11 @@ import { ToastService } from './toast.service';
   host: { class: 'd-block' },
   template: `
     <form class="d-flex flex-column gap-3" (ngSubmit)="subscribe()">
-      <div class="d-flex flex-column gap-3 flex-sm-row">
+      <div
+        class="d-flex flex-column gap-3 flex-sm-row"
+        [class.newsletter-group]="onBand()"
+        [class.gap-sm-0]="onBand()"
+      >
         <div class="field-row grow">
           <label class="visually-hidden" [attr.for]="id">{{ 'form.email' | transloco }}</label>
           <input
@@ -40,7 +44,13 @@ import { ToastService } from './toast.service';
           [(ngModel)]="website"
           class="d-none"
         />
-        <button type="submit" class="btn btn-primary flex-shrink-0" [disabled]="busy()">
+        <button
+          type="submit"
+          class="btn flex-shrink-0"
+          [class.btn-gold]="onBand()"
+          [class.btn-primary]="!onBand()"
+          [disabled]="busy()"
+        >
           {{ 'footer.newsletter.submit' | transloco }}
         </button>
       </div>
@@ -52,6 +62,9 @@ import { ToastService } from './toast.service';
   `,
 })
 export class NewsletterFormComponent {
+  /** On a cloth band the field and the button become one bordered piece, as the home page shows. */
+  readonly onBand = input(false);
+
   private readonly publicApi = inject(PublicApiService);
   private readonly toasts = inject(ToastService);
   private readonly transloco = inject(TranslocoService);

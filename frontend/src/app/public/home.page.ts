@@ -561,13 +561,27 @@ interface IconLine {
       }
 
       <!-- ---------------------------------------------------------- the newsletter -->
-      <section class="panel">
-        <div class="shell section d-grid gap-8 grid-md-2 align-items-md-center">
-          <div>
-            <h2>{{ 'footer.newsletter' | transloco }}</h2>
-            <p class="measure mt-3 opacity-85">{{ 'footer.newsletter.intro' | transloco }}</p>
+      <section class="shell section">
+        <div class="photo-band newsletter-band on-cloth">
+          <img
+            class="photo object-center"
+            src="/images/news-header-1920.webp"
+            srcset="/images/news-header-640.webp 640w, /images/news-header-1280.webp 1280w, /images/news-header-1920.webp 1920w"
+            sizes="100vw"
+            alt=""
+            width="1920"
+            height="720"
+            loading="lazy"
+            decoding="async"
+          />
+          <div class="photo-veil"></div>
+          <div class="photo-words d-grid align-items-md-center gap-8 p-8 p-md-12 grid-md-2">
+            <div>
+              <h2>{{ 'footer.newsletter' | transloco }}</h2>
+              <p class="measure mt-3 opacity-90">{{ 'footer.newsletter.intro' | transloco }}</p>
+            </div>
+            <soz-newsletter-form [onBand]="true" />
           </div>
-          <soz-newsletter-form />
         </div>
       </section>
 

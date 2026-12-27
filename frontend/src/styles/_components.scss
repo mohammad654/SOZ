@@ -426,6 +426,30 @@
   pointer-events: none;
 }
 
+/* The newsletter stands on a banner of its own: one block with rounded corners, a picture
+   under the cloth, and the field and the button held in a single hairline frame. */
+.newsletter-band { border-radius: var(--radius-soft); }
+
+.newsletter-group {
+  border: 1px solid color-mix(in srgb, var(--on-cloth) 55%, transparent);
+  border-radius: var(--radius-soft);
+  padding: 0.3125rem;
+  align-items: center;
+}
+
+.newsletter-group .form-control {
+  background-color: transparent;
+  border: 0;
+  box-shadow: none;
+  color: var(--on-cloth);
+}
+
+.newsletter-group .form-control::placeholder {
+  color: color-mix(in srgb, var(--on-cloth) 70%, transparent);
+}
+
+.newsletter-group .form-control:focus-visible { outline-offset: -2px; }
+
 /* -- header ---------------------------------------------------------- */
 
 /* The band shrinks once the page has scrolled, so the search stays within reach without
