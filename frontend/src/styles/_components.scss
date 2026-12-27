@@ -660,6 +660,11 @@ dd a,
   }
 }
 
+/* With the column folded away the work takes the whole window. */
+@media (min-width: 1024px) {
+  .admin-body-wide { grid-template-columns: minmax(0, 1fr); }
+}
+
 /* The work itself lies beside the column, with air around it. */
 .admin-main { padding: 1.25rem; }
 

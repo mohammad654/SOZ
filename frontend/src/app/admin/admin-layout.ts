@@ -53,7 +53,7 @@ interface AdminGroup {
 
         <button
           type="button"
-          class="admin-round d-lg-none"
+          class="admin-round"
           [attr.aria-label]="'admin.menu' | transloco"
           [attr.aria-expanded]="menuOpen()"
           (click)="toggleMenu()"
@@ -100,11 +100,12 @@ interface AdminGroup {
         </button>
       </header>
 
-      <div class="admin-body">
+      <div class="admin-body" [class.admin-body-wide]="sideHidden()">
         <nav
           [attr.aria-label]="'admin.menu' | transloco"
           class="admin-side"
-          [class]="menuOpen() ? '' : 'd-none d-lg-block'"
+          [class]="menuOpen() ? '' : 'd-none'"
+          [class.d-lg-block]="!sideHidden()"
         >
           @for (group of visibleGroups(); track group.key) {
             <div class="mb-3">
@@ -218,6 +219,9 @@ export class AdminLayoutComponent {
   /** Shut on a telephone, open on a laptop, where the column is always there. */
   protected readonly menuOpen = signal(false);
 
+  /** On a laptop the button folds the column away, so the work has the whole window. */
+  protected readonly sideHidden = signal(false);
+
   /** What was typed in the band's search; it sifts the column of work and nothing else. */
   protected readonly query = signal('');
 
@@ -235,6 +239,7 @@ export class AdminLayoutComponent {
 
   protected toggleMenu(): void {
     this.menuOpen.update((open) => !open);
+    this.sideHidden.update((hidden) => !hidden);
   }
 
   protected closeMenu(): void {
