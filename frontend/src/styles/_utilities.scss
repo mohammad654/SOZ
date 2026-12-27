@@ -85,7 +85,6 @@
    Bootstrap's own grid is a row of columns; these are the few true grids the design asks for,
    each one named after the shape it makes. */
 
-.grid-1 { display: grid; grid-template-columns: minmax(0, 1fr); }
 .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .grid-auto-1fr { display: grid; grid-template-columns: auto minmax(0, 1fr); }
 

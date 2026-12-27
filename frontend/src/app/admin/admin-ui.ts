@@ -9,6 +9,7 @@ import {
   output,
   signal,
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { IconComponent, IconName } from '../ui/icon';
@@ -59,7 +60,7 @@ export class AdminHeaderComponent {
 @Component({
   selector: 'soz-admin-tiles',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [IconComponent, NumberPipe],
+  imports: [NgTemplateOutlet, IconComponent, NumberPipe],
   template: `
     <ul class="mt-8 d-grid grid-2 gap-3 grid-sm-3 grid-xl-6">
       @for (tile of tiles(); track tile.key) {
@@ -67,44 +68,40 @@ export class AdminHeaderComponent {
           @if (filters()) {
             <button
               type="button"
-              [class]="tile.tone === '' ? 'stat' : 'stat stat-' + tile.tone"
+              [class]="statClass(tile.tone)"
               [attr.aria-pressed]="active() === tile.key"
               (click)="picked.emit(tile.key)"
             >
-              <span class="d-flex align-items-start justify-content-between gap-2">
-                <span class="numeric fs-2xl fw-semibold">{{ tile.text ?? ((tile.count ?? 0) | num) }}</span>
-                <span
-                  [class]="tile.tone === '' ? 'stat-mark' : 'stat-mark stat-mark-' + tile.tone"
-                  aria-hidden="true"
-                >
-                  <soz-icon [name]="tile.icon" [size]="32" />
-                </span>
-              </span>
-              <span class="mt-1 d-block text-truncate fs-sm opacity-70">{{ tile.label }}</span>
-              @if (tile.note) {
-                <span class="d-block text-truncate fs-sm opacity-70">{{ tile.note }}</span>
-              }
+              <ng-container
+                [ngTemplateOutlet]="face"
+                [ngTemplateOutletContext]="{ $implicit: tile }"
+              />
             </button>
           } @else {
-            <div [class]="tile.tone === '' ? 'stat' : 'stat stat-' + tile.tone">
-              <span class="d-flex align-items-start justify-content-between gap-2">
-                <span class="numeric fs-2xl fw-semibold">{{ tile.text ?? ((tile.count ?? 0) | num) }}</span>
-                <span
-                  [class]="tile.tone === '' ? 'stat-mark' : 'stat-mark stat-mark-' + tile.tone"
-                  aria-hidden="true"
-                >
-                  <soz-icon [name]="tile.icon" [size]="32" />
-                </span>
-              </span>
-              <span class="mt-1 d-block text-truncate fs-sm opacity-70">{{ tile.label }}</span>
-              @if (tile.note) {
-                <span class="d-block text-truncate fs-sm opacity-70">{{ tile.note }}</span>
-              }
+            <div [class]="statClass(tile.tone)">
+              <ng-container
+                [ngTemplateOutlet]="face"
+                [ngTemplateOutletContext]="{ $implicit: tile }"
+              />
             </div>
           }
         </li>
       }
     </ul>
+
+    <!-- What stands on a tile, written once, whether the tile filters or only reports. -->
+    <ng-template #face let-tile>
+      <span class="d-flex align-items-start justify-content-between gap-2">
+        <span class="numeric fs-2xl fw-semibold">{{ tile.text ?? ((tile.count ?? 0) | num) }}</span>
+        <span [class]="statMarkClass(tile.tone)" aria-hidden="true">
+          <soz-icon [name]="tile.icon" [size]="32" />
+        </span>
+      </span>
+      <span class="mt-1 d-block text-truncate fs-sm opacity-70">{{ tile.label }}</span>
+      @if (tile.note) {
+        <span class="d-block text-truncate fs-sm opacity-70">{{ tile.note }}</span>
+      }
+    </ng-template>
   `,
 })
 export class AdminTilesComponent {
@@ -113,6 +110,15 @@ export class AdminTilesComponent {
   /** False where the board only reports, such as the finance screens, so no tile is a button. */
   readonly filters = input(true);
   readonly picked = output<string>();
+
+  /** The tile and its sign take the ground of the state they stand for. */
+  protected statClass(tone: string): string {
+    return tone === '' ? 'stat' : `stat stat-${tone}`;
+  }
+
+  protected statMarkClass(tone: string): string {
+    return tone === '' ? 'stat-mark' : `stat-mark stat-mark-${tone}`;
+  }
 }
 
 /** The bar above a table: the name of the table on one side, the filters on the other. */

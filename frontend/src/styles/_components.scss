@@ -16,11 +16,19 @@
 @media (min-width: 768px) { .shell { padding-inline: 2.5rem; } }
 @media (min-width: 1280px) { .shell { padding-inline: 3.5rem; } }
 
-/* The admin works in tables and boards: it takes the whole window, not the reading width. */
-.shell-wide { max-width: none; }
-
 /* A hairline rule, thinner than a hair. */
 .rule { border-top: 1px solid var(--line); }
+
+/* What scrolls on its own — a sheet with a long table, the admin's column of work and the strip
+   around it — still answers the wheel, a finger and the keyboard, but draws no bar over itself.
+   Written once here, so every such surface behaves the same. */
+.table-card,
+.admin-side,
+.admin-main .scroll-strip { scrollbar-width: none; }
+
+.table-card::-webkit-scrollbar,
+.admin-side::-webkit-scrollbar,
+.admin-main .scroll-strip::-webkit-scrollbar { inline-size: 0; block-size: 0; }
 
 /*
  * The typographic cover sizes itself to its own width, so the same component is a thumbnail and
@@ -102,10 +110,7 @@
   border-radius: var(--radius-sheet);
   box-shadow: var(--shadow-soft);
   overflow-x: auto;
-  scrollbar-width: none;
 }
-
-.table-card::-webkit-scrollbar { inline-size: 0; block-size: 0; }
 
 .table-card .soz-table td { vertical-align: middle; }
 .table-card .soz-table tbody tr:last-child td { border-bottom: 0; }
@@ -220,18 +225,6 @@
 .chip:hover { background: var(--paper-warm); border-color: color-mix(in srgb, var(--ink) 30%, transparent); }
 .chip-on { background: var(--cloth); border-color: var(--cloth); color: var(--on-cloth); }
 .chip-on:hover { background: var(--cloth-deep); }
-
-/* How many there are, inside the chip that filters on them. */
-.chip-count {
-  margin-inline-start: 0.5rem;
-  padding-inline: 0.4rem;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--ink) 8%, transparent);
-  font-size: 0.75rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-.chip-on .chip-count { background: color-mix(in srgb, var(--on-cloth) 22%, transparent); }
 
 /* -- stat tiles ------------------------------------------------------ */
 
@@ -674,11 +667,6 @@ dd a,
   }
 }
 
-/* The column still scrolls when the work is long, but it does not draw a bar over its own
-   cloth: the wheel, a finger and the keyboard reach the rest. */
-.admin-side { scrollbar-width: none; }
-.admin-side::-webkit-scrollbar { inline-size: 0; block-size: 0; }
-
 /* Drawn in, the column keeps only the signs: a narrow rail, the words read aloud but not
    printed, and the name of each screen under the pointer. */
 @media (min-width: 1024px) {
@@ -702,11 +690,6 @@ dd a,
 
 /* The work itself lies beside the column, with air around it. */
 .admin-main { padding: 1.25rem; }
-
-/* The strip around the work still scrolls sideways when a table is wide, but it does not draw
-   a bar over the work: the wheel, a finger and the keyboard reach the rest. */
-.admin-main .scroll-strip { scrollbar-width: none; }
-.admin-main .scroll-strip::-webkit-scrollbar { inline-size: 0; block-size: 0; }
 
 @media (min-width: 768px) { .admin-main { padding: 1.75rem; } }
 
@@ -753,16 +736,4 @@ dd a,
   font-weight: 600;
   background: var(--cloth-deep);
   color: var(--on-cloth);
-}
-
-/* The sign beside a figure on the board, in a circle of thinned cloth. */
-.admin-tile-mark {
-  display: grid;
-  flex: none;
-  place-items: center;
-  inline-size: 2.75rem;
-  block-size: 2.75rem;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--cloth) 25%, var(--paper));
-  color: var(--cloth-text);
 }

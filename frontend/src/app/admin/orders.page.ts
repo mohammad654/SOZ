@@ -15,6 +15,14 @@ import { IconComponent, IconName } from '../ui/icon';
 import { ModalComponent } from '../ui/modal';
 import { PagerComponent } from '../ui/pager';
 import { StatusLabelComponent, StatusTone, orderStatusTone } from '../ui/status-label';
+import {
+  AdminBarComponent,
+  AdminHeaderComponent,
+  AdminSearchComponent,
+  AdminSizeComponent,
+  AdminTile,
+  AdminTilesComponent,
+} from './admin-ui';
 import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../ui/states';
 import { ToastService } from '../ui/toast.service';
 import { NumberPipe } from '../core/i18n/i18n.pipes';
@@ -63,76 +71,30 @@ const TILE_ICONS: Readonly<Record<string, IconName>> = {
     ModalComponent,
     PagerComponent,
     StatusLabelComponent,
+    AdminHeaderComponent,
+    AdminTilesComponent,
+    AdminBarComponent,
+    AdminSizeComponent,
+    AdminSearchComponent,
     LoadingComponent,
     EmptyStateComponent,
     ErrorStateComponent,
     NumberPipe,
   ],
   template: `
-    <header class="d-flex flex-wrap align-items-end justify-content-between gap-4">
-      <h1>{{ 'admin.nav.orders' | transloco }}</h1>
-      <button type="button" class="btn btn-secondary btn-sm" (click)="refresh()">
-        <soz-icon [name]="'return'" [size]="16" />
-        {{ 'action.refresh' | transloco }}
-      </button>
-    </header>
+    <soz-admin-header [title]="'admin.nav.orders' | transloco" (refresh)="refresh()" />
 
     <!-- How many orders stand in each status. A tile is also the filter on it. -->
-    <ul class="mt-8 d-grid grid-2 gap-3 grid-sm-3 grid-xl-6">
-      @for (tab of tabs(); track tab.status) {
-        <li>
-          <button
-            type="button"
-            [class]="tileClass(tab.status)"
-            [attr.aria-pressed]="query().status === tab.status"
-            (click)="pick(tab.status)"
-          >
-            <span class="d-flex align-items-start justify-content-between gap-2">
-              <span class="numeric fs-2xl fw-semibold">{{ (tab.count ?? 0) | num }}</span>
-              <span [class]="markClass(tab.status)" aria-hidden="true">
-                <soz-icon [name]="markIcon(tab.status)" [size]="32" />
-              </span>
-            </span>
-            <span class="mt-1 d-block text-truncate fs-sm opacity-70">
-              {{ tab.status === '' ? ('admin.filter.all' | transloco) : ('orderStatus.' + tab.status | transloco) }}
-            </span>
-          </button>
-        </li>
-      }
-    </ul>
+    <soz-admin-tiles [tiles]="tabs()" [active]="query().status" (picked)="pick($event)" />
 
-    <div class="mt-8 d-flex flex-wrap align-items-center justify-content-between gap-3">
-      <h2 class="fs-base">{{ 'admin.order.table' | transloco }}</h2>
+    <soz-admin-bar [title]="'admin.order.table' | transloco">
       <form class="d-flex flex-wrap align-items-center gap-2" (ngSubmit)="apply()">
-        <label class="d-flex align-items-center gap-2 fs-sm" for="order-size">
-          {{ 'state.perPage' | transloco }}
-        </label>
-        <select
-          id="order-size"
-          name="size"
-          class="form-select form-select-sm w-auto"
-          [ngModel]="size()"
-          (ngModelChange)="resize(+$event)"
-        >
-          @for (option of sizes; track option) {
-            <option [value]="option">{{ option | num }}</option>
-          }
-        </select>
-        <div class="position-relative grow flex-sm-grow-0">
-          <label class="visually-hidden" for="order-search">{{ 'admin.filter.search' | transloco }}</label>
-          <soz-icon
-            [name]="'search'"
-            [size]="16"
-            class="pe-none position-absolute start-3 top-50 translate-middle-y opacity-60"
-          />
-          <input
-            id="order-search"
-            name="search"
-            [(ngModel)]="searchDraft"
-            class="form-control ps-9 w-sm-80"
-            [placeholder]="'admin.order.searchHint' | transloco"
-          />
-        </div>
+        <soz-admin-size [fieldId]="'order-size'" [value]="size()" (valueChange)="resize($event)" />
+        <soz-admin-search
+          [fieldId]="'order-search'"
+          [placeholder]="'admin.order.searchHint' | transloco"
+          [(value)]="searchDraft"
+        />
         <button type="submit" class="btn btn-primary btn-sm">
           {{ 'admin.filter.apply' | transloco }}
         </button>
@@ -142,7 +104,7 @@ const TILE_ICONS: Readonly<Record<string, IconName>> = {
           </button>
         }
       </form>
-    </div>
+    </soz-admin-bar>
 
     @if (problem()) {
       <p class="mt-4 border border-bad px-3 py-2 fs-sm fw-medium" role="alert">
@@ -485,8 +447,6 @@ export class AdminOrdersPageComponent {
   protected readonly problem = signal<string | null>(null);
   private readonly page = signal(0);
 
-  /** How many orders stand on one page; the shortest is the first. */
-  protected readonly sizes = [10, 15, 20];
   protected readonly size = signal(10);
   protected readonly query = signal({ status: '', search: '' });
 
@@ -507,7 +467,7 @@ export class AdminOrdersPageComponent {
    * orders is left out, except the one being filtered on, so the chip you just clicked does
    * not disappear from under the pointer, and the quotation, which must always be reachable.
    */
-  protected readonly tabs = computed(() => {
+  protected readonly tabs = computed<readonly AdminTile[]>(() => {
     const counts = this.counts.data() ?? [];
     const all = counts.reduce((sum, row) => sum + row.count, 0);
     const rows: { status: string; count: number | null }[] = [{ status: '', count: all }];
@@ -517,7 +477,16 @@ export class AdminOrdersPageComponent {
         rows.push({ status, count });
       }
     }
-    return rows;
+    return rows.map((row) => ({
+      key: row.status,
+      label:
+        row.status === ''
+          ? this.transloco.translate('admin.filter.all')
+          : this.transloco.translate('orderStatus.' + row.status),
+      count: row.count,
+      icon: this.markIcon(row.status),
+      tone: this.tileTone(row.status),
+    }));
   });
 
   constructor() {
@@ -586,18 +555,8 @@ export class AdminOrdersPageComponent {
   }
 
   /** The sign on a tile: the work the status stands for, never its colour alone (§7). */
-  protected markIcon(status: string): IconName {
+  private markIcon(status: string): IconName {
     return TILE_ICONS[status] ?? 'list';
-  }
-
-  protected tileClass(status: string): string {
-    const tone = this.tileTone(status);
-    return tone === '' ? 'stat' : `stat stat-${tone}`;
-  }
-
-  protected markClass(status: string): string {
-    const tone = this.tileTone(status);
-    return tone === '' ? 'stat-mark' : `stat-mark stat-mark-${tone}`;
   }
 
   /** All orders read as the house colour; every status reads as the state it stands in. */

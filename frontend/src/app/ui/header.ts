@@ -109,6 +109,7 @@ interface AccountItem extends MenuItem {
           <a
             [routerLink]="['/', language.code(), 'account', 'favourites']"
             class="d-none min-h-44 align-items-center gap-2 px-2 fs-sm d-sm-inline-flex"
+            [attr.aria-label]="'nav.wishlist' | transloco"
           >
             <soz-icon name="heart" [size]="24" />
             <span class="d-none d-xl-inline">{{ 'nav.wishlist' | transloco }}</span>
@@ -117,6 +118,11 @@ interface AccountItem extends MenuItem {
           <a
             [routerLink]="['/', language.code(), 'cart']"
             class="d-inline-flex min-h-44 align-items-center gap-2 px-2 fs-sm"
+            [attr.aria-label]="
+              cart.count() > 0
+                ? ('nav.cartCount' | transloco: { count: cart.count() })
+                : ('nav.cart' | transloco)
+            "
           >
             <span class="position-relative">
               <soz-icon name="bag" [size]="24" />
@@ -128,9 +134,6 @@ interface AccountItem extends MenuItem {
               }
             </span>
             <span class="d-none d-xl-inline">{{ 'nav.cart' | transloco }}</span>
-            @if (cart.count() > 0) {
-              <span class="visually-hidden">{{ 'nav.cartCount' | transloco: { count: cart.count() } }}</span>
-            }
           </a>
 
           <!-- The account: one button that opens the reader's own pages, or the way in. -->
@@ -139,6 +142,7 @@ interface AccountItem extends MenuItem {
               type="button"
               class="d-inline-flex min-h-44 align-items-center gap-2 px-2 fs-sm"
               aria-haspopup="menu"
+              [attr.aria-label]="accountLabel()"
               [attr.aria-expanded]="accountOpen()"
               aria-controls="soz-account-menu"
               (click)="accountOpen.set(!accountOpen())"
@@ -358,7 +362,7 @@ export class HeaderComponent {
       return this.transloco.translate('nav.signin');
     }
     const name = [me.firstName, me.lastName].filter(Boolean).join(' ').trim();
-    return name.length > 0 ? name : (me.email ?? '');
+    return name.length > 0 ? name : (me.email ?? this.transloco.translate('nav.account'));
   });
 
   /** Where the account button leads, by role. The server still decides what may be read (§11). */
