@@ -116,6 +116,7 @@ public final class AdminDtos {
             String email,
             boolean published,
             int books,
+            List<String> languages,
             Instant updatedAt) {
     }
 

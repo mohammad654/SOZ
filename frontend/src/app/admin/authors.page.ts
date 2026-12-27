@@ -6,6 +6,7 @@ import { AdminApiService } from '../core/api/admin-api.service';
 import { AdminAuthorRow } from '../core/api/admin.models';
 import { ApiError } from '../core/api/api-error';
 import { formatDate } from '../core/i18n/format';
+import { LANGUAGE_CODES } from '../core/i18n/languages';
 import { LanguageService } from '../core/i18n/language.service';
 import { load } from '../core/load';
 import { SeoService } from '../core/seo.service';
@@ -66,21 +67,38 @@ import {
     <soz-admin-tiles [tiles]="tiles()" [active]="filter()" (picked)="pick($event)" />
 
     <soz-admin-bar [title]="'admin.author.table' | transloco">
-      <soz-admin-size
-        [fieldId]="'author-size'"
-        [value]="list.size()"
-        (valueChange)="list.setSize($event)"
-      />
       <form class="d-flex flex-wrap align-items-center gap-2" (ngSubmit)="apply()">
+        <soz-admin-size
+          [fieldId]="'author-size'"
+          [value]="list.size()"
+          (valueChange)="list.setSize($event)"
+        />
         <soz-admin-search
           [fieldId]="'author-search'"
           [placeholder]="'admin.author.searchHint' | transloco"
           [(value)]="searchDraft"
         />
+        <label class="visually-hidden" for="author-language">
+          {{ 'admin.author.languages' | transloco }}
+        </label>
+        <select
+          id="author-language"
+          name="authorLang"
+          class="form-select form-select-sm w-auto"
+          [ngModel]="languageDraft"
+          (ngModelChange)="pickLanguage($event)"
+        >
+          <option value="">
+            {{ 'admin.author.languages' | transloco }}: {{ 'admin.filter.all' | transloco }}
+          </option>
+          @for (code of languageCodes; track code) {
+            <option [value]="code">{{ 'language.' + code | transloco }}</option>
+          }
+        </select>
         <button type="submit" class="btn btn-primary btn-sm">
           {{ 'admin.filter.apply' | transloco }}
         </button>
-        @if (search() !== '' || filter() !== '') {
+        @if (search() !== '' || filter() !== '' || languageDraft !== '') {
           <button type="button" class="btn btn-quiet btn-sm" (click)="clear()">
             {{ 'admin.filter.clear' | transloco }}
           </button>
@@ -118,6 +136,7 @@ import {
               <tr>
                 <th scope="col">{{ 'admin.author.name' | transloco }}</th>
                 <th scope="col">{{ 'admin.author.account' | transloco }}</th>
+                <th scope="col">{{ 'admin.author.languages' | transloco }}</th>
                 <th scope="col" class="text-end">{{ 'admin.author.books' | transloco }}</th>
                 <th scope="col">{{ 'admin.author.onSite' | transloco }}</th>
                 <th scope="col">{{ 'admin.author.changed' | transloco }}</th>
@@ -140,6 +159,7 @@ import {
                     </span>
                   </td>
                   <td class="fs-sm" dir="ltr">{{ author.email ?? '—' }}</td>
+                  <td class="fs-sm">{{ languagesOf(author) }}</td>
                   <td class="numeric text-end">{{ author.books | num }}</td>
                   <td>
                     <soz-status
@@ -269,6 +289,10 @@ export class AdminAuthorsPageComponent {
   protected readonly search = signal('');
   /** '' for everyone, 'on' for the names the site shows, 'off' for the ones it does not. */
   protected readonly filter = signal('');
+  /** The language the list is narrowed to, and the languages a author may write in. */
+  protected languageDraft = '';
+  protected readonly languageCodes = LANGUAGE_CODES;
+  private readonly writtenIn = signal('');
   protected readonly shown = signal<AdminAuthorRow | null>(null);
   protected readonly asked = signal<AdminAuthorRow | null>(null);
   protected readonly busy = signal(false);
@@ -313,7 +337,8 @@ export class AdminAuthorsPageComponent {
         this.filter() === '' ||
         (this.filter() === 'on' && row.published) ||
         (this.filter() === 'off' && !row.published);
-      return matches && fits;
+      const writes = this.writtenIn() === '' || row.languages.includes(this.writtenIn());
+      return matches && fits && writes;
     });
   });
 
@@ -321,6 +346,23 @@ export class AdminAuthorsPageComponent {
   protected pick(key: string): void {
     this.filter.set(key);
     this.list.reset();
+  }
+
+  /** The language works the moment it is chosen, as a tile does. */
+  protected pickLanguage(code: string): void {
+    this.languageDraft = code;
+    this.writtenIn.set(code);
+    this.list.reset();
+  }
+
+  /** The languages an author writes in, in the words of the screen. */
+  protected languagesOf(author: AdminAuthorRow): string {
+    if (author.languages.length === 0) {
+      return '—';
+    }
+    return author.languages
+      .map((code) => this.transloco.translate('language.' + code))
+      .join(', ');
   }
 
   /** The table shows one page of the rows that got through the filters. */
@@ -350,6 +392,8 @@ export class AdminAuthorsPageComponent {
     this.searchDraft = '';
     this.search.set('');
     this.filter.set('');
+    this.languageDraft = '';
+    this.writtenIn.set('');
     this.list.reset();
   }
 

@@ -400,8 +400,8 @@ public class AdminCatalogueRepository {
 
     public List<AdminDtos.AuthorRow> authors(String language) {
         return db.sql("""
-                        SELECT a.id, a.slug, a.name, u.email, a.published, a.updated_at,
-                               count(ba.book_id) AS books
+                        SELECT a.id, a.slug, a.name, u.email, a.published, a.languages,
+                               a.updated_at, count(ba.book_id) AS books
                         FROM authors a
                         LEFT JOIN users u ON u.id = a.user_id
                         LEFT JOIN book_authors ba ON ba.author_id = a.id
@@ -416,6 +416,7 @@ public class AdminCatalogueRepository {
                         rs.getString("email"),
                         rs.getBoolean("published"),
                         rs.getInt("books"),
+                        textArray(rs, "languages"),
                         rs.getTimestamp("updated_at").toInstant()))
                 .list();
     }

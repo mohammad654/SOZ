@@ -131,6 +131,8 @@ export interface AdminAuthorRow {
   readonly email: string | null;
   readonly published: boolean;
   readonly books: number;
+  /** The languages the author writes in. */
+  readonly languages: readonly string[];
   readonly updatedAt: string;
 }
 
