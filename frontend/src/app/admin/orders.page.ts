@@ -20,6 +20,20 @@ import { ToastService } from '../ui/toast.service';
 import { NumberPipe } from '../core/i18n/i18n.pipes';
 
 /** The sign on each tile of the orders history, beside its count. */
+/**
+ * The road of §10, as the API holds it: from a status, the steps an order may still take. The
+ * row offers these and the status it already stands in, so a step the API would refuse is
+ * never on the list. A status that is not here is the end of the road.
+ */
+const NEXT_STATUS: Readonly<Record<string, readonly string[]>> = {
+  QUOTE: ['CANCELLED'],
+  PENDING_PAYMENT: ['CANCELLED'],
+  PAID: ['PACKED', 'REFUNDED'],
+  PACKED: ['SHIPPED', 'REFUNDED'],
+  SHIPPED: ['DELIVERED', 'REFUNDED'],
+  DELIVERED: ['REFUNDED'],
+};
+
 const TILE_ICONS: Readonly<Record<string, IconName>> = {
   '': 'list',
   QUOTE: 'pages',
@@ -197,9 +211,10 @@ const TILE_ICONS: Readonly<Record<string, IconName>> = {
                         class="form-select form-select-sm"
                         [ngModel]="draft().status"
                         [ngModelOptions]="{ standalone: true }"
+                        [disabled]="nextStatuses(order).length === 1"
                         (ngModelChange)="patch({ status: $event })"
                       >
-                        @for (status of statuses; track status) {
+                        @for (status of nextStatuses(order); track status) {
                           <option [value]="status">{{ 'orderStatus.' + status | transloco }}</option>
                         }
                       </select>
@@ -647,6 +662,11 @@ export class AdminOrdersPageComponent {
    * in: a quotation and an order waiting for payment. Once an order is paid it is refunded,
    * not cancelled, which is done on the order's own screen.
    */
+  /** The status the row stands in, with the steps the road still allows from there. */
+  protected nextStatuses(order: AdminOrderRow): readonly string[] {
+    return [order.status, ...(NEXT_STATUS[order.status] ?? [])];
+  }
+
   protected canCancel(order: AdminOrderRow): boolean {
     return ['QUOTE', 'PENDING_PAYMENT'].includes(order.status);
   }
