@@ -97,6 +97,20 @@ const TILE_ICONS: Readonly<Record<string, IconName>> = {
     <div class="mt-8 d-flex flex-wrap align-items-center justify-content-between gap-3">
       <h2 class="fs-base">{{ 'admin.order.table' | transloco }}</h2>
       <form class="d-flex flex-wrap align-items-center gap-2" (ngSubmit)="apply()">
+        <label class="d-flex align-items-center gap-2 fs-sm" for="order-size">
+          {{ 'state.perPage' | transloco }}
+        </label>
+        <select
+          id="order-size"
+          name="size"
+          class="form-select form-select-sm w-auto"
+          [ngModel]="size()"
+          (ngModelChange)="resize(+$event)"
+        >
+          @for (option of sizes; track option) {
+            <option [value]="option">{{ option | num }}</option>
+          }
+        </select>
         <div class="position-relative grow flex-sm-grow-0">
           <label class="visually-hidden" for="order-search">{{ 'admin.filter.search' | transloco }}</label>
           <soz-icon
@@ -440,6 +454,10 @@ export class AdminOrdersPageComponent {
   protected readonly busy = signal(false);
   protected readonly problem = signal<string | null>(null);
   private readonly page = signal(0);
+
+  /** How many orders stand on one page; the shortest is the first. */
+  protected readonly sizes = [10, 15, 20];
+  protected readonly size = signal(10);
   protected readonly query = signal({ status: '', search: '' });
 
   protected readonly result = load(() =>
@@ -447,6 +465,7 @@ export class AdminOrdersPageComponent {
       this.query().status === '' ? null : this.query().status,
       this.query().search === '' ? null : this.query().search,
       this.page(),
+      this.size(),
     ),
   );
 
@@ -499,6 +518,12 @@ export class AdminOrdersPageComponent {
   protected refresh(): void {
     this.result.reload();
     this.counts.reload();
+  }
+
+  protected resize(size: number): void {
+    this.size.set(size);
+    this.page.set(0);
+    this.result.reload();
   }
 
   protected goTo(page: number): void {

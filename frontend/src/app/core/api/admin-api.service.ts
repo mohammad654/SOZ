@@ -157,8 +157,9 @@ export class AdminApiService {
     status: string | null,
     search: string | null,
     page: number,
+    size: number,
   ): Observable<Paged<AdminOrderRow>> {
-    return this.api.get<Paged<AdminOrderRow>>('/admin/orders', { status, search, page });
+    return this.api.get<Paged<AdminOrderRow>>('/admin/orders', { status, search, page, size });
   }
 
   /** How many orders stand in each status: the row of counts above the list. */

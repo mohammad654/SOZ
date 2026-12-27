@@ -1114,6 +1114,7 @@
   "state.loading": "Loading…",
   "state.pagePosition": "Page {{page}} of {{total}}",
   "state.pager": "Pagination",
+  "state.perPage": "Per page",
   "state.results": "{{count}} results",
   "step.design": "Design",
   "step.design.text": "Cover, type and page layout take shape. You see every step.",
