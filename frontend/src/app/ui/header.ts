@@ -222,7 +222,7 @@ interface AccountItem extends MenuItem {
             </ul>
           </nav>
 
-          <a [routerLink]="['/', language.code(), 'publish']" class="btn btn-gold btn-sm my-2 flex-shrink-0">
+          <a [routerLink]="['/', language.code(), 'publish']" class="btn btn-gold btn-sm btn-round my-2 flex-shrink-0">
             {{ 'nav.publish' | transloco }}
           </a>
         </div>
