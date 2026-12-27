@@ -243,15 +243,15 @@ import { PageHeadComponent } from '../ui/page-head';
       }
 
       /* Under the pointer the card grows with the house hover, lifts off the paper and draws a
-         hairline of its own colour. The frame is there at rest as well, in nothing, so the card
-         does not move a pixel when it appears. */
+         line along its top edge. The line is there at rest as well, in nothing, so the card does
+         not move a pixel when it appears. */
       .reach {
-        border: 1px solid transparent;
+        border-block-start: 2px solid transparent;
         transition: box-shadow var(--grow-ms) ease-out, border-color 200ms ease;
       }
 
       .reach:hover {
-        border-color: color-mix(in srgb, var(--cloth-text) 45%, transparent);
+        border-block-start-color: var(--cloth-text);
         box-shadow: var(--shadow-lift);
       }
 
