@@ -115,8 +115,9 @@ export const SOCIAL_LINKS: readonly SocialLink[] = [
         color: var(--brand);
       }
 
-      /* Each mark in the colour of the service it belongs to, as those services write them.
-         These are their colours, not the house palette, and they are used nowhere else. */
+      /* Each mark in the colour of the service it belongs to, ring included, as those services
+         write them. The same three marks everywhere, on paper and on the cloth band. These are
+         their colours, not the house palette, and they are used nowhere else. */
       .social-facebook {
         --brand: #1877f2;
       }
@@ -132,19 +133,6 @@ export const SOCIAL_LINKS: readonly SocialLink[] = [
       .social:hover {
         background: var(--brand);
         color: var(--paper);
-      }
-
-      /* On the cloth band the marks keep their own colours as well, so a reader meets the same
-         three marks everywhere. The ring is drawn in the colour the band writes in, so a dark
-         blue or a deep green still has an edge one can see; under the pointer the mark fills
-         with its colour and the ground carries it. The band is outside this component, so the
-         ancestor is matched with :host-context. */
-      :host-context(.on-cloth) .social {
-        border-color: color-mix(in srgb, var(--on-cloth) 45%, transparent);
-      }
-
-      :host-context(.on-cloth) .social:hover {
-        border-color: var(--brand);
       }
     `,
   ],
