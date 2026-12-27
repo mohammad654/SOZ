@@ -23,12 +23,15 @@ export type IconName =
   | 'book'
   | 'book-open'
   | 'calendar'
+  | 'check-circle-fill'
   | 'card'
   | 'check'
   | 'chevron-down'
   | 'chevron-right'
   | 'clock'
   | 'close'
+  | 'alert-fill'
+  | 'x-circle-fill'
   | 'dashboard'
   | 'delete'
   | 'download'
@@ -73,6 +76,15 @@ const PATHS: Readonly<Record<IconName, readonly string[]>> = {
     'm21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3',
     'M12 9v4',
     'M12 17h.01',
+  ],
+  'alert-fill': [
+    'M13.73 4a2 2 0 0 0-3.46 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3ZM11 9h2v5h-2Zm0 7h2v2h-2Z',
+  ],
+  'check-circle-fill': [
+    'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm5.2 7.3-6.6 6.6a1 1 0 0 1-1.4 0l-3-3 1.4-1.4 2.3 2.3 5.9-5.9Z',
+  ],
+  'x-circle-fill': [
+    'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm3.5 5.1 1.4 1.4-3.5 3.5 3.5 3.5-1.4 1.4-3.5-3.5-3.5 3.5-1.4-1.4 3.5-3.5-3.5-3.5 1.4-1.4 3.5 3.5Z',
   ],
   'arrow-down': ['M12 5v14', 'm19 12-7 7-7-7'],
   'arrow-left': ['M19 12H5', 'm12 19-7-7 7-7'],
@@ -199,6 +211,12 @@ const PATHS: Readonly<Record<IconName, readonly string[]>> = {
 };
 
 /** The arrows that mean back, next, more: in a right-to-left page they point the other way. */
+const SOLID: ReadonlySet<IconName> = new Set<IconName>([
+  'alert-fill',
+  'check-circle-fill',
+  'x-circle-fill',
+]);
+
 const MIRRORED: ReadonlySet<IconName> = new Set<IconName>([
   'arrow-left',
   'arrow-right',
@@ -218,7 +236,8 @@ const MIRRORED: ReadonlySet<IconName> = new Set<IconName>([
       [attr.height]="size()"
       viewBox="0 0 24 24"
       [attr.fill]="filled() ? 'currentColor' : 'none'"
-      stroke="currentColor"
+      [attr.fill-rule]="filled() ? 'evenodd' : null"
+      [attr.stroke]="solid() ? 'none' : 'currentColor'"
       stroke-width="1.5"
       stroke-linecap="round"
       stroke-linejoin="round"
@@ -245,6 +264,8 @@ export class IconComponent {
   readonly size = input(20);
 
   protected readonly paths = computed(() => PATHS[this.name()]);
-  protected readonly filled = computed(() => this.name() === 'heart-filled');
+  /** The signs that are drawn as a solid shape instead of a line. */
+  protected readonly solid = computed(() => SOLID.has(this.name()));
+  protected readonly filled = computed(() => this.solid() || this.name() === 'heart-filled');
   protected readonly mirrored = computed(() => MIRRORED.has(this.name()));
 }

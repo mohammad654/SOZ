@@ -27,9 +27,9 @@ const TILE_ICONS: Readonly<Record<string, IconName>> = {
   PAID: 'card',
   PACKED: 'package',
   SHIPPED: 'truck',
-  DELIVERED: 'check',
-  CANCELLED: 'close',
-  EXPIRED: 'alert',
+  DELIVERED: 'check-circle-fill',
+  CANCELLED: 'x-circle-fill',
+  EXPIRED: 'alert-fill',
   REFUNDED: 'return',
 };
 
