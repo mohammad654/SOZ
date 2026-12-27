@@ -74,22 +74,22 @@
 
 
 /* The admin panel alone may wear a dark coat (the website keeps its paper). No new colour:
-   the house ink becomes the ground, warm paper becomes the text, and gold carries the marks
-   that gold may never carry on white (D-05). */
+   the Dutch cloth and its deep twin become the ground and the sheets, warm paper becomes the
+   text, and gold carries the marks that gold may never carry on white (D-05). */
 .admin-shell[data-admin-theme="dark"] {
-  --paper: color-mix(in srgb, #14110f 90%, #faf7ee);
-  --paper-warm: #14110f;
+  --paper: #14284b;
+  --paper-warm: #0c1a33;
   --ink: #faf7ee;
   --line: color-mix(in srgb, #faf7ee 18%, transparent);
-  --cloth: color-mix(in srgb, #14110f 88%, #faf7ee);
-  --cloth-deep: #14110f;
+  --cloth: color-mix(in srgb, #14284b 88%, #0c1a33);
+  --cloth-deep: #0c1a33;
   --cloth-text: var(--gold);
   --on-cloth: #faf7ee;
   --on-cloth-hover: var(--gold);
   --focus: var(--gold);
-  --shadow-soft: 0 1px 2px color-mix(in srgb, #14110f 70%, transparent);
-  --shadow-lift: 0 10px 24px color-mix(in srgb, #14110f 75%, transparent),
-    0 2px 6px color-mix(in srgb, #14110f 60%, transparent);
+  --shadow-soft: 0 1px 2px color-mix(in srgb, #0c1a33 70%, transparent);
+  --shadow-lift: 0 10px 24px color-mix(in srgb, #0c1a33 75%, transparent),
+    0 2px 6px color-mix(in srgb, #0c1a33 60%, transparent);
   /* The band and the column take their own ground; the rest of the panel reads on this one. */
   color: var(--ink);
 }
