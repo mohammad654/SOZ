@@ -472,14 +472,15 @@ export class AdminOrdersPageComponent {
   private readonly counts = load(() => this.api.orderCounts());
 
   /**
-   * All, then every status an order stands in, in the order an order walks through them. A
-   * status without orders is left out, except the one being filtered on, so the chip you just
-   * clicked does not disappear from under the pointer, and the quotation, which the counts do
-   * not carry because a quotation is not yet an order and is counted nowhere else either.
+   * All, then every status an order stands in, in the order an order walks through them. All
+   * carries the sum, so the first tile says how many there are in total. A status without
+   * orders is left out, except the one being filtered on, so the chip you just clicked does
+   * not disappear from under the pointer, and the quotation, which must always be reachable.
    */
   protected readonly tabs = computed(() => {
     const counts = this.counts.data() ?? [];
-    const rows: { status: string; count: number | null }[] = [{ status: '', count: null }];
+    const all = counts.reduce((sum, row) => sum + row.count, 0);
+    const rows: { status: string; count: number | null }[] = [{ status: '', count: all }];
     for (const status of this.statuses) {
       const count = counts.find((row) => row.status === status)?.count ?? null;
       if (count !== null || status === 'QUOTE' || this.query().status === status) {

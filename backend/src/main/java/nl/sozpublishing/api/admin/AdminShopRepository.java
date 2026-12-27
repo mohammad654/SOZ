@@ -181,7 +181,6 @@ public class AdminShopRepository {
         return db.sql("""
                         SELECT status, count(*) AS orders
                         FROM orders
-                        WHERE status <> 'QUOTE'
                         GROUP BY status
                         ORDER BY count(*) DESC, status
                         """)
