@@ -27,13 +27,6 @@ import { Toast, ToastService } from './toast.service';
       }
     </div>
   `,
-  styles: [
-    `
-      .inset-inline-start-4 {
-        inset-inline-start: 1rem;
-      }
-    `,
-  ],
 })
 export class ToastsComponent {
   readonly closeLabel = input('');
@@ -42,6 +35,6 @@ export class ToastsComponent {
   /** A done message stands in the colour of what went well; the rest keeps the hairline. */
   protected classes(tone: Toast['tone']): string {
     const edge = tone === 'done' ? 'border-ok text-ok' : tone === 'problem' ? 'border-bad' : 'border-line';
-    return `enter d-flex align-items-start gap-3 border ${edge} bg-paper px-4 py-3 shadow-lg`;
+    return `enter d-flex align-items-start gap-3 rounded border ${edge} bg-paper px-4 py-3 shadow-lg`;
   }
 }
