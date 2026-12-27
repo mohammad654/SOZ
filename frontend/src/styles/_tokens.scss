@@ -73,23 +73,15 @@
 [data-theme="ar"] { --cloth: #0f3d2e; --cloth-deep: #092a1f; }
 
 
-/* The admin panel alone may wear a dark coat (the website keeps its paper). No new colour:
-   the Dutch cloth and its deep twin become the ground and the sheets, warm paper becomes the
-   text, and gold carries the marks that gold may never carry on white (D-05). */
-.admin-shell[data-admin-theme="dark"] {
-  --paper: #14284b;
-  --paper-warm: #0c1a33;
-  --ink: #faf7ee;
-  --line: color-mix(in srgb, #faf7ee 18%, transparent);
-  --cloth: color-mix(in srgb, #14284b 88%, #0c1a33);
+/* The band and the column of the admin panel alone may wear a dark coat; the work itself
+   keeps its paper, and the website is never touched. No new colour: the Dutch cloth and its
+   deep twin carry the band and the column, warm paper the text, gold the marks that gold may
+   never carry on white (D-05). */
+.admin-shell[data-admin-theme="dark"] .admin-bar,
+.admin-shell[data-admin-theme="dark"] .admin-side {
+  --cloth: #14284b;
   --cloth-deep: #0c1a33;
-  --cloth-text: var(--gold);
   --on-cloth: #faf7ee;
   --on-cloth-hover: var(--gold);
-  --focus: var(--gold);
-  --shadow-soft: 0 1px 2px color-mix(in srgb, #0c1a33 70%, transparent);
-  --shadow-lift: 0 10px 24px color-mix(in srgb, #0c1a33 75%, transparent),
-    0 2px 6px color-mix(in srgb, #0c1a33 60%, transparent);
-  /* The band and the column take their own ground; the rest of the panel reads on this one. */
-  color: var(--ink);
+  --line: color-mix(in srgb, #faf7ee 18%, transparent);
 }

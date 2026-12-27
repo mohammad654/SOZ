@@ -553,27 +553,6 @@ dd a,
 .admin-shell select,
 .admin-shell textarea { border-radius: 0.55rem; }
 
-/* Bootstrap paints a field white from a compiled colour, so the dark coat dresses the fields
-   itself, arrow and all. */
-.admin-shell[data-admin-theme="dark"] {
-  .form-control,
-  .form-select,
-  input,
-  select,
-  textarea {
-    background-color: var(--paper);
-    color: var(--ink);
-    border-color: var(--line);
-  }
-
-  .form-select {
-    --bs-form-select-bg-img: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23faf7ee' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
-  }
-
-  .table-card,
-  .panel { background: var(--paper); }
-}
-
 .admin-bar {
   position: sticky;
   inset-block-start: 0;
