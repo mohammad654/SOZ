@@ -112,7 +112,7 @@ interface IconLine {
 
             <div class="mt-8 d-flex flex-wrap align-items-center gap-3">
               @if (book.availability === 'IN_STOCK') {
-                <button type="button" class="btn btn-gold btn-round" (click)="buy(book)">
+                <button type="button" class="btn btn-gold" (click)="buy(book)">
                   <soz-icon name="bag" [size]="18" />
                   {{ 'home.hero.buy' | transloco }}
                 </button>
@@ -121,7 +121,7 @@ interface IconLine {
                   {{ 'availability.' + book.availability | transloco }}
                 </span>
               }
-              <a [routerLink]="['/', language.code(), 'books', book.slug]" class="btn btn-outline btn-round">
+              <a [routerLink]="['/', language.code(), 'books', book.slug]" class="btn btn-outline">
                 {{ 'home.hero.details' | transloco }}
               </a>
             </div>
@@ -215,10 +215,10 @@ interface IconLine {
             </p>
             <p class="measure mt-5 fs-lg opacity-90">{{ 'home.hero.intro' | transloco }}</p>
             <div class="mt-9 d-flex flex-wrap gap-3">
-              <a [routerLink]="['/', language.code(), 'books']" class="btn btn-gold btn-round">
+              <a [routerLink]="['/', language.code(), 'books']" class="btn btn-gold">
                 {{ 'home.hero.discover' | transloco }}
               </a>
-              <a [routerLink]="['/', language.code(), 'publish']" class="btn btn-outline btn-round">
+              <a [routerLink]="['/', language.code(), 'publish']" class="btn btn-outline">
                 {{ 'home.hero.publish' | transloco }}
               </a>
             </div>
@@ -274,7 +274,7 @@ interface IconLine {
       <!-- ---------------------------------------------------------- the house -->
       <section class="panel">
         <div class="shell section d-grid align-items-center gap-12 grid-md-2">
-          <div class="photo-band on-cloth d-flex aspect-4x3 flex-column align-items-center justify-content-center gap-6 p-8">
+          <div class="photo-band rounded on-cloth d-flex aspect-4x3 flex-column align-items-center justify-content-center gap-6 p-8">
             <img
               class="photo object-center"
               src="/images/home-about-1280.webp"

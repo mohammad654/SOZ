@@ -55,10 +55,6 @@
   cursor: pointer;
 }
 
-/* A button with a rounded corner, where the design asks for one: the thing one presses at the
-   end of a form, or a button held inside a rounded frame. */
-.btn-round { --bs-btn-border-radius: var(--radius-round); }
-
 .btn-primary {
   --bs-btn-color: var(--on-cloth);
   --bs-btn-bg: var(--cloth);
@@ -285,7 +281,7 @@
 .card-still:focus-within { transform: none; box-shadow: var(--shadow-lift); }
 
 /* A sheet that floats above the page rounds its corners; the page itself stays square. */
-.modal-content { --bs-modal-border-radius: var(--radius-soft); }
+.modal-content { --bs-modal-border-radius: var(--radius-sheet); }
 
 /* What a sale takes off. Words and a figure, never colour alone (§7). */
 .badge {

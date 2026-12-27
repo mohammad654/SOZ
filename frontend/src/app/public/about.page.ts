@@ -198,7 +198,7 @@ interface Value {
         inset-block-end: 1.5rem;
         inset-inline-start: 0;
         min-inline-size: 7.5rem;
-        border-radius: var(--radius-soft);
+        border-radius: var(--radius-sheet);
       }
     `,
   ],

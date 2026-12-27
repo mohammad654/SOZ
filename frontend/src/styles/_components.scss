@@ -210,8 +210,10 @@
 
 .panel { background: var(--paper-warm); border-radius: var(--radius-sheet); }
 
-/* A panel on a sheet that is read, not filled in: softer corners than the square chrome. */
-.panel-round { border-radius: var(--radius-soft); }
+/* A sheet that is read rather than filled in. It once rounded its corners further than the
+   rest; now the house has one corner, it only gives that corner to a surface that is not a
+   panel of its own. */
+.panel-round { border-radius: var(--radius-sheet); }
 
 .chip {
   display: inline-flex;
@@ -284,7 +286,7 @@
   gap: 0.375rem;
   padding: 0.1875rem 0.6875rem;
   border: 1px solid transparent;
-  border-radius: 0.375rem;
+  border-radius: var(--radius-sheet);
   background: transparent;
   border-color: color-mix(in srgb, var(--ink) 45%, transparent);
   color: var(--ink);
@@ -387,7 +389,7 @@
   inline-size: 5.75rem;
   block-size: 5.75rem;
   border: 2px dotted color-mix(in srgb, var(--cloth-text) 45%, transparent);
-  border-radius: var(--radius-soft);
+  border-radius: var(--radius-sheet);
   color: var(--cloth-text);
 }
 
@@ -405,7 +407,7 @@
   justify-content: center;
   inline-size: 3.5rem;
   block-size: 3.5rem;
-  border-radius: var(--radius-soft);
+  border-radius: var(--radius-sheet);
   background: color-mix(in srgb, var(--gold) 35%, var(--paper));
   /* The mark itself carries the house colour, so a row of tiles is not a row of grey. */
   color: var(--cloth-text);
@@ -431,20 +433,20 @@
 /* The newsletter stands on a banner of its own: one block of warm paper with rounded corners,
    no picture behind it, and the field and the button held in a single hairline frame. */
 .newsletter-band {
-  border-radius: var(--radius-soft);
+  border-radius: var(--radius-sheet);
   background: var(--paper-warm);
 }
 
 .newsletter-group {
   border: 1px solid var(--line);
-  border-radius: var(--radius-soft);
+  border-radius: var(--radius-sheet);
   padding: 0.3125rem;
   align-items: center;
 }
 
 /* The one button on the site with rounded corners: it sits inside a rounded frame, and a square
    corner against a round one reads as a mistake. */
-.newsletter-group .btn { border-radius: var(--radius-round); }
+.newsletter-group .btn { border-radius: var(--radius-sheet); }
 
 /* The field takes whatever the button leaves, so the button always sits at the far end. */
 .newsletter-group .field-row {
@@ -473,7 +475,7 @@
    scrolls the header draws itself in and the search with it. */
 .header-search {
   background: var(--paper-warm);
-  border-radius: 0.5rem;
+  border-radius: var(--radius-sheet);
   overflow: hidden;
   padding-inline-start: 0.5rem;
 }
@@ -678,6 +680,7 @@ dd a,
 /* A photograph in a block of its own: one frame, one set of corners, everywhere. */
 .photo-plate {
   display: block;
+  border-radius: var(--radius-sheet);
   inline-size: 100%;
   block-size: 100%;
   object-fit: cover;
@@ -688,13 +691,11 @@ dd a,
 .media-card:focus-within { transform: none; }
 
 /* -- admin ----------------------------------------------------------- 
-   The admin wears another suit than the shop: a band that carries the search and round
-   buttons, one white sheet for the column of work, and panels with soft corners. The house
-   colours are untouched; only the shape belongs to the admin. */
+   The admin wears another suit than the shop: a band that carries the search, one white sheet
+   for the column of work, and warm paper behind it. The corners are the house's own, and so
+   are the colours; only the arrangement belongs to the admin. */
 
 .admin-shell {
-  /* Inside the admin a sheet has soft corners. Buttons, fields and cards read it. */
-  --radius-sheet: 0.85rem;
   background: var(--paper-warm);
 }
 
@@ -707,7 +708,7 @@ dd a,
 .admin-shell .form-control,
 .admin-shell .form-select,
 .admin-shell select,
-.admin-shell textarea { border-radius: 0.55rem; }
+.admin-shell textarea { border-radius: var(--radius-sheet); }
 
 .admin-bar {
   position: sticky;
@@ -892,7 +893,7 @@ dd a,
   gap: 0.625rem;
   min-block-size: 2.5rem;
   padding-inline: 0.75rem;
-  border-radius: 0.6rem;
+  border-radius: var(--radius-sheet);
   font-size: 0.875rem;
   transition: background 200ms ease, color 200ms ease;
 }

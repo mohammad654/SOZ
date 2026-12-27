@@ -228,7 +228,7 @@ import { PageHeadComponent } from '../ui/page-head';
 
             <p class="measure fs-sm opacity-70">{{ 'contact.privacy' | transloco }}</p>
 
-            <button type="submit" class="btn btn-primary btn-round align-self-start" [disabled]="busy()">
+            <button type="submit" class="btn btn-primary align-self-start" [disabled]="busy()">
               <soz-icon [name]="'send'" [size]="20" />
               {{ 'contact.submit' | transloco }}
             </button>
@@ -265,7 +265,7 @@ import { PageHeadComponent } from '../ui/page-head';
       /* The card that points a manuscript on its way, and the button that sends the message:
          both wear the rounded corner of something one presses. */
       .manuscript {
-        border-radius: var(--radius-round);
+        border-radius: var(--radius-sheet);
       }
 
       /* The mark of a way to reach the house stands on the cloth itself, in paper white: the

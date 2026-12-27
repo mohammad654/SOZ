@@ -121,12 +121,12 @@ $paragraph-margin-bottom: 0;
 $font-weight-medium: 500;
 
 // -- shape -------------------------------------------------------------------
-// A printed page has corners, not pillows: two pixels, no more.
-$border-radius: 2px;
-$border-radius-sm: 2px;
-$border-radius-lg: 2px;
-$border-radius-xl: 2px;
-$border-radius-xxl: 2px;
+// One corner for the whole house: half a rem, wherever Sass needs the value itself.
+$border-radius: 0.5rem;
+$border-radius-sm: 0.5rem;
+$border-radius-lg: 0.5rem;
+$border-radius-xl: 0.5rem;
+$border-radius-xxl: 0.5rem;
 $border-radius-pill: 999px;
 
 $box-shadow: var(--shadow-soft);
@@ -178,7 +178,7 @@ $input-placeholder-color: rgba(20, 17, 15, 0.55);
 // -- surfaces ----------------------------------------------------------------
 $card-bg: $paper;
 $card-border-color: $line;
-$card-border-radius: 2px;
+$card-border-radius: 0.5rem;
 $card-spacer-y: 1.25rem;
 $card-spacer-x: 1.25rem;
 $card-cap-bg: $paper-warm;
@@ -187,7 +187,7 @@ $badge-font-size: 0.75rem;
 $badge-font-weight: 600;
 $badge-padding-y: 0.125rem;
 $badge-padding-x: 0.5rem;
-$badge-border-radius: 0;
+$badge-border-radius: 0.5rem;
 
 
 $hr-border-color: $line;
