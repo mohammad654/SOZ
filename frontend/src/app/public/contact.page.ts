@@ -42,7 +42,7 @@ import { PageHeadComponent } from '../ui/page-head';
       @if (config.data(); as site) {
         <ul class="mt-12 d-grid gap-6 grid-sm-2 grid-lg-4">
           @if (site.contact.phone) {
-            <li class="panel h-100 p-6 text-center">
+            <li class="reach grow panel h-100 p-6 text-center">
               <span class="promise-tile" aria-hidden="true">
                 <soz-icon [name]="'phone'" [size]="24" />
               </span>
@@ -57,7 +57,7 @@ import { PageHeadComponent } from '../ui/page-head';
             </li>
           }
 
-          <li class="panel h-100 p-6 text-center">
+          <li class="reach grow panel h-100 p-6 text-center">
             <span class="promise-tile" aria-hidden="true">
               <soz-icon [name]="'mail'" [size]="24" />
             </span>
@@ -72,7 +72,7 @@ import { PageHeadComponent } from '../ui/page-head';
           </li>
 
           @if (site.contact.whatsapp) {
-            <li class="panel h-100 p-6 text-center">
+            <li class="reach grow panel h-100 p-6 text-center">
               <span class="promise-tile" aria-hidden="true">
                 <soz-icon [name]="'send'" [size]="24" />
               </span>
@@ -87,7 +87,7 @@ import { PageHeadComponent } from '../ui/page-head';
             </li>
           }
 
-          <li class="panel h-100 p-6 text-center">
+          <li class="reach grow panel h-100 p-6 text-center">
             <span class="promise-tile" aria-hidden="true">
               <soz-icon [name]="'clock'" [size]="24" />
             </span>
@@ -229,6 +229,21 @@ import { PageHeadComponent } from '../ui/page-head';
   `,
   styles: [
     `
+      /* A way of reaching the house, under the pointer: it grows with the house hover, lifts
+         off the paper and its mark turns to cloth. No colour of its own is invented. */
+      .reach {
+        transition: box-shadow var(--grow-ms) ease-out;
+      }
+
+      .reach:hover {
+        box-shadow: var(--shadow-lift);
+      }
+
+      .reach:hover .promise-tile {
+        background: var(--cloth);
+        color: var(--on-cloth);
+      }
+
       /* What happens to a message, counted, so the three steps read as an order and not a list. */
       .steps {
         list-style: decimal;

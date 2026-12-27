@@ -407,7 +407,9 @@
   block-size: 3.5rem;
   border-radius: var(--radius-soft);
   background: color-mix(in srgb, var(--gold) 35%, var(--paper));
-  color: var(--ink);
+  /* The mark itself carries the house colour, so a row of tiles is not a row of grey. */
+  color: var(--cloth-text);
+  transition: background-color 200ms ease, color 200ms ease;
 }
 
 /* What a reader wrote: the cover on the reading edge, the words beside it under a quotation
