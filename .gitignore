@@ -42,3 +42,6 @@ resources/
 # local Maven configuration, so `cd backend && mvn spring-boot:run` reads the project .env.
 # It says so itself and holds no value; every machine makes its own.
 backend/config/
+
+# go-live test run: long logs stay out of git
+go-live/logs/

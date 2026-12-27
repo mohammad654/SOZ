@@ -97,6 +97,18 @@
             <scope>runtime</scope>
             <optional>true</optional>
         </dependency>
+        <!-- Tests. JUnit 5, AssertJ and the Spring test support; no H2, because every query is
+             PostgreSQL. The *IT tests run against the local soz_it database (go-live/run.sh). -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-test</artifactId>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>
@@ -114,6 +126,20 @@
                         <arg>-Xlint:all</arg>
                     </compilerArgs>
                 </configuration>
+            </plugin>
+            <!-- *Test runs in `mvn test`, *IT in `mvn verify`: an IT needs the database and
+                 the whole application, so it may not hold up a plain build. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-failsafe-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>integration-test</goal>
+                            <goal>verify</goal>
+                        </goals>
+                    </execution>
+                </executions>
             </plugin>
         </plugins>
     </build>
