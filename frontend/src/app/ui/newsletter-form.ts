@@ -46,9 +46,7 @@ import { ToastService } from './toast.service';
         />
         <button
           type="submit"
-          class="btn flex-shrink-0"
-          [class.btn-secondary]="onBand()"
-          [class.btn-primary]="!onBand()"
+          class="btn btn-primary flex-shrink-0"
           [disabled]="busy()"
         >
           {{ 'footer.newsletter.submit' | transloco }}

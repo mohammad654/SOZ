@@ -426,29 +426,15 @@
   pointer-events: none;
 }
 
-/* The newsletter stands on a banner of its own: one block with rounded corners, a picture
-   under the cloth, and the field and the button held in a single hairline frame. */
-.newsletter-band { border-radius: var(--radius-soft); }
-
-/* The English cloth is a light green, and ink on it over a photograph reads thin. The newsletter
-   banner alone carries its words, its field and its hairline frame in paper white. */
-[data-theme="en"] .newsletter-band {
-  --on-cloth: var(--paper);
-  --on-cloth-hover: var(--paper);
-}
-
-/* The picture is a texture here and nothing more: the words have to be read over it, so the
-   cloth lies thicker on this band than on a band that carries only a title. */
-.newsletter-band > .photo-veil {
-  background: linear-gradient(
-    to bottom,
-    color-mix(in srgb, var(--cloth-deep) 95%, transparent),
-    color-mix(in srgb, var(--cloth-deep) 88%, transparent)
-  );
+/* The newsletter stands on a banner of its own: one block of warm paper with rounded corners,
+   no picture behind it, and the field and the button held in a single hairline frame. */
+.newsletter-band {
+  border-radius: var(--radius-soft);
+  background: var(--paper-warm);
 }
 
 .newsletter-group {
-  border: 1px solid color-mix(in srgb, var(--on-cloth) 55%, transparent);
+  border: 1px solid var(--line);
   border-radius: var(--radius-soft);
   padding: 0.3125rem;
   align-items: center;
@@ -464,15 +450,11 @@
   min-inline-size: 0;
 }
 
+/* The frame around the pair is the field's border, so the field itself carries none. */
 .newsletter-group .form-control {
   background-color: transparent;
   border: 0;
   box-shadow: none;
-  color: var(--on-cloth);
-}
-
-.newsletter-group .form-control::placeholder {
-  color: color-mix(in srgb, var(--on-cloth) 70%, transparent);
 }
 
 .newsletter-group .form-control:focus-visible { outline-offset: -2px; }
