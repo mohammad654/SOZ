@@ -34,11 +34,10 @@ img, video {
   block-size: auto;
 }
 
-/* A button is a surface the page draws itself; nothing of the browser's own is kept. */
-button,
-[type="button"],
-[type="reset"],
-[type="submit"] {
+/* A button is a surface the page draws itself; nothing of the browser's own is kept. It is
+   written in :where(), so it weighs nothing: a button that is given a class, such as .btn or
+   .btn-icon, draws its own padding, line and ground over this instead of fighting it. */
+:where(button, [type="button"], [type="reset"], [type="submit"]) {
   appearance: button;
   padding: 0;
   border: 0;
