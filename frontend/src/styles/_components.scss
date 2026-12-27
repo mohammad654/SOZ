@@ -358,27 +358,25 @@
   justify-content: center;
   inline-size: 2.25rem;
   block-size: 2.25rem;
-  border: 1px solid var(--line);
+  border: 0;
   border-radius: 999px;
-  color: var(--ink);
-  background: transparent;
-  transition: background-color 150ms ease, border-color 150ms ease;
+  background: var(--cloth);
+  color: var(--on-cloth);
+  transition: background-color 150ms ease;
 }
 
 .rail-arrow:hover,
-.rail-arrow:focus-visible { background: var(--gold); border-color: var(--gold); }
-
-[dir='rtl'] .rail-arrow soz-icon { transform: scaleX(-1); }
+.rail-arrow:focus-visible { background: var(--cloth-deep); }
 
 .rail-dot {
   inline-size: 0.5rem;
   block-size: 0.5rem;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--ink) 20%, transparent);
-  transition: background-color 200ms ease, inline-size 200ms ease;
+  background: color-mix(in srgb, var(--ink) 15%, transparent);
+  transition: background-color 200ms ease;
 }
 
-.rail-dot.is-here { inline-size: 1.25rem; background: var(--gold); }
+.rail-dot.is-here { background: var(--cloth); }
 
 /* A promise wears its mark on a soft tile above the words, so the four read as one row. */
 .promise-tile {

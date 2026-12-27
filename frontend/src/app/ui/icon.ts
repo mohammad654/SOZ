@@ -28,6 +28,7 @@ export type IconName =
   | 'cart'
   | 'check'
   | 'chevron-down'
+  | 'chevron-left'
   | 'chevron-right'
   | 'clock'
   | 'close'
@@ -114,6 +115,7 @@ const PATHS: Readonly<Record<IconName, readonly string[]>> = {
   ],
   check: ['M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0', 'm9 12 2 2 4-4'],
   'chevron-down': ['m6 9 6 6 6-6'],
+  'chevron-left': ['m15 18-6-6 6-6'],
   'chevron-right': ['m9 18 6-6-6-6'],
   clock: ['M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0', 'M12 6v6l4 2'],
   close: ['M18 6 6 18', 'm6 6 12 12'],
@@ -240,6 +242,7 @@ const SOLID: ReadonlySet<IconName> = new Set<IconName>([
 const MIRRORED: ReadonlySet<IconName> = new Set<IconName>([
   'arrow-left',
   'arrow-right',
+  'chevron-left',
   'chevron-right',
   'return',
   'send',

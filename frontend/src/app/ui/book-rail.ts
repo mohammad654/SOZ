@@ -37,7 +37,7 @@ import { IconComponent } from './icon';
           [attr.aria-label]="'action.previous' | transloco"
           (click)="turn(-1)"
         >
-          <soz-icon name="arrow-left" [size]="18" />
+          <soz-icon name="chevron-left" [size]="18" />
         </button>
         <ul class="d-flex align-items-center gap-2" aria-hidden="true">
           @for (dot of dots(); track dot) {
@@ -50,7 +50,7 @@ import { IconComponent } from './icon';
           [attr.aria-label]="'action.next' | transloco"
           (click)="turn(1)"
         >
-          <soz-icon name="arrow-right" [size]="18" />
+          <soz-icon name="chevron-right" [size]="18" />
         </button>
       </div>
     }
