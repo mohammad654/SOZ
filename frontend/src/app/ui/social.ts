@@ -8,6 +8,8 @@ import { TranslocoPipe } from '@jsverse/transloco';
 interface SocialLink {
   /** The key of the name a screen reader reads, such as "Soz on Instagram". */
   readonly key: string;
+  /** The service itself, which is also the name of the class that gives it its own colour. */
+  readonly name: 'facebook' | 'instagram' | 'whatsapp';
   readonly href: string;
   /** The official mark, as one filled path on a grid of 24. A logo is never mirrored. */
   readonly path: string;
@@ -16,6 +18,7 @@ interface SocialLink {
 export const SOCIAL_LINKS: readonly SocialLink[] = [
   {
     key: 'social.facebook',
+    name: 'facebook',
     href: 'https://www.facebook.com/share/1K9tsdnD3W/',
     path:
       'M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 ' +
@@ -26,6 +29,7 @@ export const SOCIAL_LINKS: readonly SocialLink[] = [
   },
   {
     key: 'social.instagram',
+    name: 'instagram',
     href: 'https://www.instagram.com/sozpublishing',
     path:
       'M12 0C8.74 0 8.333.015 7.053.072 5.775.132 4.905.333 4.14.63c-.789.306-1.459.717-2.126 ' +
@@ -48,6 +52,7 @@ export const SOCIAL_LINKS: readonly SocialLink[] = [
   },
   {
     key: 'social.whatsapp',
+    name: 'whatsapp',
     href: 'https://wa.me/31618255346',
     path:
       'M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966' +
@@ -80,7 +85,7 @@ export const SOCIAL_LINKS: readonly SocialLink[] = [
       @for (item of links; track item.key) {
         <li>
           <a
-            class="social"
+            [class]="'social social-' + item.name"
             [href]="item.href"
             target="_blank"
             rel="noopener noreferrer"
@@ -98,6 +103,8 @@ export const SOCIAL_LINKS: readonly SocialLink[] = [
   styles: [
     `
       .social {
+        /* The colour of the mark: the house colour, unless the service has one of its own. */
+        --brand: var(--cloth-text);
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -105,11 +112,25 @@ export const SOCIAL_LINKS: readonly SocialLink[] = [
         block-size: 2.5rem;
         border: 1px solid currentColor;
         border-radius: 50%;
-        color: var(--cloth-text);
+        color: var(--brand);
+      }
+
+      /* Each mark in the colour of the service it belongs to, as those services write them.
+         These are their colours, not the house palette, and they are used nowhere else. */
+      .social-facebook {
+        --brand: #1877f2;
+      }
+
+      .social-instagram {
+        --brand: #e4405f;
+      }
+
+      .social-whatsapp {
+        --brand: #25d366;
       }
 
       .social:hover {
-        background: var(--cloth-text);
+        background: var(--brand);
         color: var(--paper);
       }
 
