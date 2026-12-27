@@ -128,7 +128,10 @@ export class AdminTilesComponent {
   template: `
     <div class="mt-8 d-flex flex-wrap align-items-center justify-content-between gap-3">
       <h2 class="fs-base mb-0">{{ title() }}</h2>
-      <ng-content />
+      <!-- Every filter stands together on one side, however many a screen hangs here. -->
+      <div class="d-flex flex-wrap align-items-center gap-3">
+        <ng-content />
+      </div>
     </div>
   `,
 })
@@ -157,7 +160,7 @@ export class AdminBarComponent {
       }
     </select>
   `,
-  styles: [':host { display: contents; }'],
+  styles: [':host { display: inline-flex; align-items: center; gap: 0.5rem; }'],
 })
 export class AdminSizeComponent {
   readonly fieldId = input.required<string>();
