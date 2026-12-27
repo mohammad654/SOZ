@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, effect, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { AdminApiService } from '../../core/api/admin-api.service';
@@ -10,31 +10,58 @@ import { formatDate, formatMoney } from '../../core/i18n/format';
 import { LanguageService } from '../../core/i18n/language.service';
 import { load } from '../../core/load';
 import { SeoService } from '../../core/seo.service';
-import { ErrorStateComponent, LoadingComponent } from '../../ui/states';
+import { IconComponent } from '../../ui/icon';
+import { ModalComponent } from '../../ui/modal';
+import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../../ui/states';
 import { ToastService } from '../../ui/toast.service';
-import { Period, isoDay, thisYear } from './period';
+import {
+  AdminBarComponent,
+  AdminHeaderComponent,
+  AdminTile,
+  AdminTilesComponent,
+  initialsOf,
+} from '../admin-ui';
+import { FinancePeriodComponent, Period, isoDay, thisYear } from './period';
 
 /** What every writer is owed, and the payments that have gone out (R7.3, R7.4). */
 @Component({
   selector: 'soz-finance-payouts-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, TranslocoPipe, LoadingComponent, ErrorStateComponent],
+  imports: [
+    FormsModule,
+    TranslocoPipe,
+    IconComponent,
+    ModalComponent,
+    LoadingComponent,
+    EmptyStateComponent,
+    ErrorStateComponent,
+    AdminHeaderComponent,
+    AdminTilesComponent,
+    AdminBarComponent,
+    FinancePeriodComponent,
+  ],
   template: `
-    <h1>{{ 'finance.nav.payouts' | transloco }}</h1>
-
-    <div class="mt-6 d-flex flex-wrap align-items-end gap-4">
-      <button type="button" class="min-h-44 border border-ink px-5 py-2" (click)="download()">
+    <soz-admin-header [title]="'finance.nav.payouts' | transloco" (refresh)="refresh()">
+      <button type="button" class="btn btn-secondary btn-sm" (click)="download()">
+        <soz-icon [name]="'download'" [size]="16" />
         {{ 'finance.export' | transloco }}
       </button>
-    </div>
+      <button type="button" class="btn btn-primary btn-sm" (click)="adding.set(true)">
+        <soz-icon [name]="'plus'" [size]="16" />
+        {{ 'finance.payout.add' | transloco }}
+      </button>
+    </soz-admin-header>
+
+    <soz-admin-tiles [tiles]="tiles()" [filters]="false" />
 
     @if (problem()) {
-      <p class="mt-6 border border-ink px-3 py-2 fs-sm fw-medium" role="alert">
+      <p class="mt-4 border border-bad px-3 py-2 fs-sm fw-medium" role="alert">
         {{ problem() | transloco }}
       </p>
     }
 
-    <h2 class="mt-10">{{ 'finance.owed' | transloco }}</h2>
+    <soz-admin-bar [title]="'finance.owed' | transloco" />
+
     @if (owed.loading()) {
       <soz-loading [label]="'state.loading' | transloco" />
     } @else if (owed.error()) {
@@ -44,46 +71,53 @@ import { Period, isoDay, thisYear } from './period';
         [retryLabel]="'action.retry' | transloco"
         (retry)="owed.reload()"
       />
+    } @else if ((owed.data() ?? []).length === 0) {
+      <soz-empty-state
+        class="mt-4 d-block"
+        [title]="'finance.empty.title' | transloco"
+        [description]="'finance.empty.description' | transloco"
+      />
     } @else {
-      <table class="soz-table mt-4 w-100">
-        <caption class="visually-hidden">{{ 'finance.owed' | transloco }}</caption>
-        <thead>
-          <tr>
-            <th scope="col" class="text-start">{{ 'admin.project.author' | transloco }}</th>
-            <th scope="col" class="text-end">{{ 'finance.earned' | transloco }}</th>
-            <th scope="col" class="text-end">{{ 'finance.advance' | transloco }}</th>
-            <th scope="col" class="text-end">{{ 'finance.paidOut' | transloco }}</th>
-            <th scope="col" class="text-end">{{ 'finance.owed' | transloco }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (row of owed.data() ?? []; track row.authorId) {
+      <div class="table-card mt-4">
+        <table class="soz-table w-100">
+          <caption class="visually-hidden">{{ 'finance.owed' | transloco }}</caption>
+          <thead>
             <tr>
-              <td>{{ row.authorName }}</td>
-              <td class="numeric text-end">{{ money(row.earned) }}</td>
-              <td class="numeric text-end">{{ money(row.advances) }}</td>
-              <td class="numeric text-end">{{ money(row.paidOut) }}</td>
-              <td class="numeric text-end fw-bold">{{ money(row.owed) }}</td>
+              <th scope="col">{{ 'admin.project.author' | transloco }}</th>
+              <th scope="col" class="text-end">{{ 'finance.earned' | transloco }}</th>
+              <th scope="col" class="text-end">{{ 'finance.advance' | transloco }}</th>
+              <th scope="col" class="text-end">{{ 'finance.paidOut' | transloco }}</th>
+              <th scope="col" class="text-end">{{ 'finance.owed' | transloco }}</th>
             </tr>
-          }
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            @for (row of owed.data() ?? []; track row.authorId) {
+              <tr>
+                <td>
+                  <span class="d-flex align-items-center gap-2 min-w-0">
+                    <span class="avatar" aria-hidden="true">{{ initials(row.authorName) }}</span>
+                    <span class="min-w-0 text-truncate fw-medium">{{ row.authorName }}</span>
+                  </span>
+                </td>
+                <td class="numeric text-end">{{ money(row.earned) }}</td>
+                <td class="numeric text-end">{{ money(row.advances) }}</td>
+                <td class="numeric text-end">{{ money(row.paidOut) }}</td>
+                <td class="numeric text-end fw-bold">{{ money(row.owed) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
     }
 
-    <h2 class="mt-12">{{ 'finance.payout.history' | transloco }}</h2>
-    <form class="mt-4 d-flex flex-wrap align-items-end gap-4" (ngSubmit)="apply()">
-      <label class="d-flex flex-column gap-1.5">
-        <span class="fs-sm fw-medium">{{ 'finance.from' | transloco }}</span>
-        <input name="from" type="date" [(ngModel)]="draft.from" class="min-h-44 border border-line px-3 py-2" />
-      </label>
-      <label class="d-flex flex-column gap-1.5">
-        <span class="fs-sm fw-medium">{{ 'finance.to' | transloco }}</span>
-        <input name="to" type="date" [(ngModel)]="draft.to" class="min-h-44 border border-line px-3 py-2" />
-      </label>
-      <button type="submit" class="min-h-44 bg-cloth px-5 py-2 text-gold">
-        {{ 'finance.apply' | transloco }}
-      </button>
-    </form>
+    <soz-admin-bar [title]="'finance.payout.history' | transloco">
+      <soz-finance-period
+        [fieldId]="'payouts'"
+        [(from)]="draft.from"
+        [(to)]="draft.to"
+        (apply)="apply()"
+      />
+    </soz-admin-bar>
 
     @if (result.loading()) {
       <soz-loading [label]="'state.loading' | transloco" />
@@ -94,89 +128,107 @@ import { Period, isoDay, thisYear } from './period';
         [retryLabel]="'action.retry' | transloco"
         (retry)="result.reload()"
       />
+    } @else if (rows().length === 0) {
+      <soz-empty-state
+        class="mt-4 d-block"
+        [title]="'finance.empty.title' | transloco"
+        [description]="'finance.empty.description' | transloco"
+      />
     } @else {
-      <table class="soz-table mt-4 w-100">
-        <caption class="visually-hidden">{{ 'finance.payout.history' | transloco }}</caption>
-        <thead>
-          <tr>
-            <th scope="col" class="text-start">{{ 'finance.payout.date' | transloco }}</th>
-            <th scope="col" class="text-start">{{ 'admin.project.author' | transloco }}</th>
-            <th scope="col" class="text-start">{{ 'admin.book.title' | transloco }}</th>
-            <th scope="col" class="text-start">{{ 'finance.payout.method' | transloco }}</th>
-            <th scope="col" class="text-end">{{ 'finance.payout.amount' | transloco }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (row of rows(); track row.id) {
+      <div class="table-card mt-4">
+        <table class="soz-table w-100">
+          <caption class="visually-hidden">{{ 'finance.payout.history' | transloco }}</caption>
+          <thead>
             <tr>
-              <td>{{ date(row.paidOn) }}</td>
-              <td>{{ row.authorName }}</td>
-              <td>{{ row.bookTitle ?? '–' }}</td>
-              <td>
-                {{ row.method ?? '–' }}
-                @if (row.reference) {
-                  <span class="d-block fs-sm opacity-70" dir="ltr">{{ row.reference }}</span>
-                }
-              </td>
-              <td class="numeric text-end">{{ money(row.amount) }}</td>
+              <th scope="col">{{ 'finance.payout.date' | transloco }}</th>
+              <th scope="col">{{ 'admin.project.author' | transloco }}</th>
+              <th scope="col">{{ 'admin.book.title' | transloco }}</th>
+              <th scope="col">{{ 'finance.payout.method' | transloco }}</th>
+              <th scope="col" class="text-end">{{ 'finance.payout.amount' | transloco }}</th>
             </tr>
-          }
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            @for (row of rows(); track row.id) {
+              <tr>
+                <td class="text-nowrap fs-sm">{{ date(row.paidOn) }}</td>
+                <td>
+                  <span class="d-flex align-items-center gap-2 min-w-0">
+                    <span class="avatar" aria-hidden="true">{{ initials(row.authorName) }}</span>
+                    <span class="min-w-0 text-truncate fw-medium">{{ row.authorName }}</span>
+                  </span>
+                </td>
+                <td class="fs-sm">{{ row.bookTitle ?? '–' }}</td>
+                <td>
+                  <span class="d-block fs-sm">{{ row.method ?? '–' }}</span>
+                  @if (row.reference) {
+                    <span class="d-block fs-sm opacity-70" dir="ltr">{{ row.reference }}</span>
+                  }
+                </td>
+                <td class="numeric text-end fw-semibold">{{ money(row.amount) }}</td>
+              </tr>
+            }
+          </tbody>
+          <tfoot>
+            <tr>
+              <th scope="row" colspan="4" class="text-start">{{ 'finance.total' | transloco }}</th>
+              <td class="numeric text-end fw-bold">{{ money(paidInPeriod()) }}</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    }
 
-      <form class="mt-10 d-flex flex-column gap-6 border-top border-line pt-8" (ngSubmit)="save()">
-        <h2>{{ 'finance.payout.add' | transloco }}</h2>
-        <div class="d-grid gap-5 grid-md-2">
-          <label class="d-flex flex-column gap-1.5">
-            <span class="fs-sm fw-medium">{{ 'admin.project.author' | transloco }}</span>
-            <select name="authorId" [(ngModel)]="form.authorId" class="min-h-44 border border-line px-3 py-2">
+    @if (adding()) {
+      <soz-modal
+        [title]="'finance.payout.add' | transloco"
+        [closeLabel]="'action.close' | transloco"
+        [wide]="true"
+        (closed)="adding.set(false)"
+      >
+        <form id="payout-form" class="d-grid gap-4 grid-md-2" (ngSubmit)="save()">
+          <label class="d-flex flex-column gap-1">
+            <span class="form-label mb-0">{{ 'admin.project.author' | transloco }}</span>
+            <select name="authorId" class="form-select" [(ngModel)]="form.authorId">
               @for (author of authors.data() ?? []; track author.id) {
                 <option [ngValue]="author.id">{{ author.name }}</option>
               }
             </select>
           </label>
-          <label class="d-flex flex-column gap-1.5">
-            <span class="fs-sm fw-medium">{{ 'finance.payout.amount' | transloco }}</span>
+          <label class="d-flex flex-column gap-1">
+            <span class="form-label mb-0">{{ 'finance.payout.amount' | transloco }}</span>
             <input
               name="amount"
               type="number"
               min="0.01"
               step="0.01"
+              class="form-control"
               [(ngModel)]="form.amount"
-              class="min-h-44 border border-line px-3 py-2"
             />
           </label>
-          <label class="d-flex flex-column gap-1.5">
-            <span class="fs-sm fw-medium">{{ 'finance.payout.date' | transloco }}</span>
-            <input
-              name="paidOn"
-              type="date"
-              [(ngModel)]="form.paidOn"
-              class="min-h-44 border border-line px-3 py-2"
-            />
+          <label class="d-flex flex-column gap-1">
+            <span class="form-label mb-0">{{ 'finance.payout.date' | transloco }}</span>
+            <input name="paidOn" type="date" class="form-control" [(ngModel)]="form.paidOn" />
           </label>
-          <label class="d-flex flex-column gap-1.5">
-            <span class="fs-sm fw-medium">{{ 'finance.payout.method' | transloco }}</span>
-            <input name="method" [(ngModel)]="form.method" class="min-h-44 border border-line px-3 py-2" />
+          <label class="d-flex flex-column gap-1">
+            <span class="form-label mb-0">{{ 'finance.payout.method' | transloco }}</span>
+            <input name="method" class="form-control" [(ngModel)]="form.method" />
           </label>
-          <label class="d-flex flex-column gap-1.5">
-            <span class="fs-sm fw-medium">{{ 'finance.payout.reference' | transloco }}</span>
-            <input
-              name="reference"
-              dir="ltr"
-              [(ngModel)]="form.reference"
-              class="min-h-44 border border-line px-3 py-2"
-            />
+          <label class="d-flex flex-column gap-1">
+            <span class="form-label mb-0">{{ 'finance.payout.reference' | transloco }}</span>
+            <input name="reference" dir="ltr" class="form-control" [(ngModel)]="form.reference" />
           </label>
-        </div>
-        <div>
-          <button
-            type="submit"
-            class="min-h-44 bg-cloth px-5 py-2 text-gold"
-            [disabled]="saving() || form.authorId === 0 || form.amount <= 0"
-          >{{ 'action.save' | transloco }}</button>
-        </div>
-      </form>
+        </form>
+        <button
+          modalFooter
+          type="submit"
+          form="payout-form"
+          class="btn btn-primary btn-sm"
+          [disabled]="saving() || form.authorId === 0 || form.amount <= 0"
+        >{{ 'action.save' | transloco }}</button>
+        <button modalFooter type="button" class="btn btn-quiet btn-sm" (click)="adding.set(false)">
+          {{ 'action.cancel' | transloco }}
+        </button>
+      </soz-modal>
     }
   `,
 })
@@ -193,6 +245,7 @@ export class FinancePayoutsPageComponent {
   private readonly today = isoDay(new Date());
   protected readonly rows = signal<readonly PayoutRow[]>([]);
   protected readonly saving = signal(false);
+  protected readonly adding = signal(false);
   protected readonly problem = signal<string | null>(null);
 
   protected readonly authors = load(() => this.admin.authors());
@@ -200,6 +253,40 @@ export class FinancePayoutsPageComponent {
   protected readonly result = load(() =>
     this.api.payouts(this.period().from, this.period().to, null),
   );
+
+  protected readonly paidInPeriod = computed(() =>
+    this.rows().reduce((sum, row) => sum + Number(row.amount), 0),
+  );
+
+  /** What is still owed, what has gone out, and to how many writers. */
+  protected readonly tiles = computed<readonly AdminTile[]>(() => {
+    const owed = this.owed.data() ?? [];
+    return [
+      {
+        key: 'authors',
+        label: this.transloco.translate('admin.nav.authors'),
+        count: owed.length,
+        icon: 'feather',
+        tone: 'info',
+      },
+      {
+        key: 'owed',
+        label: this.transloco.translate('finance.owed'),
+        count: null,
+        text: this.money(owed.reduce((sum, row) => sum + Number(row.owed), 0)),
+        icon: 'clock',
+        tone: 'wait',
+      },
+      {
+        key: 'paid',
+        label: this.transloco.translate('finance.paidOut'),
+        count: null,
+        text: this.money(this.paidInPeriod()),
+        icon: 'check-circle-fill',
+        tone: 'ok',
+      },
+    ];
+  });
 
   protected form: PayoutForm = {
     authorId: 0,
@@ -228,6 +315,11 @@ export class FinancePayoutsPageComponent {
     });
   }
 
+  protected refresh(): void {
+    this.owed.reload();
+    this.result.reload();
+  }
+
   protected apply(): void {
     this.period.set({ ...this.draft });
     this.result.reload();
@@ -243,6 +335,7 @@ export class FinancePayoutsPageComponent {
       next: (rows) => {
         this.rows.set(rows);
         this.saving.set(false);
+        this.adding.set(false);
         this.form = { ...this.form, amount: 0, reference: null };
         this.owed.reload();
         this.toasts.show(this.transloco.translate('admin.saved'));
@@ -259,6 +352,10 @@ export class FinancePayoutsPageComponent {
       next: (blob) => this.saveFile(blob, `soz-royalties-${this.today}.csv`),
       error: (error: unknown) => this.problem.set(ApiError.from(error).messageKey),
     });
+  }
+
+  protected initials(name: string): string {
+    return initialsOf(name);
   }
 
   protected money(amount: number): string {
