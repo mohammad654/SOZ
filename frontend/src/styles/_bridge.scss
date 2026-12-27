@@ -129,9 +129,12 @@
   --bs-btn-active-color: var(--cloth-text);
   --bs-btn-active-bg: color-mix(in srgb, var(--cloth) 14%, var(--paper));
   --bs-btn-active-border-color: var(--cloth-text);
-  --bs-btn-disabled-color: color-mix(in srgb, var(--cloth-text) 55%, transparent);
+  /* It is the end of the list, not a button out of order: it keeps its full colour, because
+     Bootstrap would otherwise fade it until it cannot be read. */
+  --bs-btn-disabled-color: var(--cloth-text);
   --bs-btn-disabled-bg: transparent;
-  --bs-btn-disabled-border-color: color-mix(in srgb, var(--cloth-text) 35%, transparent);
+  --bs-btn-disabled-border-color: var(--cloth-text);
+  --bs-btn-disabled-opacity: 1;
 }
 
 /* A button that borrows the colour of the text around it: on the cloth band it is gold, on
