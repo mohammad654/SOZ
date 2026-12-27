@@ -220,6 +220,10 @@
   cursor: pointer;
 }
 
+/* The sign in such a button is drawn a little heavier than in running text, so the colour of
+   the action carries across the row. */
+.btn-icon svg { stroke-width: 2; }
+
 /* Nothing but the sign is drawn; under the pointer a soft ground of its own colour says the
    sign can be pressed. */
 .btn-icon:hover:not(:disabled) {

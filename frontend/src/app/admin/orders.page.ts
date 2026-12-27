@@ -262,7 +262,7 @@ const TILE_ICONS: Readonly<Record<string, IconName>> = {
                           [title]="'action.save' | transloco"
                           (click)="save(order)"
                         >
-                          <soz-icon [name]="'check'" [size]="16" />
+                          <soz-icon [name]="'check'" [size]="20" />
                         </button>
                         <button
                           type="button"
@@ -272,7 +272,7 @@ const TILE_ICONS: Readonly<Record<string, IconName>> = {
                           [title]="'action.cancel' | transloco"
                           (click)="editing.set(null)"
                         >
-                          <soz-icon [name]="'close'" [size]="16" />
+                          <soz-icon [name]="'close'" [size]="20" />
                         </button>
                       } @else {
                         <button
@@ -282,7 +282,7 @@ const TILE_ICONS: Readonly<Record<string, IconName>> = {
                           [title]="'admin.order.details' | transloco"
                           (click)="shown.set(order)"
                         >
-                          <soz-icon [name]="'eye'" [size]="16" />
+                          <soz-icon [name]="'eye'" [size]="20" />
                         </button>
                         <button
                           type="button"
@@ -291,7 +291,7 @@ const TILE_ICONS: Readonly<Record<string, IconName>> = {
                           [title]="'action.edit' | transloco"
                           (click)="edit(order)"
                         >
-                          <soz-icon [name]="'edit'" [size]="16" />
+                          <soz-icon [name]="'edit'" [size]="20" />
                         </button>
                         <button
                           type="button"
@@ -301,7 +301,7 @@ const TILE_ICONS: Readonly<Record<string, IconName>> = {
                           [title]="'admin.order.cancel' | transloco"
                           (click)="asked.set(order)"
                         >
-                          <soz-icon [name]="'delete'" [size]="16" />
+                          <soz-icon [name]="'delete'" [size]="20" />
                         </button>
                       }
                     </span>
