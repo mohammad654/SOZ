@@ -100,20 +100,25 @@ import { AdminHeaderComponent } from './admin-ui';
               }
             </select>
           </label>
-          <label class="d-flex flex-column gap-1">
+          <div class="d-flex flex-column gap-1">
             <span class="form-label mb-0">{{ 'admin.author.languages' | transloco }}</span>
-            <select
-              name="languages"
-              multiple
-              size="4"
-              [(ngModel)]="form.languages"
-              class="form-control"
-            >
+            <div class="d-flex flex-wrap gap-3 pt-1">
               @for (code of codes; track code) {
-                <option [value]="code">{{ 'language.' + code | transloco }}</option>
+                <div class="form-check">
+                  <input
+                    id="author-language-{{ code }}"
+                    type="checkbox"
+                    class="form-check-input"
+                    [checked]="form.languages.includes(code)"
+                    (change)="toggleLanguage(code)"
+                  />
+                  <label class="form-check-label" for="author-language-{{ code }}">
+                    {{ 'language.' + code | transloco }}
+                  </label>
+                </div>
               }
-            </select>
-          </label>
+            </div>
+          </div>
           <label class="d-flex flex-column gap-1">
             <span class="form-label mb-0">{{ 'admin.author.photo' | transloco }}</span>
             <input
@@ -227,6 +232,13 @@ export class AdminAuthorEditPageComponent {
       published: author.published,
       sortName: author.sortName,
     };
+  }
+
+  /** One language on or off; the order of the list is kept, so the pages stay predictable. */
+  protected toggleLanguage(code: string): void {
+    this.form.languages = this.form.languages.includes(code)
+      ? this.form.languages.filter((chosen) => chosen !== code)
+      : this.codes.filter((known) => known === code || this.form.languages.includes(known));
   }
 
   protected save(): void {
