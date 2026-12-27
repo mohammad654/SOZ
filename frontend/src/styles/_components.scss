@@ -92,14 +92,14 @@
 
 .soz-table tbody tr:hover { background: var(--paper-warm); }
 
-/* A long list reads better inside a sheet of its own, with the sideways scroll on the sheet
-   and not on the page. Cells in such a list sit on one line, beside the pill and the mark. */
+/* A long list reads better inside a sheet of its own. The sheet itself does not scroll: the
+   strip around the work already scrolls sideways, and a bar of its own would draw a second one
+   over the sheet. Cells in such a list sit on one line, beside the pill and the mark. */
 .table-card {
   background: var(--paper);
   border: 1px solid var(--line);
   border-radius: var(--radius-sheet);
   box-shadow: var(--shadow-soft);
-  overflow-x: auto;
 }
 
 .table-card .soz-table td { vertical-align: middle; }
