@@ -9,6 +9,13 @@ import { IconComponent, IconName } from '../ui/icon';
 import { LogoComponent } from '../ui/logo';
 import { ScrollAreaComponent } from '../ui/scroll-area';
 
+/** Where the admin's coat is remembered, on this machine alone. */
+const ADMIN_COAT = 'soz.admin.coat';
+
+function readDarkCoat(): boolean {
+  return typeof localStorage !== 'undefined' && localStorage.getItem(ADMIN_COAT) === 'dark';
+}
+
 interface AdminLink {
   readonly key: string;
   readonly path: string;
@@ -44,7 +51,7 @@ interface AdminGroup {
     LogoComponent,
   ],
   template: `
-    <div class="admin-shell min-h-dvh">
+    <div class="admin-shell min-h-dvh" [attr.data-admin-theme]="dark() ? 'dark' : 'light'">
       <header class="admin-bar no-print">
         <a [routerLink]="link('')" class="admin-brand no-grow">
           <soz-logo [height]="26" />
@@ -77,6 +84,18 @@ interface AdminGroup {
         </label>
 
         <span class="flex-fill"></span>
+
+        <!-- The admin panel wears paper or ink; the choice stays on this machine. -->
+        <button
+          type="button"
+          class="admin-round no-grow"
+          [attr.title]="(dark() ? 'admin.theme.light' : 'admin.theme.dark') | transloco"
+          [attr.aria-label]="(dark() ? 'admin.theme.light' : 'admin.theme.dark') | transloco"
+          [attr.aria-pressed]="dark()"
+          (click)="toggleTheme()"
+        >
+          <soz-icon [name]="dark() ? 'sun' : 'moon'" [size]="18" />
+        </button>
 
         <a
           [routerLink]="['/', language.code()]"
@@ -224,6 +243,9 @@ export class AdminLayoutComponent {
   /** What was typed in the band's search; it sifts the column of work and nothing else. */
   protected readonly query = signal('');
 
+  /** Paper or ink, for the admin alone, remembered on this machine. */
+  protected readonly dark = signal(readDarkCoat());
+
   /** The first letter of the address, in the circle on the band. */
   protected readonly initial = computed(() => (this.session.me().email ?? '').charAt(0) || '?');
 
@@ -239,6 +261,14 @@ export class AdminLayoutComponent {
   protected toggleMenu(): void {
     this.menuOpen.update((open) => !open);
     this.sideHidden.update((hidden) => !hidden);
+  }
+
+  protected toggleTheme(): void {
+    const dark = !this.dark();
+    this.dark.set(dark);
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem(ADMIN_COAT, dark ? 'dark' : 'light');
+    }
   }
 
   protected closeMenu(): void {

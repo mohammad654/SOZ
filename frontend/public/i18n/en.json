@@ -559,6 +559,8 @@
   "admin.subscriber.unsubscribe.text": "This reader is kept on the list as unsubscribed, so no mail is ever sent to them again.",
   "admin.subscriber.unsubscribed": "Unsubscribed",
   "admin.text.missing": "Missing languages",
+  "admin.theme.dark": "Dark theme",
+  "admin.theme.light": "Light theme",
   "admin.user.account": "Account",
   "admin.user.active": "Active",
   "admin.user.blocked": "Blocked",
