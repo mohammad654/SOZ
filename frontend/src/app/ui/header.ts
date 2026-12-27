@@ -421,7 +421,10 @@ export class HeaderComponent {
       if (!view) {
         return;
       }
-      const onScroll = (): void => this.compact.set(view.scrollY > 120);
+      /* As soon as the page moves at all: the band waited a hundred and twenty pixels, which is
+         less than its own height, so the three rows stood over the top of the page one had just
+         scrolled to. A few pixels keep it still while a phone rubber-bands. */
+      const onScroll = (): void => this.compact.set(view.scrollY > 8);
       onScroll();
       view.addEventListener('scroll', onScroll, { passive: true });
     });
