@@ -176,14 +176,14 @@ export interface StockMovementRow {
   readonly title: string;
   readonly quantity: number;
   readonly reason: string;
-  readonly orderId: number | null;
+  readonly orderId: string | null;
   readonly note: string | null;
   readonly by: string | null;
   readonly createdAt: string;
 }
 
 export interface AdminOrderRow {
-  readonly id: number;
+  readonly id: string;
   readonly number: string;
   readonly token: string;
   readonly status: string;
@@ -198,7 +198,7 @@ export interface AdminOrderRow {
 }
 
 export interface AdminOrderLine {
-  readonly id: number;
+  readonly id: string;
   readonly bookId: number | null;
   readonly title: string;
   readonly quantity: number;
@@ -284,7 +284,7 @@ export interface ShippingForm {
 
 export interface WithdrawalRow {
   readonly id: number;
-  readonly orderId: number;
+  readonly orderId: string;
   readonly orderNumber: string;
   readonly email: string;
   readonly reason: string | null;

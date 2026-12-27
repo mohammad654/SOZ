@@ -123,7 +123,7 @@ export interface FinanceSaleRow {
   readonly bookId: number;
   readonly bookTitle: string;
   readonly channel: string;
-  readonly orderId: number | null;
+  readonly orderId: string | null;
   readonly orderNumber: string | null;
   readonly soldOn: string;
   readonly quantity: number;
@@ -213,7 +213,7 @@ export interface InvoiceDetail {
   readonly invoice: InvoiceRow;
   readonly authorId: number | null;
   readonly authorName: string | null;
-  readonly orderId: number | null;
+  readonly orderId: string | null;
   readonly orderNumber: string | null;
   readonly customerAddress: string | null;
   readonly customerEmail: string | null;
@@ -226,7 +226,7 @@ export interface InvoiceDetail {
 export interface InvoiceForm {
   type: string;
   authorId: number | null;
-  orderId: number | null;
+  orderId: string | null;
   customerName: string;
   customerAddress: string | null;
   customerEmail: string | null;

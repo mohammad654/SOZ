@@ -7,6 +7,7 @@ import nl.sozpublishing.api.common.error.ApiException;
 import nl.sozpublishing.api.common.error.ErrorCodes;
 import nl.sozpublishing.api.common.money.Money;
 import nl.sozpublishing.api.common.security.CurrentUser;
+import nl.sozpublishing.api.shop.OrderRepository;
 import nl.sozpublishing.api.finance.FinanceDtos.InvoiceDetail;
 import nl.sozpublishing.api.finance.FinanceDtos.InvoiceLineRow;
 import nl.sozpublishing.api.finance.FinanceDtos.InvoiceRow;
@@ -23,6 +24,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 
 /**
  * Invoices and credit invoices, for the owner only (R7.8). A sent invoice is never changed: it is
@@ -35,12 +37,14 @@ public class InvoiceService {
     private static final Set<String> INVOICE_TYPES = Set.of("SALE", "ROYALTY");
 
     private final InvoiceRepository repository;
+    private final OrderRepository orders;
     private final AuditService audit;
     private final CurrentUser currentUser;
 
-    public InvoiceService(InvoiceRepository repository, AuditService audit,
+    public InvoiceService(InvoiceRepository repository, OrderRepository orders, AuditService audit,
                           CurrentUser currentUser) {
         this.repository = repository;
+        this.orders = orders;
         this.audit = audit;
         this.currentUser = currentUser;
     }
@@ -85,7 +89,19 @@ public class InvoiceService {
         }
         BigDecimal total = Money.cents(subtotal.add(vat));
         return repository.insertInvoice(form, amounts, Money.cents(subtotal), Money.cents(vat),
-                total, creditOfInvoiceId, currentUser.idOrNull());
+                total, orderIdOf(form.orderId()), creditOfInvoiceId, currentUser.idOrNull());
+    }
+
+    /**
+     * An invoice may hang on an order. The form names it by its random id, which is looked up
+     * once here; an id that belongs to no order is refused instead of quietly becoming nothing.
+     */
+    private Long orderIdOf(UUID publicId) {
+        if (publicId == null) {
+            return null;
+        }
+        return orders.idOfPublicId(publicId)
+                .orElseThrow(() -> ApiException.field(ErrorCodes.VALIDATION_FAILED, "orderId", "unknown"));
     }
 
     public InvoiceDetail sendInvoice(long id) {

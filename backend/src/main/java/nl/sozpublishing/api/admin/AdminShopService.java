@@ -20,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 /**
  * Orders, discount codes, shipping rates and withdrawals. A status only moves along the road of
@@ -86,7 +87,19 @@ public class AdminShopService {
         return shop.carriers();
     }
 
-    public AdminDtos.OrderDetail order(long id) {
+    public AdminDtos.OrderDetail order(UUID publicId) {
+        return orderDetail(internalId(publicId));
+    }
+
+    /**
+     * The bigint behind the random id staff sent. An id that belongs to no order finds nothing,
+     * so the answer is the same 404 as for an order somebody else may not see (§11).
+     */
+    private long internalId(UUID publicId) {
+        return orders.idOfPublicId(publicId).orElseThrow(ApiException::notFound);
+    }
+
+    private AdminDtos.OrderDetail orderDetail(long id) {
         AdminDtos.OrderRow row = shop.order(id).orElseThrow(ApiException::notFound);
         AdminShopRepository.OrderExtras extras = shop.orderExtras(id).orElseThrow(ApiException::notFound);
         return new AdminDtos.OrderDetail(
@@ -116,7 +129,8 @@ public class AdminShopService {
 
     /** One step along the road of §10. Anything else is refused, also when it is sent by hand. */
     @Transactional
-    public AdminDtos.OrderDetail changeStatus(long id, AdminRequests.OrderStatusForm form) {
+    public AdminDtos.OrderDetail changeStatus(UUID publicId, AdminRequests.OrderStatusForm form) {
+        long id = internalId(publicId);
         OrderRow order = orders.findById(id).orElseThrow(ApiException::notFound);
         String wanted = form.status();
         if (!NEXT.getOrDefault(order.status(), List.of()).contains(wanted)) {
@@ -124,7 +138,7 @@ public class AdminShopService {
                     "An order with status " + order.status() + " cannot become " + wanted);
         }
         if ("REFUNDED".equals(wanted)) {
-            return refund(id, new AdminRequests.RefundForm(form.note()));
+            return refundOrder(id, new AdminRequests.RefundForm(form.note()));
         }
         if (!orders.markStatus(id, wanted, TIME_COLUMN.get(wanted), List.of(order.status()))) {
             throw ApiException.conflict(ErrorCodes.ORDER_STATE_INVALID, "The order moved on meanwhile");
@@ -138,7 +152,7 @@ public class AdminShopService {
         }
         recordOrder(id, AuditActions.ORDER_STATUS, Map.of(
                 "from", order.status(), "to", wanted, "note", noteOf(form.note())));
-        return order(id);
+        return orderDetail(id);
     }
 
     /**
@@ -148,7 +162,8 @@ public class AdminShopService {
      * the row disappears.
      */
     @Transactional
-    public void deleteOrder(long id) {
+    public void deleteOrder(UUID publicId) {
+        long id = internalId(publicId);
         OrderRow order = orders.findById(id).orElseThrow(ApiException::notFound);
         if (order.isPaid()) {
             throw ApiException.conflict(ErrorCodes.ORDER_STATE_INVALID,
@@ -163,12 +178,13 @@ public class AdminShopService {
     }
 
     @Transactional
-    public AdminDtos.OrderDetail setTracking(long id, AdminRequests.TrackingForm form) {
+    public AdminDtos.OrderDetail setTracking(UUID publicId, AdminRequests.TrackingForm form) {
+        long id = internalId(publicId);
         OrderRow order = orders.findById(id).orElseThrow(ApiException::notFound);
         orders.setTracking(id, form.carrier(), form.trackingCode());
         recordOrder(id, AuditActions.ORDER_STATUS, Map.of(
                 "carrier", form.carrier(), "tracking", form.trackingCode(), "status", order.status()));
-        return order(id);
+        return orderDetail(id);
     }
 
     /**
@@ -176,7 +192,11 @@ public class AdminShopService {
      * (§9.5). The copies come back into stock once.
      */
     @Transactional
-    public AdminDtos.OrderDetail refund(long id, AdminRequests.RefundForm form) {
+    public AdminDtos.OrderDetail refund(UUID publicId, AdminRequests.RefundForm form) {
+        return refundOrder(internalId(publicId), form);
+    }
+
+    private AdminDtos.OrderDetail refundOrder(long id, AdminRequests.RefundForm form) {
         OrderRow order = orders.findById(id).orElseThrow(ApiException::notFound);
         if (!order.isPaid()) {
             throw ApiException.conflict(ErrorCodes.ORDER_STATE_INVALID, "That order was never paid");
@@ -194,7 +214,7 @@ public class AdminShopService {
         mails.orderRefunded(order);
         recordOrder(id, AuditActions.ORDER_REFUNDED, Map.of(
                 "amount", order.total().toPlainString(), "note", noteOf(form.note())));
-        return order(id);
+        return orderDetail(id);
     }
 
     // ---------------------------------------------------------------- discounts and shipping

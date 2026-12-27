@@ -172,27 +172,27 @@ export class AdminApiService {
     return this.api.get<string[]>('/admin/orders/carriers');
   }
 
-  order(id: number): Observable<AdminOrderDetail> {
+  order(id: string): Observable<AdminOrderDetail> {
     return this.api.get<AdminOrderDetail>(`/admin/orders/${id}`);
   }
 
-  changeOrderStatus(id: number, status: string, note: string | null): Observable<AdminOrderDetail> {
+  changeOrderStatus(id: string, status: string, note: string | null): Observable<AdminOrderDetail> {
     return this.api.post<AdminOrderDetail>(`/admin/orders/${id}/status`, { status, note });
   }
 
   /** Removing an order for good; the API lets only the owner do it, and only when unpaid. */
-  deleteOrder(id: number): Observable<void> {
+  deleteOrder(id: string): Observable<void> {
     return this.api.delete<void>(`/admin/orders/${id}`);
   }
 
-  setTracking(id: number, carrier: string, trackingCode: string): Observable<AdminOrderDetail> {
+  setTracking(id: string, carrier: string, trackingCode: string): Observable<AdminOrderDetail> {
     return this.api.post<AdminOrderDetail>(`/admin/orders/${id}/tracking`, {
       carrier,
       trackingCode,
     });
   }
 
-  refund(id: number, note: string | null): Observable<AdminOrderDetail> {
+  refund(id: string, note: string | null): Observable<AdminOrderDetail> {
     return this.api.post<AdminOrderDetail>(`/admin/orders/${id}/refund`, { note });
   }
 

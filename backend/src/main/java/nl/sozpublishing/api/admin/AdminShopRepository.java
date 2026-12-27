@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 
 /** Orders, discount codes, shipping rates and withdrawals, as staff read and change them. */
 @Repository
@@ -54,7 +55,7 @@ public class AdminShopRepository {
 
     public List<AdminDtos.OrderRow> orders(String status, String search, PageQuery paging) {
         return db.sql("""
-                        SELECT o.id, o.number, o.token, o.status, o.email, o.first_name, o.last_name,
+                        SELECT o.public_id, o.number, o.token, o.status, o.email, o.first_name, o.last_name,
                                o.country, o.total, o.carrier, o.tracking_code, o.created_at,
                                COALESCE(SUM(i.quantity), 0) AS items
                         FROM orders o
@@ -78,7 +79,7 @@ public class AdminShopRepository {
 
     public Optional<AdminDtos.OrderRow> order(long id) {
         return db.sql("""
-                        SELECT o.id, o.number, o.token, o.status, o.email, o.first_name, o.last_name,
+                        SELECT o.public_id, o.number, o.token, o.status, o.email, o.first_name, o.last_name,
                                o.country, o.total, o.carrier, o.tracking_code, o.created_at,
                                COALESCE(SUM(i.quantity), 0) AS items
                         FROM orders o
@@ -124,12 +125,12 @@ public class AdminShopRepository {
 
     public List<AdminDtos.OrderItemRow> lines(long orderId) {
         return db.sql("""
-                        SELECT id, book_id, title, quantity, unit_price, line_total
+                        SELECT public_id, book_id, title, quantity, unit_price, line_total
                         FROM order_items WHERE order_id = :id ORDER BY id
                         """)
                 .param("id", orderId)
                 .query((ResultSet rs, int rowNum) -> new AdminDtos.OrderItemRow(
-                        rs.getLong("id"),
+                        rs.getObject("public_id", UUID.class),
                         rs.getObject("book_id", Long.class),
                         rs.getString("title"),
                         rs.getInt("quantity"),
@@ -393,7 +394,7 @@ public class AdminShopRepository {
 
     public List<AdminDtos.WithdrawalRow> withdrawals(boolean openOnly) {
         return db.sql("""
-                        SELECT w.id, w.order_id, o.number, w.email, w.reason, w.confirmed_at,
+                        SELECT w.id, o.public_id AS order_public_id, o.number, w.email, w.reason, w.confirmed_at,
                                w.handled_at, w.note
                         FROM withdrawals w
                         JOIN orders o ON o.id = w.order_id
@@ -404,7 +405,7 @@ public class AdminShopRepository {
                 .param("openOnly", openOnly)
                 .query((ResultSet rs, int rowNum) -> new AdminDtos.WithdrawalRow(
                         rs.getLong("id"),
-                        rs.getLong("order_id"),
+                        rs.getObject("order_public_id", UUID.class),
                         rs.getString("number"),
                         rs.getString("email"),
                         rs.getString("reason"),
@@ -440,7 +441,7 @@ public class AdminShopRepository {
         String first = rs.getString("first_name");
         String last = rs.getString("last_name");
         return new AdminDtos.OrderRow(
-                rs.getLong("id"),
+                rs.getObject("public_id", UUID.class),
                 rs.getString("number"),
                 rs.getString("token"),
                 rs.getString("status"),

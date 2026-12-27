@@ -3,6 +3,7 @@ package nl.sozpublishing.api.finance;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.UUID;
 
 /** What the finance screens receive. The owner sees everything here; nobody else does (R7.8). */
 public final class FinanceDtos {
@@ -119,7 +120,7 @@ public final class FinanceDtos {
             long bookId,
             String bookTitle,
             String channel,
-            Long orderId,
+            UUID orderId,
             String orderNumber,
             LocalDate soldOn,
             int quantity,
@@ -183,7 +184,7 @@ public final class FinanceDtos {
             InvoiceRow invoice,
             Long authorId,
             String authorName,
-            Long orderId,
+            UUID orderId,
             String orderNumber,
             String customerAddress,
             String customerEmail,

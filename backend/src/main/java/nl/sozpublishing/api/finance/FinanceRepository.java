@@ -21,6 +21,7 @@ import java.time.YearMonth;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 /**
  * Everything the finance screens read and write. It sums and lists; it never decides a royalty,
@@ -130,7 +131,8 @@ public class FinanceRepository {
     public List<SaleRow> saleRows(Long bookId, LocalDate from, LocalDate to, String language) {
         Map<Long, String> titles = bookTitles(language);
         return db.sql("""
-                        SELECT s.id, s.book_id, s.channel, s.order_id, o.number AS order_number,
+                        SELECT s.id, s.book_id, s.channel, o.public_id AS order_public_id,
+                               o.number AS order_number,
                                s.sold_on, s.quantity, s.gross_amount, s.vat_amount, s.net_amount,
                                s.correction, s.note
                         FROM sales s
@@ -147,7 +149,7 @@ public class FinanceRepository {
                         rs.getLong("book_id"),
                         titles.getOrDefault(rs.getLong("book_id"), ""),
                         rs.getString("channel"),
-                        rs.getObject("order_id", Long.class),
+                        rs.getObject("order_public_id", UUID.class),
                         rs.getString("order_number"),
                         rs.getDate("sold_on").toLocalDate(),
                         rs.getInt("quantity"),

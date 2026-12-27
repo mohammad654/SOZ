@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
+import java.util.UUID;
 
 /** Orders, discount codes, shipping rates and withdrawals, for STAFF and OWNER. */
 @RestController
@@ -51,12 +52,12 @@ public class AdminShopController {
     }
 
     @GetMapping("/orders/{id}")
-    public AdminDtos.OrderDetail order(@PathVariable @Min(1) long id) {
+    public AdminDtos.OrderDetail order(@PathVariable UUID id) {
         return shop.order(id);
     }
 
     @PostMapping("/orders/{id}/status")
-    public AdminDtos.OrderDetail changeStatus(@PathVariable @Min(1) long id,
+    public AdminDtos.OrderDetail changeStatus(@PathVariable UUID id,
                                               @RequestBody @Valid AdminRequests.OrderStatusForm form) {
         return shop.changeStatus(id, form);
     }
@@ -64,18 +65,18 @@ public class AdminShopController {
     /** Removing an order is the owner's alone, and the service keeps a paid one out of it. */
     @DeleteMapping("/orders/{id}")
     @PreAuthorize("hasRole('OWNER')")
-    public void delete(@PathVariable @Min(1) long id) {
+    public void delete(@PathVariable UUID id) {
         shop.deleteOrder(id);
     }
 
     @PostMapping("/orders/{id}/tracking")
-    public AdminDtos.OrderDetail setTracking(@PathVariable @Min(1) long id,
+    public AdminDtos.OrderDetail setTracking(@PathVariable UUID id,
                                              @RequestBody @Valid AdminRequests.TrackingForm form) {
         return shop.setTracking(id, form);
     }
 
     @PostMapping("/orders/{id}/refund")
-    public AdminDtos.OrderDetail refund(@PathVariable @Min(1) long id,
+    public AdminDtos.OrderDetail refund(@PathVariable UUID id,
                                         @RequestBody @Valid AdminRequests.RefundForm form) {
         return shop.refund(id, form);
     }

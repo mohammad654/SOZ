@@ -459,7 +459,7 @@ export class AdminOrdersPageComponent {
       row being edited in place, with the values under the pointer. */
   protected readonly shown = signal<AdminOrderRow | null>(null);
   protected readonly asked = signal<AdminOrderRow | null>(null);
-  protected readonly editing = signal<number | null>(null);
+  protected readonly editing = signal<string | null>(null);
   protected readonly draft = signal({ status: '', carrier: '', trackingCode: '' });
   protected readonly busy = signal(false);
   protected readonly problem = signal<string | null>(null);
@@ -701,7 +701,7 @@ export class AdminOrdersPageComponent {
     }
   }
 
-  protected remove(id: number): void {
+  protected remove(id: string): void {
     if (this.busy()) {
       return;
     }
@@ -722,7 +722,7 @@ export class AdminOrdersPageComponent {
     });
   }
 
-  protected cancel(id: number): void {
+  protected cancel(id: string): void {
     if (this.busy()) {
       return;
     }

@@ -17,6 +17,7 @@ import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 /**
  * Everything an invoice reads and writes. It keeps the number series of a year without a gap and
@@ -62,7 +63,7 @@ public class InvoiceRepository {
         return db.sql("""
                         SELECT i.id, i.number, i.type, i.status, i.customer_name, i.issued_on,
                                i.due_on, i.subtotal, i.vat_amount, i.total, i.paid_amount,
-                               i.author_id, a.name AS author_name, i.order_id,
+                               i.author_id, a.name AS author_name, o.public_id AS order_public_id,
                                o.number AS order_number, i.customer_address, i.customer_email,
                                i.note, i.credit_of_invoice_id, c.number AS credit_of_number
                         FROM invoices i
@@ -76,7 +77,7 @@ public class InvoiceRepository {
                         toInvoiceRow(rs, rowNum),
                         rs.getObject("author_id", Long.class),
                         rs.getString("author_name"),
-                        rs.getObject("order_id", Long.class),
+                        rs.getObject("order_public_id", UUID.class),
                         rs.getString("order_number"),
                         rs.getString("customer_address"),
                         rs.getString("customer_email"),
@@ -94,7 +95,8 @@ public class InvoiceRepository {
      */
     @Transactional
     public long insertInvoice(InvoiceForm form, List<BigDecimal[]> lineAmounts, BigDecimal subtotal,
-                              BigDecimal vat, BigDecimal total, Long creditOfInvoiceId, Long userId) {
+                              BigDecimal vat, BigDecimal total, Long orderId, Long creditOfInvoiceId,
+                              Long userId) {
         int year = form.issuedOn().getYear();
         int sequence = nextSequence(year);
         String number = "%d-%04d".formatted(year, sequence);
@@ -105,7 +107,7 @@ public class InvoiceRepository {
         params.put("sequence", sequence);
         params.put("type", form.type());
         params.put("author", form.authorId());
-        params.put("order", form.orderId());
+        params.put("order", orderId);
         params.put("name", form.customerName());
         params.put("address", form.customerAddress());
         params.put("email", form.customerEmail());

@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 
 /** Books, authors, genres and stock, as staff may read and change them (§11, STAFF row). */
 @Repository
@@ -323,10 +324,12 @@ public class AdminCatalogueRepository {
 
     public List<AdminDtos.StockMovementRow> movements(Long bookId, int limit, String language) {
         return db.sql("""
-                        SELECT m.id, m.book_id, b.title, m.quantity, m.reason, m.order_id, m.note,
+                        SELECT m.id, m.book_id, b.title, m.quantity, m.reason,
+                               o.public_id AS order_public_id, m.note,
                                u.email AS by_email, m.created_at
                         FROM stock_movements m
                         JOIN books b ON b.id = m.book_id
+                        LEFT JOIN orders o ON o.id = m.order_id
                         LEFT JOIN users u ON u.id = m.created_by
                         WHERE CAST(:book AS bigint) IS NULL OR m.book_id = :book
                         ORDER BY m.created_at DESC
@@ -340,7 +343,7 @@ public class AdminCatalogueRepository {
                         json.readText(rs.getString("title")).in(language),
                         rs.getInt("quantity"),
                         rs.getString("reason"),
-                        rs.getObject("order_id", Long.class),
+                        rs.getObject("order_public_id", UUID.class),
                         rs.getString("note"),
                         rs.getString("by_email"),
                         rs.getTimestamp("created_at").toInstant()))

@@ -11,6 +11,7 @@ import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 /**
  * Every query about orders. Ownership is part of the query: an order is reached by its secret
@@ -32,6 +33,17 @@ public class OrderRepository {
 
     public OrderRepository(JdbcClient db) {
         this.db = db;
+    }
+
+    /**
+     * The row's own bigint behind a public id. Everything outside the database names an order by
+     * this random id, and an id nobody owns simply finds nothing, so the caller gets a 404.
+     */
+    public Optional<Long> idOfPublicId(UUID publicId) {
+        return db.sql("SELECT id FROM orders WHERE public_id = :publicId")
+                .param("publicId", publicId)
+                .query(Long.class)
+                .optional();
     }
 
     /** A fresh number, taken from the sequence inside the caller's transaction. */

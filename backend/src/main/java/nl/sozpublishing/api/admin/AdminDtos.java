@@ -7,6 +7,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 /**
  * What the admin screens receive. A text that visitors read in several languages comes back as
@@ -145,7 +146,7 @@ public final class AdminDtos {
             String title,
             int quantity,
             String reason,
-            Long orderId,
+            UUID orderId,
             String note,
             String by,
             Instant createdAt) {
@@ -154,7 +155,7 @@ public final class AdminDtos {
     // ---------------------------------------------------------------- shop
 
     public record OrderRow(
-            long id,
+            UUID id,
             String number,
             String token,
             String status,
@@ -169,7 +170,7 @@ public final class AdminDtos {
     }
 
     public record OrderItemRow(
-            long id,
+            UUID id,
             Long bookId,
             String title,
             int quantity,
@@ -236,7 +237,7 @@ public final class AdminDtos {
 
     public record WithdrawalRow(
             long id,
-            long orderId,
+            UUID orderId,
             String orderNumber,
             String email,
             String reason,

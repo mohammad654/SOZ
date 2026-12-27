@@ -10,6 +10,7 @@ import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.UUID;
 
 /** What the finance screens send. Every amount is a BigDecimal, never a double (§9.1). */
 public final class FinanceRequests {
@@ -87,7 +88,7 @@ public final class FinanceRequests {
     public record InvoiceForm(
             @NotBlank @Size(max = 20) String type,
             Long authorId,
-            Long orderId,
+            UUID orderId,
             @NotBlank @Size(max = 200) String customerName,
             @Size(max = 500) String customerAddress,
             @Size(max = 200) String customerEmail,

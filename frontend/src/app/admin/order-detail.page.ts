@@ -250,13 +250,13 @@ export class AdminOrderDetailPageComponent {
   private readonly transloco = inject(TranslocoService);
   private readonly toasts = inject(ToastService);
 
-  private readonly orderId = signal<number | null>(null);
+  private readonly orderId = signal<string | null>(null);
   private readonly changed = signal<AdminOrderDetail | null>(null);
 
   protected readonly result = load(() =>
     this.route.paramMap.pipe(
       switchMap((params) => {
-        const id = Number(params.get('id'));
+        const id = params.get('id') ?? '';
         this.orderId.set(id);
         this.changed.set(null);
         return this.api.order(id);
