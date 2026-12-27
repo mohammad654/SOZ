@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, DOCUMENT, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { Observable, switchMap } from 'rxjs';
 import { DetailScreen, writeDetail } from '../../core/write';
@@ -12,6 +12,7 @@ import { load } from '../../core/load';
 import { SeoService } from '../../core/seo.service';
 import { ErrorStateComponent, LoadingComponent } from '../../ui/states';
 import { ToastService } from '../../ui/toast.service';
+import { AdminHeaderComponent } from '../admin-ui';
 import { isoDay } from './period';
 
 /**
@@ -21,7 +22,13 @@ import { isoDay } from './period';
 @Component({
   selector: 'soz-finance-invoice-detail-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, TranslocoPipe, LoadingComponent, ErrorStateComponent],
+  imports: [
+    FormsModule,
+    TranslocoPipe,
+    LoadingComponent,
+    ErrorStateComponent,
+    AdminHeaderComponent,
+  ],
   template: `
     @if (result.loading()) {
       <soz-loading [label]="'state.loading' | transloco" />
@@ -33,37 +40,46 @@ import { isoDay } from './period';
         (retry)="result.reload()"
       />
     } @else if (detail(); as detail) {
-      <article class="mx-auto mw-2xl">
-        <header class="d-flex flex-wrap align-items-start justify-content-between gap-6">
-          <div>
-            <h1 class="fs-2xl" dir="ltr">{{ detail.invoice.number }}</h1>
-            <p class="mt-1">
-              {{ 'invoiceType.' + detail.invoice.type | transloco }} ·
+      <soz-admin-header [title]="detail.invoice.number" (refresh)="result.reload()">
+        <button type="button" class="btn btn-secondary btn-sm no-print" (click)="back()">
+          {{ 'action.back' | transloco }}
+        </button>
+      </soz-admin-header>
+
+      <article class="mt-6">
+        <dl class="d-grid grid-2 gap-3 grid-sm-3">
+          <div class="panel panel-round border border-line p-4">
+            <dt class="eyebrow mb-1">{{ 'finance.invoice.status' | transloco }}</dt>
+            <dd class="mb-0 fs-lg">
               {{ 'invoiceStatus.' + detail.invoice.status | transloco }}
-            </p>
+            </dd>
+            <dd class="mb-0 fs-sm opacity-70">
+              {{ 'invoiceType.' + detail.invoice.type | transloco }}
+            </dd>
           </div>
-          <dl class="fs-sm">
-            <dt class="opacity-70">{{ 'finance.invoice.issuedOn' | transloco }}</dt>
-            <dd>{{ date(detail.invoice.issuedOn) }}</dd>
+          <div class="panel panel-round border border-line p-4">
+            <dt class="eyebrow mb-1">{{ 'finance.invoice.issuedOn' | transloco }}</dt>
+            <dd class="mb-0 fs-lg">{{ date(detail.invoice.issuedOn) }}</dd>
             @if (detail.invoice.dueOn) {
-              <dt class="mt-2 opacity-70">{{ 'finance.invoice.dueOn' | transloco }}</dt>
-              <dd>{{ date(detail.invoice.dueOn) }}</dd>
+              <dd class="mb-0 fs-sm opacity-70">
+                {{ 'finance.invoice.dueOn' | transloco }}: {{ date(detail.invoice.dueOn) }}
+              </dd>
             }
-          </dl>
-        </header>
+          </div>
+          <div class="panel panel-round border border-line p-4">
+            <dt class="eyebrow mb-1">{{ 'finance.invoice.customer' | transloco }}</dt>
+            <dd class="mb-0 fs-lg">{{ detail.invoice.customerName }}</dd>
+            @if (detail.customerAddress) {
+              <dd class="mb-0 text-preline fs-sm opacity-70">{{ detail.customerAddress }}</dd>
+            }
+            @if (detail.customerEmail) {
+              <dd class="mb-0 fs-sm opacity-70" dir="ltr">{{ detail.customerEmail }}</dd>
+            }
+          </div>
+        </dl>
 
-        <section class="mt-8">
-          <h2 class="fs-sm fw-medium opacity-70">{{ 'finance.invoice.customer' | transloco }}</h2>
-          <p class="mt-1">{{ detail.invoice.customerName }}</p>
-          @if (detail.customerAddress) {
-            <p class="text-preline">{{ detail.customerAddress }}</p>
-          }
-          @if (detail.customerEmail) {
-            <p dir="ltr">{{ detail.customerEmail }}</p>
-          }
-        </section>
-
-        <table class="soz-table mt-8 w-100">
+        <div class="table-card mt-6">
+        <table class="soz-table w-100">
           <caption class="visually-hidden">{{ 'finance.invoice.lines' | transloco }}</caption>
           <thead>
             <tr>
@@ -86,8 +102,9 @@ import { isoDay } from './period';
             }
           </tbody>
         </table>
+        </div>
 
-        <dl class="mt-6 d-grid grid-2 row-gap-1">
+        <dl class="mt-6 panel panel-round border border-line p-4 d-grid grid-2 row-gap-1">
           <dt>{{ 'finance.invoice.subtotal' | transloco }}</dt>
           <dd class="numeric text-end">{{ money(detail.invoice.subtotal) }}</dd>
           <dt>{{ 'admin.order.vat' | transloco }}</dt>
@@ -110,7 +127,7 @@ import { isoDay } from './period';
         }
       </article>
 
-      <div class="mt-10 border-top border-line pt-8 no-print">
+      <div class="mt-8 panel panel-round border border-line p-4 no-print">
         @if (problem()) {
           <p class="mb-4 border border-bad px-3 py-2 fs-sm fw-medium" role="alert">
             {{ problem() | transloco }}
@@ -140,7 +157,7 @@ import { isoDay } from './period';
         </div>
 
         @if (detail.invoice.open > 0 && detail.invoice.status !== 'CREDITED') {
-          <form class="mt-8 d-flex flex-wrap align-items-end gap-4" (ngSubmit)="pay()">
+          <form class="mt-6 d-flex flex-wrap align-items-end gap-4" (ngSubmit)="pay()">
             <label class="d-flex flex-column gap-1">
               <span class="form-label mb-0">{{ 'finance.invoice.payment' | transloco }}</span>
               <input
@@ -176,6 +193,7 @@ export class FinanceInvoiceDetailPageComponent {
   protected readonly language = inject(LanguageService);
   private readonly api = inject(FinanceApiService);
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly document = inject(DOCUMENT);
   private readonly transloco = inject(TranslocoService);
   private readonly toasts = inject(ToastService);
@@ -247,6 +265,10 @@ export class FinanceInvoiceDetailPageComponent {
   }
 
   /** The page is the print layout, so printing is the browser's own print (D-12). */
+  protected back(): void {
+    void this.router.navigate(['/', this.language.code(), 'admin', 'finance', 'invoices']);
+  }
+
   protected print(): void {
     this.document.defaultView?.print();
   }
