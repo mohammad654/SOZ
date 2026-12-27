@@ -24,10 +24,12 @@
    Written once here, so every such surface behaves the same. */
 .table-card,
 .admin-side,
+.rail,
 .scroll-strip { scrollbar-width: none; }
 
 .table-card::-webkit-scrollbar,
 .admin-side::-webkit-scrollbar,
+.rail::-webkit-scrollbar,
 .scroll-strip::-webkit-scrollbar { inline-size: 0; block-size: 0; }
 
 /*
@@ -336,8 +338,8 @@
   scroll-padding-inline-start: 0.25rem;
   /* Room above and below for a card that lifts: a sideways rail clips what leaves it. */
   padding-block: 0.5rem 1rem;
-  scrollbar-width: thin;
   overscroll-behavior-inline: contain;
+  scroll-behavior: smooth;
 }
 
 .rail > * {

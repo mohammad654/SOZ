@@ -3,10 +3,12 @@ import {
   Component,
   DOCUMENT,
   DestroyRef,
+  ElementRef,
   afterNextRender,
   computed,
   inject,
   signal,
+  viewChild,
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
@@ -310,7 +312,15 @@ interface Promise4 {
               <soz-icon name="arrow-right" [size]="16" />
             </a>
           </div>
-          <ul class="rail mt-8" [attr.aria-label]="'home.featured' | transloco">
+          <ul
+            #featuredRail
+            class="rail mt-8"
+            [attr.aria-label]="'home.featured' | transloco"
+            (pointerenter)="railHold(true)"
+            (pointerleave)="railHold(false)"
+            (focusin)="railHold(true)"
+            (focusout)="railHold(false)"
+          >
             @for (book of home.featured; track book.slug) {
               <li><soz-book-card [book]="card(book)" [link]="bookLink(book)" /></li>
             }
@@ -589,6 +599,10 @@ export class HomePageComponent {
   protected readonly playing = signal(false);
   private readonly held = signal(false);
 
+  /** The shelf of chosen books walks on by itself; a hand or a tab stop on it holds it still. */
+  private readonly featuredRail = viewChild<ElementRef<HTMLUListElement>>('featuredRail');
+  private readonly railHeld = signal(false);
+
   /** At most three books in the window; more than that nobody waits for. */
   protected readonly slides = computed(() => (this.content.data()?.featured ?? []).slice(0, 3));
 
@@ -650,7 +664,39 @@ export class HomePageComponent {
         }
       }, 6000);
       this.destroyRef.onDestroy(() => view.clearInterval(timer));
+
+      // The shelf moves one book at a time, slowly enough to read a cover before the next.
+      const rolling = !calm.matches;
+      const walk = view.setInterval(() => {
+        if (rolling && !this.railHeld() && !this.document.hidden) {
+          this.rollFeatured();
+        }
+      }, 3500);
+      this.destroyRef.onDestroy(() => view.clearInterval(walk));
     });
+  }
+
+  /** A hand or a tab stop on the shelf holds it where it is. */
+  protected railHold(value: boolean): void {
+    this.railHeld.set(value);
+  }
+
+  /**
+   * One book further along the shelf, and back to the first once the last has been shown. The
+   * step is measured from the card itself, so it is right at every width and in both directions.
+   */
+  private rollFeatured(): void {
+    const rail = this.featuredRail()?.nativeElement;
+    const first = rail?.firstElementChild;
+    if (!rail || !(first instanceof HTMLElement)) {
+      return;
+    }
+    const style = getComputedStyle(rail);
+    const gap = Number.parseFloat(style.columnGap) || 0;
+    const step = first.getBoundingClientRect().width + gap;
+    const travelled = Math.abs(rail.scrollLeft);
+    const left = travelled >= rail.scrollWidth - rail.clientWidth - 2 ? -travelled : step;
+    rail.scrollBy({ left: style.direction === 'rtl' ? -left : left, behavior: 'smooth' });
   }
 
   /** A pointer or a tab stop on the window holds it still, so nothing moves under the hand. */
