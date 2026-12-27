@@ -317,11 +317,6 @@ const TILE_ICONS: Readonly<Record<string, IconName>> = {
           [page]="paged.page"
           [totalPages]="paged.totalPages"
           [label]="'state.pager' | transloco"
-          [previousLabel]="'action.previous' | transloco"
-          [nextLabel]="'action.next' | transloco"
-          [positionLabel]="
-            'state.pagePosition' | transloco: { page: paged.page + 1 | num, total: paged.totalPages | num }
-          "
           (goTo)="goTo($event)"
         />
       }

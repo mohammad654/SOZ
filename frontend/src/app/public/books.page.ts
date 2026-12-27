@@ -156,11 +156,6 @@ interface SortOption {
                 [page]="page.page"
                 [totalPages]="page.totalPages"
                 [label]="'state.pager' | transloco"
-                [previousLabel]="'action.previous' | transloco"
-                [nextLabel]="'action.next' | transloco"
-                [positionLabel]="
-                  'state.pagePosition' | transloco: { page: page.page + 1 | num, total: page.totalPages | num }
-                "
                 (goTo)="apply({ page: $event })"
               />
             }

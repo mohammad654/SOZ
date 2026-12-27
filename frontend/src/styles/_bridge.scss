@@ -106,6 +106,41 @@
   --bs-btn-disabled-opacity: 1;
 }
 
+/* Paging: Bootstrap's row of joined numbers, in Soz clothing. The page being read stands in
+   the cloth of the language; the rest is paper with a hairline. Every number is as tall as a
+   button, so a finger can hit it. */
+.pagination {
+  --bs-pagination-color: var(--ink);
+  --bs-pagination-bg: var(--paper);
+  --bs-pagination-border-color: var(--line);
+  --bs-pagination-border-radius: var(--radius-sheet);
+  --bs-pagination-font-size: 0.875rem;
+  --bs-pagination-padding-x: 0.875rem;
+  --bs-pagination-padding-y: 0.4rem;
+  --bs-pagination-hover-color: var(--cloth-text);
+  --bs-pagination-hover-bg: var(--paper-warm);
+  --bs-pagination-hover-border-color: color-mix(in srgb, var(--ink) 30%, transparent);
+  --bs-pagination-focus-color: var(--cloth-text);
+  --bs-pagination-focus-bg: var(--paper-warm);
+  --bs-pagination-focus-box-shadow: none;
+  --bs-pagination-active-color: var(--on-cloth);
+  --bs-pagination-active-bg: var(--cloth);
+  --bs-pagination-active-border-color: var(--cloth);
+  --bs-pagination-disabled-color: color-mix(in srgb, var(--ink) 45%, transparent);
+  --bs-pagination-disabled-bg: var(--paper);
+  --bs-pagination-disabled-border-color: var(--line);
+}
+
+.page-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 2.75rem;
+  min-block-size: 2.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
 /* What cannot be undone: refunding, cancelling, deleting. */
 .btn-danger {
   --bs-btn-color: var(--paper);

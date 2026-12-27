@@ -1110,7 +1110,6 @@
   "state.error.description": "The data could not be loaded. Please try again.",
   "state.error.title": "That did not work",
   "state.loading": "Loading…",
-  "state.pagePosition": "Page {{page}} of {{total}}",
   "state.pager": "Pagination",
   "state.perPage": "Per page",
   "state.results": "{{count}} results",
