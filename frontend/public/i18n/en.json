@@ -167,7 +167,7 @@
   "admin.book.publishedOn": "Publication date",
   "admin.book.removed": "The book has been removed.",
   "admin.book.salePrice": "Sale price",
-  "admin.book.searchHint": "Title, author or web address",
+  "admin.book.searchHint": "Search a book",
   "admin.book.slug": "Web address",
   "admin.book.status": "Status",
   "admin.book.stock": "Stock",
