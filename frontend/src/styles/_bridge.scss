@@ -117,6 +117,23 @@
   --bs-btn-disabled-border-color: var(--gold);
 }
 
+/* A step that only moves the reader along, such as the one to the next page: an outline and
+   letters in the info colour, with no ground of its own. */
+.btn-info {
+  --bs-btn-color: var(--info);
+  --bs-btn-bg: transparent;
+  --bs-btn-border-color: var(--info);
+  --bs-btn-hover-color: var(--info);
+  --bs-btn-hover-bg: color-mix(in srgb, var(--info) 8%, var(--paper));
+  --bs-btn-hover-border-color: var(--info);
+  --bs-btn-active-color: var(--info);
+  --bs-btn-active-bg: color-mix(in srgb, var(--info) 14%, var(--paper));
+  --bs-btn-active-border-color: var(--info);
+  --bs-btn-disabled-color: var(--info);
+  --bs-btn-disabled-bg: transparent;
+  --bs-btn-disabled-border-color: color-mix(in srgb, var(--info) 35%, transparent);
+}
+
 /* A button that borrows the colour of the text around it: on the cloth band it is gold, on
    paper it is ink, and it never has to be told which. */
 .btn-outline {
