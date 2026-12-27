@@ -14,14 +14,29 @@ import { SeoService } from '../core/seo.service';
 import { ToastService } from '../ui/toast.service';
 import { ErrorStateComponent, LoadingComponent } from '../ui/states';
 import { TextTabsComponent } from './text-tabs';
+import { AdminHeaderComponent } from './admin-ui';
 
 /** One writer: the name, the photo, the story in four languages, and the account behind it. */
 @Component({
   selector: 'soz-admin-author-edit-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, TranslocoPipe, TextTabsComponent, LoadingComponent, ErrorStateComponent],
+  imports: [
+    FormsModule,
+    TranslocoPipe,
+    TextTabsComponent,
+    LoadingComponent,
+    ErrorStateComponent,
+    AdminHeaderComponent,
+  ],
   template: `
-    <h1>{{ (isNew() ? 'admin.author.add' : 'admin.author.edit') | transloco }}</h1>
+    <soz-admin-header
+      [title]="(isNew() ? 'admin.author.add' : 'admin.author.edit') | transloco"
+      (refresh)="result.reload()"
+    >
+      <button type="button" class="btn btn-secondary btn-sm" (click)="back()">
+        {{ 'action.back' | transloco }}
+      </button>
+    </soz-admin-header>
 
     @if (result.loading()) {
       <soz-loading [label]="'state.loading' | transloco" />

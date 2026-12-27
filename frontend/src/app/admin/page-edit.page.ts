@@ -12,14 +12,29 @@ import { SeoService } from '../core/seo.service';
 import { ErrorStateComponent, LoadingComponent } from '../ui/states';
 import { ToastService } from '../ui/toast.service';
 import { TextTabsComponent } from './text-tabs';
+import { AdminHeaderComponent } from './admin-ui';
 
 /** One written page. Legal pages carry the draft mark until someone qualified has read them. */
 @Component({
   selector: 'soz-admin-page-edit-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, TranslocoPipe, TextTabsComponent, LoadingComponent, ErrorStateComponent],
+  imports: [
+    FormsModule,
+    TranslocoPipe,
+    TextTabsComponent,
+    LoadingComponent,
+    ErrorStateComponent,
+    AdminHeaderComponent,
+  ],
   template: `
-    <h1>{{ (isNew() ? 'admin.page.add' : 'admin.page.edit') | transloco }}</h1>
+    <soz-admin-header
+      [title]="(isNew() ? 'admin.page.add' : 'admin.page.edit') | transloco"
+      (refresh)="result.reload()"
+    >
+      <button type="button" class="btn btn-secondary btn-sm" (click)="back()">
+        {{ 'action.back' | transloco }}
+      </button>
+    </soz-admin-header>
 
     @if (result.loading()) {
       <soz-loading [label]="'state.loading' | transloco" />

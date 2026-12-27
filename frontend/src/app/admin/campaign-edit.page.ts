@@ -13,6 +13,7 @@ import { SeoService } from '../core/seo.service';
 import { ErrorStateComponent, LoadingComponent } from '../ui/states';
 import { ToastService } from '../ui/toast.service';
 import { TextTabsComponent } from './text-tabs';
+import { AdminHeaderComponent } from './admin-ui';
 import { NumberPipe } from '../core/i18n/i18n.pipes';
 
 /**
@@ -22,9 +23,24 @@ import { NumberPipe } from '../core/i18n/i18n.pipes';
 @Component({
   selector: 'soz-admin-campaign-edit-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, TranslocoPipe, TextTabsComponent, LoadingComponent, ErrorStateComponent, NumberPipe],
+  imports: [
+    FormsModule,
+    TranslocoPipe,
+    TextTabsComponent,
+    LoadingComponent,
+    ErrorStateComponent,
+    NumberPipe,
+    AdminHeaderComponent,
+  ],
   template: `
-    <h1>{{ (isNew() ? 'admin.campaign.add' : 'admin.campaign.edit') | transloco }}</h1>
+    <soz-admin-header
+      [title]="(isNew() ? 'admin.campaign.add' : 'admin.campaign.edit') | transloco"
+      (refresh)="result.reload()"
+    >
+      <button type="button" class="btn btn-secondary btn-sm" (click)="back()">
+        {{ 'action.back' | transloco }}
+      </button>
+    </soz-admin-header>
 
     @if (result.loading()) {
       <soz-loading [label]="'state.loading' | transloco" />
@@ -44,24 +60,24 @@ import { NumberPipe } from '../core/i18n/i18n.pipes';
 
       @if (result.data(); as campaign) {
         <dl class="mt-6 d-grid gap-3 grid-sm-3">
-          <div>
-            <dt class="fs-sm opacity-70">{{ 'admin.campaign.status' | transloco }}</dt>
-            <dd>{{ 'campaignStatus.' + campaign.status | transloco }}</dd>
+          <div class="panel panel-round border border-line p-4">
+            <dt class="eyebrow mb-1">{{ 'admin.campaign.status' | transloco }}</dt>
+            <dd class="mb-0 fs-lg">{{ 'campaignStatus.' + campaign.status | transloco }}</dd>
           </div>
-          <div>
-            <dt class="fs-sm opacity-70">{{ 'admin.campaign.audience' | transloco }}</dt>
-            <dd class="numeric">{{ campaign.audience }}</dd>
+          <div class="panel panel-round border border-line p-4">
+            <dt class="eyebrow mb-1">{{ 'admin.campaign.audience' | transloco }}</dt>
+            <dd class="numeric mb-0 fs-xl">{{ campaign.audience | num }}</dd>
           </div>
-          <div>
-            <dt class="fs-sm opacity-70">{{ 'admin.campaign.sentAt' | transloco }}</dt>
-            <dd>{{ campaign.sentAt ? moment(campaign.sentAt) : '–' }}</dd>
+          <div class="panel panel-round border border-line p-4">
+            <dt class="eyebrow mb-1">{{ 'admin.campaign.sentAt' | transloco }}</dt>
+            <dd class="mb-0 fs-lg">{{ campaign.sentAt ? moment(campaign.sentAt) : '–' }}</dd>
           </div>
         </dl>
       }
 
       @if (sent()) {
         <p class="mt-8 measure">{{ 'admin.campaign.readOnly' | transloco }}</p>
-        <section class="mt-8">
+        <section class="mt-8 panel panel-round border border-line p-4">
           <h2 class="fs-lg">{{ 'admin.campaign.subject' | transloco }}</h2>
           <p class="mt-2">{{ subject()[language.code()] || subject()['nl'] || '–' }}</p>
           <h2 class="mt-6 fs-lg">{{ 'admin.campaign.body' | transloco }}</h2>
@@ -110,7 +126,7 @@ import { NumberPipe } from '../core/i18n/i18n.pipes';
         </form>
 
         @if (!isNew()) {
-          <section class="mt-12 border-top border-2 border-ink pt-6">
+          <section class="mt-8 panel panel-round border border-line p-4">
             <h2 class="fs-lg">{{ 'admin.campaign.send' | transloco }}</h2>
             <p class="mt-2 measure">
               {{ 'admin.campaign.sendExplained' | transloco: { readers: readers() | num } }}
