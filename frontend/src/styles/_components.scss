@@ -447,6 +447,10 @@
   align-items: center;
 }
 
+/* The one button on the site with rounded corners: it sits inside a rounded frame, and a square
+   corner against a round one reads as a mistake. */
+.newsletter-group .btn { border-radius: 0.5rem; }
+
 /* The field takes whatever the button leaves, so the button always sits at the far end. */
 .newsletter-group .field-row {
   flex: 1 1 auto;
