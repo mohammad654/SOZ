@@ -112,7 +112,7 @@ interface IconLine {
 
             <div class="mt-8 d-flex flex-wrap align-items-center gap-3">
               @if (book.availability === 'IN_STOCK') {
-                <button type="button" class="btn btn-gold" (click)="buy(book)">
+                <button type="button" class="btn btn-gold btn-round" (click)="buy(book)">
                   <soz-icon name="bag" [size]="18" />
                   {{ 'home.hero.buy' | transloco }}
                 </button>
@@ -121,7 +121,7 @@ interface IconLine {
                   {{ 'availability.' + book.availability | transloco }}
                 </span>
               }
-              <a [routerLink]="['/', language.code(), 'books', book.slug]" class="btn btn-outline">
+              <a [routerLink]="['/', language.code(), 'books', book.slug]" class="btn btn-outline btn-round">
                 {{ 'home.hero.details' | transloco }}
               </a>
             </div>
@@ -215,10 +215,10 @@ interface IconLine {
             </p>
             <p class="measure mt-5 fs-lg opacity-90">{{ 'home.hero.intro' | transloco }}</p>
             <div class="mt-9 d-flex flex-wrap gap-3">
-              <a [routerLink]="['/', language.code(), 'books']" class="btn btn-gold">
+              <a [routerLink]="['/', language.code(), 'books']" class="btn btn-gold btn-round">
                 {{ 'home.hero.discover' | transloco }}
               </a>
-              <a [routerLink]="['/', language.code(), 'publish']" class="btn btn-outline">
+              <a [routerLink]="['/', language.code(), 'publish']" class="btn btn-outline btn-round">
                 {{ 'home.hero.publish' | transloco }}
               </a>
             </div>
