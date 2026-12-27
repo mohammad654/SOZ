@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, NgForm, NgModel } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { ApiError } from '../core/api/api-error';
@@ -109,7 +109,12 @@ import { PageHeadComponent } from '../ui/page-head';
             <span>{{ 'contact.sent' | transloco }}</span>
           </p>
         } @else {
-          <form class="d-flex flex-column gap-5" (ngSubmit)="submit()">
+          <form
+            #contactForm="ngForm"
+            novalidate
+            class="d-flex flex-column gap-5"
+            (ngSubmit)="submit(contactForm)"
+          >
             @if (problem()) {
               <p class="d-flex align-items-start gap-2 border border-ink px-3 py-2 fs-sm fw-medium" role="alert">
                 <soz-icon [name]="'error'" [size]="16" />
@@ -121,25 +126,39 @@ import { PageHeadComponent } from '../ui/page-head';
               <label class="field-row">
                 <span class="form-label">{{ 'form.name' | transloco }}</span>
                 <input
+                  #name="ngModel"
                   name="name"
                   required
                   maxlength="120"
                   autocomplete="name"
                   [(ngModel)]="form.name"
                   class="form-control"
+                  [class.is-invalid]="shows(name)"
+                  [attr.aria-invalid]="shows(name) || null"
                 />
+                @if (shows(name)) {
+                  <p class="invalid-feedback d-block mb-0">{{ 'contact.error.name' | transloco }}</p>
+                }
               </label>
               <label class="field-row">
                 <span class="form-label">{{ 'form.email' | transloco }}</span>
                 <input
+                  #email="ngModel"
                   type="email"
                   name="email"
                   required
+                  email
+                  maxlength="254"
                   dir="ltr"
                   autocomplete="email"
                   [(ngModel)]="form.email"
                   class="form-control"
+                  [class.is-invalid]="shows(email)"
+                  [attr.aria-invalid]="shows(email) || null"
                 />
+                @if (shows(email)) {
+                  <p class="invalid-feedback d-block mb-0">{{ 'contact.error.email' | transloco }}</p>
+                }
               </label>
             </div>
 
@@ -147,13 +166,21 @@ import { PageHeadComponent } from '../ui/page-head';
               <label class="field-row">
                 <span class="form-label">{{ 'form.phone' | transloco }}</span>
                 <input
+                  #phone="ngModel"
                   type="tel"
                   name="phone"
+                  maxlength="40"
+                  pattern="[0-9+()\\s-]{6,40}"
                   dir="ltr"
                   autocomplete="tel"
                   [(ngModel)]="form.phone"
                   class="form-control"
+                  [class.is-invalid]="shows(phone)"
+                  [attr.aria-invalid]="shows(phone) || null"
                 />
+                @if (shows(phone)) {
+                  <p class="invalid-feedback d-block mb-0">{{ 'contact.error.phone' | transloco }}</p>
+                }
               </label>
               <label class="field-row">
                 <span class="form-label">{{ 'contact.kind' | transloco }}</span>
@@ -178,6 +205,7 @@ import { PageHeadComponent } from '../ui/page-head';
             <label class="field-row">
               <span class="form-label">{{ 'contact.message' | transloco }}</span>
               <textarea
+                #message="ngModel"
                 name="message"
                 rows="7"
                 required
@@ -185,7 +213,12 @@ import { PageHeadComponent } from '../ui/page-head';
                 dir="auto"
                 [(ngModel)]="form.message"
                 class="form-control"
+                [class.is-invalid]="shows(message)"
+                [attr.aria-invalid]="shows(message) || null"
               ></textarea>
+              @if (shows(message)) {
+                <p class="invalid-feedback d-block mb-0">{{ 'contact.error.message' | transloco }}</p>
+              }
             </label>
 
             <label class="d-none" aria-hidden="true">
@@ -287,6 +320,9 @@ export class ContactPageComponent {
   protected readonly steps = ['read', 'answer', 'manuscript'];
   protected readonly busy = signal(false);
   protected readonly sent = signal(false);
+  /** Once the button has been pressed, every field says what is wrong with it, not only the
+      ones that were touched. */
+  protected readonly submitted = signal(false);
   protected readonly problem = signal<string | null>(null);
 
   protected form = {
@@ -310,7 +346,16 @@ export class ContactPageComponent {
     );
   }
 
-  protected submit(): void {
+  /** A field speaks up once someone has been in it, or once the whole form has been sent. */
+  protected shows(field: NgModel): boolean {
+    return field.invalid === true && (field.touched === true || this.submitted());
+  }
+
+  protected submit(form: NgForm): void {
+    this.submitted.set(true);
+    if (form.invalid === true) {
+      return;
+    }
     this.busy.set(true);
     this.problem.set(null);
     this.api.sendContact({ ...this.form }).subscribe({
