@@ -915,3 +915,67 @@ dd a,
   background: var(--cloth-deep);
   color: var(--on-cloth);
 }
+
+/* -- the English pieces on the scale ----------------------------------------
+   Nothing below changes a colour or a measure: only which face a piece wears and how large it
+   stands. A few rules carry !important, because the piece is sized by a Bootstrap utility in the
+   template and the other languages still need that utility to say what it says. */
+
+/* The opening of the home page: the one title that stands above the scale. */
+[data-theme="en"] soz-home-page > section.photo-band:first-of-type h1,
+[data-theme="en"] soz-home-page > section.photo-band:first-of-type p.font-display {
+  font-size: var(--fs-hero) !important;
+  line-height: var(--lh-heading);
+}
+
+/* The working title of an admin screen follows the scale as well. */
+[data-theme="en"] .admin-main h1 { font-size: var(--fs-h1); }
+
+/* A menu item reads in the title face, a shade smaller than the text; on a tablet and under it
+   a finger needs the full sixteen pixels. */
+[data-theme="en"] .menu-link {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--fs-menu) !important;
+}
+
+/* A button is text, not a title: the reading face at reading size. The small button keeps its
+   own size, so an admin table still fits on the screen. */
+[data-theme="en"] .btn:not(.btn-sm) {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: var(--fs-body);
+}
+
+/* Tags and captions: one step under the text. */
+[data-theme="en"] .chip,
+[data-theme="en"] .badge,
+[data-theme="en"] figcaption,
+[data-theme="en"] .form-text { font-size: var(--fs-tag); }
+
+/* In an admin table a badge stays as small as it was, so no column grows. */
+[data-theme="en"] .soz-table .badge { font-size: 0.75rem; }
+
+/* The small label above a title ("BEST SELLER"): wide and light, and never wider than the
+   screen — the space after the last letter is taken back, and a long label wraps. */
+[data-theme="en"] .eyebrow {
+  font-size: var(--fs-label);
+  font-weight: 300;
+  letter-spacing: var(--ls-label);
+  margin-inline-end: calc(-1 * var(--ls-label));
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+}
+
+[data-theme="en"] soz-home-page > section.photo-band:first-of-type .eyebrow {
+  letter-spacing: var(--ls-label-hero);
+  margin-inline-end: calc(-1 * var(--ls-label-hero));
+}
+
+/* A field never reads under sixteen pixels, whatever the screen: smaller, and an iPhone zooms
+   the whole page in when it is touched. */
+[data-theme="en"] .form-control,
+[data-theme="en"] .form-select,
+[data-theme="en"] input,
+[data-theme="en"] textarea,
+[data-theme="en"] select { font-size: var(--fs-field); }

@@ -44,6 +44,27 @@ p, li { max-width: var(--measure); }
 
 :lang(ar) em, :lang(ar) i { font-style: normal; font-weight: 700; }
 
+/* English: Poppins over the titles, Open Sans in the text, on the scale in _tokens.scss. The
+   whole site reads from here, the admin panel included, so no page sets a size of its own.
+   A heading that a component sizes on purpose (a card title) keeps its own size. */
+[data-theme="en"] body {
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+}
+
+[data-theme="en"] :is(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: var(--lh-heading);
+}
+
+[data-theme="en"] h1 { font-size: var(--fs-h1); }
+[data-theme="en"] h2 { font-size: var(--fs-h2); }
+[data-theme="en"] h3 { font-size: var(--fs-h3); }
+[data-theme="en"] h4 { font-size: var(--fs-h4); }
+[data-theme="en"] h5 { font-size: var(--fs-h5); }
+[data-theme="en"] h6 { font-size: var(--fs-h6); }
+
 /* ISBN, telephone numbers and prices always read left to right. */
 [dir="ltr"] { direction: ltr; }
 .ltr-number { direction: ltr; unicode-bidi: isolate; }

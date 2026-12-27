@@ -1,6 +1,6 @@
 # The fonts of Soz Publishing
 
-The twelve `.woff2` files here are copied from `@fontsource`, version 5.3.1 of each package, and
+The sixteen `.woff2` files here are copied from `@fontsource`, version 5.3.1 of each package, and
 are served from this folder so no request ever goes to Google (R9, privacy). The packages
 themselves are not a dependency of the site: nothing imports them, and the files never change
 under their own name.
@@ -11,6 +11,7 @@ under their own name.
 | `open-sans-*` | `@fontsource/open-sans` | `LICENSE-open-sans.txt` (SIL OFL 1.1) |
 | `amiri-*` | `@fontsource/amiri` | `LICENSE-amiri.txt` (SIL OFL 1.1) |
 | `noto-naskh-arabic-*` | `@fontsource/noto-naskh-arabic` | `LICENSE-noto-naskh-arabic.txt` (SIL OFL 1.1) |
+| `poppins-*` | `@fontsource/poppins` | `LICENSE-poppins.txt` (SIL OFL 1.1) |
 
 To bring in a newer cut of a face:
 

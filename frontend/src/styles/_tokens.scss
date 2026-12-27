@@ -85,3 +85,74 @@
   --on-cloth-hover: var(--gold);
   --line: color-mix(in srgb, #faf7ee 18%, transparent);
 }
+
+/* -- the English face and its scale -----------------------------------------
+   English reads in Poppins over the titles and Open Sans in the text; the other languages keep
+   Bodoni Moda. The sizes were drawn in pixels and stand here in rem, at the four screens of the
+   design (1680, 1280, 991, 767, 575). Bootstrap's own breakpoints are untouched: these steps
+   belong to the type, not to the grid. Only type is set here, never a colour. */
+[data-theme="en"] {
+  --font-display: "Poppins", "Open Sans", system-ui, sans-serif;
+
+  --fs-h1: 3rem; /* 48px */
+  --fs-h2: 2.625rem; /* 42 */
+  --fs-h3: 2rem; /* 32 */
+  --fs-h4: 1.5rem; /* 24 */
+  --fs-h5: 1.25rem; /* 20 */
+  --fs-h6: 1.125rem; /* 18 */
+  --lh-heading: 1.4;
+
+  --fs-body: 1rem; /* 16 */
+  --lh-body: 1.6;
+  /* A field never goes under 16px: an iPhone zooms the page in when it does. */
+  --fs-field: 1rem;
+  --fs-hero: 3.125rem; /* 50 */
+  --fs-menu: 0.9375rem; /* 15 */
+  --fs-tag: 0.875rem; /* 14 */
+  --fs-label: 1rem; /* 16 */
+  --ls-label: 0.3125rem; /* 5px */
+  --ls-label-hero: 1.25rem; /* 20px, the opening only */
+}
+
+/* A very wide screen reads from further away, so the three largest titles stand a step back. */
+@media (min-width: 1681px) {
+  [data-theme="en"] { --fs-h1: 2.625rem; --fs-h2: 2.25rem; --fs-h3: 1.875rem; }
+}
+
+@media (max-width: 1280px) {
+  [data-theme="en"] {
+    --fs-h1: 2.8125rem; /* 45 */
+    --fs-h2: 2.375rem; /* 38 */
+    --fs-h3: 1.875rem; /* 30 */
+    --fs-hero: 2.5rem; /* 40 */
+  }
+}
+
+@media (max-width: 991px) {
+  /* Twenty pixels between the letters of a label is a wide screen's luxury: on a tablet and
+     under it the opening label spaces like every other one, so it cannot run off the screen. */
+  [data-theme="en"] {
+    --fs-hero: 1.875rem; /* 30 */
+    --fs-menu: 1rem; /* 16 */
+    --ls-label-hero: var(--ls-label);
+  }
+}
+
+@media (max-width: 767px) {
+  [data-theme="en"] {
+    --fs-h1: 2.625rem; /* 42 */
+    --fs-h2: 2rem; /* 32 */
+    --fs-h3: 1.625rem; /* 26 */
+    --fs-h4: 1.25rem; /* 20 */
+    --fs-h5: 1.125rem; /* 18 */
+    --fs-h6: 1rem; /* 16 */
+  }
+}
+
+@media (max-width: 575px) {
+  [data-theme="en"] {
+    --fs-h1: 2.25rem; /* 36 */
+    --fs-hero: 1.5rem; /* 24 */
+    --fs-body: 0.875rem; /* 14 */
+  }
+}
