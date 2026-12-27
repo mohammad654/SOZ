@@ -117,7 +117,10 @@
 .table-card .soz-table td { vertical-align: middle; }
 .table-card .soz-table tbody tr:last-child td { border-bottom: 0; }
 
-/* The button a browser puts inside a file field, in the clothes of a Soz button. */
+/* A file field, and the button a browser puts inside it, in the clothes of a Soz field and a
+   Soz button: the same corner as every other field on the page. */
+.file-field { border-radius: var(--radius-sheet); }
+
 .file-field::file-selector-button {
   margin-inline-end: 0.75rem;
   padding: 0.375rem 0.75rem;
