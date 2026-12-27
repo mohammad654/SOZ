@@ -255,14 +255,16 @@
 .stat-info { background: color-mix(in srgb, var(--info) 8%, var(--paper)); border-color: color-mix(in srgb, var(--info) 30%, transparent); }
 .stat-bad { background: color-mix(in srgb, var(--bad) 8%, var(--paper)); border-color: color-mix(in srgb, var(--bad) 30%, transparent); }
 
-/* The sign on a tile is the drawing itself, in the full colour of the state and nothing
-   behind it, so the state is read from across the desk and not only from the word. */
+/* The sign on a tile is the drawing in the full colour of the state, on a soft disc of that
+   same colour, so the state is read from across the desk and not only from the word. The
+   ground is mixed from the sign's own colour, so every state tints its own disc. */
 .stat-mark {
   display: inline-grid;
   place-items: center;
-  inline-size: 3rem;
-  block-size: 3rem;
-  background: transparent;
+  inline-size: 3.5rem;
+  block-size: 3.5rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, currentcolor 12%, var(--paper));
   color: var(--ink);
 }
 
