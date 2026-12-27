@@ -363,7 +363,7 @@ const TILE_ICONS: Readonly<Record<string, IconName>> = {
       >
         <!-- The number and the status stand across the top, the rest in pairs below. -->
         <div
-          class="panel border border-line d-flex flex-wrap align-items-center justify-content-between gap-3 p-4 mb-3"
+          class="panel panel-round border border-line d-flex flex-wrap align-items-center justify-content-between gap-3 p-4 mb-3"
         >
           <span class="d-block">
             <span class="eyebrow d-block mb-1">{{ 'admin.order.number' | transloco }}</span>
@@ -375,34 +375,34 @@ const TILE_ICONS: Readonly<Record<string, IconName>> = {
           />
         </div>
         <dl class="mb-0 d-grid grid-2 gap-3">
-          <div class="panel border border-line p-4">
+          <div class="panel panel-round border border-line p-4">
             <dt class="eyebrow mb-1">{{ 'admin.order.customer' | transloco }}</dt>
             <dd class="mb-0">
               <span class="d-block fs-lg">{{ order.name }}</span>
               <span class="d-block fs-sm opacity-70" dir="ltr">{{ order.email }}</span>
             </dd>
           </div>
-          <div class="panel border border-line p-4">
+          <div class="panel panel-round border border-line p-4">
             <dt class="eyebrow mb-1">{{ 'admin.order.date' | transloco }}</dt>
             <dd class="mb-0">
               <span class="d-block fs-lg">{{ date(order.createdAt) }}</span>
               <span class="d-block fs-sm opacity-70">{{ time(order.createdAt) }}</span>
             </dd>
           </div>
-          <div class="panel border border-line p-4">
+          <div class="panel panel-round border border-line p-4">
             <dt class="eyebrow mb-1">{{ 'admin.order.total' | transloco }}</dt>
             <dd class="numeric mb-0 fs-2xl fw-semibold">{{ money(order.total) }}</dd>
           </div>
-          <div class="panel border border-line p-4">
+          <div class="panel panel-round border border-line p-4">
             <dt class="eyebrow mb-1">{{ 'admin.order.itemsTotal' | transloco }}</dt>
             <dd class="numeric mb-0 fs-2xl">{{ order.items | num }}</dd>
           </div>
-          <div class="panel border border-line p-4">
+          <div class="panel panel-round border border-line p-4">
             <dt class="eyebrow mb-1">{{ 'admin.order.shipping' | transloco }}</dt>
             <dd class="mb-0 fs-lg" dir="ltr">{{ order.carrier ?? order.country }}</dd>
           </div>
           @if (order.trackingCode) {
-            <div class="panel border border-line p-4">
+            <div class="panel panel-round border border-line p-4">
               <dt class="eyebrow mb-1">{{ 'admin.order.trackingCode' | transloco }}</dt>
               <dd class="mb-0 fs-lg" dir="ltr">{{ order.trackingCode }}</dd>
             </div>

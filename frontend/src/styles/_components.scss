@@ -203,6 +203,9 @@
 
 .panel { background: var(--paper-warm); border-radius: var(--radius-sheet); }
 
+/* A panel on a sheet that is read, not filled in: softer corners than the square chrome. */
+.panel-round { border-radius: var(--radius-soft); }
+
 .chip {
   display: inline-flex;
   align-items: center;
