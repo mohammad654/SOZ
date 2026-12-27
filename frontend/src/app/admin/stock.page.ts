@@ -204,46 +204,54 @@ const LOW_STOCK = 5;
           (valueChange)="moves.setSize($event)"
         />
       </soz-admin-bar>
-      <div class="table-card mt-4">
-        <table class="soz-table w-100">
-          <caption class="visually-hidden">{{ 'admin.stock.history' | transloco }}</caption>
-          <thead>
-            <tr>
-              <th scope="col">{{ 'admin.stock.when' | transloco }}</th>
-              <th scope="col">{{ 'admin.book.title' | transloco }}</th>
-              <th scope="col" class="text-end">{{ 'admin.stock.quantity' | transloco }}</th>
-              <th scope="col">{{ 'admin.stock.reason' | transloco }}</th>
-              <th scope="col">{{ 'admin.stock.by' | transloco }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (row of moves.items(); track row.id) {
+      @if (movements().length === 0) {
+        <soz-empty-state
+          class="mt-4 d-block"
+          [title]="'admin.stock.history.empty.title' | transloco"
+          [description]="'admin.stock.history.empty.description' | transloco"
+        />
+      } @else {
+        <div class="table-card mt-4">
+          <table class="soz-table w-100">
+            <caption class="visually-hidden">{{ 'admin.stock.history' | transloco }}</caption>
+            <thead>
               <tr>
-                <td class="text-nowrap">{{ moment(row.createdAt) }}</td>
-                <td>{{ row.title }}</td>
-                <td class="numeric text-end fw-semibold">
-                  {{ row.quantity > 0 ? '+' + row.quantity : row.quantity }}
-                </td>
-                <td>
-                  {{ 'stockReason.' + row.reason | transloco }}
-                  @if (row.note) {
-                    <span class="d-block fs-sm opacity-70">{{ row.note }}</span>
-                  }
-                </td>
-                <td dir="ltr">{{ row.by ?? '—' }}</td>
+                <th scope="col">{{ 'admin.stock.when' | transloco }}</th>
+                <th scope="col">{{ 'admin.book.title' | transloco }}</th>
+                <th scope="col" class="text-end">{{ 'admin.stock.quantity' | transloco }}</th>
+                <th scope="col">{{ 'admin.stock.reason' | transloco }}</th>
+                <th scope="col">{{ 'admin.stock.by' | transloco }}</th>
               </tr>
-            }
-          </tbody>
-        </table>
-      </div>
+            </thead>
+            <tbody>
+              @for (row of moves.items(); track row.id) {
+                <tr>
+                  <td class="text-nowrap">{{ moment(row.createdAt) }}</td>
+                  <td>{{ row.title }}</td>
+                  <td class="numeric text-end fw-semibold">
+                    {{ row.quantity > 0 ? '+' + row.quantity : row.quantity }}
+                  </td>
+                  <td>
+                    {{ 'stockReason.' + row.reason | transloco }}
+                    @if (row.note) {
+                      <span class="d-block fs-sm opacity-70">{{ row.note }}</span>
+                    }
+                  </td>
+                  <td dir="ltr">{{ row.by ?? '—' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
 
-      <soz-pager
-        class="mt-8 d-block"
-        [page]="moves.page()"
-        [totalPages]="moves.totalPages()"
-        [label]="'state.pager' | transloco"
-        (goTo)="moves.goTo($event)"
-      />
+        <soz-pager
+          class="mt-8 d-block"
+          [page]="moves.page()"
+          [totalPages]="moves.totalPages()"
+          [label]="'state.pager' | transloco"
+          (goTo)="moves.goTo($event)"
+        />
+      }
     }
   `,
 })

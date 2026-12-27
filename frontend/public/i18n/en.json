@@ -522,6 +522,8 @@
   "admin.stock.empty.description": "Nothing matches this filter.",
   "admin.stock.empty.title": "No books here",
   "admin.stock.history": "Movements",
+  "admin.stock.history.empty.description": "Every change to stock is written down here, with its reason.",
+  "admin.stock.history.empty.title": "No movements yet",
   "admin.stock.intro": "Stock only changes through a movement with a reason.",
   "admin.stock.low": "low",
   "admin.stock.lowTile": "Running out",
