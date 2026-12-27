@@ -604,6 +604,17 @@ dd a,
   max-inline-size: 34rem;
 }
 
+/* From a wide screen on it stands in the true middle, whatever stands left and right of it. */
+@media (min-width: 992px) {
+  .admin-search {
+    position: absolute;
+    inset-inline-start: 50%;
+    transform: translateX(-50%);
+    flex: none;
+    inline-size: min(34rem, 40vw);
+  }
+}
+
 .admin-search-mark {
   position: absolute;
   inset-inline-start: 0.875rem;
@@ -625,7 +636,7 @@ dd a,
 
 .admin-search input::placeholder { color: inherit; opacity: 0.65; }
 
-/* Who is signed in: the first letter of the address in a circle. */
+/* Who is signed in: the first letter of the address in a circle, the address itself on hover. */
 .admin-face {
   display: grid;
   flex: none;

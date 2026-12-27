@@ -61,7 +61,8 @@ interface AdminGroup {
           <soz-icon [name]="menuOpen() ? 'close' : 'menu'" [size]="20" />
         </button>
 
-        <!-- The search sifts the column of work, so a screen is reached by name, not by eye. -->
+        <!-- The search sifts the column of work, so a screen is reached by name, not by eye.
+             From a wide screen on it stands in the middle of the band. -->
         <label class="admin-search">
           <span class="visually-hidden">{{ 'admin.search' | transloco }}</span>
           <soz-icon class="admin-search-mark" [name]="'search'" [size]="18" />
@@ -85,18 +86,15 @@ interface AdminGroup {
         >
           <soz-icon [name]="'eye'" [size]="18" />
         </a>
-        <span class="d-none mw-16r text-truncate fs-sm opacity-80 d-xl-inline" dir="ltr">
-          {{ session.me().email }}
-        </span>
-        <span class="admin-face" aria-hidden="true">{{ initial() }}</span>
+        <span class="admin-face" [attr.title]="session.me().email">{{ initial() }}</span>
         <button
           type="button"
-          class="admin-round no-grow"
+          class="btn btn-light btn-sm no-grow d-inline-flex align-items-center gap-2"
           [attr.title]="'action.signout' | transloco"
-          [attr.aria-label]="'action.signout' | transloco"
           (click)="signOut()"
         >
           <soz-icon [name]="'sign-out'" [size]="18" />
+          <span class="d-none d-sm-inline">{{ 'action.signout' | transloco }}</span>
         </button>
       </header>
 
