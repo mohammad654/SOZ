@@ -260,13 +260,13 @@
 .stat-mark {
   display: inline-grid;
   place-items: center;
-  inline-size: 2.75rem;
-  block-size: 2.75rem;
+  inline-size: 3rem;
+  block-size: 3rem;
   background: transparent;
   color: var(--ink);
 }
 
-.stat-mark svg { stroke-width: 2; }
+.stat-mark svg { stroke-width: 2.25; }
 
 .stat-mark-primary { color: var(--cloth-text); }
 .stat-mark-ok { color: var(--ok); }

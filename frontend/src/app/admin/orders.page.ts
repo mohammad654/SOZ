@@ -76,7 +76,7 @@ const TILE_ICONS: Readonly<Record<string, IconName>> = {
             <span class="d-flex align-items-start justify-content-between gap-2">
               <span class="numeric fs-2xl fw-semibold">{{ (tab.count ?? 0) | num }}</span>
               <span [class]="markClass(tab.status)" aria-hidden="true">
-                <soz-icon [name]="markIcon(tab.status)" [size]="24" />
+                <soz-icon [name]="markIcon(tab.status)" [size]="28" />
               </span>
             </span>
             <span class="mt-1 d-block text-truncate fs-sm opacity-70">
