@@ -60,21 +60,38 @@ import {
     <soz-admin-tiles [tiles]="tiles()" [active]="filter()" (picked)="pick($event)" />
 
     <soz-admin-bar [title]="'admin.genre.table' | transloco">
-      <soz-admin-size
-        [fieldId]="'genre-size'"
-        [value]="list.size()"
-        (valueChange)="list.setSize($event)"
-      />
       <form class="d-flex flex-wrap align-items-center gap-2" (ngSubmit)="apply()">
+        <soz-admin-size
+          [fieldId]="'genre-size'"
+          [value]="list.size()"
+          (valueChange)="list.setSize($event)"
+        />
         <soz-admin-search
           [fieldId]="'genre-search'"
           [placeholder]="'admin.genre.searchHint' | transloco"
           [(value)]="searchDraft"
         />
+        <label class="visually-hidden" for="genre-slug-filter">
+          {{ 'admin.book.slug' | transloco }}
+        </label>
+        <select
+          id="genre-slug-filter"
+          name="slug"
+          class="form-select form-select-sm w-auto"
+          [ngModel]="slugDraft"
+          (ngModelChange)="pickSlug($event)"
+        >
+          <option value="">
+            {{ 'admin.book.slug' | transloco }}: {{ 'admin.filter.all' | transloco }}
+          </option>
+          @for (genre of genres(); track genre.id) {
+            <option [value]="genre.slug">{{ genre.slug }}</option>
+          }
+        </select>
         <button type="submit" class="btn btn-primary btn-sm">
           {{ 'admin.filter.apply' | transloco }}
         </button>
-        @if (search() !== '' || filter() !== '') {
+        @if (search() !== '' || filter() !== '' || slugDraft !== '') {
           <button type="button" class="btn btn-quiet btn-sm" (click)="clear()">
             {{ 'admin.filter.clear' | transloco }}
           </button>
@@ -252,6 +269,9 @@ export class AdminGenresPageComponent {
   protected searchDraft = '';
   protected readonly search = signal('');
   protected readonly filter = signal('');
+  /** The web address the list is narrowed to. */
+  protected slugDraft = '';
+  private readonly address = signal('');
 
   /** All genres, then the ones a book sits in and the ones still empty. */
   protected readonly tiles = computed<readonly AdminTile[]>(() => {
@@ -292,13 +312,21 @@ export class AdminGenresPageComponent {
         this.filter() === '' ||
         (this.filter() === 'used' && genre.books > 0) ||
         (this.filter() === 'free' && genre.books === 0);
-      return matches && fits;
+      const addressed = this.address() === '' || genre.slug === this.address();
+      return matches && fits && addressed;
     });
   });
 
   /** A tile filters the list and brings it back to the first page. */
   protected pick(key: string): void {
     this.filter.set(key);
+    this.list.reset();
+  }
+
+  /** The web address works the moment it is chosen, as a tile does. */
+  protected pickSlug(slug: string): void {
+    this.slugDraft = slug;
+    this.address.set(slug);
     this.list.reset();
   }
 
@@ -335,6 +363,8 @@ export class AdminGenresPageComponent {
     this.searchDraft = '';
     this.search.set('');
     this.filter.set('');
+    this.slugDraft = '';
+    this.address.set('');
     this.list.reset();
   }
 

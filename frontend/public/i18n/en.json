@@ -284,7 +284,7 @@
   "admin.genre.inUse": "With books",
   "admin.genre.name": "Name",
   "admin.genre.removed": "The genre has been removed.",
-  "admin.genre.searchHint": "Name or web address",
+  "admin.genre.searchHint": "Search a genre",
   "admin.genre.sortOrder": "Order",
   "admin.genre.table": "Genres table",
   "admin.genre.unused": "Without books",
