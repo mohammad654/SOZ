@@ -137,7 +137,7 @@ import { PageHeadComponent } from '../ui/page-head';
                   [attr.aria-invalid]="shows(name) || null"
                 />
                 @if (shows(name)) {
-                  <p class="invalid-feedback d-block mb-0">{{ 'contact.error.name' | transloco }}</p>
+                  <p class="invalid-feedback d-block mb-0">{{ 'form.error.name' | transloco }}</p>
                 }
               </label>
               <label class="field-row">
@@ -157,7 +157,7 @@ import { PageHeadComponent } from '../ui/page-head';
                   [attr.aria-invalid]="shows(email) || null"
                 />
                 @if (shows(email)) {
-                  <p class="invalid-feedback d-block mb-0">{{ 'contact.error.email' | transloco }}</p>
+                  <p class="invalid-feedback d-block mb-0">{{ 'form.error.email' | transloco }}</p>
                 }
               </label>
             </div>
@@ -179,7 +179,7 @@ import { PageHeadComponent } from '../ui/page-head';
                   [attr.aria-invalid]="shows(phone) || null"
                 />
                 @if (shows(phone)) {
-                  <p class="invalid-feedback d-block mb-0">{{ 'contact.error.phone' | transloco }}</p>
+                  <p class="invalid-feedback d-block mb-0">{{ 'form.error.phone' | transloco }}</p>
                 }
               </label>
               <label class="field-row">

@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, NgForm, NgModel } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { ApiError } from '../core/api/api-error';
@@ -103,7 +103,12 @@ import { PageHeadComponent } from '../ui/page-head';
         @if (sent()) {
           <p class="border-2 border-ink p-6" role="status">{{ 'publish.form.sent' | transloco }}</p>
         } @else {
-          <form class="d-flex flex-column gap-5" (ngSubmit)="submit()">
+          <form
+            #manuscriptForm="ngForm"
+            novalidate
+            class="d-flex flex-column gap-5"
+            (ngSubmit)="submit(manuscriptForm)"
+          >
             @if (problem()) {
               <p class="border border-ink px-3 py-2 fs-sm fw-medium" role="alert">
                 {{ problem() | transloco }}
@@ -113,50 +118,78 @@ import { PageHeadComponent } from '../ui/page-head';
             <label class="field-row">
               <span class="form-label">{{ 'form.name' | transloco }}</span>
               <input
+                #name="ngModel"
                 name="name"
                 required
                 maxlength="120"
                 autocomplete="name"
                 [(ngModel)]="form.name"
                 class="form-control"
+                [class.is-invalid]="shows(name)"
+                [attr.aria-invalid]="shows(name) || null"
               />
+              @if (shows(name)) {
+                <p class="invalid-feedback d-block mb-0">{{ 'form.error.name' | transloco }}</p>
+              }
             </label>
 
             <div class="d-grid gap-5 grid-md-2">
               <label class="field-row">
                 <span class="form-label">{{ 'form.email' | transloco }}</span>
                 <input
+                  #email="ngModel"
                   type="email"
                   name="email"
                   required
+                  email
+                  maxlength="254"
                   dir="ltr"
                   autocomplete="email"
                   [(ngModel)]="form.email"
                   class="form-control"
+                  [class.is-invalid]="shows(email)"
+                  [attr.aria-invalid]="shows(email) || null"
                 />
+                @if (shows(email)) {
+                  <p class="invalid-feedback d-block mb-0">{{ 'form.error.email' | transloco }}</p>
+                }
               </label>
               <label class="field-row">
                 <span class="form-label">{{ 'form.phone' | transloco }}</span>
                 <input
+                  #phone="ngModel"
                   type="tel"
                   name="phone"
+                  maxlength="40"
+                  pattern="[0-9+()\\s-]{6,40}"
                   dir="ltr"
                   autocomplete="tel"
                   [(ngModel)]="form.phone"
                   class="form-control"
+                  [class.is-invalid]="shows(phone)"
+                  [attr.aria-invalid]="shows(phone) || null"
                 />
+                @if (shows(phone)) {
+                  <p class="invalid-feedback d-block mb-0">{{ 'form.error.phone' | transloco }}</p>
+                }
               </label>
             </div>
 
             <label class="field-row">
               <span class="form-label">{{ 'publish.form.bookTitle' | transloco }}</span>
               <input
+                #title="ngModel"
                 name="title"
                 required
                 maxlength="200"
                 [(ngModel)]="form.title"
                 class="form-control"
+                [class.is-invalid]="shows(title)"
+                [attr.aria-invalid]="shows(title) || null"
               />
+              @if (shows(title)) {
+                <p class="invalid-feedback d-block mb-0">{{ 'form.error.title' | transloco }}</p>
+              }
             </label>
 
             <div class="d-grid gap-5 grid-md-2">
@@ -196,16 +229,35 @@ import { PageHeadComponent } from '../ui/page-head';
               ></textarea>
             </label>
 
-            <soz-file-upload
-              [label]="'publish.form.file' | transloco"
-              [hint]="'publish.form.fileHint' | transloco"
-              (chosen)="file.set($event)"
-            />
+            <div>
+              <soz-file-upload
+                [label]="'publish.form.file' | transloco"
+                [hint]="'publish.form.fileHint' | transloco"
+                (chosen)="file.set($event)"
+              />
+              @if (submitted() && !file()) {
+                <p class="invalid-feedback d-block mb-0">{{ 'error.file.required' | transloco }}</p>
+              }
+            </div>
 
-            <label class="d-flex align-items-start gap-3">
-              <input type="checkbox" name="consent" class="mt-1 size-5" [(ngModel)]="form.consent" />
-              <span class="fs-sm">{{ 'publish.form.consent' | transloco }}</span>
-            </label>
+            <div>
+              <label class="d-flex align-items-start gap-3">
+                <input
+                  #consent="ngModel"
+                  type="checkbox"
+                  name="consent"
+                  required
+                  class="mt-1 size-5"
+                  [(ngModel)]="form.consent"
+                  [class.is-invalid]="shows(consent)"
+                  [attr.aria-invalid]="shows(consent) || null"
+                />
+                <span class="fs-sm">{{ 'publish.form.consent' | transloco }}</span>
+              </label>
+              @if (shows(consent)) {
+                <p class="invalid-feedback d-block mb-0">{{ 'error.consent.required' | transloco }}</p>
+              }
+            </div>
 
             <label class="d-none" aria-hidden="true">
               <span>{{ 'form.trap' | transloco }}</span>
@@ -262,6 +314,9 @@ export class PublishPageComponent {
   protected readonly sent = signal(false);
   protected readonly problem = signal<string | null>(null);
   protected readonly file = signal<File | null>(null);
+  /** Once the button has been pressed, every field says what is wrong with it, not only the
+      ones that were touched. */
+  protected readonly submitted = signal(false);
 
   protected form = {
     name: '',
@@ -286,14 +341,15 @@ export class PublishPageComponent {
     );
   }
 
-  protected submit(): void {
-    if (!this.form.consent) {
-      this.problem.set('error.consent.required');
-      return;
-    }
+  /** A field speaks up once someone has been in it, or once the whole form has been sent. */
+  protected shows(field: NgModel): boolean {
+    return field.invalid === true && (field.touched === true || this.submitted());
+  }
+
+  protected submit(form: NgForm): void {
+    this.submitted.set(true);
     const chosen = this.file();
-    if (!chosen) {
-      this.problem.set('error.file.required');
+    if (form.invalid === true || !chosen) {
       return;
     }
 
