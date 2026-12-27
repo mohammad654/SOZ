@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
@@ -10,7 +10,7 @@ import { LanguageService } from '../core/i18n/language.service';
 import { load } from '../core/load';
 import { SeoService } from '../core/seo.service';
 import { SessionService } from '../core/session.service';
-import { IconComponent } from '../ui/icon';
+import { IconComponent, IconName } from '../ui/icon';
 import { ModalComponent } from '../ui/modal';
 import { PagerComponent } from '../ui/pager';
 import { StatusLabelComponent, StatusTone } from '../ui/status-label';
@@ -23,7 +23,17 @@ import {
   AdminHeaderComponent,
   AdminSearchComponent,
   AdminSizeComponent,
+  AdminTile,
+  AdminTilesComponent,
 } from './admin-ui';
+
+/** The sign on each tile of the book board, beside its count. */
+const TILE_ICONS: Readonly<Record<string, IconName>> = {
+  '': 'list',
+  DRAFT: 'edit',
+  PUBLISHED: 'check-circle-fill',
+  COMING_SOON: 'clock',
+};
 
 /** The tone a book's status reads in, beside the word itself (§7). */
 export function bookStatusTone(status: string): StatusTone {
@@ -60,6 +70,7 @@ export function bookStatusTone(status: string): StatusTone {
     AdminSizeComponent,
     AdminSearchComponent,
     AdminConfirmComponent,
+    AdminTilesComponent,
   ],
   template: `
     <soz-admin-header [title]="'admin.nav.books' | transloco" (refresh)="refresh()">
@@ -72,6 +83,9 @@ export function bookStatusTone(status: string): StatusTone {
       </a>
     </soz-admin-header>
 
+    <!-- How many books stand in each status. A tile is also the filter on it. -->
+    <soz-admin-tiles [tiles]="tiles()" [active]="query().status" (picked)="pick($event)" />
+
     <soz-admin-bar [title]="'admin.book.table' | transloco">
       <form class="d-flex flex-wrap align-items-center gap-2" (ngSubmit)="apply()">
         <soz-admin-size [fieldId]="'book-size'" [value]="size()" (valueChange)="resize($event)" />
@@ -80,18 +94,6 @@ export function bookStatusTone(status: string): StatusTone {
           [placeholder]="'admin.book.searchHint' | transloco"
           [(value)]="searchDraft"
         />
-        <label class="visually-hidden" for="book-status">{{ 'admin.filter.status' | transloco }}</label>
-        <select
-          id="book-status"
-          name="status"
-          class="form-select form-select-sm w-auto"
-          [(ngModel)]="statusDraft"
-        >
-          <option value="">{{ 'admin.filter.all' | transloco }}</option>
-          @for (option of statuses; track option) {
-            <option [value]="option">{{ 'bookStatus.' + option | transloco }}</option>
-          }
-        </select>
         <button type="submit" class="btn btn-primary btn-sm">
           {{ 'admin.filter.apply' | transloco }}
         </button>
@@ -339,7 +341,6 @@ export class AdminBooksPageComponent {
   protected readonly statuses = ['DRAFT', 'PUBLISHED', 'COMING_SOON'];
 
   protected searchDraft = '';
-  protected statusDraft = '';
   /** The book the detail sheet shows, the one whose removal is asked for, and the row open. */
   protected readonly shown = signal<AdminBookRow | null>(null);
   protected readonly asked = signal<AdminBookRow | null>(null);
@@ -364,6 +365,36 @@ export class AdminBooksPageComponent {
     ),
   );
 
+  private readonly counts = load(() => this.api.bookCounts());
+
+  /**
+   * All, then every status a book stands in, in the order a book walks through them. All
+   * carries the sum, so the first tile says how many there are in total. A status without
+   * books is left out, except the one being filtered on, so the tile you just clicked does
+   * not disappear from under the pointer.
+   */
+  protected readonly tiles = computed<readonly AdminTile[]>(() => {
+    const counts = this.counts.data() ?? [];
+    const all = counts.reduce((sum, row) => sum + row.count, 0);
+    const rows: { status: string; count: number | null }[] = [{ status: '', count: all }];
+    for (const status of this.statuses) {
+      const count = counts.find((row) => row.status === status)?.count ?? null;
+      if (count !== null || this.query().status === status) {
+        rows.push({ status, count });
+      }
+    }
+    return rows.map((row) => ({
+      key: row.status,
+      label:
+        row.status === ''
+          ? this.transloco.translate('admin.filter.all')
+          : this.transloco.translate('bookStatus.' + row.status),
+      count: row.count,
+      icon: TILE_ICONS[row.status] ?? 'book',
+      tone: this.tileTone(row.status),
+    }));
+  });
+
   constructor() {
     inject(SeoService).set(
       {
@@ -375,15 +406,21 @@ export class AdminBooksPageComponent {
     );
   }
 
+  /** A tile is the filter on its status; the search beside it stays as it stands. */
+  protected pick(status: string): void {
+    this.page.set(0);
+    this.query.set({ search: this.query().search, status });
+    this.result.reload();
+  }
+
   protected apply(): void {
     this.page.set(0);
-    this.query.set({ search: this.searchDraft.trim(), status: this.statusDraft });
+    this.query.set({ search: this.searchDraft.trim(), status: this.query().status });
     this.result.reload();
   }
 
   protected clear(): void {
     this.searchDraft = '';
-    this.statusDraft = '';
     this.page.set(0);
     this.query.set({ search: '', status: '' });
     this.result.reload();
@@ -391,6 +428,26 @@ export class AdminBooksPageComponent {
 
   protected refresh(): void {
     this.result.reload();
+    this.counts.reload();
+  }
+
+  /** All books read as the house colour; every status reads as the state it stands in. */
+  private tileTone(status: string): string {
+    if (status === '') {
+      return 'primary';
+    }
+    switch (bookStatusTone(status)) {
+      case 'done':
+        return 'ok';
+      case 'progress':
+        return 'info';
+      case 'wait':
+        return 'wait';
+      case 'attention':
+        return 'bad';
+      default:
+        return '';
+    }
   }
 
   protected resize(size: number): void {

@@ -66,6 +66,11 @@ public class AdminCatalogueService {
                 paging, total);
     }
 
+    /** How many books stand in each status, for the row of counts above the list. */
+    public List<AdminDtos.StatusCount> booksByStatus() {
+        return catalogue.booksByStatus();
+    }
+
     public AdminDtos.BookDetail book(long id) {
         return catalogue.book(id, texts.codes()).orElseThrow(ApiException::notFound);
     }

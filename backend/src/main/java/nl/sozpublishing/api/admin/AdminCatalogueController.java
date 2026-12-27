@@ -50,6 +50,11 @@ public class AdminCatalogueController {
         return catalogue.books(status, search, PageQuery.of(page, size, sort), lang);
     }
 
+    @GetMapping("/books/counts")
+    public List<AdminDtos.StatusCount> bookCounts() {
+        return catalogue.booksByStatus();
+    }
+
     @GetMapping("/books/{id}")
     public AdminDtos.BookDetail book(@PathVariable @Min(1) long id) {
         return catalogue.book(id);

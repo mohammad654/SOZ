@@ -59,6 +59,11 @@ export class AdminApiService {
 
   // -------------------------------------------------------------- books
 
+  /** How many books stand in each status: the row of counts above the list. */
+  bookCounts(): Observable<StatusCount[]> {
+    return this.api.get<StatusCount[]>('/admin/books/counts');
+  }
+
   books(
     status: string | null,
     search: string | null,

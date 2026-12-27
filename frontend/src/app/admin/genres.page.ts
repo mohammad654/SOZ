@@ -21,6 +21,8 @@ import {
   AdminHeaderComponent,
   AdminSearchComponent,
   AdminSizeComponent,
+  AdminTile,
+  AdminTilesComponent,
   listPage,
 } from './admin-ui';
 
@@ -39,6 +41,7 @@ import {
     ErrorStateComponent,
     NumberPipe,
     AdminHeaderComponent,
+    AdminTilesComponent,
     AdminBarComponent,
     AdminSizeComponent,
     PagerComponent,
@@ -52,6 +55,9 @@ import {
         {{ 'admin.genre.add' | transloco }}
       </button>
     </soz-admin-header>
+
+    <!-- How many genres carry a book and how many stand empty. A tile is also the filter on it. -->
+    <soz-admin-tiles [tiles]="tiles()" [active]="filter()" (picked)="pick($event)" />
 
     <soz-admin-bar [title]="'admin.genre.table' | transloco">
       <soz-admin-size
@@ -68,7 +74,7 @@ import {
         <button type="submit" class="btn btn-primary btn-sm">
           {{ 'admin.filter.apply' | transloco }}
         </button>
-        @if (search() !== '') {
+        @if (search() !== '' || filter() !== '') {
           <button type="button" class="btn btn-quiet btn-sm" (click)="clear()">
             {{ 'admin.filter.clear' | transloco }}
           </button>
@@ -245,18 +251,56 @@ export class AdminGenresPageComponent {
 
   protected searchDraft = '';
   protected readonly search = signal('');
+  protected readonly filter = signal('');
+
+  /** All genres, then the ones a book sits in and the ones still empty. */
+  protected readonly tiles = computed<readonly AdminTile[]>(() => {
+    const rows = this.genres();
+    return [
+      {
+        key: '',
+        label: this.transloco.translate('admin.filter.all'),
+        count: rows.length,
+        icon: 'list',
+        tone: 'primary',
+      },
+      {
+        key: 'used',
+        label: this.transloco.translate('admin.genre.inUse'),
+        count: rows.filter((row) => row.books > 0).length,
+        icon: 'book',
+        tone: 'ok',
+      },
+      {
+        key: 'free',
+        label: this.transloco.translate('admin.genre.unused'),
+        count: rows.filter((row) => row.books === 0).length,
+        icon: 'minus',
+        tone: 'wait',
+      },
+    ];
+  });
 
   protected readonly rows = computed<readonly GenreRow[]>(() => {
     const needle = this.search().toLowerCase();
-    if (needle === '') {
-      return this.genres();
-    }
-    return this.genres().filter(
-      (genre) =>
+    return this.genres().filter((genre) => {
+      const matches =
+        needle === '' ||
         genre.slug.toLowerCase().includes(needle) ||
-        this.nameOf(genre).toLowerCase().includes(needle),
-    );
+        this.nameOf(genre).toLowerCase().includes(needle);
+      const fits =
+        this.filter() === '' ||
+        (this.filter() === 'used' && genre.books > 0) ||
+        (this.filter() === 'free' && genre.books === 0);
+      return matches && fits;
+    });
   });
+
+  /** A tile filters the list and brings it back to the first page. */
+  protected pick(key: string): void {
+    this.filter.set(key);
+    this.list.reset();
+  }
 
   /** The table shows one page of the rows that got through the filters. */
   protected readonly list = listPage(() => this.rows());
@@ -290,6 +334,7 @@ export class AdminGenresPageComponent {
   protected clear(): void {
     this.searchDraft = '';
     this.search.set('');
+    this.filter.set('');
     this.list.reset();
   }
 

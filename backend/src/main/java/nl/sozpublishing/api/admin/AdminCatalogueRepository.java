@@ -53,6 +53,22 @@ public class AdminCatalogueRepository {
                 .single();
     }
 
+    /**
+     * How many books stand in each status, for the row of counts above the list; the counts are
+     * made in the database, never by reading the rows.
+     */
+    public List<AdminDtos.StatusCount> booksByStatus() {
+        return db.sql("""
+                        SELECT status, count(*) AS books
+                        FROM books
+                        GROUP BY status
+                        ORDER BY count(*) DESC, status
+                        """)
+                .query((ResultSet rs, int rowNum) ->
+                        new AdminDtos.StatusCount(rs.getString("status"), rs.getInt("books")))
+                .list();
+    }
+
     public List<AdminDtos.BookRow> books(String status, String search, PageQuery paging, String language) {
         return db.sql("""
                         SELECT b.id, b.slug, b.title, b.language, b.status, b.price, b.sale_price,
