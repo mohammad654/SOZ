@@ -866,6 +866,7 @@
   "finance.cost.category": "Kind",
   "finance.cost.date": "Date",
   "finance.cost.description": "Description",
+  "finance.cost.entries": "Entries",
   "finance.cost.supplier": "Supplier",
   "finance.cost.vat": "VAT included",
   "finance.costs": "Costs",
