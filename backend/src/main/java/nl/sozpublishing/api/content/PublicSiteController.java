@@ -2,8 +2,10 @@ package nl.sozpublishing.api.content;
 
 import jakarta.servlet.http.HttpServletRequest;
 import nl.sozpublishing.api.catalogue.AuthorRepository;
+import nl.sozpublishing.api.catalogue.BookQuery;
 import nl.sozpublishing.api.catalogue.BookRepository;
 import nl.sozpublishing.api.catalogue.CatalogueService;
+import nl.sozpublishing.api.catalogue.GenreRepository;
 import nl.sozpublishing.api.catalogue.PublicAuthorDto;
 import nl.sozpublishing.api.catalogue.PublicBookDto;
 import nl.sozpublishing.api.catalogue.PublicPostDto;
@@ -37,10 +39,12 @@ public class PublicSiteController {
     private final PostRepository posts;
     private final CatalogueService catalogue;
     private final ReviewRepository reviews;
+    private final GenreRepository genres;
 
     public PublicSiteController(SozProperties properties, RequestLanguage requestLanguage,
                                 BookRepository books, AuthorRepository authors, PostRepository posts,
-                                CatalogueService catalogue, ReviewRepository reviews) {
+                                CatalogueService catalogue, ReviewRepository reviews,
+                                GenreRepository genres) {
         this.properties = properties;
         this.requestLanguage = requestLanguage;
         this.books = books;
@@ -48,6 +52,7 @@ public class PublicSiteController {
         this.posts = posts;
         this.catalogue = catalogue;
         this.reviews = reviews;
+        this.genres = genres;
     }
 
     @GetMapping("/config")
@@ -80,6 +85,7 @@ public class PublicSiteController {
                 authorSummaries,
                 posts.upcomingEvents(3).stream().map(post -> catalogue.toPostSummary(post, language)).toList(),
                 posts.latestNews(3).stream().map(post -> catalogue.toPostSummary(post, language)).toList(),
+                figures(),
                 reviews.latestApproved(HOME_VOICES).stream()
                         .map(row -> new PublicBookDto.Voice(
                                 row.id(), row.rating(), row.title(), row.body(), row.reader(), row.date(),
@@ -87,6 +93,18 @@ public class PublicSiteController {
                                 row.bookTitle().languageUsedFor(language), row.rtl(),
                                 FileUrls.publicFile(row.coverFileId())))
                         .toList());
+    }
+
+    /**
+     * What the house really holds, counted in the database itself: no figure on the home page is
+     * ever written by hand.
+     */
+    private Figures figures() {
+        return new Figures(
+                books.count(BookQuery.publicCatalogue(null, null, null, null, null, null, null)),
+                authors.countPublished(null),
+                properties.site().languages().size(),
+                genres.findAllRaw().size());
     }
 
     private String shorten(String text) {
@@ -122,7 +140,13 @@ public class PublicSiteController {
             List<PublicAuthorDto.Summary> authors,
             List<PublicPostDto.Summary> events,
             List<PublicPostDto.Summary> news,
+            /** What the house holds, counted in the database. */
+            Figures figures,
             /** What readers wrote, newest first; empty until staff has approved one. */
             List<PublicBookDto.Voice> voices) {
+    }
+
+    /** Four counts, each one read from the data and never claimed. */
+    public record Figures(long books, long writers, int languages, int genres) {
     }
 }

@@ -178,6 +178,14 @@ export interface ReaderVoice {
   readonly coverUrl: string | null;
 }
 
+/** What the house holds, counted in the database: never a figure written by hand. */
+export interface HouseFigures {
+  readonly books: number;
+  readonly writers: number;
+  readonly languages: number;
+  readonly genres: number;
+}
+
 export interface HomeContent {
   readonly featured: readonly BookSummary[];
   readonly newest: readonly BookSummary[];
@@ -185,6 +193,8 @@ export interface HomeContent {
   readonly authors: readonly AuthorSummary[];
   readonly events: readonly PostSummary[];
   readonly news: readonly PostSummary[];
+  /** What the house holds, counted in the database. */
+  readonly figures: HouseFigures;
   /** What readers wrote, newest first; empty until staff has approved one. */
   readonly voices: readonly ReaderVoice[];
 }

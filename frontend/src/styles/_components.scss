@@ -378,6 +378,19 @@
 
 .rail-dot.is-here { background: var(--cloth); }
 
+/* A figure wears its mark on a tile drawn with a dotted hairline: the count below it is read
+   from the data, so the strip says only what the house really holds. */
+.figure-tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 4.5rem;
+  block-size: 4.5rem;
+  border: 2px dotted color-mix(in srgb, var(--cloth-text) 45%, transparent);
+  border-radius: var(--radius-soft);
+  color: var(--cloth-text);
+}
+
 /* A promise wears its mark on a soft tile above the words, so the four read as one row. */
 .promise-tile {
   display: inline-flex;

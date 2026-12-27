@@ -11,7 +11,7 @@ import {
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { PublicApiService } from '../core/api/public-api.service';
-import { BookSummary, PostSummary, SiteConfig } from '../core/api/public.models';
+import { BookSummary, HouseFigures, PostSummary, SiteConfig } from '../core/api/public.models';
 import { CartService } from '../core/cart.service';
 import { formatDate, formatMoney } from '../core/i18n/format';
 import { IsolatePipe, NumberPipe } from '../core/i18n/i18n.pipes';
@@ -28,6 +28,12 @@ import { IconComponent, IconName } from '../ui/icon';
 import { LogoComponent } from '../ui/logo';
 import { NewsletterFormComponent } from '../ui/newsletter-form';
 import { ErrorStateComponent, LoadingComponent } from '../ui/states';
+
+interface HouseFigure {
+  readonly key: keyof HouseFigures;
+  readonly icon: IconName;
+  readonly label: string;
+}
 
 interface IconLine {
   readonly key: string;
@@ -257,6 +263,25 @@ interface IconLine {
           <ul class="grid-books mt-8">
             @for (book of home.newest.slice(0, 6); track book.slug; let index = $index) {
               <li><soz-book-card [book]="card(book)" [link]="bookLink(book)" [eager]="index < 2" /></li>
+            }
+          </ul>
+        </section>
+      }
+
+      <!-- ---------------------------------------------------------- what the house holds -->
+      @if (figures(); as count) {
+        <section class="shell section">
+          <ul class="d-grid gap-8 grid-sm-2 grid-lg-4">
+            @for (figure of houseFigures; track figure.key) {
+              <li class="d-flex flex-column align-items-center text-center">
+                <span class="figure-tile" aria-hidden="true">
+                  <soz-icon [name]="figure.icon" [size]="28" />
+                </span>
+                <span class="numeric mt-5 d-block font-display fs-2xl">
+                  {{ count[figure.key] | num }}
+                </span>
+                <span class="mt-1 d-block fs-sm opacity-80">{{ figure.label | transloco }}</span>
+              </li>
             }
           </ul>
         </section>
@@ -639,6 +664,16 @@ export class HomePageComponent {
 
   /** The four languages Soz publishes in (D-01). */
   protected readonly bookLanguages = LANGUAGES.map((option) => option.code);
+
+  /** What the house holds. The figures come from the data; only the words are ours. */
+  protected readonly houseFigures: readonly HouseFigure[] = [
+    { key: 'books', icon: 'book', label: 'nav.books' },
+    { key: 'writers', icon: 'users', label: 'home.authors' },
+    { key: 'languages', icon: 'language', label: 'about.languages.title' },
+    { key: 'genres', icon: 'grid', label: 'admin.nav.genres' },
+  ];
+
+  protected readonly figures = computed(() => this.content.data()?.figures ?? null);
 
   /** The five steps of a rating, for the row of stars. */
   protected readonly stars = [1, 2, 3, 4, 5];
