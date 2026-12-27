@@ -55,23 +55,15 @@ const TILE_ICONS: Readonly<Record<string, IconName>> = {
   ],
   template: `
     <header class="d-flex flex-wrap align-items-end justify-content-between gap-4">
-      <div>
-        <h1>{{ 'admin.nav.orders' | transloco }}</h1>
-        @if (result.data(); as paged) {
-          <p class="mt-1 fs-sm opacity-70">
-            {{ 'admin.order.found' | transloco: { count: paged.total | num } }}
-          </p>
-        }
-      </div>
+      <h1>{{ 'admin.nav.orders' | transloco }}</h1>
       <button type="button" class="btn btn-secondary btn-sm" (click)="refresh()">
         <soz-icon [name]="'return'" [size]="16" />
         {{ 'action.refresh' | transloco }}
       </button>
     </header>
 
-    <!-- Orders history: how many orders stand in each status. A tile is also the filter on it. -->
-    <h2 class="mt-8 fs-base">{{ 'admin.order.history' | transloco }}</h2>
-    <ul class="mt-3 d-grid grid-2 gap-3 grid-sm-3 grid-xl-6">
+    <!-- How many orders stand in each status. A tile is also the filter on it. -->
+    <ul class="mt-8 d-grid grid-2 gap-3 grid-sm-3 grid-xl-6">
       @for (tab of tabs(); track tab.status) {
         <li>
           <button

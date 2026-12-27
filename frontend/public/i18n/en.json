@@ -316,8 +316,6 @@
   "admin.order.details": "Details",
   "admin.order.empty.description": "No order matches this filter yet.",
   "admin.order.empty.title": "No orders",
-  "admin.order.found": "{{count}} orders",
-  "admin.order.history": "Orders history",
   "admin.order.itemsTotal": "Books",
   "admin.order.lineTotal": "Line total",
   "admin.order.lines": "Lines",
