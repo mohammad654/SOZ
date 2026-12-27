@@ -1,5 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { FinanceApiService } from '../../core/api/finance-api.service';
@@ -8,47 +7,37 @@ import { LanguageService } from '../../core/i18n/language.service';
 import { load } from '../../core/load';
 import { SeoService } from '../../core/seo.service';
 import { BarChartComponent } from '../../ui/bar-chart';
-import { ErrorStateComponent, LoadingComponent } from '../../ui/states';
-import { Period, thisYear } from './period';
+import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../../ui/states';
+import { AdminBarComponent, AdminHeaderComponent, AdminTile, AdminTilesComponent } from '../admin-ui';
+import { FinancePeriodComponent, Period, thisYear } from './period';
 
 /** The period in one screen: what came in, what went out, what is owed and what is left (R7.2). */
 @Component({
   selector: 'soz-finance-overview-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    FormsModule,
     RouterLink,
     TranslocoPipe,
     BarChartComponent,
     LoadingComponent,
+    EmptyStateComponent,
     ErrorStateComponent,
+    AdminHeaderComponent,
+    AdminTilesComponent,
+    AdminBarComponent,
+    FinancePeriodComponent,
   ],
   template: `
-    <h1>{{ 'finance.nav.overview' | transloco }}</h1>
+    <soz-admin-header [title]="'finance.nav.overview' | transloco" (refresh)="result.reload()" />
 
-    <form class="mt-6 d-flex flex-wrap align-items-end gap-4" (ngSubmit)="apply()">
-      <label class="d-flex flex-column gap-1.5">
-        <span class="fs-sm fw-medium">{{ 'finance.from' | transloco }}</span>
-        <input
-          name="from"
-          type="date"
-          [(ngModel)]="draft.from"
-          class="min-h-44 border border-line px-3 py-2"
-        />
-      </label>
-      <label class="d-flex flex-column gap-1.5">
-        <span class="fs-sm fw-medium">{{ 'finance.to' | transloco }}</span>
-        <input
-          name="to"
-          type="date"
-          [(ngModel)]="draft.to"
-          class="min-h-44 border border-line px-3 py-2"
-        />
-      </label>
-      <button type="submit" class="min-h-44 bg-cloth px-5 py-2 text-gold">
-        {{ 'finance.apply' | transloco }}
-      </button>
-    </form>
+    <soz-admin-bar [title]="'finance.period' | transloco">
+      <soz-finance-period
+        [fieldId]="'overview'"
+        [(from)]="draft.from"
+        [(to)]="draft.to"
+        (apply)="apply()"
+      />
+    </soz-admin-bar>
 
     @if (result.loading()) {
       <soz-loading [label]="'state.loading' | transloco" />
@@ -60,33 +49,7 @@ import { Period, thisYear } from './period';
         (retry)="result.reload()"
       />
     } @else if (result.data(); as overview) {
-      <dl class="mt-10 d-grid gap-6 grid-sm-2 grid-lg-4">
-        <div class="border border-line p-4">
-          <dt class="fs-sm opacity-70">{{ 'finance.netSales' | transloco }}</dt>
-          <dd class="numeric mt-1 fs-xl">{{ money(overview.netSales) }}</dd>
-          <dd class="fs-sm opacity-70">
-            {{ count(overview.copiesSold) }} {{ 'finance.copies' | transloco }}
-          </dd>
-        </div>
-        <div class="border border-line p-4">
-          <dt class="fs-sm opacity-70">{{ 'finance.costs' | transloco }}</dt>
-          <dd class="numeric mt-1 fs-xl">{{ money(overview.costs) }}</dd>
-        </div>
-        <div class="border border-line p-4">
-          <dt class="fs-sm opacity-70">{{ 'finance.royalties' | transloco }}</dt>
-          <dd class="numeric mt-1 fs-xl">{{ money(overview.royaltyEarned) }}</dd>
-          <dd class="fs-sm opacity-70">
-            {{ 'finance.owedToAuthors' | transloco }}: {{ money(overview.owedToAuthors) }}
-          </dd>
-        </div>
-        <div class="border border-ink p-4">
-          <dt class="fs-sm opacity-70">{{ 'finance.result' | transloco }}</dt>
-          <dd class="numeric mt-1 fs-xl">{{ money(overview.result) }}</dd>
-          <dd class="fs-sm opacity-70">
-            {{ 'finance.invoicesOpen' | transloco }}: {{ money(overview.invoicesOpen) }}
-          </dd>
-        </div>
-      </dl>
+      <soz-admin-tiles [tiles]="tiles()" [filters]="false" />
 
       <div class="mt-10 d-grid gap-10 grid-lg-2">
         <soz-bar-chart
@@ -101,37 +64,47 @@ import { Period, thisYear } from './period';
         />
       </div>
 
-      <h2 class="mt-12">{{ 'finance.perBook' | transloco }}</h2>
-      <table class="soz-table mt-4 w-100">
-        <caption class="visually-hidden">{{ 'finance.perBook' | transloco }}</caption>
-        <thead>
-          <tr>
-            <th scope="col" class="text-start">{{ 'admin.book.title' | transloco }}</th>
-            <th scope="col" class="text-end">{{ 'finance.copies' | transloco }}</th>
-            <th scope="col" class="text-end">{{ 'finance.netSales' | transloco }}</th>
-            <th scope="col" class="text-end">{{ 'finance.costs' | transloco }}</th>
-            <th scope="col" class="text-end">{{ 'finance.royalties' | transloco }}</th>
-            <th scope="col" class="text-end">{{ 'finance.result' | transloco }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (book of overview.books; track book.bookId) {
-            <tr>
-              <td>
-                <a
-                  [routerLink]="['/', language.code(), 'admin', 'finance', 'books', book.bookId]"
-                  class="link"
-                >{{ book.title }}</a>
-              </td>
-              <td class="numeric text-end">{{ count(book.copies) }}</td>
-              <td class="numeric text-end">{{ money(book.netSales) }}</td>
-              <td class="numeric text-end">{{ money(book.costs) }}</td>
-              <td class="numeric text-end">{{ money(book.royaltyEarned) }}</td>
-              <td class="numeric text-end">{{ money(book.result) }}</td>
-            </tr>
-          }
-        </tbody>
-      </table>
+      <soz-admin-bar [title]="'finance.perBook' | transloco" />
+      @if (overview.books.length === 0) {
+        <soz-empty-state
+          class="mt-4 d-block"
+          [title]="'finance.empty.title' | transloco"
+          [description]="'finance.empty.description' | transloco"
+        />
+      } @else {
+        <div class="table-card mt-4">
+          <table class="soz-table w-100">
+            <caption class="visually-hidden">{{ 'finance.perBook' | transloco }}</caption>
+            <thead>
+              <tr>
+                <th scope="col">{{ 'admin.book.title' | transloco }}</th>
+                <th scope="col" class="text-end">{{ 'finance.copies' | transloco }}</th>
+                <th scope="col" class="text-end">{{ 'finance.netSales' | transloco }}</th>
+                <th scope="col" class="text-end">{{ 'finance.costs' | transloco }}</th>
+                <th scope="col" class="text-end">{{ 'finance.royalties' | transloco }}</th>
+                <th scope="col" class="text-end">{{ 'finance.result' | transloco }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (book of overview.books; track book.bookId) {
+                <tr>
+                  <td>
+                    <a
+                      [routerLink]="['/', language.code(), 'admin', 'finance', 'books', book.bookId]"
+                      class="link fw-medium"
+                    >{{ book.title }}</a>
+                  </td>
+                  <td class="numeric text-end">{{ count(book.copies) }}</td>
+                  <td class="numeric text-end">{{ money(book.netSales) }}</td>
+                  <td class="numeric text-end">{{ money(book.costs) }}</td>
+                  <td class="numeric text-end">{{ money(book.royaltyEarned) }}</td>
+                  <td class="numeric text-end fw-semibold">{{ money(book.result) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
     }
   `,
 })
@@ -146,6 +119,48 @@ export class FinanceOverviewPageComponent {
   protected readonly result = load(() =>
     this.api.overview(this.period().from, this.period().to),
   );
+
+  /** The four figures of the period. They report only; nothing here filters. */
+  protected readonly tiles = computed<readonly AdminTile[]>(() => {
+    const overview = this.result.data();
+    return [
+      {
+        key: 'netSales',
+        label: this.transloco.translate('finance.netSales'),
+        count: null,
+        text: this.money(overview?.netSales ?? 0),
+        note: `${this.count(overview?.copiesSold ?? 0)} ${this.transloco.translate('finance.copies')}`,
+        icon: 'bag',
+        tone: 'ok',
+      },
+      {
+        key: 'costs',
+        label: this.transloco.translate('finance.costs'),
+        count: null,
+        text: this.money(overview?.costs ?? 0),
+        icon: 'card',
+        tone: 'wait',
+      },
+      {
+        key: 'royalties',
+        label: this.transloco.translate('finance.royalties'),
+        count: null,
+        text: this.money(overview?.royaltyEarned ?? 0),
+        note: `${this.transloco.translate('finance.owedToAuthors')}: ${this.money(overview?.owedToAuthors ?? 0)}`,
+        icon: 'feather',
+        tone: 'info',
+      },
+      {
+        key: 'result',
+        label: this.transloco.translate('finance.result'),
+        count: null,
+        text: this.money(overview?.result ?? 0),
+        note: `${this.transloco.translate('finance.invoicesOpen')}: ${this.money(overview?.invoicesOpen ?? 0)}`,
+        icon: 'award',
+        tone: 'primary',
+      },
+    ];
+  });
 
   constructor() {
     inject(SeoService).set(

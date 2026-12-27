@@ -13,6 +13,10 @@ export interface AdminTile {
   readonly icon: IconName;
   /** '', 'primary', 'ok', 'info', 'wait' or 'bad' — the ground the tile reads on. */
   readonly tone: string;
+  /** Written out instead of the count, for an amount of money or another ready-made figure. */
+  readonly text?: string;
+  /** One line under the label, for what the figure is made of. */
+  readonly note?: string;
 }
 
 /**
@@ -50,23 +54,44 @@ export class AdminHeaderComponent {
     <ul class="mt-8 d-grid grid-2 gap-3 grid-sm-3 grid-xl-6">
       @for (tile of tiles(); track tile.key) {
         <li>
-          <button
-            type="button"
-            [class]="tile.tone === '' ? 'stat' : 'stat stat-' + tile.tone"
-            [attr.aria-pressed]="active() === tile.key"
-            (click)="picked.emit(tile.key)"
-          >
-            <span class="d-flex align-items-start justify-content-between gap-2">
-              <span class="numeric fs-2xl fw-semibold">{{ (tile.count ?? 0) | num }}</span>
-              <span
-                [class]="tile.tone === '' ? 'stat-mark' : 'stat-mark stat-mark-' + tile.tone"
-                aria-hidden="true"
-              >
-                <soz-icon [name]="tile.icon" [size]="32" />
+          @if (filters()) {
+            <button
+              type="button"
+              [class]="tile.tone === '' ? 'stat' : 'stat stat-' + tile.tone"
+              [attr.aria-pressed]="active() === tile.key"
+              (click)="picked.emit(tile.key)"
+            >
+              <span class="d-flex align-items-start justify-content-between gap-2">
+                <span class="numeric fs-2xl fw-semibold">{{ tile.text ?? ((tile.count ?? 0) | num) }}</span>
+                <span
+                  [class]="tile.tone === '' ? 'stat-mark' : 'stat-mark stat-mark-' + tile.tone"
+                  aria-hidden="true"
+                >
+                  <soz-icon [name]="tile.icon" [size]="32" />
+                </span>
               </span>
-            </span>
-            <span class="mt-1 d-block text-truncate fs-sm opacity-70">{{ tile.label }}</span>
-          </button>
+              <span class="mt-1 d-block text-truncate fs-sm opacity-70">{{ tile.label }}</span>
+              @if (tile.note) {
+                <span class="d-block text-truncate fs-sm opacity-70">{{ tile.note }}</span>
+              }
+            </button>
+          } @else {
+            <div [class]="tile.tone === '' ? 'stat' : 'stat stat-' + tile.tone">
+              <span class="d-flex align-items-start justify-content-between gap-2">
+                <span class="numeric fs-2xl fw-semibold">{{ tile.text ?? ((tile.count ?? 0) | num) }}</span>
+                <span
+                  [class]="tile.tone === '' ? 'stat-mark' : 'stat-mark stat-mark-' + tile.tone"
+                  aria-hidden="true"
+                >
+                  <soz-icon [name]="tile.icon" [size]="32" />
+                </span>
+              </span>
+              <span class="mt-1 d-block text-truncate fs-sm opacity-70">{{ tile.label }}</span>
+              @if (tile.note) {
+                <span class="d-block text-truncate fs-sm opacity-70">{{ tile.note }}</span>
+              }
+            </div>
+          }
         </li>
       }
     </ul>
@@ -75,6 +100,8 @@ export class AdminHeaderComponent {
 export class AdminTilesComponent {
   readonly tiles = input.required<readonly AdminTile[]>();
   readonly active = input('');
+  /** False where the board only reports, such as the finance screens, so no tile is a button. */
+  readonly filters = input(true);
   readonly picked = output<string>();
 }
 

@@ -37,7 +37,7 @@ import { AdminBarComponent, AdminHeaderComponent, AdminTile, AdminTilesComponent
     <soz-admin-header [title]="'admin.nav.mail' | transloco" (refresh)="refresh()" />
     <p class="mt-3 measure opacity-80">{{ 'admin.mail.intro' | transloco }}</p>
 
-    <soz-admin-tiles [tiles]="tiles()" />
+    <soz-admin-tiles [tiles]="tiles()" [filters]="false" />
 
     @if (problem()) {
       <p class="mt-4 border border-bad px-3 py-2 fs-sm fw-medium" role="alert">
