@@ -11,6 +11,7 @@ import { load } from '../core/load';
 import { SeoService } from '../core/seo.service';
 import { IconComponent } from '../ui/icon';
 import { ModalComponent } from '../ui/modal';
+import { PagerComponent } from '../ui/pager';
 import { StatusLabelComponent } from '../ui/status-label';
 import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../ui/states';
 import { ToastService } from '../ui/toast.service';
@@ -18,8 +19,10 @@ import {
   AdminBarComponent,
   AdminHeaderComponent,
   AdminSearchComponent,
+  AdminSizeComponent,
   AdminTile,
   AdminTilesComponent,
+  listPage,
 } from './admin-ui';
 
 /** Withdrawals a reader asked for (D-10). Handling one is a note, never a deletion. */
@@ -39,15 +42,22 @@ import {
     AdminHeaderComponent,
     AdminTilesComponent,
     AdminBarComponent,
+    AdminSizeComponent,
+    PagerComponent,
     AdminSearchComponent,
   ],
   template: `
     <soz-admin-header [title]="'admin.nav.withdrawals' | transloco" (refresh)="refresh()" />
     <p class="mt-3 measure opacity-80">{{ 'admin.withdrawal.intro' | transloco }}</p>
 
-    <soz-admin-tiles [tiles]="tiles()" [active]="filter()" (picked)="filter.set($event)" />
+    <soz-admin-tiles [tiles]="tiles()" [active]="filter()" (picked)="pick($event)" />
 
     <soz-admin-bar [title]="'admin.withdrawal.table' | transloco">
+      <soz-admin-size
+        [fieldId]="'withdrawal-size'"
+        [value]="list.size()"
+        (valueChange)="list.setSize($event)"
+      />
       <form class="d-flex flex-wrap align-items-center gap-2" (ngSubmit)="apply()">
         <soz-admin-search
           [fieldId]="'withdrawal-search'"
@@ -101,7 +111,7 @@ import {
               </tr>
             </thead>
             <tbody>
-              @for (row of withdrawals; track row.id) {
+              @for (row of list.items(); track row.id) {
                 <tr>
                   <td>
                     <a
@@ -146,6 +156,14 @@ import {
             </tbody>
           </table>
         </div>
+
+        <soz-pager
+          class="mt-8 d-block"
+          [page]="list.page()"
+          [totalPages]="list.totalPages()"
+          [label]="'state.pager' | transloco"
+          (goTo)="list.goTo($event)"
+        />
       }
     }
 
@@ -291,6 +309,15 @@ export class AdminWithdrawalsPageComponent {
     });
   });
 
+  /** A tile filters the list and brings it back to the first page. */
+  protected pick(key: string): void {
+    this.filter.set(key);
+    this.list.reset();
+  }
+
+  /** The table shows one page of the rows that got through the filters. */
+  protected readonly list = listPage(() => this.shownRows());
+
   constructor() {
     inject(SeoService).set(
       {
@@ -314,12 +341,14 @@ export class AdminWithdrawalsPageComponent {
 
   protected apply(): void {
     this.search.set(this.searchDraft.trim());
+    this.list.reset();
   }
 
   protected clear(): void {
     this.searchDraft = '';
     this.search.set('');
     this.filter.set('');
+    this.list.reset();
   }
 
   protected handleOn(row: WithdrawalRow): void {

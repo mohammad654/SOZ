@@ -11,6 +11,7 @@ import { load } from '../core/load';
 import { SeoService } from '../core/seo.service';
 import { IconComponent } from '../ui/icon';
 import { ModalComponent } from '../ui/modal';
+import { PagerComponent } from '../ui/pager';
 import { StatusLabelComponent } from '../ui/status-label';
 import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../ui/states';
 import { ToastService } from '../ui/toast.service';
@@ -20,8 +21,10 @@ import {
   AdminConfirmComponent,
   AdminHeaderComponent,
   AdminSearchComponent,
+  AdminSizeComponent,
   AdminTile,
   AdminTilesComponent,
+  listPage,
 } from './admin-ui';
 
 /** Newsletter campaigns. A draft may still change; one that went out is kept as it was (§10). */
@@ -42,6 +45,8 @@ import {
     AdminHeaderComponent,
     AdminTilesComponent,
     AdminBarComponent,
+    AdminSizeComponent,
+    PagerComponent,
     AdminSearchComponent,
     AdminConfirmComponent,
   ],
@@ -56,9 +61,14 @@ import {
       </a>
     </soz-admin-header>
 
-    <soz-admin-tiles [tiles]="tiles()" [active]="status()" (picked)="status.set($event)" />
+    <soz-admin-tiles [tiles]="tiles()" [active]="status()" (picked)="pick($event)" />
 
     <soz-admin-bar [title]="'admin.campaign.table' | transloco">
+      <soz-admin-size
+        [fieldId]="'campaign-size'"
+        [value]="list.size()"
+        (valueChange)="list.setSize($event)"
+      />
       <form class="d-flex flex-wrap align-items-center gap-2" (ngSubmit)="apply()">
         <soz-admin-search
           [fieldId]="'campaign-search'"
@@ -114,7 +124,7 @@ import {
               </tr>
             </thead>
             <tbody>
-              @for (campaign of campaigns; track campaign.id) {
+              @for (campaign of list.items(); track campaign.id) {
                 <tr>
                   <td>
                     <a
@@ -172,6 +182,14 @@ import {
             </tbody>
           </table>
         </div>
+
+        <soz-pager
+          class="mt-8 d-block"
+          [page]="list.page()"
+          [totalPages]="list.totalPages()"
+          [label]="'state.pager' | transloco"
+          (goTo)="list.goTo($event)"
+        />
       }
     }
 
@@ -291,6 +309,15 @@ export class AdminCampaignsPageComponent {
     });
   });
 
+  /** A tile filters the list and brings it back to the first page. */
+  protected pick(key: string): void {
+    this.status.set(key);
+    this.list.reset();
+  }
+
+  /** The table shows one page of the rows that got through the filters. */
+  protected readonly list = listPage(() => this.shownRows());
+
   constructor() {
     inject(SeoService).set(
       {
@@ -314,12 +341,14 @@ export class AdminCampaignsPageComponent {
 
   protected apply(): void {
     this.search.set(this.searchDraft.trim());
+    this.list.reset();
   }
 
   protected clear(): void {
     this.searchDraft = '';
     this.search.set('');
     this.status.set('');
+    this.list.reset();
   }
 
   /** The subject in the language being read, and otherwise the first one that was written. */

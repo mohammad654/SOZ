@@ -11,6 +11,7 @@ import { load } from '../core/load';
 import { SeoService } from '../core/seo.service';
 import { IconComponent } from '../ui/icon';
 import { ModalComponent } from '../ui/modal';
+import { PagerComponent } from '../ui/pager';
 import { StatusLabelComponent } from '../ui/status-label';
 import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../ui/states';
 import { ToastService } from '../ui/toast.service';
@@ -19,8 +20,10 @@ import {
   AdminBarComponent,
   AdminHeaderComponent,
   AdminSearchComponent,
+  AdminSizeComponent,
   AdminTile,
   AdminTilesComponent,
+  listPage,
 } from './admin-ui';
 
 /** Shipping rates per zone and weight. A rate still to be checked is marked, never guessed (§5.11). */
@@ -40,6 +43,8 @@ import {
     AdminHeaderComponent,
     AdminTilesComponent,
     AdminBarComponent,
+    AdminSizeComponent,
+    PagerComponent,
     AdminSearchComponent,
   ],
   template: `
@@ -51,9 +56,14 @@ import {
     </soz-admin-header>
     <p class="mt-3 measure opacity-80">{{ 'admin.shipping.intro' | transloco }}</p>
 
-    <soz-admin-tiles [tiles]="tiles()" [active]="filter()" (picked)="filter.set($event)" />
+    <soz-admin-tiles [tiles]="tiles()" [active]="filter()" (picked)="pick($event)" />
 
     <soz-admin-bar [title]="'admin.shipping.table' | transloco">
+      <soz-admin-size
+        [fieldId]="'rate-size'"
+        [value]="list.size()"
+        (valueChange)="list.setSize($event)"
+      />
       <form class="d-flex flex-wrap align-items-center gap-2" (ngSubmit)="apply()">
         <soz-admin-search
           [fieldId]="'shipping-search'"
@@ -108,7 +118,7 @@ import {
               </tr>
             </thead>
             <tbody>
-              @for (row of rates; track row.id) {
+              @for (row of list.items(); track row.id) {
                 <tr>
                   <td>
                     <span class="d-block fw-semibold" dir="ltr">{{ row.zone }}</span>
@@ -150,6 +160,14 @@ import {
             </tbody>
           </table>
         </div>
+
+        <soz-pager
+          class="mt-8 d-block"
+          [page]="list.page()"
+          [totalPages]="list.totalPages()"
+          [label]="'state.pager' | transloco"
+          (goTo)="list.goTo($event)"
+        />
       }
     }
 
@@ -384,6 +402,15 @@ export class AdminShippingPageComponent {
     });
   });
 
+  /** A tile filters the list and brings it back to the first page. */
+  protected pick(key: string): void {
+    this.filter.set(key);
+    this.list.reset();
+  }
+
+  /** The table shows one page of the rows that got through the filters. */
+  protected readonly list = listPage(() => this.shownRows());
+
   constructor() {
     inject(SeoService).set(
       {
@@ -419,12 +446,14 @@ export class AdminShippingPageComponent {
 
   protected apply(): void {
     this.search.set(this.searchDraft.trim());
+    this.list.reset();
   }
 
   protected clear(): void {
     this.searchDraft = '';
     this.search.set('');
     this.filter.set('');
+    this.list.reset();
   }
 
   protected add(): void {

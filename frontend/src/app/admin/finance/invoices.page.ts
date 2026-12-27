@@ -12,14 +12,17 @@ import { load } from '../../core/load';
 import { SeoService } from '../../core/seo.service';
 import { IconComponent, IconName } from '../../ui/icon';
 import { ModalComponent } from '../../ui/modal';
+import { PagerComponent } from '../../ui/pager';
 import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../../ui/states';
 import { ToastService } from '../../ui/toast.service';
 import {
   AdminBarComponent,
   AdminHeaderComponent,
   AdminSearchComponent,
+  AdminSizeComponent,
   AdminTile,
   AdminTilesComponent,
+  listPage,
 } from '../admin-ui';
 import { isoDay } from './period';
 
@@ -63,6 +66,8 @@ export function invoiceTone(status: string): string {
     AdminHeaderComponent,
     AdminTilesComponent,
     AdminBarComponent,
+    AdminSizeComponent,
+    PagerComponent,
     AdminSearchComponent,
   ],
   template: `
@@ -77,7 +82,7 @@ export function invoiceTone(status: string): string {
       </button>
     </soz-admin-header>
 
-    <soz-admin-tiles [tiles]="tiles()" [active]="status()" (picked)="status.set($event)" />
+    <soz-admin-tiles [tiles]="tiles()" [active]="status()" (picked)="pick($event)" />
 
     @if (problem()) {
       <p class="mt-4 border border-bad px-3 py-2 fs-sm fw-medium" role="alert">
@@ -86,6 +91,11 @@ export function invoiceTone(status: string): string {
     }
 
     <soz-admin-bar [title]="'finance.nav.invoices' | transloco">
+      <soz-admin-size
+        [fieldId]="'invoice-size'"
+        [value]="list.size()"
+        (valueChange)="list.setSize($event)"
+      />
       <soz-admin-search
         [fieldId]="'invoice-search'"
         [placeholder]="'finance.invoice.searchHint' | transloco"
@@ -124,7 +134,7 @@ export function invoiceTone(status: string): string {
             </tr>
           </thead>
           <tbody>
-            @for (row of shownRows(); track row.id) {
+            @for (row of list.items(); track row.id) {
               <tr>
                 <td>
                   <a
@@ -170,6 +180,14 @@ export function invoiceTone(status: string): string {
           </tfoot>
         </table>
       </div>
+
+      <soz-pager
+        class="mt-8 d-block"
+        [page]="list.page()"
+        [totalPages]="list.totalPages()"
+        [label]="'state.pager' | transloco"
+        (goTo)="list.goTo($event)"
+      />
     }
 
     @if (adding()) {
@@ -350,6 +368,15 @@ export class FinanceInvoicesPageComponent {
       })),
     ];
   });
+
+  /** A tile filters the list and brings it back to the first page. */
+  protected pick(key: string): void {
+    this.status.set(key);
+    this.list.reset();
+  }
+
+  /** The table shows one page of the rows of the period. */
+  protected readonly list = listPage(() => this.shownRows());
 
   protected form: InvoiceForm = this.empty();
 

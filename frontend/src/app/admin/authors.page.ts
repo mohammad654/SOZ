@@ -12,6 +12,7 @@ import { SeoService } from '../core/seo.service';
 import { SessionService } from '../core/session.service';
 import { IconComponent } from '../ui/icon';
 import { ModalComponent } from '../ui/modal';
+import { PagerComponent } from '../ui/pager';
 import { StatusLabelComponent } from '../ui/status-label';
 import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../ui/states';
 import { ToastService } from '../ui/toast.service';
@@ -21,9 +22,11 @@ import {
   AdminConfirmComponent,
   AdminHeaderComponent,
   AdminSearchComponent,
+  AdminSizeComponent,
   AdminTile,
   AdminTilesComponent,
   initialsOf,
+  listPage,
 } from './admin-ui';
 
 /** The writers and translators, and which account belongs to which name (§11). */
@@ -44,6 +47,8 @@ import {
     AdminHeaderComponent,
     AdminTilesComponent,
     AdminBarComponent,
+    AdminSizeComponent,
+    PagerComponent,
     AdminSearchComponent,
     AdminConfirmComponent,
   ],
@@ -58,9 +63,14 @@ import {
       </a>
     </soz-admin-header>
 
-    <soz-admin-tiles [tiles]="tiles()" [active]="filter()" (picked)="filter.set($event)" />
+    <soz-admin-tiles [tiles]="tiles()" [active]="filter()" (picked)="pick($event)" />
 
     <soz-admin-bar [title]="'admin.author.table' | transloco">
+      <soz-admin-size
+        [fieldId]="'author-size'"
+        [value]="list.size()"
+        (valueChange)="list.setSize($event)"
+      />
       <form class="d-flex flex-wrap align-items-center gap-2" (ngSubmit)="apply()">
         <soz-admin-search
           [fieldId]="'author-search'"
@@ -115,7 +125,7 @@ import {
               </tr>
             </thead>
             <tbody>
-              @for (author of authors; track author.id) {
+              @for (author of list.items(); track author.id) {
                 <tr>
                   <td>
                     <span class="d-flex align-items-center gap-3">
@@ -174,6 +184,14 @@ import {
             </tbody>
           </table>
         </div>
+
+        <soz-pager
+          class="mt-8 d-block"
+          [page]="list.page()"
+          [totalPages]="list.totalPages()"
+          [label]="'state.pager' | transloco"
+          (goTo)="list.goTo($event)"
+        />
       }
     }
 
@@ -299,6 +317,15 @@ export class AdminAuthorsPageComponent {
     });
   });
 
+  /** A tile filters the list and brings it back to the first page. */
+  protected pick(key: string): void {
+    this.filter.set(key);
+    this.list.reset();
+  }
+
+  /** The table shows one page of the rows that got through the filters. */
+  protected readonly list = listPage(() => this.rows());
+
   constructor() {
     inject(SeoService).set(
       {
@@ -316,12 +343,14 @@ export class AdminAuthorsPageComponent {
 
   protected apply(): void {
     this.search.set(this.searchDraft.trim());
+    this.list.reset();
   }
 
   protected clear(): void {
     this.searchDraft = '';
     this.search.set('');
     this.filter.set('');
+    this.list.reset();
   }
 
   protected initials(author: AdminAuthorRow): string {

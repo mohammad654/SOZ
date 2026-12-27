@@ -10,14 +10,17 @@ import { load } from '../core/load';
 import { SeoService } from '../core/seo.service';
 import { IconComponent } from '../ui/icon';
 import { ModalComponent } from '../ui/modal';
+import { PagerComponent } from '../ui/pager';
 import { StatusLabelComponent } from '../ui/status-label';
 import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../ui/states';
 import {
   AdminBarComponent,
   AdminHeaderComponent,
   AdminSearchComponent,
+  AdminSizeComponent,
   AdminTile,
   AdminTilesComponent,
+  listPage,
 } from './admin-ui';
 
 /**
@@ -40,6 +43,8 @@ import {
     AdminHeaderComponent,
     AdminTilesComponent,
     AdminBarComponent,
+    AdminSizeComponent,
+    PagerComponent,
     AdminSearchComponent,
   ],
   template: `
@@ -53,9 +58,14 @@ import {
       </a>
     </soz-admin-header>
 
-    <soz-admin-tiles [tiles]="tiles()" [active]="filter()" (picked)="filter.set($event)" />
+    <soz-admin-tiles [tiles]="tiles()" [active]="filter()" (picked)="pick($event)" />
 
     <soz-admin-bar [title]="'admin.page.table' | transloco">
+      <soz-admin-size
+        [fieldId]="'page-size'"
+        [value]="list.size()"
+        (valueChange)="list.setSize($event)"
+      />
       <form class="d-flex flex-wrap align-items-center gap-2" (ngSubmit)="apply()">
         <soz-admin-search
           [fieldId]="'page-search'"
@@ -104,7 +114,7 @@ import {
               </tr>
             </thead>
             <tbody>
-              @for (page of pages; track page.id) {
+              @for (page of list.items(); track page.id) {
                 <tr>
                   <td>
                     <a
@@ -155,6 +165,14 @@ import {
             </tbody>
           </table>
         </div>
+
+        <soz-pager
+          class="mt-8 d-block"
+          [page]="list.page()"
+          [totalPages]="list.totalPages()"
+          [label]="'state.pager' | transloco"
+          (goTo)="list.goTo($event)"
+        />
       }
     }
 
@@ -272,6 +290,15 @@ export class AdminPagesPageComponent {
     });
   });
 
+  /** A tile filters the list and brings it back to the first page. */
+  protected pick(key: string): void {
+    this.filter.set(key);
+    this.list.reset();
+  }
+
+  /** The table shows one page of the rows that got through the filters. */
+  protected readonly list = listPage(() => this.shownRows());
+
   constructor() {
     inject(SeoService).set(
       { title: this.transloco.translate('admin.nav.pages'), path: '/admin/pages', noindex: true },
@@ -291,12 +318,14 @@ export class AdminPagesPageComponent {
 
   protected apply(): void {
     this.search.set(this.searchDraft.trim());
+    this.list.reset();
   }
 
   protected clear(): void {
     this.searchDraft = '';
     this.search.set('');
     this.filter.set('');
+    this.list.reset();
   }
 
   protected date(value: string): string {

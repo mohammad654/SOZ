@@ -122,7 +122,7 @@ import { AdminBarComponent, AdminHeaderComponent, AdminSizeComponent, initialsOf
       }
 
       <soz-pager
-        class="mt-10 d-block"
+        class="mt-8 d-block"
         [page]="paged.page"
         [totalPages]="paged.totalPages"
         [label]="'state.pager' | transloco"

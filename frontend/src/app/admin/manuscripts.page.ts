@@ -11,6 +11,7 @@ import { load } from '../core/load';
 import { SeoService } from '../core/seo.service';
 import { IconComponent, IconName } from '../ui/icon';
 import { ModalComponent } from '../ui/modal';
+import { PagerComponent } from '../ui/pager';
 import { StatusLabelComponent, StatusTone } from '../ui/status-label';
 import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../ui/states';
 import { ToastService } from '../ui/toast.service';
@@ -19,9 +20,11 @@ import {
   AdminConfirmComponent,
   AdminHeaderComponent,
   AdminSearchComponent,
+  AdminSizeComponent,
   AdminTile,
   AdminTilesComponent,
   initialsOf,
+  listPage,
 } from './admin-ui';
 
 const STATUSES = ['RECEIVED', 'IN_REVIEW', 'ACCEPTED', 'DECLINED'];
@@ -64,15 +67,22 @@ function manuscriptTone(status: string): StatusTone {
     AdminHeaderComponent,
     AdminTilesComponent,
     AdminBarComponent,
+    AdminSizeComponent,
+    PagerComponent,
     AdminSearchComponent,
     AdminConfirmComponent,
   ],
   template: `
     <soz-admin-header [title]="'admin.nav.manuscripts' | transloco" (refresh)="refresh()" />
 
-    <soz-admin-tiles [tiles]="tiles()" [active]="status()" (picked)="status.set($event)" />
+    <soz-admin-tiles [tiles]="tiles()" [active]="status()" (picked)="pick($event)" />
 
     <soz-admin-bar [title]="'admin.manuscript.table' | transloco">
+      <soz-admin-size
+        [fieldId]="'manuscript-size'"
+        [value]="list.size()"
+        (valueChange)="list.setSize($event)"
+      />
       <form class="d-flex flex-wrap align-items-center gap-2" (ngSubmit)="apply()">
         <soz-admin-search
           [fieldId]="'manuscript-search'"
@@ -126,7 +136,7 @@ function manuscriptTone(status: string): StatusTone {
               </tr>
             </thead>
             <tbody>
-              @for (row of manuscripts; track row.id) {
+              @for (row of list.items(); track row.id) {
                 <tr>
                   <td>
                     <span class="d-block fw-semibold">{{ row.title }}</span>
@@ -191,6 +201,14 @@ function manuscriptTone(status: string): StatusTone {
             </tbody>
           </table>
         </div>
+
+        <soz-pager
+          class="mt-8 d-block"
+          [page]="list.page()"
+          [totalPages]="list.totalPages()"
+          [label]="'state.pager' | transloco"
+          (goTo)="list.goTo($event)"
+        />
       }
     }
 
@@ -414,6 +432,15 @@ export class AdminManuscriptsPageComponent {
     });
   });
 
+  /** A tile filters the list and brings it back to the first page. */
+  protected pick(key: string): void {
+    this.status.set(key);
+    this.list.reset();
+  }
+
+  /** The table shows one page of the rows that got through the filters. */
+  protected readonly list = listPage(() => this.shownRows());
+
   constructor() {
     inject(SeoService).set(
       {
@@ -437,12 +464,14 @@ export class AdminManuscriptsPageComponent {
 
   protected apply(): void {
     this.search.set(this.searchDraft.trim());
+    this.list.reset();
   }
 
   protected clear(): void {
     this.searchDraft = '';
     this.search.set('');
     this.status.set('');
+    this.list.reset();
   }
 
   protected tone(status: string): StatusTone {

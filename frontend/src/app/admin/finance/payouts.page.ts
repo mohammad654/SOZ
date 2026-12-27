@@ -12,14 +12,17 @@ import { load } from '../../core/load';
 import { SeoService } from '../../core/seo.service';
 import { IconComponent } from '../../ui/icon';
 import { ModalComponent } from '../../ui/modal';
+import { PagerComponent } from '../../ui/pager';
 import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../../ui/states';
 import { ToastService } from '../../ui/toast.service';
 import {
   AdminBarComponent,
   AdminHeaderComponent,
+  AdminSizeComponent,
   AdminTile,
   AdminTilesComponent,
   initialsOf,
+  listPage,
 } from '../admin-ui';
 import { FinancePeriodComponent, Period, isoDay, thisYear } from './period';
 
@@ -38,6 +41,8 @@ import { FinancePeriodComponent, Period, isoDay, thisYear } from './period';
     AdminHeaderComponent,
     AdminTilesComponent,
     AdminBarComponent,
+    AdminSizeComponent,
+    PagerComponent,
     FinancePeriodComponent,
   ],
   template: `
@@ -60,7 +65,13 @@ import { FinancePeriodComponent, Period, isoDay, thisYear } from './period';
       </p>
     }
 
-    <soz-admin-bar [title]="'finance.owed' | transloco" />
+    <soz-admin-bar [title]="'finance.owed' | transloco">
+      <soz-admin-size
+        [fieldId]="'owed-size'"
+        [value]="owedList.size()"
+        (valueChange)="owedList.setSize($event)"
+      />
+    </soz-admin-bar>
 
     @if (owed.loading()) {
       <soz-loading [label]="'state.loading' | transloco" />
@@ -91,7 +102,7 @@ import { FinancePeriodComponent, Period, isoDay, thisYear } from './period';
             </tr>
           </thead>
           <tbody>
-            @for (row of owed.data() ?? []; track row.authorId) {
+            @for (row of owedList.items(); track row.authorId) {
               <tr>
                 <td>
                   <span class="d-flex align-items-center gap-2 min-w-0">
@@ -108,9 +119,22 @@ import { FinancePeriodComponent, Period, isoDay, thisYear } from './period';
           </tbody>
         </table>
       </div>
+
+      <soz-pager
+        class="mt-8 d-block"
+        [page]="owedList.page()"
+        [totalPages]="owedList.totalPages()"
+        [label]="'state.pager' | transloco"
+        (goTo)="owedList.goTo($event)"
+      />
     }
 
     <soz-admin-bar [title]="'finance.payout.history' | transloco">
+      <soz-admin-size
+        [fieldId]="'payout-size'"
+        [value]="list.size()"
+        (valueChange)="list.setSize($event)"
+      />
       <soz-finance-period
         [fieldId]="'payouts'"
         [(from)]="draft.from"
@@ -148,7 +172,7 @@ import { FinancePeriodComponent, Period, isoDay, thisYear } from './period';
             </tr>
           </thead>
           <tbody>
-            @for (row of rows(); track row.id) {
+            @for (row of list.items(); track row.id) {
               <tr>
                 <td class="text-nowrap fs-sm">{{ date(row.paidOn) }}</td>
                 <td>
@@ -176,6 +200,14 @@ import { FinancePeriodComponent, Period, isoDay, thisYear } from './period';
           </tfoot>
         </table>
       </div>
+
+      <soz-pager
+        class="mt-8 d-block"
+        [page]="list.page()"
+        [totalPages]="list.totalPages()"
+        [label]="'state.pager' | transloco"
+        (goTo)="list.goTo($event)"
+      />
     }
 
     @if (adding()) {
@@ -288,6 +320,10 @@ export class FinancePayoutsPageComponent {
     ];
   });
 
+  /** Both tables show one page at a time. */
+  protected readonly owedList = listPage(() => this.owed.data() ?? []);
+  protected readonly list = listPage(() => this.rows());
+
   protected form: PayoutForm = {
     authorId: 0,
     bookId: null,
@@ -323,6 +359,7 @@ export class FinancePayoutsPageComponent {
   protected apply(): void {
     this.period.set({ ...this.draft });
     this.result.reload();
+    this.list.reset();
   }
 
   protected save(): void {

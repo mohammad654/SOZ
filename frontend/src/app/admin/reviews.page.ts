@@ -11,6 +11,7 @@ import { load } from '../core/load';
 import { SeoService } from '../core/seo.service';
 import { IconComponent } from '../ui/icon';
 import { ModalComponent } from '../ui/modal';
+import { PagerComponent } from '../ui/pager';
 import { StatusLabelComponent, StatusTone } from '../ui/status-label';
 import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../ui/states';
 import { ToastService } from '../ui/toast.service';
@@ -19,12 +20,12 @@ import {
   AdminConfirmComponent,
   AdminHeaderComponent,
   AdminSearchComponent,
+  AdminSizeComponent,
   AdminTile,
   AdminTilesComponent,
   initialsOf,
+  listPage,
 } from './admin-ui';
-
-const STATUSES = ['PENDING', 'APPROVED', 'REJECTED'];
 
 /** A review is read before it reaches a book page (§10). */
 @Component({
@@ -43,15 +44,22 @@ const STATUSES = ['PENDING', 'APPROVED', 'REJECTED'];
     AdminHeaderComponent,
     AdminTilesComponent,
     AdminBarComponent,
+    AdminSizeComponent,
+    PagerComponent,
     AdminSearchComponent,
     AdminConfirmComponent,
   ],
   template: `
     <soz-admin-header [title]="'admin.nav.reviews' | transloco" (refresh)="refresh()" />
 
-    <soz-admin-tiles [tiles]="tiles()" [active]="status()" (picked)="status.set($event)" />
+    <soz-admin-tiles [tiles]="tiles()" [active]="status()" (picked)="pick($event)" />
 
     <soz-admin-bar [title]="'admin.review.table' | transloco">
+      <soz-admin-size
+        [fieldId]="'review-size'"
+        [value]="list.size()"
+        (valueChange)="list.setSize($event)"
+      />
       <form class="d-flex flex-wrap align-items-center gap-2" (ngSubmit)="apply()">
         <soz-admin-search
           [fieldId]="'review-search'"
@@ -106,7 +114,7 @@ const STATUSES = ['PENDING', 'APPROVED', 'REJECTED'];
               </tr>
             </thead>
             <tbody>
-              @for (row of reviews; track row.id) {
+              @for (row of list.items(); track row.id) {
                 <tr>
                   <td>
                     <a
@@ -169,6 +177,14 @@ const STATUSES = ['PENDING', 'APPROVED', 'REJECTED'];
             </tbody>
           </table>
         </div>
+
+        <soz-pager
+          class="mt-8 d-block"
+          [page]="list.page()"
+          [totalPages]="list.totalPages()"
+          [label]="'state.pager' | transloco"
+          (goTo)="list.goTo($event)"
+        />
       }
     }
 
@@ -326,6 +342,15 @@ export class AdminReviewsPageComponent {
     });
   });
 
+  /** A tile filters the list and brings it back to the first page. */
+  protected pick(key: string): void {
+    this.status.set(key);
+    this.list.reset();
+  }
+
+  /** The table shows one page of the rows that got through the filters. */
+  protected readonly list = listPage(() => this.shownRows());
+
   constructor() {
     inject(SeoService).set(
       {
@@ -349,12 +374,14 @@ export class AdminReviewsPageComponent {
 
   protected apply(): void {
     this.search.set(this.searchDraft.trim());
+    this.list.reset();
   }
 
   protected clear(): void {
     this.searchDraft = '';
     this.search.set('');
     this.status.set('');
+    this.list.reset();
   }
 
   protected tone(status: string): StatusTone {

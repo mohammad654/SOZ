@@ -11,15 +11,18 @@ import { load } from '../../core/load';
 import { SeoService } from '../../core/seo.service';
 import { IconComponent } from '../../ui/icon';
 import { ModalComponent } from '../../ui/modal';
+import { PagerComponent } from '../../ui/pager';
 import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../../ui/states';
 import { ToastService } from '../../ui/toast.service';
 import {
   AdminBarComponent,
   AdminConfirmComponent,
   AdminHeaderComponent,
+  AdminSizeComponent,
   AdminTile,
   AdminTilesComponent,
   initialsOf,
+  listPage,
 } from '../admin-ui';
 import { isoDay } from './period';
 
@@ -41,6 +44,8 @@ import { isoDay } from './period';
     AdminHeaderComponent,
     AdminTilesComponent,
     AdminBarComponent,
+    AdminSizeComponent,
+    PagerComponent,
     AdminConfirmComponent,
   ],
   template: `
@@ -60,7 +65,13 @@ import { isoDay } from './period';
       </p>
     }
 
-    <soz-admin-bar [title]="'finance.nav.agreements' | transloco" />
+    <soz-admin-bar [title]="'finance.nav.agreements' | transloco">
+      <soz-admin-size
+        [fieldId]="'agreement-size'"
+        [value]="list.size()"
+        (valueChange)="list.setSize($event)"
+      />
+    </soz-admin-bar>
 
     @if (result.loading()) {
       <soz-loading [label]="'state.loading' | transloco" />
@@ -92,7 +103,7 @@ import { isoDay } from './period';
             </tr>
           </thead>
           <tbody>
-            @for (row of shownRows(); track row.id) {
+            @for (row of list.items(); track row.id) {
               <tr>
                 <td>
                   <span class="d-flex align-items-center gap-2 min-w-0">
@@ -147,6 +158,14 @@ import { isoDay } from './period';
           </tbody>
         </table>
       </div>
+
+      <soz-pager
+        class="mt-8 d-block"
+        [page]="list.page()"
+        [totalPages]="list.totalPages()"
+        [label]="'state.pager' | transloco"
+        (goTo)="list.goTo($event)"
+      />
     }
 
     @if (shown(); as row) {
@@ -355,6 +374,9 @@ export class FinanceAgreementsPageComponent {
     ];
   });
 
+  /** The table shows one page of the rows of the period. */
+  protected readonly list = listPage(() => this.shownRows());
+
   protected form: AgreementForm = {
     authorId: 0,
     bookId: 0,
@@ -386,6 +408,7 @@ export class FinanceAgreementsPageComponent {
 
   protected setOnly(key: string): void {
     this.only.set(key);
+    this.list.reset();
   }
 
   protected save(): void {

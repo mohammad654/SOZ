@@ -1,4 +1,14 @@
-import { ChangeDetectionStrategy, Component, input, model, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  Signal,
+  WritableSignal,
+  computed,
+  input,
+  model,
+  output,
+  signal,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { IconComponent, IconName } from '../ui/icon';
@@ -224,4 +234,45 @@ export function initialsOf(name: string | null | undefined, email?: string | nul
     return letters.join('').toUpperCase();
   }
   return ((email ?? '?').slice(0, 1) || '?').toUpperCase();
+}
+
+/** One page of a list the browser already holds, as the orders screen pages its own. */
+export interface ListPage<T> {
+  /** How many rows a page holds. Changing it starts again at the first page. */
+  readonly size: Signal<number>;
+  /** The page in force, counted from zero. */
+  readonly page: Signal<number>;
+  /** At least one, however short the list. */
+  readonly totalPages: Signal<number>;
+  /** The rows of the page in force. */
+  readonly items: Signal<readonly T[]>;
+  setSize(size: number): void;
+  goTo(page: number): void;
+  reset(): void;
+}
+
+/**
+ * Pages a list that is already in the browser. The screens that load their whole list once, so
+ * the tiles can count the states, hand their filtered rows to this and read `items` in the table.
+ */
+export function listPage<T>(rows: () => readonly T[], size = 10): ListPage<T> {
+  const held: WritableSignal<number> = signal(size);
+  const page: WritableSignal<number> = signal(0);
+  const totalPages = computed(() => Math.max(1, Math.ceil(rows().length / held())));
+  const items = computed(() => {
+    const start = Math.min(page(), totalPages() - 1) * held();
+    return rows().slice(start, start + held());
+  });
+  return {
+    size: held,
+    page,
+    totalPages,
+    items,
+    setSize: (next: number) => {
+      held.set(next);
+      page.set(0);
+    },
+    goTo: (next: number) => page.set(next),
+    reset: () => page.set(0),
+  };
 }

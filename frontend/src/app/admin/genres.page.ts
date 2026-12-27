@@ -10,6 +10,7 @@ import { SeoService } from '../core/seo.service';
 import { SessionService } from '../core/session.service';
 import { IconComponent } from '../ui/icon';
 import { ModalComponent } from '../ui/modal';
+import { PagerComponent } from '../ui/pager';
 import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../ui/states';
 import { ToastService } from '../ui/toast.service';
 import { NumberPipe } from '../core/i18n/i18n.pipes';
@@ -19,6 +20,8 @@ import {
   AdminConfirmComponent,
   AdminHeaderComponent,
   AdminSearchComponent,
+  AdminSizeComponent,
+  listPage,
 } from './admin-ui';
 
 /** The genres a book can sit in. Small enough to make and change in one sheet. */
@@ -37,6 +40,8 @@ import {
     NumberPipe,
     AdminHeaderComponent,
     AdminBarComponent,
+    AdminSizeComponent,
+    PagerComponent,
     AdminSearchComponent,
     AdminConfirmComponent,
   ],
@@ -49,6 +54,11 @@ import {
     </soz-admin-header>
 
     <soz-admin-bar [title]="'admin.genre.table' | transloco">
+      <soz-admin-size
+        [fieldId]="'genre-size'"
+        [value]="list.size()"
+        (valueChange)="list.setSize($event)"
+      />
       <form class="d-flex flex-wrap align-items-center gap-2" (ngSubmit)="apply()">
         <soz-admin-search
           [fieldId]="'genre-search'"
@@ -102,7 +112,7 @@ import {
               </tr>
             </thead>
             <tbody>
-              @for (genre of genres; track genre.id) {
+              @for (genre of list.items(); track genre.id) {
                 <tr>
                   <td class="fw-semibold">{{ nameOf(genre) }}</td>
                   <td class="fs-sm opacity-70" dir="ltr">{{ genre.slug }}</td>
@@ -136,6 +146,14 @@ import {
             </tbody>
           </table>
         </div>
+
+        <soz-pager
+          class="mt-8 d-block"
+          [page]="list.page()"
+          [totalPages]="list.totalPages()"
+          [label]="'state.pager' | transloco"
+          (goTo)="list.goTo($event)"
+        />
       }
     }
 
@@ -240,6 +258,9 @@ export class AdminGenresPageComponent {
     );
   });
 
+  /** The table shows one page of the rows that got through the filters. */
+  protected readonly list = listPage(() => this.rows());
+
   constructor() {
     inject(SeoService).set(
       { title: this.transloco.translate('admin.nav.genres'), path: '/admin/genres', noindex: true },
@@ -263,11 +284,13 @@ export class AdminGenresPageComponent {
 
   protected apply(): void {
     this.search.set(this.searchDraft.trim());
+    this.list.reset();
   }
 
   protected clear(): void {
     this.searchDraft = '';
     this.search.set('');
+    this.list.reset();
   }
 
   protected add(): void {

@@ -10,6 +10,7 @@ import { load } from '../core/load';
 import { SeoService } from '../core/seo.service';
 import { IconComponent } from '../ui/icon';
 import { ModalComponent } from '../ui/modal';
+import { PagerComponent } from '../ui/pager';
 import { StatusLabelComponent } from '../ui/status-label';
 import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../ui/states';
 import { ToastService } from '../ui/toast.service';
@@ -19,8 +20,10 @@ import {
   AdminConfirmComponent,
   AdminHeaderComponent,
   AdminSearchComponent,
+  AdminSizeComponent,
   AdminTile,
   AdminTilesComponent,
+  listPage,
 } from './admin-ui';
 
 /** Discount codes. A fixed-price book never joins a discount (D-09), which the server enforces. */
@@ -40,6 +43,8 @@ import {
     AdminHeaderComponent,
     AdminTilesComponent,
     AdminBarComponent,
+    AdminSizeComponent,
+    PagerComponent,
     AdminSearchComponent,
     AdminConfirmComponent,
   ],
@@ -52,9 +57,14 @@ import {
     </soz-admin-header>
     <p class="mt-3 measure opacity-80">{{ 'admin.discount.intro' | transloco }}</p>
 
-    <soz-admin-tiles [tiles]="tiles()" [active]="filter()" (picked)="filter.set($event)" />
+    <soz-admin-tiles [tiles]="tiles()" [active]="filter()" (picked)="pick($event)" />
 
     <soz-admin-bar [title]="'admin.discount.table' | transloco">
+      <soz-admin-size
+        [fieldId]="'discount-size'"
+        [value]="list.size()"
+        (valueChange)="list.setSize($event)"
+      />
       <form class="d-flex flex-wrap align-items-center gap-2" (ngSubmit)="apply()">
         <soz-admin-search
           [fieldId]="'discount-search'"
@@ -109,7 +119,7 @@ import {
               </tr>
             </thead>
             <tbody>
-              @for (row of discounts; track row.id) {
+              @for (row of list.items(); track row.id) {
                 <tr>
                   <td class="fw-semibold" dir="ltr">{{ row.code }}</td>
                   <td class="numeric text-end">{{ row.percentage }}%</td>
@@ -199,6 +209,14 @@ import {
             </tbody>
           </table>
         </div>
+
+        <soz-pager
+          class="mt-8 d-block"
+          [page]="list.page()"
+          [totalPages]="list.totalPages()"
+          [label]="'state.pager' | transloco"
+          (goTo)="list.goTo($event)"
+        />
       }
     }
 
@@ -428,6 +446,15 @@ export class AdminDiscountsPageComponent {
     });
   });
 
+  /** A tile filters the list and brings it back to the first page. */
+  protected pick(key: string): void {
+    this.filter.set(key);
+    this.list.reset();
+  }
+
+  /** The table shows one page of the rows that got through the filters. */
+  protected readonly list = listPage(() => this.shownRows());
+
   constructor() {
     inject(SeoService).set(
       {
@@ -455,12 +482,14 @@ export class AdminDiscountsPageComponent {
 
   protected apply(): void {
     this.search.set(this.searchDraft.trim());
+    this.list.reset();
   }
 
   protected clear(): void {
     this.searchDraft = '';
     this.search.set('');
     this.filter.set('');
+    this.list.reset();
   }
 
   protected add(): void {

@@ -8,11 +8,19 @@ import { load } from '../core/load';
 import { SeoService } from '../core/seo.service';
 import { IconComponent } from '../ui/icon';
 import { ModalComponent } from '../ui/modal';
+import { PagerComponent } from '../ui/pager';
 import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../ui/states';
 import { ToastService } from '../ui/toast.service';
 import { NumberPipe } from '../core/i18n/i18n.pipes';
 import { MailRow } from '../core/api/admin.models';
-import { AdminBarComponent, AdminHeaderComponent, AdminTile, AdminTilesComponent } from './admin-ui';
+import {
+  AdminBarComponent,
+  AdminHeaderComponent,
+  AdminSizeComponent,
+  AdminTile,
+  AdminTilesComponent,
+  listPage,
+} from './admin-ui';
 
 /**
  * The mail queue: every message leaves through the outbox, which sends it after the transaction
@@ -32,6 +40,8 @@ import { AdminBarComponent, AdminHeaderComponent, AdminTile, AdminTilesComponent
     AdminHeaderComponent,
     AdminTilesComponent,
     AdminBarComponent,
+    AdminSizeComponent,
+    PagerComponent,
   ],
   template: `
     <soz-admin-header [title]="'admin.nav.mail' | transloco" (refresh)="refresh()" />
@@ -55,7 +65,13 @@ import { AdminBarComponent, AdminHeaderComponent, AdminTile, AdminTilesComponent
         (retry)="result.reload()"
       />
     } @else if (result.data(); as queue) {
-      <soz-admin-bar [title]="'admin.mail.failed' | transloco" />
+      <soz-admin-bar [title]="'admin.mail.failed' | transloco">
+        <soz-admin-size
+          [fieldId]="'mail-size'"
+          [value]="list.size()"
+          (valueChange)="list.setSize($event)"
+        />
+      </soz-admin-bar>
       @if (queue.failed.length === 0) {
         <soz-empty-state
           class="mt-4 d-block"
@@ -77,7 +93,7 @@ import { AdminBarComponent, AdminHeaderComponent, AdminTile, AdminTilesComponent
               </tr>
             </thead>
             <tbody>
-              @for (mail of queue.failed; track mail.id) {
+              @for (mail of list.items(); track mail.id) {
                 <tr>
                   <td class="fs-sm" dir="ltr">{{ mail.toAddress }}</td>
                   <td>{{ mail.subject }}</td>
@@ -112,6 +128,14 @@ import { AdminBarComponent, AdminHeaderComponent, AdminTile, AdminTilesComponent
             </tbody>
           </table>
         </div>
+
+        <soz-pager
+          class="mt-8 d-block"
+          [page]="list.page()"
+          [totalPages]="list.totalPages()"
+          [label]="'state.pager' | transloco"
+          (goTo)="list.goTo($event)"
+        />
       }
     }
 
@@ -172,6 +196,9 @@ export class AdminMailPageComponent {
   protected readonly shown = signal<MailRow | null>(null);
 
   protected readonly result = load(() => this.api.mailQueue());
+
+  /** The failed mail is read one page at a time. */
+  protected readonly list = listPage(() => this.result.data()?.failed ?? []);
 
   /** How the queue stands. These tiles count; they do not filter, because the list is the
       failed mail alone. */

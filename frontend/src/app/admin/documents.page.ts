@@ -11,6 +11,7 @@ import { load } from '../core/load';
 import { SeoService } from '../core/seo.service';
 import { IconComponent } from '../ui/icon';
 import { ModalComponent } from '../ui/modal';
+import { PagerComponent } from '../ui/pager';
 import { StatusLabelComponent } from '../ui/status-label';
 import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../ui/states';
 import { ToastService } from '../ui/toast.service';
@@ -19,8 +20,10 @@ import {
   AdminConfirmComponent,
   AdminHeaderComponent,
   AdminSearchComponent,
+  AdminSizeComponent,
   AdminTile,
   AdminTilesComponent,
+  listPage,
 } from './admin-ui';
 
 const KINDS = ['CONTRACT', 'INVOICE', 'PROOF', 'COVER', 'REPORT', 'OTHER'];
@@ -41,6 +44,8 @@ const KINDS = ['CONTRACT', 'INVOICE', 'PROOF', 'COVER', 'REPORT', 'OTHER'];
     AdminHeaderComponent,
     AdminTilesComponent,
     AdminBarComponent,
+    AdminSizeComponent,
+    PagerComponent,
     AdminSearchComponent,
     AdminConfirmComponent,
   ],
@@ -52,9 +57,14 @@ const KINDS = ['CONTRACT', 'INVOICE', 'PROOF', 'COVER', 'REPORT', 'OTHER'];
       </button>
     </soz-admin-header>
 
-    <soz-admin-tiles [tiles]="tiles()" [active]="filter()" (picked)="filter.set($event)" />
+    <soz-admin-tiles [tiles]="tiles()" [active]="filter()" (picked)="pick($event)" />
 
     <soz-admin-bar [title]="'admin.document.table' | transloco">
+      <soz-admin-size
+        [fieldId]="'document-size'"
+        [value]="list.size()"
+        (valueChange)="list.setSize($event)"
+      />
       <form class="d-flex flex-wrap align-items-center gap-2" (ngSubmit)="apply()">
         <soz-admin-search
           [fieldId]="'document-search'"
@@ -120,7 +130,7 @@ const KINDS = ['CONTRACT', 'INVOICE', 'PROOF', 'COVER', 'REPORT', 'OTHER'];
               </tr>
             </thead>
             <tbody>
-              @for (row of documents; track row.id) {
+              @for (row of list.items(); track row.id) {
                 <tr>
                   <td>
                     <span class="d-block fw-semibold">{{ row.title }}</span>
@@ -213,6 +223,14 @@ const KINDS = ['CONTRACT', 'INVOICE', 'PROOF', 'COVER', 'REPORT', 'OTHER'];
             </tbody>
           </table>
         </div>
+
+        <soz-pager
+          class="mt-8 d-block"
+          [page]="list.page()"
+          [totalPages]="list.totalPages()"
+          [label]="'state.pager' | transloco"
+          (goTo)="list.goTo($event)"
+        />
       }
     }
 
@@ -462,6 +480,15 @@ export class AdminDocumentsPageComponent {
     });
   });
 
+  /** A tile filters the list and brings it back to the first page. */
+  protected pick(key: string): void {
+    this.filter.set(key);
+    this.list.reset();
+  }
+
+  /** The table shows one page of the rows that got through the filters. */
+  protected readonly list = listPage(() => this.shownRows());
+
   constructor() {
     inject(SeoService).set(
       {
@@ -486,6 +513,7 @@ export class AdminDocumentsPageComponent {
   protected apply(): void {
     this.search.set(this.searchDraft.trim());
     this.kind.set(this.kindDraft);
+    this.list.reset();
   }
 
   protected clear(): void {
@@ -494,6 +522,7 @@ export class AdminDocumentsPageComponent {
     this.search.set('');
     this.kind.set('');
     this.filter.set('');
+    this.list.reset();
   }
 
   protected date(value: string): string {

@@ -13,7 +13,15 @@ import { StatusLabelComponent } from '../ui/status-label';
 import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../ui/states';
 import { ToastService } from '../ui/toast.service';
 import { NumberPipe } from '../core/i18n/i18n.pipes';
-import { AdminBarComponent, AdminHeaderComponent, AdminSearchComponent, AdminTile, AdminTilesComponent } from './admin-ui';
+import {
+  AdminBarComponent,
+  AdminHeaderComponent,
+  AdminSearchComponent,
+  AdminSizeComponent,
+  AdminTile,
+  AdminTilesComponent,
+  listPage,
+} from './admin-ui';
 import { bookStatusTone } from './books.page';
 
 /** The same threshold the dashboard uses to call a book low in stock. */
@@ -35,15 +43,22 @@ const LOW_STOCK = 5;
     AdminHeaderComponent,
     AdminTilesComponent,
     AdminBarComponent,
+    AdminSizeComponent,
+    PagerComponent,
     AdminSearchComponent,
   ],
   template: `
     <soz-admin-header [title]="'admin.nav.stock' | transloco" (refresh)="refresh()" />
     <p class="mt-3 measure opacity-80">{{ 'admin.stock.intro' | transloco }}</p>
 
-    <soz-admin-tiles [tiles]="tiles()" [active]="filter()" (picked)="filter.set($event)" />
+    <soz-admin-tiles [tiles]="tiles()" [active]="filter()" (picked)="pick($event)" />
 
     <soz-admin-bar [title]="'admin.stock.table' | transloco">
+      <soz-admin-size
+        [fieldId]="'stock-size'"
+        [value]="list.size()"
+        (valueChange)="list.setSize($event)"
+      />
       <form class="d-flex flex-wrap align-items-center gap-2" (ngSubmit)="apply()">
         <soz-admin-search
           [fieldId]="'stock-search'"
@@ -95,7 +110,7 @@ const LOW_STOCK = 5;
               </tr>
             </thead>
             <tbody>
-              @for (row of rows(); track row.bookId) {
+              @for (row of list.items(); track row.bookId) {
                 <tr>
                   <td>
                     <a
@@ -121,6 +136,14 @@ const LOW_STOCK = 5;
             </tbody>
           </table>
         </div>
+
+        <soz-pager
+          class="mt-8 d-block"
+          [page]="list.page()"
+          [totalPages]="list.totalPages()"
+          [label]="'state.pager' | transloco"
+          (goTo)="list.goTo($event)"
+        />
       }
 
       <!-- Stock changes only through a movement with a reason, never by typing a new number. -->
@@ -174,7 +197,13 @@ const LOW_STOCK = 5;
         >{{ 'admin.stock.save' | transloco }}</button>
       </form>
 
-      <soz-admin-bar [title]="'admin.stock.history' | transloco" />
+      <soz-admin-bar [title]="'admin.stock.history' | transloco">
+        <soz-admin-size
+          [fieldId]="'movement-size'"
+          [value]="moves.size()"
+          (valueChange)="moves.setSize($event)"
+        />
+      </soz-admin-bar>
       <div class="table-card mt-4">
         <table class="soz-table w-100">
           <caption class="visually-hidden">{{ 'admin.stock.history' | transloco }}</caption>
@@ -188,7 +217,7 @@ const LOW_STOCK = 5;
             </tr>
           </thead>
           <tbody>
-            @for (row of movements(); track row.id) {
+            @for (row of moves.items(); track row.id) {
               <tr>
                 <td class="text-nowrap">{{ moment(row.createdAt) }}</td>
                 <td>{{ row.title }}</td>
@@ -207,6 +236,14 @@ const LOW_STOCK = 5;
           </tbody>
         </table>
       </div>
+
+      <soz-pager
+        class="mt-8 d-block"
+        [page]="moves.page()"
+        [totalPages]="moves.totalPages()"
+        [label]="'state.pager' | transloco"
+        (goTo)="moves.goTo($event)"
+      />
     }
   `,
 })
@@ -222,6 +259,16 @@ export class AdminStockPageComponent {
   private readonly history = load(() => this.api.movements());
   private readonly fresh = signal<readonly StockMovementRow[] | null>(null);
   protected readonly movements = computed(() => this.fresh() ?? this.history.data() ?? []);
+
+  /** A tile filters the books and brings the table back to the first page. */
+  protected pick(key: string): void {
+    this.filter.set(key);
+    this.list.reset();
+  }
+
+  /** The books table and the history each show one page at a time. */
+  protected readonly list = listPage(() => this.rows());
+  protected readonly moves = listPage(() => this.movements());
 
   protected searchDraft = '';
   protected readonly search = signal('');
@@ -293,12 +340,14 @@ export class AdminStockPageComponent {
 
   protected apply(): void {
     this.search.set(this.searchDraft.trim());
+    this.list.reset();
   }
 
   protected clear(): void {
     this.searchDraft = '';
     this.search.set('');
     this.filter.set('');
+    this.list.reset();
   }
 
   protected tone(status: string) {

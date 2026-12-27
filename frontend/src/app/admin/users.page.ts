@@ -10,6 +10,7 @@ import { load } from '../core/load';
 import { SeoService } from '../core/seo.service';
 import { IconComponent, IconName } from '../ui/icon';
 import { ModalComponent } from '../ui/modal';
+import { PagerComponent } from '../ui/pager';
 import { StatusLabelComponent } from '../ui/status-label';
 import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../ui/states';
 import { ToastService } from '../ui/toast.service';
@@ -17,9 +18,11 @@ import {
   AdminBarComponent,
   AdminHeaderComponent,
   AdminSearchComponent,
+  AdminSizeComponent,
   AdminTile,
   AdminTilesComponent,
   initialsOf,
+  listPage,
 } from './admin-ui';
 
 const ROLES = ['READER', 'WRITER', 'STAFF', 'OWNER'];
@@ -51,14 +54,21 @@ const ROLE_ICONS: Readonly<Record<string, IconName>> = {
     AdminHeaderComponent,
     AdminTilesComponent,
     AdminBarComponent,
+    AdminSizeComponent,
+    PagerComponent,
     AdminSearchComponent,
   ],
   template: `
     <soz-admin-header [title]="'admin.nav.users' | transloco" (refresh)="refresh()" />
 
-    <soz-admin-tiles [tiles]="tiles()" [active]="role()" (picked)="role.set($event)" />
+    <soz-admin-tiles [tiles]="tiles()" [active]="role()" (picked)="pick($event)" />
 
     <soz-admin-bar [title]="'admin.user.table' | transloco">
+      <soz-admin-size
+        [fieldId]="'user-size'"
+        [value]="list.size()"
+        (valueChange)="list.setSize($event)"
+      />
       <form class="d-flex flex-wrap align-items-center gap-2" (ngSubmit)="apply()">
         <soz-admin-search
           [fieldId]="'user-search'"
@@ -112,7 +122,7 @@ const ROLE_ICONS: Readonly<Record<string, IconName>> = {
               </tr>
             </thead>
             <tbody>
-              @for (row of users; track row.id) {
+              @for (row of list.items(); track row.id) {
                 <tr>
                   <td>
                     <span class="d-flex align-items-center gap-3">
@@ -225,6 +235,14 @@ const ROLE_ICONS: Readonly<Record<string, IconName>> = {
             </tbody>
           </table>
         </div>
+
+        <soz-pager
+          class="mt-8 d-block"
+          [page]="list.page()"
+          [totalPages]="list.totalPages()"
+          [label]="'state.pager' | transloco"
+          (goTo)="list.goTo($event)"
+        />
       }
     }
 
@@ -329,6 +347,15 @@ export class AdminUsersPageComponent {
     });
   });
 
+  /** A tile filters the list and brings it back to the first page. */
+  protected pick(key: string): void {
+    this.role.set(key);
+    this.list.reset();
+  }
+
+  /** The table shows one page of the rows that got through the filters. */
+  protected readonly list = listPage(() => this.shownRows());
+
   constructor() {
     inject(SeoService).set(
       { title: this.transloco.translate('admin.nav.users'), path: '/admin/users', noindex: true },
@@ -348,12 +375,14 @@ export class AdminUsersPageComponent {
 
   protected apply(): void {
     this.search.set(this.searchDraft.trim());
+    this.list.reset();
   }
 
   protected clear(): void {
     this.searchDraft = '';
     this.search.set('');
     this.role.set('');
+    this.list.reset();
   }
 
   protected initials(row: AdminUserRow): string {
