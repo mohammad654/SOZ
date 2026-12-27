@@ -268,6 +268,9 @@
 .card {
   --bs-card-bg: var(--paper);
   --bs-card-border-color: var(--line);
+  /* A picture or a band lies against the top edge of a card, so the card keeps what it holds
+     inside its own corners instead of letting a square one cover them. */
+  overflow: hidden;
   box-shadow: var(--shadow-soft);
   transition: transform 300ms cubic-bezier(0.22, 0.61, 0.36, 1), box-shadow 300ms ease;
 }
