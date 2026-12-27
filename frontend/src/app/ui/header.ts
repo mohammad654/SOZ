@@ -163,7 +163,7 @@ interface AccountItem extends MenuItem {
             @if (accountOpen()) {
               <div
                 id="soz-account-menu"
-                class="position-absolute end-0 top-100 z-50 mt-1 w-56 border border-line bg-paper p-2 text-ink shadow-lift"
+                class="position-absolute end-0 top-100 z-50 mt-1 w-56 rounded border border-line bg-paper p-2 text-ink shadow-lift"
               >
                 <ul class="d-flex flex-column">
                   @for (item of accountMenu(); track item.key) {
