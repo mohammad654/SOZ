@@ -103,7 +103,12 @@ export class FavouritesService {
         // The account holds them now, so the browser need not keep a second copy.
         this.store();
       },
-      error: () => this.ids.set(new Set()),
+      /* A request that does not arrive says nothing about what the account holds. The list
+         stays as it is, so a heart does not go empty and a count does not fall to nought over
+         a lost connection; the next page load asks again. */
+      error: () => {
+        this.asked = false;
+      },
     });
   }
 
