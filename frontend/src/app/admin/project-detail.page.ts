@@ -183,7 +183,7 @@ import { PHASES } from '../writer/phases';
             <th scope="col" class="text-start">{{ 'admin.document.title' | transloco }}</th>
             <th scope="col" class="text-start">{{ 'admin.document.kind' | transloco }}</th>
             <th scope="col" class="text-start">{{ 'admin.document.visible' | transloco }}</th>
-            <th scope="col" class="text-end">{{ 'admin.genre.action' | transloco }}</th>
+            <th scope="col" class="text-end">{{ 'admin.actions' | transloco }}</th>
           </tr>
         </thead>
         <tbody>
