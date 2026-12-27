@@ -23,6 +23,7 @@ import { organizationData } from '../core/structured-data';
 import { AuthorCardComponent } from '../ui/author-card';
 import { BookCardComponent, toCardData } from '../ui/book-card';
 import { BookRailComponent } from '../ui/book-rail';
+import { CountUpComponent } from '../ui/count-up';
 import { BookCoverComponent } from '../ui/book-cover';
 import { IconComponent, IconName } from '../ui/icon';
 import { LogoComponent } from '../ui/logo';
@@ -59,6 +60,7 @@ interface IconLine {
     BookCardComponent,
     BookRailComponent,
     BookCoverComponent,
+    CountUpComponent,
     AuthorCardComponent,
     NewsletterFormComponent,
     LoadingComponent,
@@ -278,7 +280,7 @@ interface IconLine {
                   <soz-icon [name]="figure.icon" [size]="28" />
                 </span>
                 <span class="numeric mt-5 d-block font-display fs-2xl">
-                  {{ count[figure.key] | num }}
+                  <soz-count-up [value]="count[figure.key]" />
                 </span>
                 <span class="mt-1 d-block fs-sm opacity-80">{{ figure.label | transloco }}</span>
               </li>
