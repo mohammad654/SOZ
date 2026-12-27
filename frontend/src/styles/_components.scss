@@ -255,20 +255,25 @@
 .stat-info { background: color-mix(in srgb, var(--info) 8%, var(--paper)); border-color: color-mix(in srgb, var(--info) 30%, transparent); }
 .stat-bad { background: color-mix(in srgb, var(--bad) 8%, var(--paper)); border-color: color-mix(in srgb, var(--bad) 30%, transparent); }
 
+/* The sign on a tile is a full disc in the colour of the state, with the drawing cut out of
+   it in paper, so the state is read from across the desk and not only from the word. */
 .stat-mark {
   display: inline-grid;
   place-items: center;
-  inline-size: 1.75rem;
-  block-size: 1.75rem;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
   border-radius: 999px;
-  background: var(--paper);
+  background: color-mix(in srgb, var(--ink) 8%, var(--paper));
   color: var(--ink);
 }
-.stat-mark-primary { color: var(--cloth-text); }
-.stat-mark-ok { color: var(--ok); }
-.stat-mark-wait { color: var(--wait); }
-.stat-mark-info { color: var(--info); }
-.stat-mark-bad { color: var(--bad); }
+
+.stat-mark svg { stroke-width: 2; }
+
+.stat-mark-primary { background: var(--cloth); color: var(--on-cloth); }
+.stat-mark-ok { background: var(--ok); color: var(--paper); }
+.stat-mark-wait { background: var(--wait); color: var(--paper); }
+.stat-mark-info { background: var(--info); color: var(--paper); }
+.stat-mark-bad { background: var(--bad); color: var(--paper); }
 
 /* -- pills: how something stands ------------------------------------- */
 
