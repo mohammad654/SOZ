@@ -660,9 +660,25 @@ dd a,
   }
 }
 
-/* With the column folded away the work takes the whole window. */
+/* Drawn in, the column keeps only the signs: a narrow rail, the words read aloud but not
+   printed, and the name of each screen under the pointer. */
 @media (min-width: 1024px) {
-  .admin-body-wide { grid-template-columns: minmax(0, 1fr); }
+  .admin-body-wide { grid-template-columns: 4.5rem minmax(0, 1fr); }
+
+  .admin-side-rail { padding-inline: 0.625rem; }
+  .admin-side-rail .admin-link { justify-content: center; padding-inline: 0; }
+
+  .admin-side-rail .admin-link-text,
+  .admin-side-rail .admin-group-label {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 
 /* The work itself lies beside the column, with air around it. */

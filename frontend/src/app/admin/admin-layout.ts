@@ -104,8 +104,8 @@ interface AdminGroup {
         <nav
           [attr.aria-label]="'admin.menu' | transloco"
           class="admin-side"
-          [class]="menuOpen() ? '' : 'd-none'"
-          [class.d-lg-block]="!sideHidden()"
+          [class]="menuOpen() ? '' : 'd-none d-lg-block'"
+          [class.admin-side-rail]="sideHidden()"
         >
           @for (group of visibleGroups(); track group.key) {
             <div class="mb-3">
@@ -118,10 +118,11 @@ interface AdminGroup {
                       routerLinkActive="admin-link-here"
                       [routerLinkActiveOptions]="{ exact: item.path === '' }"
                       class="admin-link no-grow"
+                      [attr.title]="sideHidden() ? ('admin.nav.' + item.key | transloco) : null"
                       (click)="closeMenu()"
                     >
-                      <soz-icon [name]="item.icon" [size]="16" />
-                      {{ 'admin.nav.' + item.key | transloco }}
+                      <soz-icon [name]="item.icon" [size]="18" />
+                      <span class="admin-link-text">{{ 'admin.nav.' + item.key | transloco }}</span>
                     </a>
                   </li>
                 }
@@ -219,7 +220,7 @@ export class AdminLayoutComponent {
   /** Shut on a telephone, open on a laptop, where the column is always there. */
   protected readonly menuOpen = signal(false);
 
-  /** On a laptop the button folds the column away, so the work has the whole window. */
+  /** On a laptop the button draws the column in to its signs alone, and out again. */
   protected readonly sideHidden = signal(false);
 
   /** What was typed in the band's search; it sifts the column of work and nothing else. */
