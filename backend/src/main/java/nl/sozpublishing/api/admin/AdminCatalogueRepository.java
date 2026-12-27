@@ -40,15 +40,21 @@ public class AdminCatalogueRepository {
 
     // ---------------------------------------------------------------- books
 
-    public long countBooks(String status, String search) {
+    public long countBooks(String status, String search, String bookLanguage, Long genreId) {
         return db.sql("""
                         SELECT count(*) FROM books b
                         WHERE (CAST(:status AS text) IS NULL OR b.status = :status)
                           AND (CAST(:search AS text) IS NULL OR b.search_text LIKE :searchLike)
+                          AND (CAST(:bookLang AS text) IS NULL OR b.language = :bookLang)
+                          AND (CAST(:genre AS bigint) IS NULL OR EXISTS (
+                                SELECT 1 FROM book_genres bg
+                                WHERE bg.book_id = b.id AND bg.genre_id = :genre))
                         """)
                 .param("status", status)
                 .param("search", search)
                 .param("searchLike", searchPattern(search))
+                .param("bookLang", bookLanguage)
+                .param("genre", genreId)
                 .query(Long.class)
                 .single();
     }
@@ -69,7 +75,8 @@ public class AdminCatalogueRepository {
                 .list();
     }
 
-    public List<AdminDtos.BookRow> books(String status, String search, PageQuery paging, String language) {
+    public List<AdminDtos.BookRow> books(String status, String search, String bookLanguage,
+                                         Long genreId, PageQuery paging, String language) {
         return db.sql("""
                         SELECT b.id, b.slug, b.title, b.language, b.status, b.price, b.sale_price,
                                b.stock, b.featured, b.published_on, b.updated_at,
@@ -79,6 +86,10 @@ public class AdminCatalogueRepository {
                         LEFT JOIN authors a ON a.id = ba.author_id
                         WHERE (CAST(:status AS text) IS NULL OR b.status = :status)
                           AND (CAST(:search AS text) IS NULL OR b.search_text LIKE :searchLike)
+                          AND (CAST(:bookLang AS text) IS NULL OR b.language = :bookLang)
+                          AND (CAST(:genre AS bigint) IS NULL OR EXISTS (
+                                SELECT 1 FROM book_genres bg
+                                WHERE bg.book_id = b.id AND bg.genre_id = :genre))
                         GROUP BY b.id
                         ORDER BY %s
                         LIMIT :size OFFSET :offset
@@ -86,6 +97,8 @@ public class AdminCatalogueRepository {
                 .param("status", status)
                 .param("search", search)
                 .param("searchLike", searchPattern(search))
+                .param("bookLang", bookLanguage)
+                .param("genre", genreId)
                 .param("size", paging.size())
                 .param("offset", paging.offset())
                 .query((ResultSet rs, int rowNum) -> new AdminDtos.BookRow(

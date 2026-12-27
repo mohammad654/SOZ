@@ -64,12 +64,14 @@ export class AdminApiService {
     return this.api.get<StatusCount[]>('/admin/books/counts');
   }
 
+  /** The list, narrowed by status, words, the language the book is written in and its genre. */
   books(
     status: string | null,
     search: string | null,
     page: number,
     sort: string | null,
     size: number | null = null,
+    filters: { bookLang?: string | null; genre?: number | null } = {},
   ): Observable<Paged<AdminBookRow>> {
     return this.api.get<Paged<AdminBookRow>>('/admin/books', {
       status,
@@ -77,6 +79,8 @@ export class AdminApiService {
       page,
       size,
       sort,
+      bookLang: filters.bookLang ?? null,
+      genre: filters.genre ?? null,
       lang: this.language.code(),
     });
   }

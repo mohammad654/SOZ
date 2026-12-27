@@ -43,11 +43,13 @@ public class AdminCatalogueController {
     @GetMapping("/books")
     public PagedResult<AdminDtos.BookRow> books(@RequestParam(required = false) String status,
                                                 @RequestParam(required = false) String search,
+                                                @RequestParam(required = false) String bookLang,
+                                                @RequestParam(required = false) @Min(1) Long genre,
                                                 @RequestParam(required = false) Integer page,
                                                 @RequestParam(required = false) Integer size,
                                                 @RequestParam(required = false) String sort,
                                                 @RequestParam(required = false) String lang) {
-        return catalogue.books(status, search, PageQuery.of(page, size, sort), lang);
+        return catalogue.books(status, search, bookLang, genre, PageQuery.of(page, size, sort), lang);
     }
 
     @GetMapping("/books/counts")

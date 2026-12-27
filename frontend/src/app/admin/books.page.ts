@@ -4,8 +4,9 @@ import { RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { AdminApiService } from '../core/api/admin-api.service';
 import { ApiError } from '../core/api/api-error';
-import { AdminBookRow } from '../core/api/admin.models';
+import { AdminBookRow, GenreRow } from '../core/api/admin.models';
 import { formatDate, formatMoney } from '../core/i18n/format';
+import { LANGUAGE_CODES } from '../core/i18n/languages';
 import { LanguageService } from '../core/i18n/language.service';
 import { load } from '../core/load';
 import { SeoService } from '../core/seo.service';
@@ -94,10 +95,41 @@ export function bookStatusTone(status: string): StatusTone {
           [placeholder]="'admin.book.searchHint' | transloco"
           [(value)]="searchDraft"
         />
+        <label class="visually-hidden" for="book-language">
+          {{ 'admin.book.language' | transloco }}
+        </label>
+        <select
+          id="book-language"
+          name="bookLang"
+          class="form-select form-select-sm w-auto"
+          [(ngModel)]="languageDraft"
+        >
+          <option value="">{{ 'admin.book.language' | transloco }}: {{ 'admin.filter.all' | transloco }}</option>
+          @for (code of languageCodes; track code) {
+            <option [value]="code">{{ 'language.' + code | transloco }}</option>
+          }
+        </select>
+        <label class="visually-hidden" for="book-genre">{{ 'admin.book.genres' | transloco }}</label>
+        <select
+          id="book-genre"
+          name="genre"
+          class="form-select form-select-sm w-auto"
+          [(ngModel)]="genreDraft"
+        >
+          <option value="">{{ 'admin.book.genres' | transloco }}: {{ 'admin.filter.all' | transloco }}</option>
+          @for (genre of genres(); track genre.id) {
+            <option [value]="genre.id">{{ nameOf(genre) }}</option>
+          }
+        </select>
         <button type="submit" class="btn btn-primary btn-sm">
           {{ 'admin.filter.apply' | transloco }}
         </button>
-        @if (query().search !== '' || query().status !== '') {
+        @if (
+          query().search !== '' ||
+          query().status !== '' ||
+          query().language !== '' ||
+          query().genre !== null
+        ) {
           <button type="button" class="btn btn-quiet btn-sm" (click)="clear()">
             {{ 'admin.filter.clear' | transloco }}
           </button>
@@ -135,6 +167,7 @@ export function bookStatusTone(status: string): StatusTone {
               <tr>
                 <th scope="col">{{ 'admin.book.title' | transloco }}</th>
                 <th scope="col">{{ 'admin.book.authors' | transloco }}</th>
+                <th scope="col">{{ 'admin.book.language' | transloco }}</th>
                 <th scope="col">{{ 'admin.filter.status' | transloco }}</th>
                 <th scope="col" class="text-end">{{ 'admin.book.price' | transloco }}</th>
                 <th scope="col" class="text-end">{{ 'admin.book.stock' | transloco }}</th>
@@ -152,6 +185,7 @@ export function bookStatusTone(status: string): StatusTone {
                     <span class="d-block text-truncate fs-sm opacity-70" dir="ltr">{{ book.slug }}</span>
                   </td>
                   <td>{{ book.authors }}</td>
+                  <td>{{ 'language.' + book.language | transloco }}</td>
                   <td>
                     @if (editing() === book.id) {
                       <label class="visually-hidden" [for]="'row-status-' + book.id">
@@ -341,6 +375,11 @@ export class AdminBooksPageComponent {
   protected readonly statuses = ['DRAFT', 'PUBLISHED', 'COMING_SOON'];
 
   protected searchDraft = '';
+  protected languageDraft = '';
+  protected genreDraft = '';
+
+  /** The languages a book may be written in, and the genres it may sit in. */
+  protected readonly languageCodes = LANGUAGE_CODES;
   /** The book the detail sheet shows, the one whose removal is asked for, and the row open. */
   protected readonly shown = signal<AdminBookRow | null>(null);
   protected readonly asked = signal<AdminBookRow | null>(null);
@@ -353,7 +392,12 @@ export class AdminBooksPageComponent {
   protected readonly size = signal(10);
 
   private readonly page = signal(0);
-  protected readonly query = signal({ search: '', status: '' });
+  protected readonly query = signal<{
+    search: string;
+    status: string;
+    language: string;
+    genre: number | null;
+  }>({ search: '', status: '', language: '', genre: null });
 
   protected readonly result = load(() =>
     this.api.books(
@@ -362,8 +406,13 @@ export class AdminBooksPageComponent {
       this.page(),
       null,
       this.size(),
+      { bookLang: this.query().language === '' ? null : this.query().language, genre: this.query().genre },
     ),
   );
+
+  private readonly genreList = load(() => this.api.genres());
+
+  protected readonly genres = computed<readonly GenreRow[]>(() => this.genreList.data() ?? []);
 
   private readonly counts = load(() => this.api.bookCounts());
 
@@ -409,21 +458,33 @@ export class AdminBooksPageComponent {
   /** A tile is the filter on its status; the search beside it stays as it stands. */
   protected pick(status: string): void {
     this.page.set(0);
-    this.query.set({ search: this.query().search, status });
+    this.query.set({ ...this.query(), status });
     this.result.reload();
   }
 
   protected apply(): void {
     this.page.set(0);
-    this.query.set({ search: this.searchDraft.trim(), status: this.query().status });
+    this.query.set({
+      ...this.query(),
+      search: this.searchDraft.trim(),
+      language: this.languageDraft,
+      genre: this.genreDraft === '' ? null : Number(this.genreDraft),
+    });
     this.result.reload();
   }
 
   protected clear(): void {
     this.searchDraft = '';
+    this.languageDraft = '';
+    this.genreDraft = '';
     this.page.set(0);
-    this.query.set({ search: '', status: '' });
+    this.query.set({ search: '', status: '', language: '', genre: null });
     this.result.reload();
+  }
+
+  /** A genre reads in the language of the screen, and falls back on its web address. */
+  protected nameOf(genre: GenreRow): string {
+    return genre.name.values[this.language.code()] || genre.slug;
   }
 
   protected refresh(): void {

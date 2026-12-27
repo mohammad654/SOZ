@@ -54,15 +54,18 @@ public class AdminCatalogueService {
 
     // ---------------------------------------------------------------- books
 
-    public PagedResult<AdminDtos.BookRow> books(String status, String search, PageQuery paging, String language) {
+    public PagedResult<AdminDtos.BookRow> books(String status, String search, String bookLanguage,
+                                                Long genreId, PageQuery paging, String language) {
         String wantedStatus = blankToNull(status);
         String wantedSearch = blankToNull(search);
-        long total = catalogue.countBooks(wantedStatus, wantedSearch);
+        String wantedLanguage = blankToNull(bookLanguage);
+        long total = catalogue.countBooks(wantedStatus, wantedSearch, wantedLanguage, genreId);
         if (total == 0) {
             return PagedResult.empty(paging);
         }
         return PagedResult.of(
-                catalogue.books(wantedStatus, wantedSearch, paging, languages.resolve(language)),
+                catalogue.books(wantedStatus, wantedSearch, wantedLanguage, genreId, paging,
+                        languages.resolve(language)),
                 paging, total);
     }
 
@@ -175,7 +178,7 @@ public class AdminCatalogueService {
 
     /** The size of the house for the first screen: titles published and authors carried. */
     public int countPublished() {
-        return (int) catalogue.countBooks("PUBLISHED", null);
+        return (int) catalogue.countBooks("PUBLISHED", null, null, null);
     }
 
     public int countAuthors() {
