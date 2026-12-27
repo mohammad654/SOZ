@@ -9,6 +9,7 @@ import { formatDateTime } from '../core/i18n/format';
 import { LanguageService } from '../core/i18n/language.service';
 import { load } from '../core/load';
 import { SeoService } from '../core/seo.service';
+import { PagerComponent } from '../ui/pager';
 import { StatusLabelComponent } from '../ui/status-label';
 import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../ui/states';
 import { ToastService } from '../ui/toast.service';
