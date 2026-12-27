@@ -384,11 +384,18 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  inline-size: 4.5rem;
-  block-size: 4.5rem;
+  inline-size: 5.75rem;
+  block-size: 5.75rem;
   border: 2px dotted color-mix(in srgb, var(--cloth-text) 45%, transparent);
   border-radius: var(--radius-soft);
   color: var(--cloth-text);
+}
+
+/* The count itself: the house colour, and large enough to be read across the room. */
+.figure-count {
+  color: var(--cloth-text);
+  font-size: 2.75rem;
+  line-height: 1.1;
 }
 
 /* A promise wears its mark on a soft tile above the words, so the four read as one row. */

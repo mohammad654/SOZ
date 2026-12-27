@@ -277,12 +277,12 @@ interface IconLine {
             @for (figure of houseFigures; track figure.key) {
               <li class="d-flex flex-column align-items-center text-center">
                 <span class="figure-tile" aria-hidden="true">
-                  <soz-icon [name]="figure.icon" [size]="28" />
+                  <soz-icon [name]="figure.icon" [size]="36" />
                 </span>
-                <span class="numeric mt-5 d-block font-display fs-2xl">
+                <span class="figure-count numeric mt-6 d-block font-display">
                   <soz-count-up [value]="count[figure.key]" />
                 </span>
-                <span class="mt-1 d-block fs-sm opacity-80">{{ figure.label | transloco }}</span>
+                <span class="mt-2 d-block fs-lg opacity-80">{{ figure.label | transloco }}</span>
               </li>
             }
           </ul>
