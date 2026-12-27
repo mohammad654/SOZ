@@ -1,4 +1,5 @@
-import { DOCUMENT, Injectable, computed, inject, signal } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { DOCUMENT, Injectable, PLATFORM_ID, computed, effect, inject, signal } from '@angular/core';
 import { Observable, forkJoin, of } from 'rxjs';
 import { AccountApiService } from './api/account-api.service';
 import { SessionService } from './session.service';
@@ -18,6 +19,7 @@ export class FavouritesService {
   private readonly document = inject(DOCUMENT);
   private readonly api = inject(AccountApiService);
   private readonly session = inject(SessionService);
+  private readonly inBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly ids = signal<ReadonlySet<number>>(new Set());
   private asked = false;
 
@@ -25,6 +27,18 @@ export class FavouritesService {
 
   constructor() {
     this.ids.set(this.read());
+    if (!this.inBrowser) {
+      return;
+    }
+    /* The account may arrive long after the page did: someone signs in or registers without
+       the page ever being loaded again. Whenever it arrives, the books kept in the browser go
+       with it. Only the signing in is watched: before the session is known nobody is signed
+       in, and a list kept in the browser must not be thrown away over that. */
+    effect(() => {
+      if (this.session.signedIn()) {
+        this.load();
+      }
+    });
   }
 
   has(bookId: number): boolean {
