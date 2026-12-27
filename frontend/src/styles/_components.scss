@@ -567,11 +567,13 @@ dd a,
   box-shadow: var(--shadow-soft);
 }
 
-/* The name of the house stands over the column of work, so band and column read as one piece. */
+/* The name of the house stands over the column of work, so band and column read as one piece.
+   The handle of the column stands at the end of that piece. */
 .admin-brand {
   display: flex;
   flex: none;
   align-items: center;
+  justify-content: space-between;
   gap: 0.625rem;
 }
 
@@ -580,6 +582,9 @@ dd a,
     inline-size: 14rem;
     border-inline-end: 1px solid color-mix(in srgb, var(--on-cloth) 25%, transparent);
   }
+
+  /* With the column drawn in, the piece shrinks to the mark and its handle. */
+  .admin-brand.admin-brand-tight { inline-size: auto; }
 }
 
 /* A round button on the band: the menu, the way back to the site, the way out. */

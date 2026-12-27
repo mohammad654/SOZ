@@ -53,20 +53,26 @@ interface AdminGroup {
   template: `
     <div class="admin-shell min-h-dvh" [attr.data-admin-theme]="dark() ? 'dark' : 'light'">
       <header class="admin-bar no-print">
-        <a [routerLink]="link('')" class="admin-brand no-grow">
-          <soz-logo [height]="26" />
-          <span class="fs-sm fw-semibold">{{ 'admin.menu' | transloco }}</span>
-        </a>
+        <!-- The name of the house and the handle that draws the column in stand together; with
+             the column drawn in the word goes and the handle moves up to the mark. -->
+        <div class="admin-brand no-grow" [class.admin-brand-tight]="sideHidden()">
+          <a [routerLink]="link('')" class="d-flex align-items-center gap-2 no-grow">
+            <soz-logo [height]="26" />
+            @if (!sideHidden()) {
+              <span class="fs-sm fw-semibold">{{ 'admin.menu' | transloco }}</span>
+            }
+          </a>
 
-        <button
-          type="button"
-          class="admin-round"
-          [attr.aria-label]="'admin.menu' | transloco"
-          [attr.aria-expanded]="menuOpen()"
-          (click)="toggleMenu()"
-        >
-          <soz-icon [name]="menuOpen() ? 'close' : 'menu'" [size]="20" />
-        </button>
+          <button
+            type="button"
+            class="admin-round"
+            [attr.aria-label]="'admin.menu' | transloco"
+            [attr.aria-expanded]="menuOpen()"
+            (click)="toggleMenu()"
+          >
+            <soz-icon [name]="'menu'" [size]="20" />
+          </button>
+        </div>
 
         <!-- The search sifts the column of work, so a screen is reached by name, not by eye.
              From a wide screen on it stands in the middle of the band. -->
