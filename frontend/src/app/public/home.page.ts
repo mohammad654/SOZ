@@ -3,12 +3,10 @@ import {
   Component,
   DOCUMENT,
   DestroyRef,
-  ElementRef,
   afterNextRender,
   computed,
   inject,
   signal,
-  viewChild,
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
@@ -24,13 +22,14 @@ import { SeoService } from '../core/seo.service';
 import { organizationData } from '../core/structured-data';
 import { AuthorCardComponent } from '../ui/author-card';
 import { BookCardComponent, toCardData } from '../ui/book-card';
+import { BookRailComponent } from '../ui/book-rail';
 import { BookCoverComponent } from '../ui/book-cover';
 import { IconComponent, IconName } from '../ui/icon';
 import { LogoComponent } from '../ui/logo';
 import { NewsletterFormComponent } from '../ui/newsletter-form';
 import { ErrorStateComponent, LoadingComponent } from '../ui/states';
 
-interface Promise4 {
+interface IconLine {
   readonly key: string;
   readonly icon: IconName;
 }
@@ -51,6 +50,7 @@ interface Promise4 {
     LogoComponent,
     IconComponent,
     BookCardComponent,
+    BookRailComponent,
     BookCoverComponent,
     AuthorCardComponent,
     NewsletterFormComponent,
@@ -299,6 +299,33 @@ interface Promise4 {
         </div>
       </section>
 
+      <!-- ---------------------------------------------------------- what the house watches over -->
+      <section class="shell section">
+        <div class="section-head">
+          <div>
+            <h2>{{ 'about.values.title' | transloco }}</h2>
+            <p class="measure mt-2 fs-sm opacity-80">{{ 'about.lead' | transloco }}</p>
+          </div>
+        </div>
+        <ul class="mt-8 d-grid gap-6 grid-sm-2 grid-md-3">
+          @for (value of values; track value.key) {
+            <li class="d-flex flex-column border border-line bg-paper p-7">
+              <span class="text-cloth-text" aria-hidden="true">
+                <soz-icon [name]="value.icon" [size]="28" />
+              </span>
+              <h3 class="mt-5 fs-xl">{{ 'about.value.' + value.key | transloco }}</h3>
+              <p class="mt-3 flex-fill fs-sm opacity-85">
+                {{ 'about.value.' + value.key + '.text' | transloco }}
+              </p>
+              <a [routerLink]="['/', language.code(), 'about']" class="link mt-5 gap-1.5 fs-sm">
+                {{ 'home.about.cta' | transloco }}
+                <soz-icon name="arrow-right" [size]="16" />
+              </a>
+            </li>
+          }
+        </ul>
+      </section>
+
       <!-- ---------------------------------------------------------- chosen by the editors -->
       @if (home.featured.length > 0) {
         <section class="shell section">
@@ -312,19 +339,11 @@ interface Promise4 {
               <soz-icon name="arrow-right" [size]="16" />
             </a>
           </div>
-          <ul
-            #featuredRail
-            class="rail mt-8"
-            [attr.aria-label]="'home.featured' | transloco"
-            (pointerenter)="railHold(true)"
-            (pointerleave)="railHold(false)"
-            (focusin)="railHold(true)"
-            (focusout)="railHold(false)"
-          >
-            @for (book of home.featured; track book.slug) {
-              <li><soz-book-card [book]="card(book)" [link]="bookLink(book)" /></li>
-            }
-          </ul>
+          <soz-book-rail
+            [books]="home.featured"
+            [label]="'home.featured' | transloco"
+            [autoplay]="true"
+          />
         </section>
       }
 
@@ -332,15 +351,13 @@ interface Promise4 {
       <section class="rule-b border-top border-line">
         <ul class="shell d-grid py-2 grid-sm-2 grid-lg-4">
           @for (promise of promises; track promise.key) {
-            <li class="d-flex align-items-start gap-4 py-6 px-lg-5">
-              <span class="mt-0.5 text-cloth-text" aria-hidden="true">
+            <li class="d-flex flex-column align-items-center py-10 px-lg-5 text-center">
+              <span class="promise-tile" aria-hidden="true">
                 <soz-icon [name]="promise.icon" [size]="24" />
               </span>
-              <span>
-                <span class="d-block fw-semibold">{{ 'home.promise.' + promise.key | transloco }}</span>
-                <span class="mt-1 d-block fs-sm opacity-80">
-                  {{ promiseText(promise.key) }}
-                </span>
+              <span class="mt-5 d-block fw-semibold">{{ 'home.promise.' + promise.key | transloco }}</span>
+              <span class="measure mt-2 d-block fs-sm opacity-80">
+                {{ promiseText(promise.key) }}
               </span>
             </li>
           }
@@ -356,11 +373,7 @@ interface Promise4 {
               <p class="measure mt-2 fs-sm opacity-80">{{ 'home.sale.intro' | transloco }}</p>
             </div>
           </div>
-          <ul class="grid-books mt-8">
-            @for (book of onSale(); track book.slug) {
-              <li><soz-book-card [book]="card(book)" [link]="bookLink(book)" /></li>
-            }
-          </ul>
+          <soz-book-rail [books]="onSale()" [label]="'home.sale' | transloco" [controls]="true" />
         </section>
       }
 
@@ -581,8 +594,15 @@ export class HomePageComponent {
   /** The four languages Soz publishes in (D-01). */
   protected readonly bookLanguages = LANGUAGES.map((option) => option.code);
 
+  /** What the house watches over, in the words the about page already carries. */
+  protected readonly values: readonly IconLine[] = [
+    { key: 'language', icon: 'language' },
+    { key: 'craft', icon: 'feather' },
+    { key: 'openness', icon: 'eye' },
+  ];
+
   /** What the shop promises. Every line is a fact the site can stand behind. */
-  protected readonly promises: readonly Promise4[] = [
+  protected readonly promises: readonly IconLine[] = [
     { key: 'delivery', icon: 'truck' },
     { key: 'payment', icon: 'shield' },
     { key: 'quality', icon: 'award' },
@@ -599,9 +619,6 @@ export class HomePageComponent {
   protected readonly playing = signal(false);
   private readonly held = signal(false);
 
-  /** The shelf of chosen books walks on by itself; a hand or a tab stop on it holds it still. */
-  private readonly featuredRail = viewChild<ElementRef<HTMLUListElement>>('featuredRail');
-  private readonly railHeld = signal(false);
 
   /** At most three books in the window; more than that nobody waits for. */
   protected readonly slides = computed(() => (this.content.data()?.featured ?? []).slice(0, 3));
@@ -664,39 +681,7 @@ export class HomePageComponent {
         }
       }, 6000);
       this.destroyRef.onDestroy(() => view.clearInterval(timer));
-
-      // The shelf moves one book at a time, slowly enough to read a cover before the next.
-      const rolling = !calm.matches;
-      const walk = view.setInterval(() => {
-        if (rolling && !this.railHeld() && !this.document.hidden) {
-          this.rollFeatured();
-        }
-      }, 3500);
-      this.destroyRef.onDestroy(() => view.clearInterval(walk));
     });
-  }
-
-  /** A hand or a tab stop on the shelf holds it where it is. */
-  protected railHold(value: boolean): void {
-    this.railHeld.set(value);
-  }
-
-  /**
-   * One book further along the shelf, and back to the first once the last has been shown. The
-   * step is measured from the card itself, so it is right at every width and in both directions.
-   */
-  private rollFeatured(): void {
-    const rail = this.featuredRail()?.nativeElement;
-    const first = rail?.firstElementChild;
-    if (!rail || !(first instanceof HTMLElement)) {
-      return;
-    }
-    const style = getComputedStyle(rail);
-    const gap = Number.parseFloat(style.columnGap) || 0;
-    const step = first.getBoundingClientRect().width + gap;
-    const travelled = Math.abs(rail.scrollLeft);
-    const left = travelled >= rail.scrollWidth - rail.clientWidth - 2 ? -travelled : step;
-    rail.scrollBy({ left: style.direction === 'rtl' ? -left : left, behavior: 'smooth' });
   }
 
   /** A pointer or a tab stop on the window holds it still, so nothing moves under the hand. */

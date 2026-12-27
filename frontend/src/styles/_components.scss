@@ -350,6 +350,48 @@
 @media (min-width: 640px) { .rail > * { inline-size: 11rem; } }
 @media (min-width: 1024px) { .rail > * { inline-size: 12.5rem; } }
 
+/* The arrows and dots that steer a shelf. The arrow is a ring that fills with gold under the
+   hand; the dots say how many screenfuls there are and which one is in front of the reader. */
+.rail-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--ink);
+  background: transparent;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.rail-arrow:hover,
+.rail-arrow:focus-visible { background: var(--gold); border-color: var(--gold); }
+
+[dir='rtl'] .rail-arrow soz-icon { transform: scaleX(-1); }
+
+.rail-dot {
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 20%, transparent);
+  transition: background-color 200ms ease, inline-size 200ms ease;
+}
+
+.rail-dot.is-here { inline-size: 1.25rem; background: var(--gold); }
+
+/* A promise wears its mark on a soft tile above the words, so the four read as one row. */
+.promise-tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 3.5rem;
+  block-size: 3.5rem;
+  border-radius: var(--radius-soft);
+  background: color-mix(in srgb, var(--gold) 35%, var(--paper));
+  color: var(--ink);
+}
+
 /* -- header ---------------------------------------------------------- */
 
 /* The band shrinks once the page has scrolled, so the search stays within reach without
