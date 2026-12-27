@@ -634,9 +634,13 @@ export class AdminOrdersPageComponent {
     });
   }
 
-  /** An order that is already finished or undone is not cancelled a second time. */
+  /**
+   * Cancelling is a step on the road of §10, and the road only allows it before the money is
+   * in: a quotation and an order waiting for payment. Once an order is paid it is refunded,
+   * not cancelled, which is done on the order's own screen.
+   */
   protected canCancel(order: AdminOrderRow): boolean {
-    return !['CANCELLED', 'REFUNDED', 'DELIVERED', 'EXPIRED'].includes(order.status);
+    return ['QUOTE', 'PENDING_PAYMENT'].includes(order.status);
   }
 
   /**
