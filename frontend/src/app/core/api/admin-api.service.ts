@@ -230,6 +230,11 @@ export class AdminApiService {
     return this.api.put<DiscountRow[]>(`/admin/discounts/${id}`, form);
   }
 
+  /** A code goes only when it was never used; the API refuses one that was. */
+  deleteDiscount(id: number): Observable<DiscountRow[]> {
+    return this.api.delete<DiscountRow[]>(`/admin/discounts/${id}`);
+  }
+
   shipping(): Observable<ShippingRow[]> {
     return this.api.get<ShippingRow[]>('/admin/shipping');
   }

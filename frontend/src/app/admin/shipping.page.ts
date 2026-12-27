@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, effect, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { AdminApiService } from '../core/api/admin-api.service';
@@ -9,21 +9,70 @@ import { formatMoney } from '../core/i18n/format';
 import { LanguageService } from '../core/i18n/language.service';
 import { load } from '../core/load';
 import { SeoService } from '../core/seo.service';
-import { ErrorStateComponent, LoadingComponent } from '../ui/states';
-import { ToastService } from '../ui/toast.service';
 import { IconComponent } from '../ui/icon';
+import { ModalComponent } from '../ui/modal';
+import { StatusLabelComponent } from '../ui/status-label';
+import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../ui/states';
+import { ToastService } from '../ui/toast.service';
+import { NumberPipe } from '../core/i18n/i18n.pipes';
+import {
+  AdminBarComponent,
+  AdminHeaderComponent,
+  AdminSearchComponent,
+  AdminTile,
+  AdminTilesComponent,
+} from './admin-ui';
 
 /** Shipping rates per zone and weight. A rate still to be checked is marked, never guessed (§5.11). */
 @Component({
   selector: 'soz-admin-shipping-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, TranslocoPipe, LoadingComponent, ErrorStateComponent, IconComponent],
+  imports: [
+    FormsModule,
+    TranslocoPipe,
+    IconComponent,
+    ModalComponent,
+    StatusLabelComponent,
+    LoadingComponent,
+    EmptyStateComponent,
+    ErrorStateComponent,
+    NumberPipe,
+    AdminHeaderComponent,
+    AdminTilesComponent,
+    AdminBarComponent,
+    AdminSearchComponent,
+  ],
   template: `
-    <h1>{{ 'admin.nav.shipping' | transloco }}</h1>
-    <p class="mt-3 mw-prose opacity-80">{{ 'admin.shipping.intro' | transloco }}</p>
+    <soz-admin-header [title]="'admin.nav.shipping' | transloco" (refresh)="refresh()">
+      <button type="button" class="btn btn-primary btn-sm" (click)="add()">
+        <soz-icon [name]="'plus'" [size]="16" />
+        {{ 'admin.shipping.add' | transloco }}
+      </button>
+    </soz-admin-header>
+    <p class="mt-3 measure opacity-80">{{ 'admin.shipping.intro' | transloco }}</p>
+
+    <soz-admin-tiles [tiles]="tiles()" [active]="filter()" (picked)="filter.set($event)" />
+
+    <soz-admin-bar [title]="'admin.shipping.table' | transloco">
+      <form class="d-flex flex-wrap align-items-center gap-2" (ngSubmit)="apply()">
+        <soz-admin-search
+          [fieldId]="'shipping-search'"
+          [placeholder]="'admin.shipping.searchHint' | transloco"
+          [(value)]="searchDraft"
+        />
+        <button type="submit" class="btn btn-primary btn-sm">
+          {{ 'admin.filter.apply' | transloco }}
+        </button>
+        @if (search() !== '' || filter() !== '') {
+          <button type="button" class="btn btn-quiet btn-sm" (click)="clear()">
+            {{ 'admin.filter.clear' | transloco }}
+          </button>
+        }
+      </form>
+    </soz-admin-bar>
 
     @if (problem()) {
-      <p class="mt-6 border border-ink px-3 py-2 fs-sm fw-medium" role="alert">
+      <p class="mt-4 border border-bad px-3 py-2 fs-sm fw-medium" role="alert">
         {{ problem() | transloco }}
       </p>
     }
@@ -37,119 +86,237 @@ import { IconComponent } from '../ui/icon';
         [retryLabel]="'action.retry' | transloco"
         (retry)="result.reload()"
       />
-    } @else {
-      <table class="soz-table mt-8 w-100">
-        <caption class="visually-hidden">{{ 'admin.nav.shipping' | transloco }}</caption>
-        <thead>
-          <tr>
-            <th scope="col" class="text-start">{{ 'admin.shipping.zone' | transloco }}</th>
-            <th scope="col" class="text-start">{{ 'admin.shipping.countries' | transloco }}</th>
-            <th scope="col" class="text-end">{{ 'admin.shipping.maxWeight' | transloco }}</th>
-            <th scope="col" class="text-end">{{ 'admin.shipping.amount' | transloco }}</th>
-            <th scope="col" class="text-start">{{ 'admin.shipping.deliveryDays' | transloco }}</th>
-            <th scope="col" class="text-end">{{ 'admin.genre.action' | transloco }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (row of rows(); track row.id) {
-            <tr>
-              <td>
-                {{ row.zone }}
-                @if (row.toConfirm) {
-                  <span class="d-block fs-sm">{{ 'admin.shipping.toConfirm' | transloco }}</span>
-                }
-              </td>
-              <td dir="ltr">{{ row.countries.join(', ') }}</td>
-              <td class="numeric text-end">{{ row.maxWeightGrams }}</td>
-              <td class="numeric text-end">{{ money(row.amount) }}</td>
-              <td>{{ row.deliveryDays ?? '–' }}</td>
-              <td class="text-end">
-                <button type="button" class="link min-h-44" (click)="edit(row)">
-                  <soz-icon name="edit" [size]="16" />
-                  {{ 'action.edit' | transloco }}
-                </button>
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
-
-      <form class="mt-10 d-flex flex-column gap-6 border-top border-line pt-8" (ngSubmit)="save()">
-        <h2>{{ (editing() === null ? 'admin.shipping.add' : 'admin.shipping.edit') | transloco }}</h2>
-        <div class="d-grid gap-5 grid-md-2">
-          <label class="d-flex flex-column gap-1.5">
-            <span class="fs-sm fw-medium">{{ 'admin.shipping.zone' | transloco }}</span>
-            <input name="zone" dir="ltr" [(ngModel)]="form.zone" class="min-h-44 border border-line px-3 py-2" />
-          </label>
-          <label class="d-flex flex-column gap-1.5">
-            <span class="fs-sm fw-medium">{{ 'admin.shipping.countries' | transloco }}</span>
-            <select
-              name="countries"
-              multiple
-              size="6"
-              [(ngModel)]="form.countries"
-              class="border border-line px-3 py-2"
-            >
-              @for (code of countries; track code) {
-                <option [value]="code">{{ 'country.' + code | transloco }}</option>
+    } @else if (shownRows(); as rates) {
+      @if (rates.length === 0) {
+        <soz-empty-state
+          class="mt-8 d-block"
+          [title]="'admin.shipping.empty.title' | transloco"
+          [description]="'admin.shipping.empty.description' | transloco"
+        />
+      } @else {
+        <div class="table-card mt-4">
+          <table class="soz-table w-100">
+            <caption class="visually-hidden">{{ 'admin.nav.shipping' | transloco }}</caption>
+            <thead>
+              <tr>
+                <th scope="col">{{ 'admin.shipping.zone' | transloco }}</th>
+                <th scope="col">{{ 'admin.shipping.countries' | transloco }}</th>
+                <th scope="col" class="text-end">{{ 'admin.shipping.maxWeight' | transloco }}</th>
+                <th scope="col" class="text-end">{{ 'admin.shipping.amount' | transloco }}</th>
+                <th scope="col">{{ 'admin.shipping.deliveryDays' | transloco }}</th>
+                <th scope="col" class="text-end">{{ 'admin.actions' | transloco }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of rates; track row.id) {
+                <tr>
+                  <td>
+                    <span class="d-block fw-semibold" dir="ltr">{{ row.zone }}</span>
+                    @if (row.toConfirm) {
+                      <soz-status
+                        [label]="'admin.shipping.toConfirm' | transloco"
+                        [tone]="'wait'"
+                      />
+                    }
+                  </td>
+                  <td class="fs-sm" dir="ltr">{{ row.countries.join(', ') }}</td>
+                  <td class="numeric text-end">{{ row.maxWeightGrams | num }}</td>
+                  <td class="numeric text-end fw-semibold">{{ money(row.amount) }}</td>
+                  <td class="fs-sm">{{ row.deliveryDays ?? '—' }}</td>
+                  <td>
+                    <span class="d-flex align-items-center justify-content-end gap-1">
+                      <button
+                        type="button"
+                        class="btn-icon btn-icon-info"
+                        [attr.aria-label]="'admin.shipping.details' | transloco"
+                        [title]="'admin.shipping.details' | transloco"
+                        (click)="shown.set(row)"
+                      >
+                        <soz-icon [name]="'eye'" [size]="20" />
+                      </button>
+                      <button
+                        type="button"
+                        class="btn-icon btn-icon-primary"
+                        [attr.aria-label]="'action.edit' | transloco"
+                        [title]="'action.edit' | transloco"
+                        (click)="edit(row)"
+                      >
+                        <soz-icon [name]="'edit'" [size]="20" />
+                      </button>
+                    </span>
+                  </td>
+                </tr>
               }
-            </select>
-          </label>
-          <label class="d-flex flex-column gap-1.5">
-            <span class="fs-sm fw-medium">{{ 'admin.shipping.maxWeight' | transloco }}</span>
-            <input
-              name="maxWeightGrams"
-              type="number"
-              min="1"
-              [(ngModel)]="form.maxWeightGrams"
-              class="min-h-44 border border-line px-3 py-2"
-            />
-          </label>
-          <label class="d-flex flex-column gap-1.5">
-            <span class="fs-sm fw-medium">{{ 'admin.shipping.amount' | transloco }}</span>
-            <input
-              name="amount"
-              type="number"
-              min="0"
-              step="0.01"
-              [(ngModel)]="form.amount"
-              class="min-h-44 border border-line px-3 py-2"
-            />
-          </label>
-          <label class="d-flex flex-column gap-1.5">
-            <span class="fs-sm fw-medium">{{ 'admin.shipping.deliveryDays' | transloco }}</span>
-            <input
-              name="deliveryDays"
-              [(ngModel)]="form.deliveryDays"
-              class="min-h-44 border border-line px-3 py-2"
-            />
-          </label>
-          <label class="d-flex flex-column gap-1.5">
-            <span class="fs-sm fw-medium">{{ 'admin.shipping.sortOrder' | transloco }}</span>
-            <input
-              name="sortOrder"
-              type="number"
-              min="0"
-              [(ngModel)]="form.sortOrder"
-              class="min-h-44 border border-line px-3 py-2"
-            />
-          </label>
-          <label class="d-flex align-items-center gap-3">
-            <input name="toConfirm" type="checkbox" [(ngModel)]="form.toConfirm" class="size-5" />
-            <span class="fw-medium">{{ 'admin.shipping.toConfirm' | transloco }}</span>
-          </label>
+            </tbody>
+          </table>
         </div>
-        <div class="d-flex flex-wrap align-items-center gap-4">
-          <button type="submit" class="min-h-44 bg-cloth px-5 py-2 text-gold" [disabled]="saving()">
-            {{ 'action.save' | transloco }}
-          </button>
-          @if (editing() !== null) {
-            <button type="button" class="link min-h-44" (click)="reset()">
-              {{ 'action.cancel' | transloco }}
-            </button>
+      }
+    }
+
+    @if (shown(); as row) {
+      <soz-modal
+        [title]="'admin.shipping.details' | transloco"
+        [closeLabel]="'action.close' | transloco"
+        [wide]="true"
+        (closed)="shown.set(null)"
+      >
+        <div
+          class="panel panel-round border border-line d-flex flex-wrap align-items-center justify-content-between gap-3 p-4 mb-3"
+        >
+          <span class="d-block min-w-0">
+            <span class="eyebrow d-block mb-1">{{ 'admin.shipping.zone' | transloco }}</span>
+            <span class="d-block fs-2xl fw-semibold" dir="ltr">{{ row.zone }}</span>
+          </span>
+          @if (row.toConfirm) {
+            <soz-status [label]="'admin.shipping.toConfirm' | transloco" [tone]="'wait'" />
           }
         </div>
-      </form>
+        <dl class="mb-0 d-grid grid-2 gap-3">
+          <div class="panel panel-round border border-line p-4">
+            <dt class="eyebrow mb-1">{{ 'admin.shipping.amount' | transloco }}</dt>
+            <dd class="numeric mb-0 fs-2xl fw-semibold">{{ money(row.amount) }}</dd>
+          </div>
+          <div class="panel panel-round border border-line p-4">
+            <dt class="eyebrow mb-1">{{ 'admin.shipping.maxWeight' | transloco }}</dt>
+            <dd class="numeric mb-0 fs-2xl">{{ row.maxWeightGrams | num }}</dd>
+          </div>
+          <div class="panel panel-round border border-line p-4">
+            <dt class="eyebrow mb-1">{{ 'admin.shipping.countries' | transloco }}</dt>
+            <dd class="mb-0 fs-lg" dir="ltr">{{ row.countries.join(', ') }}</dd>
+          </div>
+          <div class="panel panel-round border border-line p-4">
+            <dt class="eyebrow mb-1">{{ 'admin.shipping.deliveryDays' | transloco }}</dt>
+            <dd class="mb-0 fs-lg">{{ row.deliveryDays ?? '—' }}</dd>
+          </div>
+        </dl>
+        <button modalFooter type="button" class="btn btn-secondary btn-sm" (click)="edit(row)">
+          {{ 'admin.shipping.edit' | transloco }}
+        </button>
+        <button modalFooter type="button" class="btn btn-danger btn-sm" (click)="shown.set(null)">
+          {{ 'action.close' | transloco }}
+        </button>
+      </soz-modal>
+    }
+
+    <!-- A rate is made and changed on one sheet, because it carries a list of countries. -->
+    @if (open()) {
+      <soz-modal
+        [title]="(editing() === null ? 'admin.shipping.add' : 'admin.shipping.edit') | transloco"
+        [closeLabel]="'action.close' | transloco"
+        [wide]="true"
+        (closed)="close()"
+      >
+        <form id="shipping-form" (ngSubmit)="save()">
+          <div class="row g-3">
+            <div class="col-12 col-md-6">
+              <label class="form-label fs-sm fw-medium" for="shipping-zone">
+                {{ 'admin.shipping.zone' | transloco }}
+              </label>
+              <input
+                id="shipping-zone"
+                name="zone"
+                class="form-control"
+                dir="ltr"
+                [(ngModel)]="form.zone"
+              />
+            </div>
+            <div class="col-12 col-md-6">
+              <label class="form-label fs-sm fw-medium" for="shipping-countries">
+                {{ 'admin.shipping.countries' | transloco }}
+              </label>
+              <select
+                id="shipping-countries"
+                name="countries"
+                multiple
+                size="6"
+                class="form-select"
+                [(ngModel)]="form.countries"
+              >
+                @for (code of countries; track code) {
+                  <option [value]="code">{{ 'country.' + code | transloco }}</option>
+                }
+              </select>
+            </div>
+            <div class="col-12 col-md-6">
+              <label class="form-label fs-sm fw-medium" for="shipping-weight">
+                {{ 'admin.shipping.maxWeight' | transloco }}
+              </label>
+              <input
+                id="shipping-weight"
+                name="maxWeightGrams"
+                type="number"
+                min="1"
+                class="form-control"
+                [(ngModel)]="form.maxWeightGrams"
+              />
+            </div>
+            <div class="col-12 col-md-6">
+              <label class="form-label fs-sm fw-medium" for="shipping-amount">
+                {{ 'admin.shipping.amount' | transloco }}
+              </label>
+              <input
+                id="shipping-amount"
+                name="amount"
+                type="number"
+                min="0"
+                step="0.01"
+                class="form-control"
+                [(ngModel)]="form.amount"
+              />
+            </div>
+            <div class="col-12 col-md-6">
+              <label class="form-label fs-sm fw-medium" for="shipping-days">
+                {{ 'admin.shipping.deliveryDays' | transloco }}
+              </label>
+              <input
+                id="shipping-days"
+                name="deliveryDays"
+                class="form-control"
+                [(ngModel)]="form.deliveryDays"
+              />
+            </div>
+            <div class="col-12 col-md-6">
+              <label class="form-label fs-sm fw-medium" for="shipping-order">
+                {{ 'admin.shipping.sortOrder' | transloco }}
+              </label>
+              <input
+                id="shipping-order"
+                name="sortOrder"
+                type="number"
+                min="0"
+                class="form-control"
+                [(ngModel)]="form.sortOrder"
+              />
+            </div>
+            <div class="col-12">
+              <div class="form-check">
+                <input
+                  id="shipping-confirm"
+                  name="toConfirm"
+                  type="checkbox"
+                  class="form-check-input"
+                  [(ngModel)]="form.toConfirm"
+                />
+                <label class="form-check-label" for="shipping-confirm">
+                  {{ 'admin.shipping.toConfirm' | transloco }}
+                </label>
+              </div>
+            </div>
+          </div>
+        </form>
+        <button modalFooter type="button" class="btn btn-secondary btn-sm" (click)="close()">
+          {{ 'action.cancel' | transloco }}
+        </button>
+        <button
+          modalFooter
+          type="submit"
+          form="shipping-form"
+          class="btn btn-primary btn-sm"
+          [disabled]="saving()"
+        >
+          {{ 'action.save' | transloco }}
+        </button>
+      </soz-modal>
     }
   `,
 })
@@ -162,11 +329,60 @@ export class AdminShippingPageComponent {
   protected readonly countries = COUNTRIES.map((item) => item.code);
   protected readonly result = load(() => this.api.shipping());
   protected readonly rows = signal<readonly ShippingRow[]>([]);
+  protected readonly shown = signal<ShippingRow | null>(null);
   protected readonly editing = signal<number | null>(null);
+  protected readonly open = signal(false);
   protected readonly saving = signal(false);
   protected readonly problem = signal<string | null>(null);
 
+  protected searchDraft = '';
+  protected readonly search = signal('');
+  /** '' for every rate, 'confirm' for the ones still to be checked. */
+  protected readonly filter = signal('');
+
   protected form: ShippingForm = this.empty();
+
+  protected readonly tiles = computed<readonly AdminTile[]>(() => {
+    const rows = this.rows();
+    return [
+      {
+        key: '',
+        label: this.transloco.translate('admin.filter.all'),
+        count: rows.length,
+        icon: 'truck',
+        tone: 'primary',
+      },
+      {
+        key: 'confirm',
+        label: this.transloco.translate('admin.shipping.toConfirm'),
+        count: rows.filter((row) => row.toConfirm).length,
+        icon: 'alert-fill',
+        tone: 'wait',
+      },
+      {
+        key: 'fixed',
+        label: this.transloco.translate('admin.shipping.confirmed'),
+        count: rows.filter((row) => !row.toConfirm).length,
+        icon: 'check-circle-fill',
+        tone: 'ok',
+      },
+    ];
+  });
+
+  protected readonly shownRows = computed<readonly ShippingRow[]>(() => {
+    const needle = this.search().toLowerCase();
+    return this.rows().filter((row) => {
+      const matches =
+        needle === '' ||
+        row.zone.toLowerCase().includes(needle) ||
+        row.countries.join(' ').toLowerCase().includes(needle);
+      const fits =
+        this.filter() === '' ||
+        (this.filter() === 'confirm' && row.toConfirm) ||
+        (this.filter() === 'fixed' && !row.toConfirm);
+      return matches && fits;
+    });
+  });
 
   constructor() {
     inject(SeoService).set(
@@ -197,7 +413,29 @@ export class AdminShippingPageComponent {
     };
   }
 
+  protected refresh(): void {
+    this.result.reload();
+  }
+
+  protected apply(): void {
+    this.search.set(this.searchDraft.trim());
+  }
+
+  protected clear(): void {
+    this.searchDraft = '';
+    this.search.set('');
+    this.filter.set('');
+  }
+
+  protected add(): void {
+    this.editing.set(null);
+    this.form = this.empty();
+    this.problem.set(null);
+    this.open.set(true);
+  }
+
   protected edit(row: ShippingRow): void {
+    this.shown.set(null);
     this.editing.set(row.id);
     this.form = {
       zone: row.zone,
@@ -208,9 +446,12 @@ export class AdminShippingPageComponent {
       toConfirm: row.toConfirm,
       sortOrder: row.sortOrder,
     };
+    this.problem.set(null);
+    this.open.set(true);
   }
 
-  protected reset(): void {
+  protected close(): void {
+    this.open.set(false);
     this.editing.set(null);
     this.form = this.empty();
   }
@@ -222,12 +463,13 @@ export class AdminShippingPageComponent {
     this.saving.set(true);
     this.problem.set(null);
     const id = this.editing();
-    const call = id === null ? this.api.createShipping(this.form) : this.api.updateShipping(id, this.form);
+    const call =
+      id === null ? this.api.createShipping(this.form) : this.api.updateShipping(id, this.form);
     call.subscribe({
       next: (rows) => {
         this.rows.set(rows);
         this.saving.set(false);
-        this.reset();
+        this.close();
         this.toasts.show(this.transloco.translate('admin.saved'));
       },
       error: (error: unknown) => {

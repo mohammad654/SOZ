@@ -271,6 +271,22 @@ public class AdminShopRepository {
                 .single();
     }
 
+    // ---------------------------------------------------------------- removal
+
+    /** How often a code has been used, so one that was never used may be cleared away. */
+    public Optional<Integer> discountUses(long id) {
+        return db.sql("SELECT used_count FROM discount_codes WHERE id = :id")
+                .param("id", id)
+                .query(Integer.class)
+                .optional();
+    }
+
+    public void deleteDiscount(long id) {
+        if (db.sql("DELETE FROM discount_codes WHERE id = :id").param("id", id).update() == 0) {
+            throw ApiException.notFound();
+        }
+    }
+
     // ---------------------------------------------------------------- discounts
 
     public List<AdminDtos.DiscountRow> discounts() {

@@ -243,6 +243,22 @@ public class AdminShopService {
         return shop.discounts();
     }
 
+    /**
+     * A code goes only when it was never used; one that stands in an order's history is switched
+     * off instead, so the order keeps its reason for the amount (§6).
+     */
+    @Transactional
+    public List<AdminDtos.DiscountRow> deleteDiscount(long id) {
+        int used = shop.discountUses(id).orElseThrow(ApiException::notFound);
+        if (used > 0) {
+            throw ApiException.conflict(ErrorCodes.IN_USE, "That code was used; switch it off instead");
+        }
+        SozPrincipal me = currentUser.require();
+        audit.record(me.id(), me.email(), AuditActions.DISCOUNT_DELETED, "discount", id, Map.of());
+        shop.deleteDiscount(id);
+        return shop.discounts();
+    }
+
     public List<AdminDtos.ShippingRow> shipping() {
         return shop.shipping();
     }

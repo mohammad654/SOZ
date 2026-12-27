@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, effect, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
@@ -9,8 +9,18 @@ import { formatDateTime } from '../core/i18n/format';
 import { LanguageService } from '../core/i18n/language.service';
 import { load } from '../core/load';
 import { SeoService } from '../core/seo.service';
+import { IconComponent } from '../ui/icon';
+import { ModalComponent } from '../ui/modal';
+import { StatusLabelComponent } from '../ui/status-label';
 import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../ui/states';
 import { ToastService } from '../ui/toast.service';
+import {
+  AdminBarComponent,
+  AdminHeaderComponent,
+  AdminSearchComponent,
+  AdminTile,
+  AdminTilesComponent,
+} from './admin-ui';
 
 /** Withdrawals a reader asked for (D-10). Handling one is a note, never a deletion. */
 @Component({
@@ -20,21 +30,43 @@ import { ToastService } from '../ui/toast.service';
     FormsModule,
     RouterLink,
     TranslocoPipe,
+    IconComponent,
+    ModalComponent,
+    StatusLabelComponent,
     LoadingComponent,
     EmptyStateComponent,
     ErrorStateComponent,
+    AdminHeaderComponent,
+    AdminTilesComponent,
+    AdminBarComponent,
+    AdminSearchComponent,
   ],
   template: `
-    <h1>{{ 'admin.nav.withdrawals' | transloco }}</h1>
-    <p class="mt-3 mw-prose opacity-80">{{ 'admin.withdrawal.intro' | transloco }}</p>
+    <soz-admin-header [title]="'admin.nav.withdrawals' | transloco" (refresh)="refresh()" />
+    <p class="mt-3 measure opacity-80">{{ 'admin.withdrawal.intro' | transloco }}</p>
 
-    <label class="mt-6 d-flex align-items-center gap-3">
-      <input type="checkbox" [checked]="openOnly()" (change)="toggleOpen()" class="size-5" />
-      <span class="fw-medium">{{ 'admin.withdrawal.openOnly' | transloco }}</span>
-    </label>
+    <soz-admin-tiles [tiles]="tiles()" [active]="filter()" (picked)="filter.set($event)" />
+
+    <soz-admin-bar [title]="'admin.withdrawal.table' | transloco">
+      <form class="d-flex flex-wrap align-items-center gap-2" (ngSubmit)="apply()">
+        <soz-admin-search
+          [fieldId]="'withdrawal-search'"
+          [placeholder]="'admin.withdrawal.searchHint' | transloco"
+          [(value)]="searchDraft"
+        />
+        <button type="submit" class="btn btn-primary btn-sm">
+          {{ 'admin.filter.apply' | transloco }}
+        </button>
+        @if (search() !== '' || filter() !== '') {
+          <button type="button" class="btn btn-quiet btn-sm" (click)="clear()">
+            {{ 'admin.filter.clear' | transloco }}
+          </button>
+        }
+      </form>
+    </soz-admin-bar>
 
     @if (problem()) {
-      <p class="mt-6 border border-ink px-3 py-2 fs-sm fw-medium" role="alert">
+      <p class="mt-4 border border-bad px-3 py-2 fs-sm fw-medium" role="alert">
         {{ problem() | transloco }}
       </p>
     }
@@ -48,57 +80,151 @@ import { ToastService } from '../ui/toast.service';
         [retryLabel]="'action.retry' | transloco"
         (retry)="result.reload()"
       />
-    } @else if (rows().length === 0) {
-      <soz-empty-state
-        class="mt-8 d-block"
-        [title]="'admin.withdrawal.empty.title' | transloco"
-        [description]="'admin.withdrawal.empty.description' | transloco"
-      />
-    } @else {
-      <ul class="mt-8 d-flex flex-column gap-6">
-        @for (row of rows(); track row.id) {
-          <li class="border border-line p-5">
-            <p class="fw-medium">
-              <a
-                [routerLink]="['/', language.code(), 'admin', 'orders', row.orderId]"
-                class="link"
-                dir="ltr"
-              >{{ row.orderNumber }}</a>
-            </p>
-            <p class="fs-sm opacity-70" dir="ltr">{{ row.email }}</p>
-            <p class="mt-2 fs-sm">
-              {{ 'admin.withdrawal.confirmedAt' | transloco }}: {{ moment(row.confirmedAt) }}
-            </p>
-            @if (row.reason) {
-              <p class="mt-2 mw-prose">{{ row.reason }}</p>
-            }
-            @if (row.handledAt) {
-              <p class="mt-3 fs-sm">
-                {{ 'admin.withdrawal.handledAt' | transloco }}: {{ moment(row.handledAt) }}
-                @if (row.note) {
-                  <span class="d-block opacity-80">{{ row.note }}</span>
-                }
-              </p>
-            } @else {
-              <form class="mt-4 d-flex flex-wrap align-items-end gap-3" (ngSubmit)="handle(row.id)">
-                <label class="d-flex flex-column gap-1.5">
-                  <span class="fs-sm fw-medium">{{ 'admin.order.note' | transloco }}</span>
-                  <input
-                    [name]="'note' + row.id"
-                    [(ngModel)]="notes[row.id]"
-                    class="min-h-44 border border-line px-3 py-2"
-                  />
-                </label>
-                <button
-                  type="submit"
-                  class="min-h-44 bg-cloth px-5 py-2 text-gold"
-                  [disabled]="busy()"
-                >{{ 'admin.withdrawal.handle' | transloco }}</button>
-              </form>
-            }
-          </li>
+    } @else if (shownRows(); as withdrawals) {
+      @if (withdrawals.length === 0) {
+        <soz-empty-state
+          class="mt-8 d-block"
+          [title]="'admin.withdrawal.empty.title' | transloco"
+          [description]="'admin.withdrawal.empty.description' | transloco"
+        />
+      } @else {
+        <div class="table-card mt-4">
+          <table class="soz-table w-100">
+            <caption class="visually-hidden">{{ 'admin.nav.withdrawals' | transloco }}</caption>
+            <thead>
+              <tr>
+                <th scope="col">{{ 'admin.order.number' | transloco }}</th>
+                <th scope="col">{{ 'admin.user.email' | transloco }}</th>
+                <th scope="col">{{ 'admin.order.status' | transloco }}</th>
+                <th scope="col">{{ 'admin.withdrawal.confirmedAt' | transloco }}</th>
+                <th scope="col" class="text-end">{{ 'admin.actions' | transloco }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of withdrawals; track row.id) {
+                <tr>
+                  <td>
+                    <a
+                      [routerLink]="['/', language.code(), 'admin', 'orders', row.orderId]"
+                      class="link fw-semibold"
+                      dir="ltr"
+                    >{{ row.orderNumber }}</a>
+                  </td>
+                  <td class="fs-sm" dir="ltr">{{ row.email }}</td>
+                  <td>
+                    <soz-status
+                      [label]="(row.handledAt ? 'admin.message.handled' : 'admin.message.open') | transloco"
+                      [tone]="row.handledAt ? 'done' : 'wait'"
+                    />
+                  </td>
+                  <td class="text-nowrap fs-sm">{{ moment(row.confirmedAt) }}</td>
+                  <td>
+                    <span class="d-flex align-items-center justify-content-end gap-1">
+                      <button
+                        type="button"
+                        class="btn-icon btn-icon-info"
+                        [attr.aria-label]="'admin.withdrawal.details' | transloco"
+                        [title]="'admin.withdrawal.details' | transloco"
+                        (click)="shown.set(row)"
+                      >
+                        <soz-icon [name]="'eye'" [size]="20" />
+                      </button>
+                      <button
+                        type="button"
+                        class="btn-icon btn-icon-primary"
+                        [disabled]="row.handledAt !== null"
+                        [attr.aria-label]="'admin.withdrawal.handle' | transloco"
+                        [title]="'admin.withdrawal.handle' | transloco"
+                        (click)="handleOn(row)"
+                      >
+                        <soz-icon [name]="'edit'" [size]="20" />
+                      </button>
+                    </span>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    }
+
+    @if (shown(); as row) {
+      <soz-modal
+        [title]="'admin.withdrawal.details' | transloco"
+        [closeLabel]="'action.close' | transloco"
+        [wide]="true"
+        (closed)="shown.set(null)"
+      >
+        <div
+          class="panel panel-round border border-line d-flex flex-wrap align-items-center justify-content-between gap-3 p-4 mb-3"
+        >
+          <span class="d-block min-w-0">
+            <span class="eyebrow d-block mb-1">{{ 'admin.order.number' | transloco }}</span>
+            <span class="d-block fs-2xl fw-semibold" dir="ltr">{{ row.orderNumber }}</span>
+            <span class="d-block fs-sm opacity-70" dir="ltr">{{ row.email }}</span>
+          </span>
+          <soz-status
+            [label]="(row.handledAt ? 'admin.message.handled' : 'admin.message.open') | transloco"
+            [tone]="row.handledAt ? 'done' : 'wait'"
+          />
+        </div>
+        <dl class="mb-3 d-grid grid-2 gap-3">
+          <div class="panel panel-round border border-line p-4">
+            <dt class="eyebrow mb-1">{{ 'admin.withdrawal.confirmedAt' | transloco }}</dt>
+            <dd class="mb-0 fs-lg">{{ moment(row.confirmedAt) }}</dd>
+          </div>
+          @if (row.handledAt) {
+            <div class="panel panel-round border border-line p-4">
+              <dt class="eyebrow mb-1">{{ 'admin.withdrawal.handledAt' | transloco }}</dt>
+              <dd class="mb-0 fs-lg">{{ moment(row.handledAt) }}</dd>
+              @if (row.note) {
+                <dd class="mb-0 fs-sm opacity-70">{{ row.note }}</dd>
+              }
+            </div>
+          }
+        </dl>
+        @if (row.reason) {
+          <div class="panel panel-round border border-line p-4">
+            <p class="eyebrow mb-1">{{ 'admin.withdrawal.reason' | transloco }}</p>
+            <p class="mb-0 measure">{{ row.reason }}</p>
+          </div>
         }
-      </ul>
+        <a
+          modalFooter
+          class="btn btn-secondary btn-sm"
+          [routerLink]="['/', language.code(), 'admin', 'orders', row.orderId]"
+          (click)="shown.set(null)"
+        >{{ 'admin.order.openFull' | transloco }}</a>
+        <button modalFooter type="button" class="btn btn-danger btn-sm" (click)="shown.set(null)">
+          {{ 'action.close' | transloco }}
+        </button>
+      </soz-modal>
+    }
+
+    <!-- Handling is a note beside the request; nothing is removed. -->
+    @if (handling(); as row) {
+      <soz-modal
+        [title]="'admin.withdrawal.handle' | transloco"
+        [closeLabel]="'action.close' | transloco"
+        (closed)="handling.set(null)"
+      >
+        <p class="mb-3 fw-semibold" dir="ltr">{{ row.orderNumber }}</p>
+        <label class="form-label fs-sm fw-medium" for="withdrawal-note">
+          {{ 'admin.order.note' | transloco }}
+        </label>
+        <input id="withdrawal-note" name="note" class="form-control" [(ngModel)]="note" />
+        <button modalFooter type="button" class="btn btn-secondary btn-sm" (click)="handling.set(null)">
+          {{ 'action.cancel' | transloco }}
+        </button>
+        <button
+          modalFooter
+          type="button"
+          class="btn btn-primary btn-sm"
+          [disabled]="busy()"
+          (click)="handle(row)"
+        >{{ 'admin.withdrawal.handle' | transloco }}</button>
+      </soz-modal>
     }
   `,
 })
@@ -108,13 +234,62 @@ export class AdminWithdrawalsPageComponent {
   private readonly transloco = inject(TranslocoService);
   private readonly toasts = inject(ToastService);
 
-  protected readonly openOnly = signal(true);
   protected readonly rows = signal<readonly WithdrawalRow[]>([]);
+  protected readonly shown = signal<WithdrawalRow | null>(null);
+  protected readonly handling = signal<WithdrawalRow | null>(null);
   protected readonly busy = signal(false);
   protected readonly problem = signal<string | null>(null);
-  protected readonly notes: Record<number, string> = {};
+  protected note = '';
 
-  protected readonly result = load(() => this.api.withdrawals(this.openOnly()));
+  protected searchDraft = '';
+  protected readonly search = signal('');
+  /** '' for every request, 'open' for what still waits, 'done' for what is handled. */
+  protected readonly filter = signal('open');
+
+  /** Everything at once, so the tiles can count it and the filter stays in the browser. */
+  protected readonly result = load(() => this.api.withdrawals(false));
+
+  protected readonly tiles = computed<readonly AdminTile[]>(() => {
+    const rows = this.rows();
+    return [
+      {
+        key: '',
+        label: this.transloco.translate('admin.filter.all'),
+        count: rows.length,
+        icon: 'return',
+        tone: 'primary',
+      },
+      {
+        key: 'open',
+        label: this.transloco.translate('admin.message.open'),
+        count: rows.filter((row) => row.handledAt === null).length,
+        icon: 'clock',
+        tone: 'wait',
+      },
+      {
+        key: 'done',
+        label: this.transloco.translate('admin.message.handled'),
+        count: rows.filter((row) => row.handledAt !== null).length,
+        icon: 'check-circle-fill',
+        tone: 'ok',
+      },
+    ];
+  });
+
+  protected readonly shownRows = computed<readonly WithdrawalRow[]>(() => {
+    const needle = this.search().toLowerCase();
+    return this.rows().filter((row) => {
+      const matches =
+        needle === '' ||
+        row.orderNumber.toLowerCase().includes(needle) ||
+        row.email.toLowerCase().includes(needle);
+      const fits =
+        this.filter() === '' ||
+        (this.filter() === 'open' && row.handledAt === null) ||
+        (this.filter() === 'done' && row.handledAt !== null);
+      return matches && fits;
+    });
+  });
 
   constructor() {
     inject(SeoService).set(
@@ -133,22 +308,38 @@ export class AdminWithdrawalsPageComponent {
     });
   }
 
-  protected toggleOpen(): void {
-    this.openOnly.update((value) => !value);
+  protected refresh(): void {
     this.result.reload();
   }
 
-  protected handle(id: number): void {
+  protected apply(): void {
+    this.search.set(this.searchDraft.trim());
+  }
+
+  protected clear(): void {
+    this.searchDraft = '';
+    this.search.set('');
+    this.filter.set('');
+  }
+
+  protected handleOn(row: WithdrawalRow): void {
+    this.problem.set(null);
+    this.note = '';
+    this.handling.set(row);
+  }
+
+  protected handle(row: WithdrawalRow): void {
     if (this.busy()) {
       return;
     }
     this.busy.set(true);
     this.problem.set(null);
-    const note = (this.notes[id] ?? '').trim();
-    this.api.handleWithdrawal(id, note === '' ? null : note).subscribe({
+    const note = this.note.trim();
+    this.api.handleWithdrawal(row.id, note === '' ? null : note).subscribe({
       next: (rows) => {
         this.rows.set(rows);
         this.busy.set(false);
+        this.handling.set(null);
         this.toasts.show(this.transloco.translate('admin.saved'));
       },
       error: (error: unknown) => {

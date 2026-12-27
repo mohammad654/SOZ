@@ -97,6 +97,12 @@ public class AdminShopController {
         return shop.updateDiscount(id, form);
     }
 
+    /** A code that was never used may be cleared away. */
+    @DeleteMapping("/discounts/{id}")
+    public List<AdminDtos.DiscountRow> deleteDiscount(@PathVariable @Min(1) long id) {
+        return shop.deleteDiscount(id);
+    }
+
     @GetMapping("/shipping")
     public List<AdminDtos.ShippingRow> shipping() {
         return shop.shipping();
