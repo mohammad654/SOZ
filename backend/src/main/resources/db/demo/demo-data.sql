@@ -161,7 +161,7 @@ OVERRIDING SYSTEM VALUE VALUES
  '{"nl":"De bundel verschijnt in een oplage van driehonderd exemplaren. Demonstratie-inhoud.","ku":"Berhevok di sêsed nusxeyan de derdikeve. Naveroka nimûneyê.","ar":"يصدر الكتاب في ثلاثمائة نسخة. محتوى تجريبي.","en":"The collection appears in three hundred copies. Demonstration content."}',
  NULL, NULL, NULL, 6, 4, 'PUBLISHED', now() - interval '110 days');
 
--- ---- shop: two paid orders, one quote, one waiting for payment ---------
+-- ---- shop: the four worked-through orders of the example ---------------
 INSERT INTO orders (id, number, token, status, user_id, email, first_name, last_name, phone,
                     address_line1, postal_code, city, country, language,
                     items_total, shipping_amount, discount_amount, vat_amount, total,
@@ -195,6 +195,139 @@ INSERT INTO payments (order_id, provider, provider_payment_id, status, amount, c
 (1, 'test', 'demo_tr_100001', 'PAID', 29.45, 'EUR', 'ideal', now() - interval '12 days', now() - interval '12 days'),
 (2, 'test', 'demo_tr_100002', 'PAID', 50.95, 'EUR', 'creditcard', now() - interval '5 days', now() - interval '5 days'),
 (4, 'test', 'demo_tr_100004', 'OPEN', 27.45, 'EUR', NULL, NULL, now() - interval '20 minutes');
+
+-- ---- shop: twenty more orders, so every status and screen has volume ----
+INSERT INTO orders (id, number, token, status, user_id, email, first_name, last_name, phone,
+                    address_line1, postal_code, city, country, language,
+                    items_total, shipping_amount, discount_amount, vat_amount, total,
+                    quote_expires_at, payment_due_at, tracking_code, carrier,
+                    created_at, paid_at, packed_at, shipped_at, delivered_at, cancelled_at, refunded_at)
+OVERRIDING SYSTEM VALUE VALUES
+(5, '2026-100005', 'demo-token-order-100005', 'DELIVERED', 4, 'lezer@demo.sozpublishing.nl', 'Demo', 'Lezer', NULL,
+ 'Leesweg 12', '3511 AB', 'Utrecht', 'NL', 'nl', 23.00, 4.95, 0.00, 2.31, 27.95,
+ NULL, NULL, 'DEMO3SX00012346', 'PostNL',
+ now() - interval '95 days', now() - interval '95 days', now() - interval '94 days', now() - interval '93 days', now() - interval '91 days', NULL, NULL),
+(6, '2026-100006', 'demo-token-order-100006', 'DELIVERED', NULL, 'koper@demo.sozpublishing.nl', 'Demo', 'Koper', NULL,
+ 'Koperstraat 18', '3011 AA', 'Rotterdam', 'NL', 'nl', 44.40, 4.95, 0.00, 4.07, 49.35,
+ NULL, NULL, 'DEMO-DHL-0001', 'DHL',
+ now() - interval '88 days', now() - interval '88 days', now() - interval '87 days', now() - interval '86 days', now() - interval '84 days', NULL, NULL),
+(7, '2026-100007', 'demo-token-order-100007', 'SHIPPED', NULL, 'student@demo.sozpublishing.nl', 'Demo', 'Student', NULL,
+ 'Studielaan 3', '6511 AB', 'Nijmegen', 'NL', 'nl', 37.00, 4.95, 0.00, 3.47, 41.95,
+ NULL, NULL, 'DEMO3SX00012347', 'PostNL',
+ now() - interval '30 days', now() - interval '30 days', now() - interval '29 days', now() - interval '28 days', NULL, NULL, NULL),
+(8, '2026-100008', 'demo-token-order-100008', 'SHIPPED', 4, 'lezer@demo.sozpublishing.nl', 'Demo', 'Lezer', '+31 6 00000000',
+ 'Leesweg 12', '3511 AB', 'Utrecht', 'NL', 'nl', 21.80, 4.95, 0.00, 2.21, 26.75,
+ NULL, NULL, 'DEMO-DHL-0002', 'DHL',
+ now() - interval '21 days', now() - interval '21 days', now() - interval '20 days', now() - interval '19 days', NULL, NULL, NULL),
+(9, '2026-100009', 'demo-token-order-100009', 'PACKED', NULL, 'bibliotheek@demo.sozpublishing.nl', 'Demo', 'Bibliotheek', NULL,
+ 'Boekenplein 1', '2511 AA', 'Den Haag', 'NL', 'nl', 67.50, 4.95, 0.00, 5.98, 72.45,
+ NULL, NULL, NULL, NULL,
+ now() - interval '9 days', now() - interval '9 days', now() - interval '8 days', NULL, NULL, NULL, NULL),
+(10, '2026-100010', 'demo-token-order-100010', 'PAID', NULL, 'boekwinkel@demo.sozpublishing.nl', 'Demo', 'Boekwinkel', NULL,
+ 'Winkelstraat 7', '2311 AB', 'Leiden', 'NL', 'nl', 39.80, 4.95, 0.00, 3.70, 44.75,
+ NULL, NULL, NULL, NULL,
+ now() - interval '6 days', now() - interval '6 days', NULL, NULL, NULL, NULL, NULL),
+(11, '2026-100011', 'demo-token-order-100011', 'PAID', 4, 'lezer@demo.sozpublishing.nl', 'Demo', 'Lezer', NULL,
+ 'Leesweg 12', '3511 AB', 'Utrecht', 'NL', 'nl', 47.50, 4.95, 0.00, 4.33, 52.45,
+ NULL, NULL, NULL, NULL,
+ now() - interval '4 days', now() - interval '4 days', NULL, NULL, NULL, NULL, NULL),
+(12, '2026-100012', 'demo-token-order-100012', 'PENDING_PAYMENT', NULL, 'nieuw@demo.sozpublishing.nl', 'Demo', 'Nieuw', NULL,
+ 'Nieuwstraat 22', '5611 AA', 'Eindhoven', 'NL', 'nl', 18.50, 4.95, 0.00, 1.94, 23.45,
+ NULL, now() + interval '50 minutes', NULL, NULL,
+ now() - interval '10 minutes', NULL, NULL, NULL, NULL, NULL, NULL),
+(13, '2026-100013', 'demo-token-order-100013', 'PENDING_PAYMENT', NULL, 'haast@demo.sozpublishing.nl', 'Demo', 'Haast', NULL,
+ 'Haastweg 5', '4811 AB', 'Breda', 'NL', 'en', 46.00, 4.95, 0.00, 4.21, 50.95,
+ NULL, now() + interval '25 minutes', NULL, NULL,
+ now() - interval '35 minutes', NULL, NULL, NULL, NULL, NULL, NULL),
+(14, '2026-100014', 'demo-token-order-100014', 'EXPIRED', NULL, 'verlopen@demo.sozpublishing.nl', 'Demo', 'Verlopen', NULL,
+ 'Verlopenlaan 2', '6811 AA', 'Arnhem', 'NL', 'nl', 21.80, 4.95, 0.00, 2.21, 26.75,
+ NULL, now() - interval '14 days', NULL, NULL,
+ now() - interval '14 days', NULL, NULL, NULL, NULL, NULL, NULL),
+(15, '2026-100015', 'demo-token-order-100015', 'CANCELLED', 4, 'lezer@demo.sozpublishing.nl', 'Demo', 'Lezer', NULL,
+ 'Leesweg 12', '3511 AB', 'Utrecht', 'NL', 'nl', 19.90, 4.95, 0.00, 2.05, 24.85,
+ NULL, NULL, NULL, NULL,
+ now() - interval '40 days', NULL, NULL, NULL, NULL, now() - interval '39 days', NULL),
+(16, '2026-100016', 'demo-token-order-100016', 'REFUNDED', NULL, 'retour@demo.sozpublishing.nl', 'Demo', 'Retour', NULL,
+ 'Retourpad 11', '6211 AA', 'Maastricht', 'NL', 'nl', 24.50, 4.95, 0.00, 2.43, 29.45,
+ NULL, NULL, 'DEMO3SX00012348', 'PostNL',
+ now() - interval '60 days', now() - interval '60 days', now() - interval '59 days', now() - interval '58 days', NULL, NULL, now() - interval '50 days'),
+(17, '2026-100017', 'demo-token-quote-100017', 'QUOTE', 4, 'lezer@demo.sozpublishing.nl', 'Demo', 'Lezer', NULL,
+ 'Leesweg 12', '3511 AB', 'Utrecht', 'NL', 'nl', 45.00, 4.95, 0.00, 4.13, 49.95,
+ now() + interval '11 days', NULL, NULL, NULL,
+ now() - interval '3 days', NULL, NULL, NULL, NULL, NULL, NULL),
+(18, '2026-100018', 'demo-token-quote-100018', 'QUOTE', NULL, 'school@demo.sozpublishing.nl', 'Demo', 'School', NULL,
+ 'Schoolstraat 40', '8011 AA', 'Zwolle', 'NL', 'nl', 59.70, 4.95, 0.00, 5.34, 64.65,
+ now() + interval '5 days', NULL, NULL, NULL,
+ now() - interval '9 days', NULL, NULL, NULL, NULL, NULL, NULL),
+(19, '2026-100019', 'demo-token-order-100019', 'DELIVERED', NULL, 'bellezer@demo.sozpublishing.nl', 'Demo', 'Belgisch', NULL,
+ 'Boekenstraat 9', '2000', 'Antwerpen', 'BE', 'nl', 23.00, 9.95, 0.00, 2.72, 32.95,
+ NULL, NULL, 'DEMO-BPOST-0001', 'bpost',
+ now() - interval '70 days', now() - interval '70 days', now() - interval '69 days', now() - interval '68 days', now() - interval '65 days', NULL, NULL),
+(20, '2026-100020', 'demo-token-order-100020', 'SHIPPED', NULL, 'deleser@demo.sozpublishing.nl', 'Demo', 'Leser', NULL,
+ 'Buchweg 14', '50667', 'Köln', 'DE', 'en', 17.50, 9.95, 0.00, 2.26, 27.45,
+ NULL, NULL, 'DEMO-DHL-0003', 'DHL',
+ now() - interval '45 days', now() - interval '45 days', now() - interval '44 days', now() - interval '43 days', NULL, NULL, NULL),
+(21, '2026-100021', 'demo-token-order-100021', 'PAID', NULL, 'koper@demo.sozpublishing.nl', 'Demo', 'Koper', NULL,
+ 'Koperstraat 18', '3011 AA', 'Rotterdam', 'NL', 'nl', 43.60, 4.95, 0.00, 4.01, 48.55,
+ NULL, NULL, NULL, NULL,
+ now() - interval '16 days', now() - interval '16 days', NULL, NULL, NULL, NULL, NULL),
+(22, '2026-100022', 'demo-token-order-100022', 'DELIVERED', 4, 'lezer@demo.sozpublishing.nl', 'Demo', 'Lezer', NULL,
+ 'Leesweg 12', '3511 AB', 'Utrecht', 'NL', 'nl', 40.30, 4.95, 0.00, 3.74, 45.25,
+ NULL, NULL, 'DEMO3SX00012349', 'PostNL',
+ now() - interval '120 days', now() - interval '120 days', now() - interval '119 days', now() - interval '118 days', now() - interval '115 days', NULL, NULL),
+(23, '2026-100023', 'demo-token-order-100023', 'SHIPPED', NULL, 'student@demo.sozpublishing.nl', 'Demo', 'Student', NULL,
+ 'Studielaan 3', '6511 AB', 'Nijmegen', 'NL', 'nl', 49.00, 4.95, 0.00, 4.46, 53.95,
+ NULL, NULL, 'DEMO-DHL-0004', 'DHL',
+ now() - interval '8 days', now() - interval '8 days', now() - interval '7 days', now() - interval '7 days', NULL, NULL, NULL),
+(24, '2026-100024', 'demo-token-order-100024', 'CANCELLED', NULL, 'bibliotheek@demo.sozpublishing.nl', 'Demo', 'Bibliotheek', NULL,
+ 'Boekenplein 1', '2511 AA', 'Den Haag', 'NL', 'nl', 22.50, 4.95, 0.00, 2.27, 27.45,
+ NULL, NULL, NULL, NULL,
+ now() - interval '5 days', NULL, NULL, NULL, NULL, now() - interval '5 days', NULL);
+
+INSERT INTO order_items (order_id, book_id, title, language, quantity, unit_price, vat_rate, fixed_price, line_total, line_vat) VALUES
+(5,  7, 'Letters Across Borders',  'en', 1, 23.00, 9.00, false, 23.00, 1.90),
+(6,  5, 'De stilte van de rivier', 'nl', 1, 24.50, 9.00, true,  24.50, 2.02),
+(6,  6, 'Woorden zonder grenzen',  'nl', 1, 19.90, 9.00, true,  19.90, 1.64),
+(7,  2, 'Çiyayê Bîranînan',        'ku', 2, 18.50, 9.00, false, 37.00, 3.06),
+(8,  1, 'Deriyê Bêdengiyê',        'ku', 1, 21.80, 9.00, false, 21.80, 1.80),
+(9,  3, 'مدينة الضوء',              'ar', 3, 22.50, 9.00, false, 67.50, 5.57),
+(10, 6, 'Woorden zonder grenzen',  'nl', 2, 19.90, 9.00, true,  39.80, 3.29),
+(11, 5, 'De stilte van de rivier', 'nl', 1, 24.50, 9.00, true,  24.50, 2.02),
+(11, 7, 'Letters Across Borders',  'en', 1, 23.00, 9.00, false, 23.00, 1.90),
+(12, 2, 'Çiyayê Bîranînan',        'ku', 1, 18.50, 9.00, false, 18.50, 1.53),
+(13, 7, 'Letters Across Borders',  'en', 2, 23.00, 9.00, false, 46.00, 3.80),
+(14, 1, 'Deriyê Bêdengiyê',        'ku', 1, 21.80, 9.00, false, 21.80, 1.80),
+(15, 6, 'Woorden zonder grenzen',  'nl', 1, 19.90, 9.00, true,  19.90, 1.64),
+(16, 5, 'De stilte van de rivier', 'nl', 1, 24.50, 9.00, true,  24.50, 2.02),
+(17, 3, 'مدينة الضوء',              'ar', 2, 22.50, 9.00, false, 45.00, 3.72),
+(18, 6, 'Woorden zonder grenzen',  'nl', 3, 19.90, 9.00, true,  59.70, 4.93),
+(19, 7, 'Letters Across Borders',  'en', 1, 23.00, 9.00, false, 23.00, 1.90),
+(20, 8, 'The Quiet Press',         'en', 1, 17.50, 9.00, false, 17.50, 1.44),
+(21, 1, 'Deriyê Bêdengiyê',        'ku', 2, 21.80, 9.00, false, 43.60, 3.60),
+(22, 1, 'Deriyê Bêdengiyê',        'ku', 1, 21.80, 9.00, false, 21.80, 1.80),
+(22, 2, 'Çiyayê Bîranînan',        'ku', 1, 18.50, 9.00, false, 18.50, 1.53),
+(23, 5, 'De stilte van de rivier', 'nl', 2, 24.50, 9.00, true,  49.00, 4.05),
+(24, 3, 'مدينة الضوء',              'ar', 1, 22.50, 9.00, false, 22.50, 1.86);
+
+INSERT INTO payments (order_id, provider, provider_payment_id, status, amount, currency, method, paid_at, created_at) VALUES
+(5,  'test', 'demo_tr_100005', 'PAID',      27.95, 'EUR', 'ideal',      now() - interval '95 days', now() - interval '95 days'),
+(6,  'test', 'demo_tr_100006', 'PAID',      49.35, 'EUR', 'ideal',      now() - interval '88 days', now() - interval '88 days'),
+(7,  'test', 'demo_tr_100007', 'PAID',      41.95, 'EUR', 'bancontact', now() - interval '30 days', now() - interval '30 days'),
+(8,  'test', 'demo_tr_100008', 'PAID',      26.75, 'EUR', 'ideal',      now() - interval '21 days', now() - interval '21 days'),
+(9,  'test', 'demo_tr_100009', 'PAID',      72.45, 'EUR', 'banktransfer', now() - interval '9 days', now() - interval '9 days'),
+(10, 'test', 'demo_tr_100010', 'PAID',      44.75, 'EUR', 'ideal',      now() - interval '6 days', now() - interval '6 days'),
+(11, 'test', 'demo_tr_100011', 'PAID',      52.45, 'EUR', 'creditcard', now() - interval '4 days', now() - interval '4 days'),
+(12, 'test', 'demo_tr_100012', 'OPEN',      23.45, 'EUR', NULL, NULL, now() - interval '10 minutes'),
+(13, 'test', 'demo_tr_100013', 'OPEN',      50.95, 'EUR', NULL, NULL, now() - interval '35 minutes'),
+(14, 'test', 'demo_tr_100014', 'EXPIRED',   26.75, 'EUR', NULL, NULL, now() - interval '14 days'),
+(15, 'test', 'demo_tr_100015', 'CANCELLED', 24.85, 'EUR', NULL, NULL, now() - interval '40 days'),
+(16, 'test', 'demo_tr_100016', 'REFUNDED',  29.45, 'EUR', 'ideal',      now() - interval '60 days', now() - interval '60 days'),
+(19, 'test', 'demo_tr_100019', 'PAID',      32.95, 'EUR', 'bancontact', now() - interval '70 days', now() - interval '70 days'),
+(20, 'test', 'demo_tr_100020', 'PAID',      27.45, 'EUR', 'creditcard', now() - interval '45 days', now() - interval '45 days'),
+(21, 'test', 'demo_tr_100021', 'PAID',      48.55, 'EUR', 'ideal',      now() - interval '16 days', now() - interval '16 days'),
+(22, 'test', 'demo_tr_100022', 'PAID',      45.25, 'EUR', 'ideal',      now() - interval '120 days', now() - interval '120 days'),
+(23, 'test', 'demo_tr_100023', 'PAID',      53.95, 'EUR', 'creditcard', now() - interval '8 days', now() - interval '8 days'),
+(24, 'test', 'demo_tr_100024', 'CANCELLED', 27.45, 'EUR', NULL, NULL, now() - interval '5 days');
 
 INSERT INTO discount_codes (code, percentage, starts_on, ends_on, max_uses, used_count, active) VALUES
 ('WELKOM10', 10.00, DATE '2026-01-01', DATE '2027-12-31', 500, 3, true),
@@ -268,12 +401,12 @@ INSERT INTO sales (book_id, channel, order_id, sold_on, quantity, gross_amount, 
 (2, 'BOOKSHOP', NULL, DATE '2026-10-03',  8, 148.00, 12.22, 135.78, 'Demo', 1),
 (8, 'WEBSHOP',  NULL, DATE '2026-02-11', 60, 1050.00, 86.70, 963.30, 'Demo', 1);
 
--- The two paid demo orders have their own ledger rows, as a real paid order would.
+-- Every paid demo order has its own ledger rows, as a real paid order would.
 INSERT INTO sales (book_id, channel, order_id, order_item_id, sold_on, quantity, gross_amount, vat_amount, net_amount, note, created_by)
 SELECT i.book_id, 'WEBSHOP', i.order_id, i.id, (o.paid_at AT TIME ZONE 'Europe/Amsterdam')::date,
        i.quantity, i.line_total, i.line_vat, i.line_total - i.line_vat, 'Demo', NULL
 FROM order_items i JOIN orders o ON o.id = i.order_id
-WHERE o.id IN (1, 2);
+WHERE o.paid_at IS NOT NULL AND o.status IN ('PAID', 'PACKED', 'SHIPPED', 'DELIVERED');
 
 INSERT INTO royalty_payouts (author_id, book_id, amount, paid_on, method, reference, note, created_by) VALUES
 (2, 2, 25.00, DATE '2026-11-15', 'Bankoverschrijving', 'DEMO-UITBETALING-1', 'Demo: eerste uitbetaling.', 1);
