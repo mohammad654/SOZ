@@ -24,6 +24,9 @@ public final class AuditActions {
     public static final String PAYMENT_UPDATED = "shop.payment.updated";
     public static final String WITHDRAWAL = "shop.withdrawal";
     public static final String PROJECT_PHASE = "publishing.project.phase";
+    public static final String PROJECT_DELETED = "publishing.project.deleted";
+    public static final String MANUSCRIPT_DELETED = "publishing.manuscript.deleted";
+    public static final String DOCUMENT_DELETED = "publishing.document.deleted";
     public static final String PRINT_OVERRIDE = "publishing.print.override";
     public static final String REVIEW_DECIDED = "content.review.decided";
     public static final String CAMPAIGN_SENT = "marketing.campaign.sent";

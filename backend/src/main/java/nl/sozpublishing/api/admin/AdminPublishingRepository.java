@@ -339,6 +339,45 @@ public class AdminPublishingRepository {
 
     // ---------------------------------------------------------------- mapping
 
+    // ---------------------------------------------------------------- removal
+
+    /** Whether papers or money already hang on this project. Both cascade, so both are asked. */
+    public boolean projectInUse(long id) {
+        return db.sql("""
+                        SELECT EXISTS (SELECT 1 FROM documents WHERE project_id = :id)
+                            OR EXISTS (SELECT 1 FROM costs WHERE project_id = :id)
+                        """)
+                .param("id", id)
+                .query(Boolean.class)
+                .single();
+    }
+
+    public void deleteProject(long id) {
+        removeOne("DELETE FROM projects WHERE id = :id", id);
+    }
+
+    public void deleteManuscript(long id) {
+        removeOne("DELETE FROM manuscripts WHERE id = :id", id);
+    }
+
+    /** What kind of paper this is, so a contract is never removed. */
+    public Optional<String> documentKind(long id) {
+        return db.sql("SELECT kind FROM documents WHERE id = :id")
+                .param("id", id)
+                .query(String.class)
+                .optional();
+    }
+
+    public void deleteDocument(long id) {
+        removeOne("DELETE FROM documents WHERE id = :id", id);
+    }
+
+    private void removeOne(String sql, long id) {
+        if (db.sql(sql).param("id", id).update() == 0) {
+            throw ApiException.notFound();
+        }
+    }
+
     private AdminDtos.ProjectRow toProjectRow(ResultSet rs, int rowNum) throws SQLException {
         String phase = rs.getString("phase");
         boolean approved = rs.getTimestamp("approved_at") != null;

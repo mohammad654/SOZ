@@ -259,6 +259,56 @@ public class AdminPublishingService {
         return documents(null, null);
     }
 
+    // ---------------------------------------------------------------- removal
+
+    /**
+     * A project goes only while it has barely begun: still in the first phase, with no paper and
+     * no cost hanging on it. Documents and costs cascade, so both are asked before anything is
+     * removed, and the line in the audit log is written first (§6).
+     */
+    @Transactional
+    public void deleteProject(long id) {
+        AdminDtos.ProjectRow project = publishing.projectRow(id).orElseThrow(ApiException::notFound);
+        if (!ProjectPhases.INTAKE.equals(project.phase())) {
+            throw ApiException.conflict(ErrorCodes.PROJECT_STATE_INVALID,
+                    "A project that has started is kept");
+        }
+        if (publishing.projectInUse(id)) {
+            throw ApiException.conflict(ErrorCodes.IN_USE, "Documents or costs still hang on it");
+        }
+        record(AuditActions.PROJECT_DELETED, "project", id, Map.of("title", project.title()));
+        publishing.deleteProject(id);
+    }
+
+    /** A manuscript goes only once it has been declined. */
+    @Transactional
+    public List<AdminDtos.ManuscriptRow> deleteManuscript(long id) {
+        AdminDtos.ManuscriptRow manuscript = publishing.manuscript(id).orElseThrow(ApiException::notFound);
+        if (!"DECLINED".equals(manuscript.status())) {
+            throw ApiException.conflict(ErrorCodes.CONFLICT, "Only a declined manuscript is removed");
+        }
+        record(AuditActions.MANUSCRIPT_DELETED, "manuscript", id, Map.of("title", manuscript.title()));
+        publishing.deleteManuscript(id);
+        return manuscripts(null);
+    }
+
+    /** Any paper may go, except a contract: those are kept. */
+    @Transactional
+    public List<AdminDtos.DocumentRow> deleteDocument(long id) {
+        String kind = publishing.documentKind(id).orElseThrow(ApiException::notFound);
+        if ("CONTRACT".equals(kind)) {
+            throw ApiException.conflict(ErrorCodes.CONFLICT, "A contract is kept");
+        }
+        record(AuditActions.DOCUMENT_DELETED, "document", id, Map.of("kind", kind));
+        publishing.deleteDocument(id);
+        return documents(null, null);
+    }
+
+    private void record(String action, String entity, long id, Map<String, Object> detail) {
+        SozPrincipal me = currentUser.require();
+        audit.record(me.id(), me.email(), action, entity, id, detail);
+    }
+
     // ---------------------------------------------------------------- helpers
 
     private void checkLanguage(String language) {

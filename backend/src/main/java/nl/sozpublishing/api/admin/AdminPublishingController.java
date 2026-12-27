@@ -4,6 +4,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -52,6 +53,13 @@ public class AdminPublishingController {
         return publishing.updateProject(id, form, lang);
     }
 
+    /** A project goes only while it is still at the intake, with no paper or cost on it. */
+    @DeleteMapping("/projects/{id}")
+    @PreAuthorize("hasRole('OWNER')")
+    public void deleteProject(@PathVariable @Min(1) long id) {
+        publishing.deleteProject(id);
+    }
+
     @PostMapping("/projects/{id}/phase")
     public AdminDtos.ProjectDetail movePhase(@PathVariable @Min(1) long id,
                                              @RequestBody @Valid AdminRequests.PhaseMoveForm form,
@@ -77,6 +85,12 @@ public class AdminPublishingController {
         return publishing.decide(id, form);
     }
 
+    /** A declined manuscript may be cleared away. */
+    @DeleteMapping("/manuscripts/{id}")
+    public List<AdminDtos.ManuscriptRow> deleteManuscript(@PathVariable @Min(1) long id) {
+        return publishing.deleteManuscript(id);
+    }
+
     @GetMapping("/documents")
     public List<AdminDtos.DocumentRow> documents(@RequestParam(required = false) Long projectId,
                                                  @RequestParam(required = false) Long authorId) {
@@ -92,5 +106,11 @@ public class AdminPublishingController {
     public List<AdminDtos.DocumentRow> setVisible(@PathVariable @Min(1) long id,
                                                   @RequestParam boolean visible) {
         return publishing.setDocumentVisible(id, visible);
+    }
+
+    /** Any paper may go, except a contract. */
+    @DeleteMapping("/documents/{id}")
+    public List<AdminDtos.DocumentRow> deleteDocument(@PathVariable @Min(1) long id) {
+        return publishing.deleteDocument(id);
     }
 }

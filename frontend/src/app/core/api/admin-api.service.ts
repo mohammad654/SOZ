@@ -272,6 +272,11 @@ export class AdminApiService {
     return this.api.put<AdminProjectDetail>(`/admin/projects/${id}`, form);
   }
 
+  /** A project goes only at the intake, with no paper or cost on it; the API checks again. */
+  deleteProject(id: number): Observable<void> {
+    return this.api.delete<void>(`/admin/projects/${id}`);
+  }
+
   movePhase(
     id: number,
     form: {
@@ -307,6 +312,10 @@ export class AdminApiService {
     return this.api.post<ManuscriptRow[]>(`/admin/manuscripts/${id}/decision`, form);
   }
 
+  deleteManuscript(id: number): Observable<ManuscriptRow[]> {
+    return this.api.delete<ManuscriptRow[]>(`/admin/manuscripts/${id}`);
+  }
+
   documents(projectId?: number, authorId?: number): Observable<AdminDocumentRow[]> {
     return this.api.get<AdminDocumentRow[]>('/admin/documents', { projectId, authorId });
   }
@@ -324,6 +333,10 @@ export class AdminApiService {
 
   setDocumentVisible(id: number, visible: boolean): Observable<AdminDocumentRow[]> {
     return this.api.post<AdminDocumentRow[]>(`/admin/documents/${id}/visibility`, {}, { visible });
+  }
+
+  deleteDocument(id: number): Observable<AdminDocumentRow[]> {
+    return this.api.delete<AdminDocumentRow[]>(`/admin/documents/${id}`);
   }
 
   // -------------------------------------------------------------- content
