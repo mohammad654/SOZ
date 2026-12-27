@@ -694,6 +694,11 @@ dd a,
 /* The work itself lies beside the column, with air around it. */
 .admin-main { padding: 1.25rem; }
 
+/* The strip around the work still scrolls sideways when a table is wide, but it does not draw
+   a bar over the work: the wheel, a finger and the keyboard reach the rest. */
+.admin-main .scroll-strip { scrollbar-width: none; }
+.admin-main .scroll-strip::-webkit-scrollbar { inline-size: 0; block-size: 0; }
+
 @media (min-width: 768px) { .admin-main { padding: 1.75rem; } }
 
 /* The name of the screen, on a sheet of thinned cloth, above the work (as in the model). */

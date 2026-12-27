@@ -13,7 +13,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
   host: { class: 'd-block min-w-0' },
   template: `
     <div
-      class="position-relative min-w-0 overflow-x-auto"
+      class="scroll-strip position-relative min-w-0 overflow-x-auto"
       role="region"
       tabindex="0"
       [attr.aria-label]="label() | transloco"

@@ -87,6 +87,25 @@
   --bs-btn-disabled-border-color: var(--line);
 }
 
+/* The same button with its paper taken away: the step at the end of a list, which can be seen
+   but not taken. It keeps its full colour, because Bootstrap would otherwise fade it until it
+   cannot be read. */
+.btn-outline-secondary {
+  --bs-btn-color: var(--ink);
+  --bs-btn-bg: transparent;
+  --bs-btn-border-color: color-mix(in srgb, var(--ink) 30%, transparent);
+  --bs-btn-hover-color: var(--ink);
+  --bs-btn-hover-bg: var(--paper-warm);
+  --bs-btn-hover-border-color: color-mix(in srgb, var(--ink) 30%, transparent);
+  --bs-btn-active-color: var(--ink);
+  --bs-btn-active-bg: var(--paper-warm);
+  --bs-btn-active-border-color: color-mix(in srgb, var(--ink) 30%, transparent);
+  --bs-btn-disabled-color: var(--ink);
+  --bs-btn-disabled-bg: transparent;
+  --bs-btn-disabled-border-color: color-mix(in srgb, var(--ink) 30%, transparent);
+  --bs-btn-disabled-opacity: 1;
+}
+
 /* What cannot be undone: refunding, cancelling, deleting. */
 .btn-danger {
   --bs-btn-color: var(--paper);
@@ -115,42 +134,6 @@
   --bs-btn-disabled-color: var(--cloth-text);
   --bs-btn-disabled-bg: var(--gold);
   --bs-btn-disabled-border-color: var(--gold);
-}
-
-/* Paging stands apart from the work on the screen, so it is drawn in the info blue and not in
-   the cloth of the language: filled while the step can be taken, outlined when it leads
-   nowhere. */
-.btn-info {
-  --bs-btn-color: var(--paper);
-  --bs-btn-bg: var(--info);
-  --bs-btn-border-color: var(--info);
-  --bs-btn-hover-color: var(--paper);
-  --bs-btn-hover-bg: color-mix(in srgb, var(--info) 85%, var(--ink));
-  --bs-btn-hover-border-color: color-mix(in srgb, var(--info) 85%, var(--ink));
-  --bs-btn-active-color: var(--paper);
-  --bs-btn-active-bg: color-mix(in srgb, var(--info) 85%, var(--ink));
-  --bs-btn-active-border-color: color-mix(in srgb, var(--info) 85%, var(--ink));
-  --bs-btn-disabled-color: var(--paper);
-  --bs-btn-disabled-bg: var(--info);
-  --bs-btn-disabled-border-color: var(--info);
-}
-
-.btn-outline-info {
-  --bs-btn-color: var(--info);
-  --bs-btn-bg: transparent;
-  --bs-btn-border-color: var(--info);
-  --bs-btn-hover-color: var(--info);
-  --bs-btn-hover-bg: color-mix(in srgb, var(--info) 8%, var(--paper));
-  --bs-btn-hover-border-color: var(--info);
-  --bs-btn-active-color: var(--info);
-  --bs-btn-active-bg: color-mix(in srgb, var(--info) 14%, var(--paper));
-  --bs-btn-active-border-color: var(--info);
-  /* It is the end of the list, not a button out of order: it keeps its full colour, because
-     Bootstrap would otherwise fade it until it cannot be read. */
-  --bs-btn-disabled-color: var(--info);
-  --bs-btn-disabled-bg: transparent;
-  --bs-btn-disabled-border-color: var(--info);
-  --bs-btn-disabled-opacity: 1;
 }
 
 /* A button that borrows the colour of the text around it: on the cloth band it is gold, on
