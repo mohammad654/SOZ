@@ -206,25 +206,23 @@
 /* A square target for an icon-only control; 44 px, so a thumb reaches it (WCAG 2.2). */
 .btn-icon {
   --icon-color: inherit;
-  --icon-bg: var(--paper);
-  --icon-line: var(--line);
   --icon-hover-color: var(--icon-color);
   --icon-hover-bg: var(--paper-warm);
-  --icon-hover-line: color-mix(in srgb, var(--ink) 30%, transparent);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   inline-size: 2.75rem;
   block-size: 2.75rem;
-  border: 1px solid var(--icon-line);
+  border: 0;
   border-radius: var(--radius-sheet);
-  background: var(--icon-bg);
+  background: transparent;
   color: var(--icon-color);
   cursor: pointer;
 }
 
+/* Nothing but the sign is drawn; under the pointer a soft ground of its own colour says the
+   sign can be pressed. */
 .btn-icon:hover:not(:disabled) {
-  border-color: var(--icon-hover-line);
   background: var(--icon-hover-bg);
   color: var(--icon-hover-color);
 }
@@ -232,41 +230,32 @@
 .btn-icon:disabled { opacity: 0.4; }
 
 .btn-icon[aria-pressed="true"] {
-  --icon-bg: var(--cloth);
-  --icon-line: var(--cloth);
   --icon-color: var(--on-cloth);
   --icon-hover-bg: var(--cloth-deep);
+  background: var(--cloth);
 }
 
 /* The one action in a row that cannot be undone, and the one that opens it. */
 .btn-icon-danger {
   --icon-color: var(--bad);
-  --icon-line: color-mix(in srgb, var(--bad) 35%, transparent);
-  --icon-hover-bg: color-mix(in srgb, var(--bad) 8%, var(--paper));
-  --icon-hover-line: var(--bad);
+  --icon-hover-bg: color-mix(in srgb, var(--bad) 10%, var(--paper));
 }
 
 /* Changing what is there: the cloth of the language. */
 .btn-icon-primary {
   --icon-color: var(--cloth-text);
-  --icon-line: color-mix(in srgb, var(--cloth-text) 35%, transparent);
-  --icon-hover-bg: color-mix(in srgb, var(--cloth) 8%, var(--paper));
-  --icon-hover-line: var(--cloth);
+  --icon-hover-bg: color-mix(in srgb, var(--cloth) 10%, var(--paper));
 }
 
 /* Only looking: the quietest of the three. */
 .btn-icon-info {
   --icon-color: var(--info);
-  --icon-line: color-mix(in srgb, var(--info) 35%, transparent);
-  --icon-hover-bg: color-mix(in srgb, var(--info) 8%, var(--paper));
-  --icon-hover-line: var(--info);
+  --icon-hover-bg: color-mix(in srgb, var(--info) 10%, var(--paper));
 }
 
 .btn-icon-ok {
   --icon-color: var(--ok);
-  --icon-line: color-mix(in srgb, var(--ok) 35%, transparent);
-  --icon-hover-bg: color-mix(in srgb, var(--ok) 8%, var(--paper));
-  --icon-hover-line: var(--ok);
+  --icon-hover-bg: color-mix(in srgb, var(--ok) 10%, var(--paper));
 }
 
 /* -- surfaces --------------------------------------------------------------- */
