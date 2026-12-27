@@ -88,6 +88,20 @@ public class CampaignService {
         return campaign(id);
     }
 
+    /** Only a draft is cleared away; one that went out stays, with the count it reached. */
+    @Transactional
+    public void delete(long id) {
+        CampaignRepository.Content content = campaigns.content(id).orElseThrow(ApiException::notFound);
+        if (!"DRAFT".equals(content.status())) {
+            throw sentAlready(id);
+        }
+        SozPrincipal me = currentUser.require();
+        audit.record(me.id(), me.email(), AuditActions.CAMPAIGN_DELETED, "campaign", id, Map.of());
+        if (campaigns.deleteDraft(id) == 0) {
+            throw sentAlready(id);
+        }
+    }
+
     /**
      * Puts one mail per reader in the outbox. The outbox sends them after this transaction, so a
      * mail is never sent for a campaign that was not saved.

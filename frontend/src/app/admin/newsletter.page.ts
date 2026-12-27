@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, effect, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { AdminApiService } from '../core/api/admin-api.service';
 import { SubscriberRow } from '../core/api/admin.models';
@@ -7,24 +8,68 @@ import { formatDate } from '../core/i18n/format';
 import { LanguageService } from '../core/i18n/language.service';
 import { load } from '../core/load';
 import { SeoService } from '../core/seo.service';
+import { IconComponent } from '../ui/icon';
+import { ModalComponent } from '../ui/modal';
+import { StatusLabelComponent } from '../ui/status-label';
 import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../ui/states';
 import { ToastService } from '../ui/toast.service';
+import {
+  AdminBarComponent,
+  AdminConfirmComponent,
+  AdminHeaderComponent,
+  AdminSearchComponent,
+  AdminTile,
+  AdminTilesComponent,
+  initialsOf,
+} from './admin-ui';
 
-/** Who asked for the newsletter and what they asked for. Unsubscribing marks, never deletes. */
+/**
+ * The newsletter list. Nobody is removed here: unsubscribing keeps the address on the list as
+ * unsubscribed, so a mail is never sent to it again (§6).
+ */
 @Component({
   selector: 'soz-admin-newsletter-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslocoPipe, LoadingComponent, EmptyStateComponent, ErrorStateComponent],
+  imports: [
+    FormsModule,
+    TranslocoPipe,
+    IconComponent,
+    ModalComponent,
+    StatusLabelComponent,
+    LoadingComponent,
+    EmptyStateComponent,
+    ErrorStateComponent,
+    AdminHeaderComponent,
+    AdminTilesComponent,
+    AdminBarComponent,
+    AdminSearchComponent,
+    AdminConfirmComponent,
+  ],
   template: `
-    <h1>{{ 'admin.nav.newsletter' | transloco }}</h1>
+    <soz-admin-header [title]="'admin.nav.newsletter' | transloco" (refresh)="refresh()" />
 
-    <label class="mt-6 d-flex align-items-center gap-3">
-      <input type="checkbox" [checked]="activeOnly()" (change)="toggleActive()" class="size-5" />
-      <span class="fw-medium">{{ 'admin.subscriber.activeOnly' | transloco }}</span>
-    </label>
+    <soz-admin-tiles [tiles]="tiles()" [active]="filter()" (picked)="filter.set($event)" />
+
+    <soz-admin-bar [title]="'admin.subscriber.table' | transloco">
+      <form class="d-flex flex-wrap align-items-center gap-2" (ngSubmit)="apply()">
+        <soz-admin-search
+          [fieldId]="'subscriber-search'"
+          [placeholder]="'admin.subscriber.searchHint' | transloco"
+          [(value)]="searchDraft"
+        />
+        <button type="submit" class="btn btn-primary btn-sm">
+          {{ 'admin.filter.apply' | transloco }}
+        </button>
+        @if (search() !== '' || filter() !== '') {
+          <button type="button" class="btn btn-quiet btn-sm" (click)="clear()">
+            {{ 'admin.filter.clear' | transloco }}
+          </button>
+        }
+      </form>
+    </soz-admin-bar>
 
     @if (problem()) {
-      <p class="mt-6 border border-ink px-3 py-2 fs-sm fw-medium" role="alert">
+      <p class="mt-4 border border-bad px-3 py-2 fs-sm fw-medium" role="alert">
         {{ problem() | transloco }}
       </p>
     }
@@ -38,65 +83,133 @@ import { ToastService } from '../ui/toast.service';
         [retryLabel]="'action.retry' | transloco"
         (retry)="result.reload()"
       />
-    } @else if (rows().length === 0) {
-      <soz-empty-state
-        class="mt-8 d-block"
-        [title]="'admin.subscriber.empty.title' | transloco"
-        [description]="'admin.subscriber.empty.description' | transloco"
+    } @else if (shownRows(); as subscribers) {
+      @if (subscribers.length === 0) {
+        <soz-empty-state
+          class="mt-8 d-block"
+          [title]="'admin.subscriber.empty.title' | transloco"
+          [description]="'admin.subscriber.empty.description' | transloco"
+        />
+      } @else {
+        <div class="table-card mt-4">
+          <table class="soz-table w-100">
+            <caption class="visually-hidden">{{ 'admin.nav.newsletter' | transloco }}</caption>
+            <thead>
+              <tr>
+                <th scope="col">{{ 'admin.subscriber.email' | transloco }}</th>
+                <th scope="col">{{ 'admin.subscriber.interests' | transloco }}</th>
+                <th scope="col">{{ 'admin.subscriber.confirmed' | transloco }}</th>
+                <th scope="col">{{ 'admin.subscriber.since' | transloco }}</th>
+                <th scope="col" class="text-end">{{ 'admin.actions' | transloco }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of subscribers; track row.id) {
+                <tr>
+                  <td>
+                    <span class="d-flex align-items-center gap-3">
+                      <span class="avatar" aria-hidden="true">{{ initials(row) }}</span>
+                      <span class="min-w-0">
+                        <span class="d-block text-truncate" dir="ltr">{{ row.email }}</span>
+                        @if (row.name) {
+                          <span class="d-block text-truncate fs-sm opacity-70">{{ row.name }}</span>
+                        }
+                      </span>
+                    </span>
+                  </td>
+                  <td class="fs-sm">{{ interests(row) }}</td>
+                  <td>
+                    <soz-status
+                      [label]="label(row) | transloco"
+                      [tone]="row.unsubscribed ? 'attention' : row.confirmed ? 'done' : 'wait'"
+                    />
+                  </td>
+                  <td class="text-nowrap fs-sm">{{ date(row.createdAt) }}</td>
+                  <td>
+                    <span class="d-flex align-items-center justify-content-end gap-1">
+                      <button
+                        type="button"
+                        class="btn-icon btn-icon-info"
+                        [attr.aria-label]="'admin.subscriber.details' | transloco"
+                        [title]="'admin.subscriber.details' | transloco"
+                        (click)="shown.set(row)"
+                      >
+                        <soz-icon [name]="'eye'" [size]="20" />
+                      </button>
+                      <button
+                        type="button"
+                        class="btn-icon btn-icon-primary"
+                        [disabled]="row.unsubscribed || busy()"
+                        [attr.aria-label]="'admin.subscriber.unsubscribe' | transloco"
+                        [title]="'admin.subscriber.unsubscribe' | transloco"
+                        (click)="asked.set(row)"
+                      >
+                        <soz-icon [name]="'sign-out'" [size]="20" />
+                      </button>
+                    </span>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    }
+
+    @if (shown(); as row) {
+      <soz-modal
+        [title]="'admin.subscriber.details' | transloco"
+        [closeLabel]="'action.close' | transloco"
+        [wide]="true"
+        (closed)="shown.set(null)"
+      >
+        <div
+          class="panel panel-round border border-line d-flex flex-wrap align-items-center justify-content-between gap-3 p-4 mb-3"
+        >
+          <span class="d-flex align-items-center gap-3 min-w-0">
+            <span class="avatar" aria-hidden="true">{{ initials(row) }}</span>
+            <span class="d-block min-w-0">
+              <span class="eyebrow d-block mb-1">{{ 'admin.subscriber.email' | transloco }}</span>
+              <span class="d-block fs-xl fw-semibold" dir="ltr">{{ row.email }}</span>
+              @if (row.name) {
+                <span class="d-block fs-sm opacity-70">{{ row.name }}</span>
+              }
+            </span>
+          </span>
+          <soz-status
+            [label]="label(row) | transloco"
+            [tone]="row.unsubscribed ? 'attention' : row.confirmed ? 'done' : 'wait'"
+          />
+        </div>
+        <dl class="mb-0 d-grid grid-2 gap-3">
+          <div class="panel panel-round border border-line p-4">
+            <dt class="eyebrow mb-1">{{ 'admin.subscriber.interests' | transloco }}</dt>
+            <dd class="mb-0 fs-lg">{{ interests(row) }}</dd>
+          </div>
+          <div class="panel panel-round border border-line p-4">
+            <dt class="eyebrow mb-1">{{ 'admin.subscriber.since' | transloco }}</dt>
+            <dd class="mb-0 fs-lg">{{ date(row.createdAt) }}</dd>
+          </div>
+          <div class="panel panel-round border border-line p-4">
+            <dt class="eyebrow mb-1">{{ 'admin.book.language' | transloco }}</dt>
+            <dd class="mb-0 fs-lg">{{ 'language.' + row.locale | transloco }}</dd>
+          </div>
+        </dl>
+        <button modalFooter type="button" class="btn btn-danger btn-sm" (click)="shown.set(null)">
+          {{ 'action.close' | transloco }}
+        </button>
+      </soz-modal>
+    }
+
+    @if (asked(); as row) {
+      <soz-admin-confirm
+        [title]="'admin.subscriber.unsubscribe' | transloco"
+        [text]="'admin.subscriber.unsubscribe.text' | transloco: { email: row.email }"
+        [confirmLabel]="'admin.subscriber.unsubscribe' | transloco"
+        [busy]="busy()"
+        (closed)="asked.set(null)"
+        (confirmed)="unsubscribe(row)"
       />
-    } @else {
-      <table class="soz-table mt-8 w-100">
-        <caption class="visually-hidden">{{ 'admin.nav.newsletter' | transloco }}</caption>
-        <thead>
-          <tr>
-            <th scope="col" class="text-start">{{ 'admin.subscriber.email' | transloco }}</th>
-            <th scope="col" class="text-start">{{ 'admin.subscriber.interests' | transloco }}</th>
-            <th scope="col" class="text-start">{{ 'admin.subscriber.confirmed' | transloco }}</th>
-            <th scope="col" class="text-start">{{ 'admin.subscriber.since' | transloco }}</th>
-            <th scope="col" class="text-end">{{ 'admin.genre.action' | transloco }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (row of rows(); track row.id) {
-            <tr>
-              <td dir="ltr">
-                {{ row.email }}
-                @if (row.name) {
-                  <span class="d-block fs-sm opacity-70">{{ row.name }}</span>
-                }
-              </td>
-              <td>
-                @if (row.wantsBooks) {
-                  <span class="d-block fs-sm">{{ 'admin.subscriber.books' | transloco }}</span>
-                }
-                @if (row.wantsEvents) {
-                  <span class="d-block fs-sm">{{ 'admin.subscriber.events' | transloco }}</span>
-                }
-                @if (row.wantsOffers) {
-                  <span class="d-block fs-sm">{{ 'admin.subscriber.offers' | transloco }}</span>
-                }
-              </td>
-              <td>
-                {{ (row.confirmed ? 'admin.yes' : 'admin.no') | transloco }}
-                @if (row.unsubscribed) {
-                  <span class="d-block fs-sm">{{ 'admin.subscriber.unsubscribed' | transloco }}</span>
-                }
-              </td>
-              <td>{{ date(row.createdAt) }}</td>
-              <td class="text-end">
-                @if (!row.unsubscribed) {
-                  <button
-                    type="button"
-                    class="link min-h-44"
-                    [disabled]="busy()"
-                    (click)="unsubscribe(row.id)"
-                  >{{ 'admin.subscriber.unsubscribe' | transloco }}</button>
-                }
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
     }
   `,
 })
@@ -106,12 +219,61 @@ export class AdminNewsletterPageComponent {
   private readonly transloco = inject(TranslocoService);
   private readonly toasts = inject(ToastService);
 
-  protected readonly activeOnly = signal(true);
   protected readonly rows = signal<readonly SubscriberRow[]>([]);
+  protected readonly shown = signal<SubscriberRow | null>(null);
+  protected readonly asked = signal<SubscriberRow | null>(null);
   protected readonly busy = signal(false);
   protected readonly problem = signal<string | null>(null);
 
-  protected readonly result = load(() => this.api.subscribers(this.activeOnly()));
+  protected searchDraft = '';
+  protected readonly search = signal('');
+  /** '' for the whole list, 'on' for the ones still subscribed, 'off' for the ones who left. */
+  protected readonly filter = signal('on');
+
+  /** The whole list at once, so the tiles can count it and the filter stays in the browser. */
+  protected readonly result = load(() => this.api.subscribers(false));
+
+  protected readonly tiles = computed<readonly AdminTile[]>(() => {
+    const rows = this.rows();
+    return [
+      {
+        key: '',
+        label: this.transloco.translate('admin.filter.all'),
+        count: rows.length,
+        icon: 'mail',
+        tone: 'primary',
+      },
+      {
+        key: 'on',
+        label: this.transloco.translate('admin.subscriber.activeTile'),
+        count: rows.filter((row) => !row.unsubscribed).length,
+        icon: 'check-circle-fill',
+        tone: 'ok',
+      },
+      {
+        key: 'off',
+        label: this.transloco.translate('admin.subscriber.unsubscribed'),
+        count: rows.filter((row) => row.unsubscribed).length,
+        icon: 'x-circle-fill',
+        tone: 'bad',
+      },
+    ];
+  });
+
+  protected readonly shownRows = computed<readonly SubscriberRow[]>(() => {
+    const needle = this.search().toLowerCase();
+    return this.rows().filter((row) => {
+      const matches =
+        needle === '' ||
+        row.email.toLowerCase().includes(needle) ||
+        (row.name ?? '').toLowerCase().includes(needle);
+      const fits =
+        this.filter() === '' ||
+        (this.filter() === 'on' && !row.unsubscribed) ||
+        (this.filter() === 'off' && row.unsubscribed);
+      return matches && fits;
+    });
+  });
 
   constructor() {
     inject(SeoService).set(
@@ -130,26 +292,63 @@ export class AdminNewsletterPageComponent {
     });
   }
 
-  protected toggleActive(): void {
-    this.activeOnly.update((value) => !value);
+  protected refresh(): void {
     this.result.reload();
   }
 
-  protected unsubscribe(id: number): void {
+  protected apply(): void {
+    this.search.set(this.searchDraft.trim());
+  }
+
+  protected clear(): void {
+    this.searchDraft = '';
+    this.search.set('');
+    this.filter.set('');
+  }
+
+  protected initials(row: SubscriberRow): string {
+    return initialsOf(row.name, row.email);
+  }
+
+  protected label(row: SubscriberRow): string {
+    if (row.unsubscribed) {
+      return 'admin.subscriber.unsubscribed';
+    }
+    return row.confirmed ? 'admin.subscriber.confirmedYes' : 'admin.subscriber.confirmedNo';
+  }
+
+  /** What they asked to hear about, as one line. */
+  protected interests(row: SubscriberRow): string {
+    const parts: string[] = [];
+    if (row.wantsBooks) {
+      parts.push(this.transloco.translate('admin.subscriber.books'));
+    }
+    if (row.wantsEvents) {
+      parts.push(this.transloco.translate('admin.subscriber.events'));
+    }
+    if (row.wantsOffers) {
+      parts.push(this.transloco.translate('admin.subscriber.offers'));
+    }
+    return parts.length === 0 ? '—' : parts.join(' · ');
+  }
+
+  protected unsubscribe(row: SubscriberRow): void {
     if (this.busy()) {
       return;
     }
     this.busy.set(true);
     this.problem.set(null);
-    this.api.unsubscribe(id).subscribe({
+    this.api.unsubscribe(row.id).subscribe({
       next: (rows) => {
         this.rows.set(rows);
         this.busy.set(false);
+        this.asked.set(null);
         this.toasts.show(this.transloco.translate('admin.saved'));
       },
       error: (error: unknown) => {
         this.problem.set(ApiError.from(error).messageKey);
         this.busy.set(false);
+        this.asked.set(null);
       },
     });
   }

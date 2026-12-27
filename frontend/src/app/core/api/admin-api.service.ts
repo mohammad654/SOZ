@@ -447,6 +447,11 @@ export class AdminApiService {
     return this.api.post<CampaignDetail>(`/admin/campaigns/${id}/send`);
   }
 
+  /** Only a draft is cleared away; the API refuses one that went out. */
+  deleteCampaign(id: number): Observable<void> {
+    return this.api.delete<void>(`/admin/campaigns/${id}`);
+  }
+
   mailQueue(): Observable<MailQueue> {
     return this.api.get<MailQueue>('/admin/mail');
   }
@@ -491,8 +496,12 @@ export class AdminApiService {
     return this.api.post<AdminUserRow[]>(`/owner/users/${id}/enabled`, { enabled });
   }
 
-  audit(action: string | null, page: number): Observable<Paged<AuditRow>> {
-    return this.api.get<Paged<AuditRow>>('/owner/audit', { action, page });
+  audit(
+    action: string | null,
+    page: number,
+    size: number | null = null,
+  ): Observable<Paged<AuditRow>> {
+    return this.api.get<Paged<AuditRow>>('/owner/audit', { action, page, size });
   }
 
   auditActions(): Observable<string[]> {

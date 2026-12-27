@@ -2,37 +2,56 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { FormsModule } from '@angular/forms';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { AdminApiService } from '../core/api/admin-api.service';
+import { AuditRow } from '../core/api/admin.models';
 import { formatDateTime } from '../core/i18n/format';
 import { LanguageService } from '../core/i18n/language.service';
 import { load } from '../core/load';
 import { SeoService } from '../core/seo.service';
+import { IconComponent } from '../ui/icon';
+import { ModalComponent } from '../ui/modal';
 import { PagerComponent } from '../ui/pager';
-import { ErrorStateComponent, LoadingComponent } from '../ui/states';
-import { NumberPipe } from '../core/i18n/i18n.pipes';
+import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../ui/states';
+import { AdminBarComponent, AdminHeaderComponent, AdminSizeComponent, initialsOf } from './admin-ui';
 
 /** The audit log: who did what, and when. Read-only, for the owner (§11). */
 @Component({
   selector: 'soz-admin-audit-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, TranslocoPipe, PagerComponent, LoadingComponent, ErrorStateComponent, NumberPipe],
+  imports: [
+    FormsModule,
+    TranslocoPipe,
+    IconComponent,
+    ModalComponent,
+    PagerComponent,
+    LoadingComponent,
+    EmptyStateComponent,
+    ErrorStateComponent,
+    AdminHeaderComponent,
+    AdminBarComponent,
+    AdminSizeComponent,
+  ],
   template: `
-    <h1>{{ 'admin.nav.audit' | transloco }}</h1>
+    <soz-admin-header [title]="'admin.nav.audit' | transloco" (refresh)="refresh()" />
 
-    <label class="mt-6 d-flex mw-sm flex-column gap-1.5">
-      <span class="fs-sm fw-medium">{{ 'admin.audit.action' | transloco }}</span>
-      <select
-        name="action"
-        [ngModel]="action()"
-        (ngModelChange)="setAction($event)"
-        class="min-h-44 border border-line px-3 py-2"
-        dir="ltr"
-      >
-        <option value="">{{ 'admin.filter.all' | transloco }}</option>
-        @for (value of actions.data() ?? []; track value) {
-          <option [value]="value">{{ value }}</option>
-        }
-      </select>
-    </label>
+    <soz-admin-bar [title]="'admin.audit.table' | transloco">
+      <soz-admin-size [fieldId]="'audit-size'" [value]="size()" (valueChange)="setSize($event)" />
+      <label class="d-flex align-items-center gap-2">
+        <span class="fs-sm fw-medium">{{ 'admin.audit.action' | transloco }}</span>
+        <select
+          id="audit-action"
+          name="action"
+          class="form-select form-select-sm w-auto"
+          dir="ltr"
+          [ngModel]="action()"
+          (ngModelChange)="setAction($event)"
+        >
+          <option value="">{{ 'admin.filter.all' | transloco }}</option>
+          @for (value of actions.data() ?? []; track value) {
+            <option [value]="value">{{ value }}</option>
+          }
+        </select>
+      </label>
+    </soz-admin-bar>
 
     @if (result.loading()) {
       <soz-loading [label]="'state.loading' | transloco" />
@@ -44,32 +63,63 @@ import { NumberPipe } from '../core/i18n/i18n.pipes';
         (retry)="result.reload()"
       />
     } @else if (result.data(); as paged) {
-      <table class="soz-table mt-8 w-100">
-        <caption class="visually-hidden">{{ 'admin.nav.audit' | transloco }}</caption>
-        <thead>
-          <tr>
-            <th scope="col" class="text-start">{{ 'admin.audit.when' | transloco }}</th>
-            <th scope="col" class="text-start">{{ 'admin.audit.who' | transloco }}</th>
-            <th scope="col" class="text-start">{{ 'admin.audit.action' | transloco }}</th>
-            <th scope="col" class="text-start">{{ 'admin.audit.what' | transloco }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (row of paged.items; track row.id) {
-            <tr>
-              <td>{{ moment(row.at) }}</td>
-              <td dir="ltr">{{ row.actorEmail ?? '–' }}</td>
-              <td dir="ltr">{{ row.action }}</td>
-              <td dir="ltr">
-                @if (row.entityType) {
-                  <span>{{ row.entityType }} {{ row.entityId }}</span>
-                }
-                <span class="d-block fs-sm opacity-70">{{ detail(row.detail) }}</span>
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
+      @if (paged.items.length === 0) {
+        <soz-empty-state
+          class="mt-4 d-block"
+          [title]="'admin.audit.empty.title' | transloco"
+          [description]="'admin.audit.empty.description' | transloco"
+        />
+      } @else {
+        <div class="table-card mt-4">
+          <table class="soz-table w-100">
+            <caption class="visually-hidden">{{ 'admin.nav.audit' | transloco }}</caption>
+            <thead>
+              <tr>
+                <th scope="col">{{ 'admin.audit.when' | transloco }}</th>
+                <th scope="col">{{ 'admin.audit.who' | transloco }}</th>
+                <th scope="col">{{ 'admin.audit.action' | transloco }}</th>
+                <th scope="col">{{ 'admin.audit.what' | transloco }}</th>
+                <th scope="col" class="text-end">{{ 'admin.actions' | transloco }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of paged.items; track row.id) {
+                <tr>
+                  <td class="text-nowrap fs-sm">{{ moment(row.at) }}</td>
+                  <td>
+                    <span class="d-flex align-items-center gap-2 min-w-0">
+                      <span class="avatar" aria-hidden="true">{{ who(row) }}</span>
+                      <span class="min-w-0 text-truncate fs-sm" dir="ltr">
+                        {{ row.actorEmail ?? ('admin.audit.system' | transloco) }}
+                      </span>
+                    </span>
+                  </td>
+                  <td class="fs-sm" dir="ltr">{{ row.action }}</td>
+                  <td dir="ltr">
+                    @if (row.entityType) {
+                      <span class="d-block fs-sm">{{ row.entityType }} {{ row.entityId }}</span>
+                    }
+                    <span class="d-block text-truncate fs-sm opacity-70">{{ detail(row.detail) }}</span>
+                  </td>
+                  <td>
+                    <span class="d-flex align-items-center justify-content-end gap-1">
+                      <button
+                        type="button"
+                        class="btn-icon btn-icon-info"
+                        [attr.aria-label]="'admin.audit.details' | transloco"
+                        [title]="'admin.audit.details' | transloco"
+                        (click)="shown.set(row)"
+                      >
+                        <soz-icon [name]="'eye'" [size]="20" />
+                      </button>
+                    </span>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
 
       <soz-pager
         class="mt-10 d-block"
@@ -79,6 +129,43 @@ import { NumberPipe } from '../core/i18n/i18n.pipes';
         (goTo)="goTo($event)"
       />
     }
+
+    @if (shown(); as row) {
+      <soz-modal
+        [title]="'admin.audit.details' | transloco"
+        [closeLabel]="'action.close' | transloco"
+        [wide]="true"
+        (closed)="shown.set(null)"
+      >
+        <div class="panel panel-round border border-line p-4 mb-3">
+          <span class="eyebrow d-block mb-1">{{ 'admin.audit.action' | transloco }}</span>
+          <span class="d-block fs-xl fw-semibold" dir="ltr">{{ row.action }}</span>
+          <span class="d-block fs-sm opacity-70">{{ moment(row.at) }}</span>
+        </div>
+        <dl class="mb-3 d-grid grid-2 gap-3">
+          <div class="panel panel-round border border-line p-4">
+            <dt class="eyebrow mb-1">{{ 'admin.audit.who' | transloco }}</dt>
+            <dd class="mb-0 fs-lg" dir="ltr">
+              {{ row.actorEmail ?? ('admin.audit.system' | transloco) }}
+            </dd>
+          </div>
+          <div class="panel panel-round border border-line p-4">
+            <dt class="eyebrow mb-1">{{ 'admin.audit.what' | transloco }}</dt>
+            <dd class="mb-0 fs-lg" dir="ltr">
+              @if (row.entityType) {
+                {{ row.entityType }} {{ row.entityId }}
+              } @else {
+                –
+              }
+            </dd>
+          </div>
+        </dl>
+        <div class="panel panel-round border border-line p-4">
+          <p class="eyebrow mb-1">{{ 'admin.audit.detail' | transloco }}</p>
+          <p class="mb-0 measure text-preline fs-sm" dir="ltr">{{ lines(row.detail) }}</p>
+        </div>
+      </soz-modal>
+    }
   `,
 })
 export class AdminAuditPageComponent {
@@ -87,11 +174,13 @@ export class AdminAuditPageComponent {
   private readonly transloco = inject(TranslocoService);
 
   protected readonly action = signal('');
+  protected readonly size = signal(10);
+  protected readonly shown = signal<AuditRow | null>(null);
   private readonly page = signal(0);
 
   protected readonly actions = load(() => this.api.auditActions());
   protected readonly result = load(() =>
-    this.api.audit(this.action() === '' ? null : this.action(), this.page()),
+    this.api.audit(this.action() === '' ? null : this.action(), this.page(), this.size()),
   );
 
   constructor() {
@@ -101,8 +190,18 @@ export class AdminAuditPageComponent {
     );
   }
 
+  protected refresh(): void {
+    this.result.reload();
+  }
+
   protected setAction(value: string): void {
     this.action.set(value);
+    this.page.set(0);
+    this.result.reload();
+  }
+
+  protected setSize(value: number): void {
+    this.size.set(value);
     this.page.set(0);
     this.result.reload();
   }
@@ -112,10 +211,19 @@ export class AdminAuditPageComponent {
     this.result.reload();
   }
 
+  protected who(row: AuditRow): string {
+    return row.actorEmail ? initialsOf(row.actorEmail, row.actorEmail) : '–';
+  }
+
   protected detail(detail: Record<string, unknown>): string {
     return Object.entries(detail)
       .map(([key, value]) => `${key}=${String(value)}`)
       .join(' · ');
+  }
+
+  protected lines(detail: Record<string, unknown>): string {
+    const parts = Object.entries(detail).map(([key, value]) => `${key}: ${String(value)}`);
+    return parts.length === 0 ? '–' : parts.join('\n');
   }
 
   protected moment(value: string): string {

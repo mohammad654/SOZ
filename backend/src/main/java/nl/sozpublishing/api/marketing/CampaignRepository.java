@@ -116,6 +116,13 @@ public class CampaignRepository {
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
+    /** A draft may be cleared away; a campaign that went out is kept. */
+    public int deleteDraft(long id) {
+        return db.sql("DELETE FROM campaigns WHERE id = :id AND status = 'DRAFT'")
+                .param("id", id)
+                .update();
+    }
+
     public int markSent(long id, int count) {
         return db.sql("""
                         UPDATE campaigns

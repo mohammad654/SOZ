@@ -4,6 +4,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -49,6 +50,12 @@ public class AdminMarketingController {
     public MarketingDtos.CampaignDetail update(@PathVariable @Min(1) long id,
                                                @RequestBody @Valid MarketingRequests.CampaignForm form) {
         return campaigns.update(id, form);
+    }
+
+    /** A draft may be cleared away; one that went out is kept. */
+    @DeleteMapping("/campaigns/{id}")
+    public void delete(@PathVariable @Min(1) long id) {
+        campaigns.delete(id);
     }
 
     @PostMapping("/campaigns/{id}/send")
