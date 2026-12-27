@@ -19,11 +19,11 @@ import { IconComponent } from './icon';
         [class.modal-lg]="wide()"
       >
         <div class="modal-content">
-          <div class="modal-header">
+          <div class="modal-header justify-content-start gap-2">
             <h2 class="modal-title fs-base mb-0">{{ title() }}</h2>
             <button
               type="button"
-              class="btn-icon"
+              class="btn-icon btn-icon-danger"
               [attr.aria-label]="closeLabel()"
               [title]="closeLabel()"
               (click)="closed.emit()"

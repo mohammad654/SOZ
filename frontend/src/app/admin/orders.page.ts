@@ -414,7 +414,7 @@ const TILE_ICONS: Readonly<Record<string, IconName>> = {
           [routerLink]="['/', language.code(), 'admin', 'orders', order.id]"
           (click)="shown.set(null)"
         >{{ 'admin.order.openFull' | transloco }}</a>
-        <button modalFooter type="button" class="btn btn-primary btn-sm" (click)="shown.set(null)">
+        <button modalFooter type="button" class="btn btn-danger btn-sm" (click)="shown.set(null)">
           {{ 'action.close' | transloco }}
         </button>
       </soz-modal>

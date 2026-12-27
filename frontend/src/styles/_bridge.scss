@@ -280,6 +280,9 @@
 .card-still:hover,
 .card-still:focus-within { transform: none; box-shadow: var(--shadow-lift); }
 
+/* A sheet that floats above the page rounds its corners; the page itself stays square. */
+.modal-content { --bs-modal-border-radius: var(--radius-soft); }
+
 /* What a sale takes off. Words and a figure, never colour alone (§7). */
 .badge {
   --bs-badge-color: var(--ink);
