@@ -705,6 +705,10 @@ dd a,
 
 @media (min-width: 768px) { .admin-main { padding: 1.75rem; } }
 
+/* The name of an admin screen is a working title, not a title page: it stands smaller than on
+   the public side, where a heading carries the page. */
+.admin-main h1 { font-size: clamp(1.6rem, 1.3rem + 1vw, 2.125rem); }
+
 /* The name of the screen, on a sheet of thinned cloth, above the work (as in the model). */
 .admin-head {
   display: flex;
