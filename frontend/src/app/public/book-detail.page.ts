@@ -525,16 +525,29 @@ type Tab = 'about' | 'details' | 'reviews';
                               {{ reviewProblem() | transloco }}
                             </p>
                           }
-                          <label class="field-row">
-                            <span class="form-label">{{ 'book.yourRating' | transloco }}</span>
-                            <select name="rating" class="form-select w-40" [(ngModel)]="review.rating">
-                              @for (value of [5, 4, 3, 2, 1]; track value) {
-                                <option [value]="value">
-                                  {{ 'book.reviewStars' | transloco: { rating: number(value) } }}
-                                </option>
+                          <fieldset class="field-row">
+                            <legend class="form-label">{{ 'book.yourRating' | transloco }}</legend>
+                            <div class="d-flex align-items-center gap-1 text-cloth-text">
+                              @for (value of ratings; track value) {
+                                <label class="rating-star">
+                                  <input
+                                    type="radio"
+                                    name="rating"
+                                    class="visually-hidden"
+                                    [value]="value"
+                                    [(ngModel)]="review.rating"
+                                  />
+                                  <soz-icon
+                                    [name]="value <= review.rating ? 'star-filled' : 'star'"
+                                    [size]="28"
+                                  />
+                                  <span class="visually-hidden">
+                                    {{ 'book.reviewStars' | transloco: { rating: number(value) } }}
+                                  </span>
+                                </label>
                               }
-                            </select>
-                          </label>
+                            </div>
+                          </fieldset>
                           <label class="field-row">
                             <span class="form-label">{{ 'book.reviewTitle' | transloco }}</span>
                             <input
@@ -716,6 +729,19 @@ type Tab = 'about' | 'details' | 'reviews';
   `,
   styles: [
     `
+      /* The rating one gives: five stars that fill up to the one pressed. The choice itself is
+         a row of radio buttons, hidden behind the stars, so a keyboard and a screen reader meet
+         an ordinary group of choices and the focus ring lands on the star. */
+      .rating-star {
+        line-height: 0;
+        cursor: pointer;
+      }
+
+      .rating-star:has(input:focus-visible) {
+        outline: 2px solid var(--focus);
+        outline-offset: 2px;
+      }
+
       .tab {
         min-block-size: 2.75rem;
         padding-block: 0.5rem;
@@ -782,6 +808,9 @@ export class BookDetailPageComponent {
   protected readonly tabs: readonly Tab[] = ['about', 'details', 'reviews'];
   protected quantity = 1;
   protected review = { rating: 5, title: '', body: '' };
+
+  /** The five steps of a rating, from one star to five. */
+  protected readonly ratings = [1, 2, 3, 4, 5];
 
   protected readonly card = toCardData;
 
