@@ -205,60 +205,68 @@
 
 /* A square target for an icon-only control; 44 px, so a thumb reaches it (WCAG 2.2). */
 .btn-icon {
-  --bs-btn-color: inherit;
-  --bs-btn-bg: var(--paper);
-  --bs-btn-border-color: var(--line);
-  --bs-btn-hover-color: inherit;
-  --bs-btn-hover-bg: var(--paper-warm);
-  --bs-btn-hover-border-color: color-mix(in srgb, var(--ink) 30%, transparent);
-  --bs-btn-active-color: inherit;
-  --bs-btn-active-bg: var(--paper-warm);
-  --bs-btn-padding-x: 0;
-  --bs-btn-padding-y: 0;
-  --bs-btn-disabled-opacity: 0.4;
+  --icon-color: inherit;
+  --icon-bg: var(--paper);
+  --icon-line: var(--line);
+  --icon-hover-color: var(--icon-color);
+  --icon-hover-bg: var(--paper-warm);
+  --icon-hover-line: color-mix(in srgb, var(--ink) 30%, transparent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   inline-size: 2.75rem;
   block-size: 2.75rem;
+  border: 1px solid var(--icon-line);
+  border-radius: var(--radius-sheet);
+  background: var(--icon-bg);
+  color: var(--icon-color);
+  cursor: pointer;
 }
 
+.btn-icon:hover:not(:disabled) {
+  border-color: var(--icon-hover-line);
+  background: var(--icon-hover-bg);
+  color: var(--icon-hover-color);
+}
+
+.btn-icon:disabled { opacity: 0.4; }
+
 .btn-icon[aria-pressed="true"] {
-  --bs-btn-bg: var(--cloth);
-  --bs-btn-border-color: var(--cloth);
-  --bs-btn-color: var(--on-cloth);
-  --bs-btn-hover-bg: var(--cloth-deep);
-  --bs-btn-hover-color: var(--on-cloth);
+  --icon-bg: var(--cloth);
+  --icon-line: var(--cloth);
+  --icon-color: var(--on-cloth);
+  --icon-hover-bg: var(--cloth-deep);
 }
 
 /* The one action in a row that cannot be undone, and the one that opens it. */
 .btn-icon-danger {
-  --bs-btn-color: var(--bad);
-  --bs-btn-border-color: color-mix(in srgb, var(--bad) 35%, transparent);
-  --bs-btn-hover-color: var(--bad);
-  --bs-btn-hover-bg: color-mix(in srgb, var(--bad) 8%, var(--paper));
-  --bs-btn-hover-border-color: var(--bad);
+  --icon-color: var(--bad);
+  --icon-line: color-mix(in srgb, var(--bad) 35%, transparent);
+  --icon-hover-bg: color-mix(in srgb, var(--bad) 8%, var(--paper));
+  --icon-hover-line: var(--bad);
 }
 
+/* Changing what is there: the cloth of the language. */
 .btn-icon-primary {
-  --bs-btn-color: var(--cloth-text);
-  --bs-btn-border-color: color-mix(in srgb, var(--cloth-text) 35%, transparent);
-  --bs-btn-hover-color: var(--cloth-text);
-  --bs-btn-hover-bg: color-mix(in srgb, var(--cloth) 8%, var(--paper));
-  --bs-btn-hover-border-color: var(--cloth);
+  --icon-color: var(--cloth-text);
+  --icon-line: color-mix(in srgb, var(--cloth-text) 35%, transparent);
+  --icon-hover-bg: color-mix(in srgb, var(--cloth) 8%, var(--paper));
+  --icon-hover-line: var(--cloth);
 }
 
+/* Only looking: the quietest of the three. */
 .btn-icon-info {
-  --bs-btn-color: var(--info);
-  --bs-btn-border-color: color-mix(in srgb, var(--info) 35%, transparent);
-  --bs-btn-hover-color: var(--info);
-  --bs-btn-hover-bg: color-mix(in srgb, var(--info) 8%, var(--paper));
-  --bs-btn-hover-border-color: var(--info);
+  --icon-color: var(--info);
+  --icon-line: color-mix(in srgb, var(--info) 35%, transparent);
+  --icon-hover-bg: color-mix(in srgb, var(--info) 8%, var(--paper));
+  --icon-hover-line: var(--info);
 }
 
 .btn-icon-ok {
-  --bs-btn-color: var(--ok);
-  --bs-btn-border-color: color-mix(in srgb, var(--ok) 35%, transparent);
-  --bs-btn-hover-color: var(--ok);
-  --bs-btn-hover-bg: color-mix(in srgb, var(--ok) 8%, var(--paper));
-  --bs-btn-hover-border-color: var(--ok);
+  --icon-color: var(--ok);
+  --icon-line: color-mix(in srgb, var(--ok) 35%, transparent);
+  --icon-hover-bg: color-mix(in srgb, var(--ok) 8%, var(--paper));
+  --icon-hover-line: var(--ok);
 }
 
 /* -- surfaces --------------------------------------------------------------- */
