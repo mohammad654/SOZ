@@ -235,19 +235,24 @@ import { PageHeadComponent } from '../ui/page-head';
         border-radius: var(--radius-round);
       }
 
-      /* A way of reaching the house, under the pointer: it grows with the house hover, lifts
-         off the paper and its mark turns to cloth. No colour of its own is invented. */
+      /* The mark of a way to reach the house stands on the cloth itself, in paper white: the
+         dark twin of the cloth carries white in every language, so one rule serves them all. */
+      .reach .promise-tile {
+        background: var(--cloth-text);
+        color: var(--paper);
+      }
+
+      /* Under the pointer the card grows with the house hover, lifts off the paper and draws a
+         hairline of its own colour. The frame is there at rest as well, in nothing, so the card
+         does not move a pixel when it appears. */
       .reach {
-        transition: box-shadow var(--grow-ms) ease-out;
+        border: 1px solid transparent;
+        transition: box-shadow var(--grow-ms) ease-out, border-color 200ms ease;
       }
 
       .reach:hover {
+        border-color: color-mix(in srgb, var(--cloth-text) 45%, transparent);
         box-shadow: var(--shadow-lift);
-      }
-
-      .reach:hover .promise-tile {
-        background: var(--cloth);
-        color: var(--on-cloth);
       }
 
       /* What happens to a message, counted, so the three steps read as an order and not a list. */
