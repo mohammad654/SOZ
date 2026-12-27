@@ -358,52 +358,53 @@ const TILE_ICONS: Readonly<Record<string, IconName>> = {
       <soz-modal
         [title]="'admin.order.details' | transloco"
         [closeLabel]="'action.close' | transloco"
+        [wide]="true"
         (closed)="shown.set(null)"
       >
+        <!-- The number and the status stand across the top, the rest in pairs below. -->
+        <div
+          class="panel border border-line d-flex flex-wrap align-items-center justify-content-between gap-3 p-4 mb-3"
+        >
+          <span class="d-block">
+            <span class="eyebrow d-block mb-1">{{ 'admin.order.number' | transloco }}</span>
+            <span class="d-block fs-2xl fw-semibold" dir="ltr">{{ order.number }}</span>
+          </span>
+          <soz-status
+            [label]="'orderStatus.' + order.status | transloco"
+            [tone]="tone(order.status)"
+          />
+        </div>
         <dl class="mb-0 d-grid grid-2 gap-3">
-          <div>
-            <dt class="fs-sm opacity-70">{{ 'admin.order.number' | transloco }}</dt>
-            <dd class="mb-0 fw-semibold" dir="ltr">{{ order.number }}</dd>
-          </div>
-          <div>
-            <dt class="fs-sm opacity-70">{{ 'admin.order.status' | transloco }}</dt>
+          <div class="panel border border-line p-4">
+            <dt class="eyebrow mb-1">{{ 'admin.order.customer' | transloco }}</dt>
             <dd class="mb-0">
-              <soz-status
-                [label]="'orderStatus.' + order.status | transloco"
-                [tone]="tone(order.status)"
-              />
-            </dd>
-          </div>
-          <div>
-            <dt class="fs-sm opacity-70">{{ 'admin.order.customer' | transloco }}</dt>
-            <dd class="mb-0">
-              <span class="d-block">{{ order.name }}</span>
+              <span class="d-block fs-lg">{{ order.name }}</span>
               <span class="d-block fs-sm opacity-70" dir="ltr">{{ order.email }}</span>
             </dd>
           </div>
-          <div>
-            <dt class="fs-sm opacity-70">{{ 'admin.order.date' | transloco }}</dt>
+          <div class="panel border border-line p-4">
+            <dt class="eyebrow mb-1">{{ 'admin.order.date' | transloco }}</dt>
             <dd class="mb-0">
-              <span class="d-block">{{ date(order.createdAt) }}</span>
+              <span class="d-block fs-lg">{{ date(order.createdAt) }}</span>
               <span class="d-block fs-sm opacity-70">{{ time(order.createdAt) }}</span>
             </dd>
           </div>
-          <div>
-            <dt class="fs-sm opacity-70">{{ 'admin.order.total' | transloco }}</dt>
-            <dd class="numeric mb-0 fw-semibold">{{ money(order.total) }}</dd>
+          <div class="panel border border-line p-4">
+            <dt class="eyebrow mb-1">{{ 'admin.order.total' | transloco }}</dt>
+            <dd class="numeric mb-0 fs-2xl fw-semibold">{{ money(order.total) }}</dd>
           </div>
-          <div>
-            <dt class="fs-sm opacity-70">{{ 'admin.order.itemsTotal' | transloco }}</dt>
-            <dd class="numeric mb-0">{{ order.items | num }}</dd>
+          <div class="panel border border-line p-4">
+            <dt class="eyebrow mb-1">{{ 'admin.order.itemsTotal' | transloco }}</dt>
+            <dd class="numeric mb-0 fs-2xl">{{ order.items | num }}</dd>
           </div>
-          <div>
-            <dt class="fs-sm opacity-70">{{ 'admin.order.shipping' | transloco }}</dt>
-            <dd class="mb-0" dir="ltr">{{ order.carrier ?? order.country }}</dd>
+          <div class="panel border border-line p-4">
+            <dt class="eyebrow mb-1">{{ 'admin.order.shipping' | transloco }}</dt>
+            <dd class="mb-0 fs-lg" dir="ltr">{{ order.carrier ?? order.country }}</dd>
           </div>
           @if (order.trackingCode) {
-            <div>
-              <dt class="fs-sm opacity-70">{{ 'admin.order.trackingCode' | transloco }}</dt>
-              <dd class="mb-0" dir="ltr">{{ order.trackingCode }}</dd>
+            <div class="panel border border-line p-4">
+              <dt class="eyebrow mb-1">{{ 'admin.order.trackingCode' | transloco }}</dt>
+              <dd class="mb-0 fs-lg" dir="ltr">{{ order.trackingCode }}</dd>
             </div>
           }
         </dl>

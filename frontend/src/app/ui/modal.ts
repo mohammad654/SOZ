@@ -14,7 +14,10 @@ import { IconComponent } from './icon';
   template: `
     <div class="modal-backdrop show" (click)="closed.emit()"></div>
     <div class="modal d-block" tabindex="-1" role="dialog" aria-modal="true" [attr.aria-label]="title()">
-      <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+      <div
+        class="modal-dialog modal-dialog-centered modal-dialog-scrollable"
+        [class.modal-lg]="wide()"
+      >
         <div class="modal-content">
           <div class="modal-header">
             <h2 class="modal-title fs-base mb-0">{{ title() }}</h2>
@@ -42,5 +45,7 @@ import { IconComponent } from './icon';
 export class ModalComponent {
   readonly title = input.required<string>();
   readonly closeLabel = input.required<string>();
+  /** A sheet that shows a whole record stands wider than a question that only asks. */
+  readonly wide = input(false);
   readonly closed = output<void>();
 }
