@@ -44,6 +44,11 @@ public class AdminShopController {
         return shop.ordersByStatus();
     }
 
+    @GetMapping("/orders/carriers")
+    public List<String> carriers() {
+        return shop.carriers();
+    }
+
     @GetMapping("/orders/{id}")
     public AdminDtos.OrderDetail order(@PathVariable @Min(1) long id) {
         return shop.order(id);

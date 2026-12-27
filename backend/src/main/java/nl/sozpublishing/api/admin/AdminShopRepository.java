@@ -156,6 +156,24 @@ public class AdminShopRepository {
     }
 
     /**
+     * The carriers that have already carried a parcel, the busiest first. The admin chooses from
+     * this list instead of typing the same name again, and a name that is not in it yet is added
+     * by hand on the order itself.
+     */
+    public List<String> carriers() {
+        return db.sql("""
+                        SELECT carrier
+                        FROM orders
+                        WHERE carrier IS NOT NULL AND btrim(carrier) <> ''
+                        GROUP BY carrier
+                        ORDER BY count(*) DESC, carrier
+                        LIMIT 50
+                        """)
+                .query(String.class)
+                .list();
+    }
+
+    /**
      * The shop's pipeline: how many orders stand in each status. A quotation is not an order yet,
      * so it is left out; the counts are made in the database, never by reading the rows.
      */

@@ -81,6 +81,11 @@ public class AdminShopService {
         return shop.ordersByStatus();
     }
 
+    /** The carriers used before, for the choice on the order screen. */
+    public List<String> carriers() {
+        return shop.carriers();
+    }
+
     public AdminDtos.OrderDetail order(long id) {
         AdminDtos.OrderRow row = shop.order(id).orElseThrow(ApiException::notFound);
         AdminShopRepository.OrderExtras extras = shop.orderExtras(id).orElseThrow(ApiException::notFound);

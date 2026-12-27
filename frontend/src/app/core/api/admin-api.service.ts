@@ -166,6 +166,11 @@ export class AdminApiService {
     return this.api.get<StatusCount[]>('/admin/orders/counts');
   }
 
+  /** The carriers used on earlier orders, for the choice on the order screen. */
+  orderCarriers(): Observable<string[]> {
+    return this.api.get<string[]>('/admin/orders/carriers');
+  }
+
   order(id: number): Observable<AdminOrderDetail> {
     return this.api.get<AdminOrderDetail>(`/admin/orders/${id}`);
   }

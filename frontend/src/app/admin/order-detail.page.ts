@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
@@ -187,8 +187,25 @@ import { ToastService } from '../ui/toast.service';
           <h2>{{ 'admin.order.tracking' | transloco }}</h2>
           <label class="d-flex flex-column gap-1.5">
             <span class="fs-sm fw-medium">{{ 'admin.order.carrier' | transloco }}</span>
-            <input name="carrier" [(ngModel)]="carrier" class="min-h-44 border border-line px-3 py-2" />
+            <select
+              name="carrierChoice"
+              [ngModel]="carrierChoice()"
+              (ngModelChange)="carrierChoice.set($event)"
+              class="min-h-44 border border-line px-3 py-2"
+            >
+              <option value="">{{ 'admin.filter.none' | transloco }}</option>
+              @for (name of carrierOptions(); track name) {
+                <option [value]="name">{{ name }}</option>
+              }
+              <option value="*">{{ 'admin.order.carrierOther' | transloco }}</option>
+            </select>
           </label>
+          @if (carrierChoice() === '*') {
+            <label class="d-flex flex-column gap-1.5">
+              <span class="fs-sm fw-medium">{{ 'admin.order.carrierNew' | transloco }}</span>
+              <input name="carrier" [(ngModel)]="carrier" class="min-h-44 border border-line px-3 py-2" />
+            </label>
+          }
           <label class="d-flex flex-column gap-1.5">
             <span class="fs-sm fw-medium">{{ 'admin.order.trackingCode' | transloco }}</span>
             <input
@@ -202,7 +219,7 @@ import { ToastService } from '../ui/toast.service';
             <button
               type="submit"
               class="min-h-44 bg-cloth px-5 py-2 text-gold"
-              [disabled]="busy() || carrier.trim() === '' || trackingCode.trim() === ''"
+              [disabled]="busy() || carrierName() === '' || trackingCode.trim() === ''"
             >{{ 'action.save' | transloco }}</button>
           </div>
         </form>
@@ -263,6 +280,22 @@ export class AdminOrderDetailPageComponent {
     changed: this.changed,
     saved: () => this.toasts.show(this.transloco.translate('admin.saved')),
   };
+  /** The carriers used before, so the same name is chosen and not written twice. */
+  protected readonly carriers = load(() => this.api.orderCarriers());
+
+  /** What the choice stands on: a name from the list, or * for one that is not in it yet. */
+  protected readonly carrierChoice = signal('');
+
+  /** The list to choose from, with the order's own carrier in front if it is new. */
+  protected readonly carrierOptions = computed(() => {
+    const names = [...(this.carriers.data() ?? [])];
+    const own = this.detail()?.order.carrier?.trim();
+    if (own && !names.includes(own)) {
+      names.unshift(own);
+    }
+    return names;
+  });
+
   protected status = '';
   protected statusNote = '';
   protected carrier = '';
@@ -270,6 +303,19 @@ export class AdminOrderDetailPageComponent {
   protected refundNote = '';
 
   constructor() {
+    // What the order already carries fills the form, so a tracking code is corrected and not
+    // typed again from nothing.
+    effect(() => {
+      const order = this.result.data()?.order;
+      if (!order) {
+        return;
+      }
+      const name = order.carrier?.trim() ?? '';
+      this.carrierChoice.set(name);
+      this.carrier = name;
+      this.trackingCode = order.trackingCode ?? '';
+    });
+
     inject(SeoService).set(
       { title: this.transloco.translate('admin.nav.orders'), path: '/admin/orders', noindex: true },
       this.language.code(),
@@ -287,12 +333,21 @@ export class AdminOrderDetailPageComponent {
     });
   }
 
+  /** The carrier that will be saved: the one chosen, or the one written under "another". */
+  protected carrierName(): string {
+    return this.carrierChoice() === '*' ? this.carrier.trim() : this.carrierChoice().trim();
+  }
+
   protected saveTracking(): void {
     const id = this.orderId();
-    if (id === null) {
+    const name = this.carrierName();
+    if (id === null || name === '' || this.trackingCode.trim() === '') {
       return;
     }
-    this.run(this.api.setTracking(id, this.carrier.trim(), this.trackingCode.trim()), () => undefined);
+    this.run(this.api.setTracking(id, name, this.trackingCode.trim()), () => {
+      this.carriers.reload();
+      this.carrierChoice.set(name);
+    });
   }
 
   protected refund(): void {
