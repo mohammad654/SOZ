@@ -6,13 +6,16 @@ import { ApiError } from '../../core/api/api-error';
 import { FinanceApiService } from '../../core/api/finance-api.service';
 import { FinanceSaleRow, ManualSaleForm } from '../../core/api/finance.models';
 import { fileSaver } from '../../core/download';
-import { formatDate, formatMoney } from '../../core/i18n/format';
+import { formatDate, formatMoney, formatNumber } from '../../core/i18n/format';
 import { LanguageService } from '../../core/i18n/language.service';
 import { load } from '../../core/load';
 import { SeoService } from '../../core/seo.service';
-import { ErrorStateComponent, LoadingComponent } from '../../ui/states';
+import { IconComponent } from '../../ui/icon';
+import { ModalComponent } from '../../ui/modal';
+import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../../ui/states';
 import { ToastService } from '../../ui/toast.service';
-import { Period, isoDay, thisYear } from './period';
+import { AdminBarComponent, AdminHeaderComponent, AdminTile, AdminTilesComponent } from '../admin-ui';
+import { FinancePeriodComponent, Period, isoDay, thisYear } from './period';
 
 /**
  * The sales ledger (§9.5). A paid web order writes its own rows; a bookshop, an event or a
@@ -21,33 +24,48 @@ import { Period, isoDay, thisYear } from './period';
 @Component({
   selector: 'soz-finance-sales-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, TranslocoPipe, LoadingComponent, ErrorStateComponent],
+  imports: [
+    FormsModule,
+    TranslocoPipe,
+    IconComponent,
+    ModalComponent,
+    LoadingComponent,
+    EmptyStateComponent,
+    ErrorStateComponent,
+    AdminHeaderComponent,
+    AdminTilesComponent,
+    AdminBarComponent,
+    FinancePeriodComponent,
+  ],
   template: `
-    <h1>{{ 'finance.nav.sales' | transloco }}</h1>
-    <p class="mt-3 mw-prose opacity-80">{{ 'finance.sale.intro' | transloco }}</p>
-
-    <form class="mt-6 d-flex flex-wrap align-items-end gap-4" (ngSubmit)="apply()">
-      <label class="d-flex flex-column gap-1.5">
-        <span class="fs-sm fw-medium">{{ 'finance.from' | transloco }}</span>
-        <input name="from" type="date" [(ngModel)]="draft.from" class="min-h-44 border border-line px-3 py-2" />
-      </label>
-      <label class="d-flex flex-column gap-1.5">
-        <span class="fs-sm fw-medium">{{ 'finance.to' | transloco }}</span>
-        <input name="to" type="date" [(ngModel)]="draft.to" class="min-h-44 border border-line px-3 py-2" />
-      </label>
-      <button type="submit" class="min-h-44 bg-cloth px-5 py-2 text-gold">
-        {{ 'finance.apply' | transloco }}
-      </button>
-      <button type="button" class="min-h-44 border border-ink px-5 py-2" (click)="download()">
+    <soz-admin-header [title]="'finance.nav.sales' | transloco" (refresh)="result.reload()">
+      <button type="button" class="btn btn-secondary btn-sm" (click)="download()">
+        <soz-icon [name]="'download'" [size]="16" />
         {{ 'finance.export' | transloco }}
       </button>
-    </form>
+      <button type="button" class="btn btn-primary btn-sm" (click)="adding.set(true)">
+        <soz-icon [name]="'plus'" [size]="16" />
+        {{ 'finance.sale.add' | transloco }}
+      </button>
+    </soz-admin-header>
+    <p class="mt-3 measure opacity-80">{{ 'finance.sale.intro' | transloco }}</p>
+
+    <soz-admin-tiles [tiles]="tiles()" [filters]="false" />
 
     @if (problem()) {
-      <p class="mt-6 border border-ink px-3 py-2 fs-sm fw-medium" role="alert">
+      <p class="mt-4 border border-bad px-3 py-2 fs-sm fw-medium" role="alert">
         {{ problem() | transloco }}
       </p>
     }
+
+    <soz-admin-bar [title]="'finance.nav.sales' | transloco">
+      <soz-finance-period
+        [fieldId]="'sales'"
+        [(from)]="draft.from"
+        [(to)]="draft.to"
+        (apply)="apply()"
+      />
+    </soz-admin-bar>
 
     @if (result.loading()) {
       <soz-loading [label]="'state.loading' | transloco" />
@@ -58,131 +76,147 @@ import { Period, isoDay, thisYear } from './period';
         [retryLabel]="'action.retry' | transloco"
         (retry)="result.reload()"
       />
+    } @else if (rows().length === 0) {
+      <soz-empty-state
+        class="mt-4 d-block"
+        [title]="'finance.empty.title' | transloco"
+        [description]="'finance.empty.description' | transloco"
+      />
     } @else {
-      <table class="soz-table mt-8 w-100">
-        <caption class="visually-hidden">{{ 'finance.nav.sales' | transloco }}</caption>
-        <thead>
-          <tr>
-            <th scope="col" class="text-start">{{ 'finance.sale.date' | transloco }}</th>
-            <th scope="col" class="text-start">{{ 'admin.book.title' | transloco }}</th>
-            <th scope="col" class="text-start">{{ 'finance.sale.channel' | transloco }}</th>
-            <th scope="col" class="text-end">{{ 'finance.copies' | transloco }}</th>
-            <th scope="col" class="text-end">{{ 'finance.sale.gross' | transloco }}</th>
-            <th scope="col" class="text-end">{{ 'finance.sale.net' | transloco }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (row of rows(); track row.id) {
+      <div class="table-card mt-4">
+        <table class="soz-table w-100">
+          <caption class="visually-hidden">{{ 'finance.nav.sales' | transloco }}</caption>
+          <thead>
             <tr>
-              <td>{{ date(row.soldOn) }}</td>
-              <td>
-                {{ row.bookTitle }}
-                @if (row.orderNumber) {
-                  <span class="d-block fs-sm opacity-70" dir="ltr">{{ row.orderNumber }}</span>
-                }
-              </td>
-              <td>
-                {{ 'salesChannel.' + row.channel | transloco }}
-                @if (row.correction) {
-                  <span class="d-block fs-sm">{{ 'finance.sale.correction' | transloco }}</span>
-                }
-              </td>
-              <td class="numeric text-end">{{ row.quantity }}</td>
-              <td class="numeric text-end">{{ money(row.grossAmount) }}</td>
-              <td class="numeric text-end">{{ money(row.netAmount) }}</td>
+              <th scope="col">{{ 'finance.sale.date' | transloco }}</th>
+              <th scope="col">{{ 'admin.book.title' | transloco }}</th>
+              <th scope="col">{{ 'finance.sale.channel' | transloco }}</th>
+              <th scope="col" class="text-end">{{ 'finance.copies' | transloco }}</th>
+              <th scope="col" class="text-end">{{ 'finance.sale.gross' | transloco }}</th>
+              <th scope="col" class="text-end">{{ 'finance.sale.net' | transloco }}</th>
             </tr>
-          }
-        </tbody>
-        <tfoot>
-          <tr>
-            <th scope="row" colspan="3" class="text-start">{{ 'finance.total' | transloco }}</th>
-            <td class="numeric text-end fw-bold">{{ copies() }}</td>
-            <td class="numeric text-end fw-bold">{{ money(gross()) }}</td>
-            <td class="numeric text-end fw-bold">{{ money(net()) }}</td>
-          </tr>
-        </tfoot>
-      </table>
+          </thead>
+          <tbody>
+            @for (row of rows(); track row.id) {
+              <tr>
+                <td class="text-nowrap fs-sm">{{ date(row.soldOn) }}</td>
+                <td>
+                  <span class="d-block fw-medium">{{ row.bookTitle }}</span>
+                  @if (row.orderNumber) {
+                    <span class="d-block fs-sm opacity-70" dir="ltr">{{ row.orderNumber }}</span>
+                  }
+                </td>
+                <td>
+                  <span class="d-block fs-sm">{{ 'salesChannel.' + row.channel | transloco }}</span>
+                  @if (row.correction) {
+                    <span class="pill pill-wait">{{ 'finance.sale.correction' | transloco }}</span>
+                  }
+                </td>
+                <td class="numeric text-end">{{ count(row.quantity) }}</td>
+                <td class="numeric text-end">{{ money(row.grossAmount) }}</td>
+                <td class="numeric text-end fw-semibold">{{ money(row.netAmount) }}</td>
+              </tr>
+            }
+          </tbody>
+          <tfoot>
+            <tr>
+              <th scope="row" colspan="3" class="text-start">{{ 'finance.total' | transloco }}</th>
+              <td class="numeric text-end fw-bold">{{ count(copies()) }}</td>
+              <td class="numeric text-end fw-bold">{{ money(gross()) }}</td>
+              <td class="numeric text-end fw-bold">{{ money(net()) }}</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    }
 
-      <form class="mt-10 d-flex flex-column gap-6 border-top border-line pt-8" (ngSubmit)="save()">
-        <h2>{{ 'finance.sale.add' | transloco }}</h2>
-        <div class="d-grid gap-5 grid-md-2">
-          <label class="d-flex flex-column gap-1.5">
-            <span class="fs-sm fw-medium">{{ 'admin.book.title' | transloco }}</span>
-            <select name="bookId" [(ngModel)]="form.bookId" class="min-h-44 border border-line px-3 py-2">
-              @for (book of books(); track book.id) {
-                <option [ngValue]="book.id">{{ book.title }}</option>
-              }
-            </select>
-          </label>
-          <label class="d-flex flex-column gap-1.5">
-            <span class="fs-sm fw-medium">{{ 'finance.sale.channel' | transloco }}</span>
-            <select name="channel" [(ngModel)]="form.channel" class="min-h-44 border border-line px-3 py-2">
-              @for (channel of channels; track channel) {
-                <option [value]="channel">{{ 'salesChannel.' + channel | transloco }}</option>
-              }
-            </select>
-          </label>
-          <label class="d-flex flex-column gap-1.5">
-            <span class="fs-sm fw-medium">{{ 'finance.sale.date' | transloco }}</span>
+    @if (adding()) {
+      <soz-modal
+        [title]="'finance.sale.add' | transloco"
+        [closeLabel]="'action.close' | transloco"
+        [wide]="true"
+        (closed)="adding.set(false)"
+      >
+        <form id="sale-form" class="d-flex flex-column gap-4" (ngSubmit)="save()">
+          <div class="d-grid gap-4 grid-md-2">
+            <label class="d-flex flex-column gap-1">
+              <span class="form-label mb-0">{{ 'admin.book.title' | transloco }}</span>
+              <select name="bookId" class="form-select" [(ngModel)]="form.bookId">
+                @for (book of books(); track book.id) {
+                  <option [ngValue]="book.id">{{ book.title }}</option>
+                }
+              </select>
+            </label>
+            <label class="d-flex flex-column gap-1">
+              <span class="form-label mb-0">{{ 'finance.sale.channel' | transloco }}</span>
+              <select name="channel" class="form-select" [(ngModel)]="form.channel">
+                @for (channel of channels; track channel) {
+                  <option [value]="channel">{{ 'salesChannel.' + channel | transloco }}</option>
+                }
+              </select>
+            </label>
+            <label class="d-flex flex-column gap-1">
+              <span class="form-label mb-0">{{ 'finance.sale.date' | transloco }}</span>
+              <input name="soldOn" type="date" class="form-control" [(ngModel)]="form.soldOn" />
+            </label>
+            <label class="d-flex flex-column gap-1">
+              <span class="form-label mb-0">{{ 'finance.copies' | transloco }}</span>
+              <input name="quantity" type="number" class="form-control" [(ngModel)]="form.quantity" />
+            </label>
+            <label class="d-flex flex-column gap-1">
+              <span class="form-label mb-0">{{ 'finance.sale.gross' | transloco }}</span>
+              <input
+                name="grossAmount"
+                type="number"
+                min="0"
+                step="0.01"
+                class="form-control"
+                [(ngModel)]="form.grossAmount"
+              />
+            </label>
+            <label class="d-flex flex-column gap-1">
+              <span class="form-label mb-0">{{ 'admin.book.vatRate' | transloco }}</span>
+              <input
+                name="vatRate"
+                type="number"
+                min="0"
+                max="100"
+                step="0.01"
+                class="form-control"
+                [(ngModel)]="form.vatRate"
+              />
+            </label>
+          </div>
+          <label class="d-flex align-items-start gap-3">
             <input
-              name="soldOn"
-              type="date"
-              [(ngModel)]="form.soldOn"
-              class="min-h-44 border border-line px-3 py-2"
+              name="correction"
+              type="checkbox"
+              class="form-check-input mt-1"
+              [(ngModel)]="form.correction"
             />
+            <span>
+              <span class="fw-medium">{{ 'finance.sale.correction' | transloco }}</span>
+              <span class="d-block fs-sm opacity-80">
+                {{ 'finance.sale.correction.text' | transloco }}
+              </span>
+            </span>
           </label>
-          <label class="d-flex flex-column gap-1.5">
-            <span class="fs-sm fw-medium">{{ 'finance.copies' | transloco }}</span>
-            <input
-              name="quantity"
-              type="number"
-              [(ngModel)]="form.quantity"
-              class="min-h-44 border border-line px-3 py-2"
-            />
+          <label class="d-flex flex-column gap-1">
+            <span class="form-label mb-0">{{ 'finance.note' | transloco }}</span>
+            <input name="note" class="form-control" [(ngModel)]="form.note" />
           </label>
-          <label class="d-flex flex-column gap-1.5">
-            <span class="fs-sm fw-medium">{{ 'finance.sale.gross' | transloco }}</span>
-            <input
-              name="grossAmount"
-              type="number"
-              min="0"
-              step="0.01"
-              [(ngModel)]="form.grossAmount"
-              class="min-h-44 border border-line px-3 py-2"
-            />
-          </label>
-          <label class="d-flex flex-column gap-1.5">
-            <span class="fs-sm fw-medium">{{ 'admin.book.vatRate' | transloco }}</span>
-            <input
-              name="vatRate"
-              type="number"
-              min="0"
-              max="100"
-              step="0.01"
-              [(ngModel)]="form.vatRate"
-              class="min-h-44 border border-line px-3 py-2"
-            />
-          </label>
-        </div>
-        <label class="d-flex align-items-start gap-3">
-          <input name="correction" type="checkbox" [(ngModel)]="form.correction" class="mt-1 size-5" />
-          <span>
-            <span class="fw-medium">{{ 'finance.sale.correction' | transloco }}</span>
-            <span class="d-block fs-sm opacity-80">{{ 'finance.sale.correction.text' | transloco }}</span>
-          </span>
-        </label>
-        <label class="d-flex flex-column gap-1.5">
-          <span class="fs-sm fw-medium">{{ 'finance.note' | transloco }}</span>
-          <input name="note" [(ngModel)]="form.note" class="min-h-44 border border-line px-3 py-2" />
-        </label>
-        <div>
-          <button
-            type="submit"
-            class="min-h-44 bg-cloth px-5 py-2 text-gold"
-            [disabled]="saving() || form.bookId === 0 || form.quantity === 0"
-          >{{ 'action.save' | transloco }}</button>
-        </div>
-      </form>
+        </form>
+        <button
+          modalFooter
+          type="submit"
+          form="sale-form"
+          class="btn btn-primary btn-sm"
+          [disabled]="saving() || form.bookId === 0 || form.quantity === 0"
+        >{{ 'action.save' | transloco }}</button>
+        <button modalFooter type="button" class="btn btn-quiet btn-sm" (click)="adding.set(false)">
+          {{ 'action.cancel' | transloco }}
+        </button>
+      </soz-modal>
     }
   `,
 })
@@ -199,6 +233,7 @@ export class FinanceSalesPageComponent {
   private readonly period = signal<Period>({ ...this.draft });
   protected readonly rows = signal<readonly FinanceSaleRow[]>([]);
   protected readonly saving = signal(false);
+  protected readonly adding = signal(false);
   protected readonly problem = signal<string | null>(null);
 
   private readonly bookList = load(() => this.admin.books(null, null, 0, null));
@@ -216,6 +251,33 @@ export class FinanceSalesPageComponent {
   protected readonly net = computed(() =>
     this.rows().reduce((sum, row) => sum + Number(row.netAmount), 0),
   );
+
+  /** What the period came to. These tiles report only. */
+  protected readonly tiles = computed<readonly AdminTile[]>(() => [
+    {
+      key: 'copies',
+      label: this.transloco.translate('finance.copies'),
+      count: this.copies(),
+      icon: 'book',
+      tone: 'info',
+    },
+    {
+      key: 'gross',
+      label: this.transloco.translate('finance.sale.gross'),
+      count: null,
+      text: this.money(this.gross()),
+      icon: 'bag',
+      tone: 'wait',
+    },
+    {
+      key: 'net',
+      label: this.transloco.translate('finance.sale.net'),
+      count: null,
+      text: this.money(this.net()),
+      icon: 'card',
+      tone: 'ok',
+    },
+  ]);
 
   protected form: ManualSaleForm = {
     bookId: 0,
@@ -265,6 +327,7 @@ export class FinanceSalesPageComponent {
         next: (rows) => {
           this.rows.set(rows);
           this.saving.set(false);
+          this.adding.set(false);
           this.form = { ...this.form, quantity: 1, grossAmount: 0, note: null, correction: false };
           this.toasts.show(this.transloco.translate('admin.saved'));
         },
@@ -285,6 +348,10 @@ export class FinanceSalesPageComponent {
 
   protected money(amount: number): string {
     return formatMoney(amount, this.language.locale());
+  }
+
+  protected count(value: number): string {
+    return formatNumber(value, this.language.locale());
   }
 
   protected date(value: string): string {
