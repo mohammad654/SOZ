@@ -11,7 +11,7 @@ import {
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { PublicApiService } from '../core/api/public-api.service';
-import { BookSummary, HouseFigures, PostSummary, SiteConfig } from '../core/api/public.models';
+import { BookSummary, PostSummary, SiteConfig } from '../core/api/public.models';
 import { CartService } from '../core/cart.service';
 import { formatDate, formatMoney } from '../core/i18n/format';
 import { IsolatePipe, NumberPipe } from '../core/i18n/i18n.pipes';
@@ -23,18 +23,12 @@ import { organizationData } from '../core/structured-data';
 import { AuthorCardComponent } from '../ui/author-card';
 import { BookCardComponent, toCardData } from '../ui/book-card';
 import { BookRailComponent } from '../ui/book-rail';
-import { CountUpComponent } from '../ui/count-up';
 import { BookCoverComponent } from '../ui/book-cover';
 import { IconComponent, IconName } from '../ui/icon';
 import { LogoComponent } from '../ui/logo';
-import { NewsletterFormComponent } from '../ui/newsletter-form';
+import { HouseFiguresComponent } from '../ui/house-figures';
+import { NewsletterBandComponent } from '../ui/newsletter-band';
 import { ErrorStateComponent, LoadingComponent } from '../ui/states';
-
-interface HouseFigure {
-  readonly key: keyof HouseFigures;
-  readonly icon: IconName;
-  readonly label: string;
-}
 
 interface IconLine {
   readonly key: string;
@@ -60,9 +54,9 @@ interface IconLine {
     BookCardComponent,
     BookRailComponent,
     BookCoverComponent,
-    CountUpComponent,
     AuthorCardComponent,
-    NewsletterFormComponent,
+    HouseFiguresComponent,
+    NewsletterBandComponent,
     LoadingComponent,
     ErrorStateComponent,
   ],
@@ -273,19 +267,7 @@ interface IconLine {
       <!-- ---------------------------------------------------------- what the house holds -->
       @if (figures(); as count) {
         <section class="shell section">
-          <ul class="d-grid gap-8 grid-sm-2 grid-lg-4">
-            @for (figure of houseFigures; track figure.key) {
-              <li class="d-flex flex-column align-items-center text-center">
-                <span class="figure-tile" aria-hidden="true">
-                  <soz-icon [name]="figure.icon" [size]="36" />
-                </span>
-                <span class="figure-count numeric mt-6 d-block font-display">
-                  <soz-count-up [value]="count[figure.key]" />
-                </span>
-                <span class="mt-2 d-block fs-lg opacity-80">{{ figure.label | transloco }}</span>
-              </li>
-            }
-          </ul>
+          <soz-house-figures [figures]="count" />
         </section>
       }
 
@@ -562,15 +544,7 @@ interface IconLine {
 
       <!-- ---------------------------------------------------------- the newsletter -->
       <section class="shell section">
-        <div class="newsletter-band">
-          <div class="d-grid align-items-md-center gap-8 p-8 p-md-12 grid-md-2">
-            <div>
-              <h2>{{ 'home.newsletter.title' | transloco }}</h2>
-              <p class="measure mt-3 opacity-90">{{ 'footer.newsletter.intro' | transloco }}</p>
-            </div>
-            <soz-newsletter-form [onBand]="true" />
-          </div>
-        </div>
+        <soz-newsletter-band />
       </section>
 
       <!-- ---------------------------------------------------------- the four languages -->
@@ -668,14 +642,6 @@ export class HomePageComponent {
 
   /** The four languages Soz publishes in (D-01). */
   protected readonly bookLanguages = LANGUAGES.map((option) => option.code);
-
-  /** What the house holds. The figures come from the data; only the words are ours. */
-  protected readonly houseFigures: readonly HouseFigure[] = [
-    { key: 'books', icon: 'book', label: 'nav.books' },
-    { key: 'writers', icon: 'users', label: 'home.authors' },
-    { key: 'languages', icon: 'language', label: 'about.languages.title' },
-    { key: 'genres', icon: 'grid', label: 'admin.nav.genres' },
-  ];
 
   protected readonly figures = computed(() => this.content.data()?.figures ?? null);
 
