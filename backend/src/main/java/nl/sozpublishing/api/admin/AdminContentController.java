@@ -4,6 +4,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -51,6 +52,12 @@ public class AdminContentController {
         return content.updatePost(id, form);
     }
 
+    /** A news post may be removed for good. */
+    @DeleteMapping("/posts/{id}")
+    public void deletePost(@PathVariable @Min(1) long id) {
+        content.deletePost(id);
+    }
+
     @GetMapping("/pages")
     public List<AdminDtos.PageRow> pages(@RequestParam(required = false) String lang) {
         return content.pages(lang);
@@ -82,6 +89,12 @@ public class AdminContentController {
         return content.handleMessage(id);
     }
 
+    /** A handled message may be cleared away. */
+    @DeleteMapping("/messages/{id}")
+    public List<AdminDtos.MessageRow> deleteMessage(@PathVariable @Min(1) long id) {
+        return content.deleteMessage(id);
+    }
+
     @GetMapping("/reviews")
     public List<AdminDtos.ReviewRow> reviews(@RequestParam(required = false) String status,
                                              @RequestParam(required = false) String lang) {
@@ -93,6 +106,12 @@ public class AdminContentController {
                                                   @RequestBody @Valid AdminRequests.ReviewDecisionForm form,
                                                   @RequestParam(required = false) String lang) {
         return content.decideReview(id, form, lang);
+    }
+
+    @DeleteMapping("/reviews/{id}")
+    public List<AdminDtos.ReviewRow> deleteReview(@PathVariable @Min(1) long id,
+                                                  @RequestParam(required = false) String lang) {
+        return content.deleteReview(id, lang);
     }
 
     @GetMapping("/newsletter")

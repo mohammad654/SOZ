@@ -29,6 +29,11 @@ public final class AuditActions {
     public static final String DOCUMENT_DELETED = "publishing.document.deleted";
     public static final String PRINT_OVERRIDE = "publishing.print.override";
     public static final String REVIEW_DECIDED = "content.review.decided";
+    public static final String REVIEW_DELETED = "content.review.deleted";
+    public static final String MESSAGE_DELETED = "content.message.deleted";
+    public static final String POST_DELETED = "content.post.deleted";
+    public static final String CAMPAIGN_DELETED = "marketing.campaign.deleted";
+    public static final String DISCOUNT_DELETED = "shop.discount.deleted";
     public static final String CAMPAIGN_SENT = "marketing.campaign.sent";
     public static final String MAIL_RETRIED = "mail.retried";
     public static final String AGREEMENT_SAVED = "finance.agreement.saved";

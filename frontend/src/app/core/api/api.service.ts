@@ -39,8 +39,10 @@ export class ApiService {
       .pipe(catchError(toApiError));
   }
 
-  delete<T>(path: string): Observable<T> {
-    return this.http.delete<T>(this.base + path, { withCredentials: true }).pipe(catchError(toApiError));
+  delete<T>(path: string, query?: QueryValues): Observable<T> {
+    return this.http
+      .delete<T>(this.base + path, { params: toParams(query), withCredentials: true })
+      .pipe(catchError(toApiError));
   }
 
   /** A multipart form, for a manuscript or a cover. */

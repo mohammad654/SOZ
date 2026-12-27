@@ -135,6 +135,18 @@ public class AdminContentService {
         return content.messages(false);
     }
 
+    /** A message is cleared away only once it has been handled. */
+    @Transactional
+    public List<AdminDtos.MessageRow> deleteMessage(long id) {
+        boolean handled = content.messageHandled(id).orElseThrow(ApiException::notFound);
+        if (!handled) {
+            throw ApiException.conflict(ErrorCodes.CONFLICT, "Handle the message before removing it");
+        }
+        record(AuditActions.MESSAGE_DELETED, "message", id, Map.of());
+        content.deleteMessage(id);
+        return content.messages(false);
+    }
+
     // ---------------------------------------------------------------- reviews
 
     public List<AdminDtos.ReviewRow> reviews(String status, String language) {
@@ -153,6 +165,14 @@ public class AdminContentService {
         return reviews(null, language);
     }
 
+    /** A review may go for good; the book keeps its other reviews. */
+    @Transactional
+    public List<AdminDtos.ReviewRow> deleteReview(long id, String language) {
+        record(AuditActions.REVIEW_DELETED, "review", id, Map.of());
+        content.deleteReview(id);
+        return reviews(null, language);
+    }
+
     // ---------------------------------------------------------------- newsletter
 
     public List<AdminDtos.SubscriberRow> subscribers(boolean activeOnly) {
@@ -163,6 +183,21 @@ public class AdminContentService {
     public List<AdminDtos.SubscriberRow> unsubscribe(long id) {
         content.unsubscribe(id);
         return content.subscribers(false);
+    }
+
+    // ---------------------------------------------------------------- removal
+
+    /** A news post may go for good; nothing else hangs on it. */
+    @Transactional
+    public void deletePost(long id) {
+        AdminDtos.PostDetail post = post(id);
+        record(AuditActions.POST_DELETED, "post", id, Map.of("slug", post.slug()));
+        content.deletePost(id);
+    }
+
+    private void record(String action, String entity, long id, Map<String, Object> detail) {
+        SozPrincipal me = currentUser.require();
+        audit.record(me.id(), me.email(), action, entity, id, detail);
     }
 
     // ---------------------------------------------------------------- helpers

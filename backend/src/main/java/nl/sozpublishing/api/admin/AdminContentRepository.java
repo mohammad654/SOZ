@@ -254,6 +254,32 @@ public class AdminContentRepository {
         }
     }
 
+    /** Whether this message has been handled; empty when there is no such message. */
+    public Optional<Boolean> messageHandled(long id) {
+        return db.sql("SELECT handled_at IS NOT NULL FROM contact_messages WHERE id = :id")
+                .param("id", id)
+                .query(Boolean.class)
+                .optional();
+    }
+
+    public void deleteMessage(long id) {
+        removeOne("DELETE FROM contact_messages WHERE id = :id", id);
+    }
+
+    public void deleteReview(long id) {
+        removeOne("DELETE FROM reviews WHERE id = :id", id);
+    }
+
+    public void deletePost(long id) {
+        removeOne("DELETE FROM posts WHERE id = :id", id);
+    }
+
+    private void removeOne(String sql, long id) {
+        if (db.sql(sql).param("id", id).update() == 0) {
+            throw ApiException.notFound();
+        }
+    }
+
     public int countOpenMessages() {
         return db.sql("SELECT count(*) FROM contact_messages WHERE handled_at IS NULL")
                 .query(Integer.class)

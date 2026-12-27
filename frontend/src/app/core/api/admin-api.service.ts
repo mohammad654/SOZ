@@ -357,6 +357,11 @@ export class AdminApiService {
     return this.api.put<PostDetail>(`/admin/posts/${id}`, form);
   }
 
+  /** A news post may be removed for good. */
+  deletePost(id: number): Observable<void> {
+    return this.api.delete<void>(`/admin/posts/${id}`);
+  }
+
   pages(): Observable<WrittenPageRow[]> {
     return this.api.get<WrittenPageRow[]>('/admin/pages', { lang: this.language.code() });
   }
@@ -381,6 +386,11 @@ export class AdminApiService {
     return this.api.post<MessageRow[]>(`/admin/messages/${id}/handled`);
   }
 
+  /** A handled message may be cleared away; the API refuses an open one. */
+  deleteMessage(id: number): Observable<MessageRow[]> {
+    return this.api.delete<MessageRow[]>(`/admin/messages/${id}`);
+  }
+
   reviews(status: string | null): Observable<AdminReviewRow[]> {
     return this.api.get<AdminReviewRow[]>('/admin/reviews', {
       status,
@@ -394,6 +404,12 @@ export class AdminApiService {
       { approve, reason },
       { lang: this.language.code() },
     );
+  }
+
+  deleteReview(id: number): Observable<AdminReviewRow[]> {
+    return this.api.delete<AdminReviewRow[]>(`/admin/reviews/${id}`, {
+      lang: this.language.code(),
+    });
   }
 
   subscribers(activeOnly: boolean): Observable<SubscriberRow[]> {
