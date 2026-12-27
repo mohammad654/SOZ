@@ -577,7 +577,7 @@ interface IconLine {
           <div class="photo-veil"></div>
           <div class="photo-words d-grid align-items-md-center gap-8 p-8 p-md-12 grid-md-2">
             <div>
-              <h2>{{ 'footer.newsletter' | transloco }}</h2>
+              <h2>{{ 'home.newsletter.title' | transloco }}</h2>
               <p class="measure mt-3 opacity-90">{{ 'footer.newsletter.intro' | transloco }}</p>
             </div>
             <soz-newsletter-form [onBand]="true" />

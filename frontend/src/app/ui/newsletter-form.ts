@@ -47,7 +47,7 @@ import { ToastService } from './toast.service';
         <button
           type="submit"
           class="btn flex-shrink-0"
-          [class.btn-gold]="onBand()"
+          [class.btn-secondary]="onBand()"
           [class.btn-primary]="!onBand()"
           [disabled]="busy()"
         >
