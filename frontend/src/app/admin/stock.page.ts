@@ -1,27 +1,68 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { AdminApiService } from '../core/api/admin-api.service';
-import { StockMovementRow } from '../core/api/admin.models';
+import { StockMovementRow, StockRow } from '../core/api/admin.models';
 import { ApiError } from '../core/api/api-error';
 import { formatDateTime } from '../core/i18n/format';
 import { LanguageService } from '../core/i18n/language.service';
 import { load } from '../core/load';
 import { SeoService } from '../core/seo.service';
-import { ErrorStateComponent, LoadingComponent } from '../ui/states';
+import { StatusLabelComponent } from '../ui/status-label';
+import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../ui/states';
 import { ToastService } from '../ui/toast.service';
+import { NumberPipe } from '../core/i18n/i18n.pipes';
+import { AdminBarComponent, AdminHeaderComponent, AdminSearchComponent, AdminTile, AdminTilesComponent } from './admin-ui';
+import { bookStatusTone } from './books.page';
+
+/** The same threshold the dashboard uses to call a book low in stock. */
+const LOW_STOCK = 5;
 
 /** Stock per book, and the movement that is the only way a number here changes (§13). */
 @Component({
   selector: 'soz-admin-stock-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, TranslocoPipe, LoadingComponent, ErrorStateComponent],
+  imports: [
+    FormsModule,
+    RouterLink,
+    TranslocoPipe,
+    StatusLabelComponent,
+    LoadingComponent,
+    EmptyStateComponent,
+    ErrorStateComponent,
+    NumberPipe,
+    AdminHeaderComponent,
+    AdminTilesComponent,
+    AdminBarComponent,
+    AdminSearchComponent,
+  ],
   template: `
-    <h1>{{ 'admin.nav.stock' | transloco }}</h1>
-    <p class="mt-3 mw-prose opacity-80">{{ 'admin.stock.intro' | transloco }}</p>
+    <soz-admin-header [title]="'admin.nav.stock' | transloco" (refresh)="refresh()" />
+    <p class="mt-3 measure opacity-80">{{ 'admin.stock.intro' | transloco }}</p>
+
+    <soz-admin-tiles [tiles]="tiles()" [active]="filter()" (picked)="filter.set($event)" />
+
+    <soz-admin-bar [title]="'admin.stock.table' | transloco">
+      <form class="d-flex flex-wrap align-items-center gap-2" (ngSubmit)="apply()">
+        <soz-admin-search
+          [fieldId]="'stock-search'"
+          [placeholder]="'admin.stock.searchHint' | transloco"
+          [(value)]="searchDraft"
+        />
+        <button type="submit" class="btn btn-primary btn-sm">
+          {{ 'admin.filter.apply' | transloco }}
+        </button>
+        @if (search() !== '' || filter() !== '') {
+          <button type="button" class="btn btn-quiet btn-sm" (click)="clear()">
+            {{ 'admin.filter.clear' | transloco }}
+          </button>
+        }
+      </form>
+    </soz-admin-bar>
 
     @if (problem()) {
-      <p class="mt-6 border border-ink px-3 py-2 fs-sm fw-medium" role="alert">
+      <p class="mt-4 border border-bad px-3 py-2 fs-sm fw-medium" role="alert">
         {{ problem() | transloco }}
       </p>
     }
@@ -36,103 +77,136 @@ import { ToastService } from '../ui/toast.service';
         (retry)="stock.reload()"
       />
     } @else {
-      <table class="soz-table mt-8 w-100">
-        <caption class="visually-hidden">{{ 'admin.nav.stock' | transloco }}</caption>
-        <thead>
-          <tr>
-            <th scope="col" class="text-start">{{ 'admin.book.title' | transloco }}</th>
-            <th scope="col" class="text-start">{{ 'admin.book.status' | transloco }}</th>
-            <th scope="col" class="text-end">{{ 'admin.book.stock' | transloco }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (row of stock.data() ?? []; track row.bookId) {
-            <tr>
-              <td>{{ row.title }}</td>
-              <td>{{ 'bookStatus.' + row.status | transloco }}</td>
-              <td class="numeric text-end" [class.fw-bold]="row.stock < lowStock">
-                {{ row.stock }}
-                @if (row.stock < lowStock) {
-                  <span class="ms-2 fs-sm fw-normal">{{ 'admin.stock.low' | transloco }}</span>
-                }
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
+      @if (rows().length === 0) {
+        <soz-empty-state
+          class="mt-8 d-block"
+          [title]="'admin.stock.empty.title' | transloco"
+          [description]="'admin.stock.empty.description' | transloco"
+        />
+      } @else {
+        <div class="table-card mt-4">
+          <table class="soz-table w-100">
+            <caption class="visually-hidden">{{ 'admin.nav.stock' | transloco }}</caption>
+            <thead>
+              <tr>
+                <th scope="col">{{ 'admin.book.title' | transloco }}</th>
+                <th scope="col">{{ 'admin.book.status' | transloco }}</th>
+                <th scope="col" class="text-end">{{ 'admin.book.stock' | transloco }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of rows(); track row.bookId) {
+                <tr>
+                  <td>
+                    <a
+                      [routerLink]="['/', language.code(), 'admin', 'books', row.bookId]"
+                      class="link fw-semibold"
+                    >{{ row.title }}</a>
+                    <span class="d-block text-truncate fs-sm opacity-70" dir="ltr">{{ row.slug }}</span>
+                  </td>
+                  <td>
+                    <soz-status
+                      [label]="'bookStatus.' + row.status | transloco"
+                      [tone]="tone(row.status)"
+                    />
+                  </td>
+                  <td class="numeric text-end" [class.fw-semibold]="row.stock < lowStock">
+                    {{ row.stock | num }}
+                    @if (row.stock < lowStock) {
+                      <span class="ms-2 fs-sm fw-normal opacity-70">{{ 'admin.stock.low' | transloco }}</span>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
 
-      <form class="mt-10 d-flex flex-column gap-6 border-top border-line pt-8" (ngSubmit)="move()">
-        <h2>{{ 'admin.stock.move' | transloco }}</h2>
-        <div class="d-grid gap-5 grid-md-2">
-          <label class="d-flex flex-column gap-1.5">
-            <span class="fs-sm fw-medium">{{ 'admin.book.title' | transloco }}</span>
-            <select name="bookId" [(ngModel)]="bookId" class="min-h-44 border border-line px-3 py-2">
+      <!-- Stock changes only through a movement with a reason, never by typing a new number. -->
+      <form class="panel panel-round border border-line mt-8 p-4" (ngSubmit)="move()">
+        <h2 class="fs-base mb-3">{{ 'admin.stock.move' | transloco }}</h2>
+        <div class="row g-3">
+          <div class="col-12 col-md-6">
+            <label class="form-label fs-sm fw-medium" for="stock-book">
+              {{ 'admin.book.title' | transloco }}
+            </label>
+            <select id="stock-book" name="bookId" class="form-select" [(ngModel)]="bookId">
               <option [ngValue]="null">{{ 'admin.filter.none' | transloco }}</option>
               @for (row of stock.data() ?? []; track row.bookId) {
                 <option [ngValue]="row.bookId">{{ row.title }}</option>
               }
             </select>
-          </label>
-          <label class="d-flex flex-column gap-1.5">
-            <span class="fs-sm fw-medium">{{ 'admin.stock.quantity' | transloco }}</span>
+          </div>
+          <div class="col-12 col-md-6">
+            <label class="form-label fs-sm fw-medium" for="stock-quantity">
+              {{ 'admin.stock.quantity' | transloco }}
+            </label>
             <input
+              id="stock-quantity"
               name="quantity"
               type="number"
+              class="form-control"
               [(ngModel)]="quantity"
-              class="min-h-44 border border-line px-3 py-2"
             />
-          </label>
-          <label class="d-flex flex-column gap-1.5">
-            <span class="fs-sm fw-medium">{{ 'admin.stock.reason' | transloco }}</span>
-            <select name="reason" [(ngModel)]="reason" class="min-h-44 border border-line px-3 py-2">
+          </div>
+          <div class="col-12 col-md-6">
+            <label class="form-label fs-sm fw-medium" for="stock-reason">
+              {{ 'admin.stock.reason' | transloco }}
+            </label>
+            <select id="stock-reason" name="reason" class="form-select" [(ngModel)]="reason">
               @for (value of reasons; track value) {
                 <option [value]="value">{{ 'stockReason.' + value | transloco }}</option>
               }
             </select>
-          </label>
-          <label class="d-flex flex-column gap-1.5">
-            <span class="fs-sm fw-medium">{{ 'admin.stock.note' | transloco }}</span>
-            <input name="note" [(ngModel)]="note" class="min-h-44 border border-line px-3 py-2" />
-          </label>
+          </div>
+          <div class="col-12 col-md-6">
+            <label class="form-label fs-sm fw-medium" for="stock-note">
+              {{ 'admin.stock.note' | transloco }}
+            </label>
+            <input id="stock-note" name="note" class="form-control" [(ngModel)]="note" />
+          </div>
         </div>
-        <div>
-          <button
-            type="submit"
-            class="min-h-44 bg-cloth px-5 py-2 text-gold"
-            [disabled]="saving() || bookId === null"
-          >{{ 'admin.stock.save' | transloco }}</button>
-        </div>
+        <button
+          type="submit"
+          class="btn btn-primary mt-4"
+          [disabled]="saving() || bookId === null || quantity === 0"
+        >{{ 'admin.stock.save' | transloco }}</button>
       </form>
 
-      <h2 class="mt-12">{{ 'admin.stock.history' | transloco }}</h2>
-      <table class="soz-table mt-4 w-100">
-        <caption class="visually-hidden">{{ 'admin.stock.history' | transloco }}</caption>
-        <thead>
-          <tr>
-            <th scope="col" class="text-start">{{ 'admin.stock.when' | transloco }}</th>
-            <th scope="col" class="text-start">{{ 'admin.book.title' | transloco }}</th>
-            <th scope="col" class="text-end">{{ 'admin.stock.quantity' | transloco }}</th>
-            <th scope="col" class="text-start">{{ 'admin.stock.reason' | transloco }}</th>
-            <th scope="col" class="text-start">{{ 'admin.stock.by' | transloco }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (row of movements(); track row.id) {
+      <soz-admin-bar [title]="'admin.stock.history' | transloco" />
+      <div class="table-card mt-4">
+        <table class="soz-table w-100">
+          <caption class="visually-hidden">{{ 'admin.stock.history' | transloco }}</caption>
+          <thead>
             <tr>
-              <td>{{ moment(row.createdAt) }}</td>
-              <td>{{ row.title }}</td>
-              <td class="numeric text-end">{{ row.quantity > 0 ? '+' + row.quantity : row.quantity }}</td>
-              <td>
-                {{ 'stockReason.' + row.reason | transloco }}
-                @if (row.note) {
-                  <span class="d-block fs-sm opacity-70">{{ row.note }}</span>
-                }
-              </td>
-              <td dir="ltr">{{ row.by ?? '-' }}</td>
+              <th scope="col">{{ 'admin.stock.when' | transloco }}</th>
+              <th scope="col">{{ 'admin.book.title' | transloco }}</th>
+              <th scope="col" class="text-end">{{ 'admin.stock.quantity' | transloco }}</th>
+              <th scope="col">{{ 'admin.stock.reason' | transloco }}</th>
+              <th scope="col">{{ 'admin.stock.by' | transloco }}</th>
             </tr>
-          }
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            @for (row of movements(); track row.id) {
+              <tr>
+                <td class="text-nowrap">{{ moment(row.createdAt) }}</td>
+                <td>{{ row.title }}</td>
+                <td class="numeric text-end fw-semibold">
+                  {{ row.quantity > 0 ? '+' + row.quantity : row.quantity }}
+                </td>
+                <td>
+                  {{ 'stockReason.' + row.reason | transloco }}
+                  @if (row.note) {
+                    <span class="d-block fs-sm opacity-70">{{ row.note }}</span>
+                  }
+                </td>
+                <td dir="ltr">{{ row.by ?? '—' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
     }
   `,
 })
@@ -142,13 +216,17 @@ export class AdminStockPageComponent {
   private readonly transloco = inject(TranslocoService);
   private readonly toasts = inject(ToastService);
 
-  /** The same threshold the dashboard uses to call a book low in stock. */
-  protected readonly lowStock = 5;
+  protected readonly lowStock = LOW_STOCK;
   protected readonly reasons = ['PRINT_RUN', 'RETURN', 'CORRECTION', 'DAMAGE', 'GIFT', 'INITIAL'];
   protected readonly stock = load(() => this.api.stock());
   private readonly history = load(() => this.api.movements());
   private readonly fresh = signal<readonly StockMovementRow[] | null>(null);
   protected readonly movements = computed(() => this.fresh() ?? this.history.data() ?? []);
+
+  protected searchDraft = '';
+  protected readonly search = signal('');
+  /** '' for every book, 'low' for the ones running out, 'out' for the ones that are gone. */
+  protected readonly filter = signal('');
 
   protected readonly saving = signal(false);
   protected readonly problem = signal<string | null>(null);
@@ -157,11 +235,74 @@ export class AdminStockPageComponent {
   protected reason = 'PRINT_RUN';
   protected note = '';
 
+  /** How the shelves stand, counted from the list itself: all, running out, and empty. */
+  protected readonly tiles = computed<readonly AdminTile[]>(() => {
+    const rows = this.stock.data() ?? [];
+    return [
+      {
+        key: '',
+        label: this.transloco.translate('admin.filter.all'),
+        count: rows.length,
+        icon: 'package',
+        tone: 'primary',
+      },
+      {
+        key: 'low',
+        label: this.transloco.translate('admin.stock.lowTile'),
+        count: rows.filter((row) => row.stock > 0 && row.stock < LOW_STOCK).length,
+        icon: 'alert-fill',
+        tone: 'wait',
+      },
+      {
+        key: 'out',
+        label: this.transloco.translate('admin.stock.outTile'),
+        count: rows.filter((row) => row.stock === 0).length,
+        icon: 'x-circle-fill',
+        tone: 'bad',
+      },
+    ];
+  });
+
+  protected readonly rows = computed<readonly StockRow[]>(() => {
+    const needle = this.search().toLowerCase();
+    return (this.stock.data() ?? []).filter((row) => {
+      const matches =
+        needle === '' ||
+        row.title.toLowerCase().includes(needle) ||
+        row.slug.toLowerCase().includes(needle);
+      const fits =
+        this.filter() === '' ||
+        (this.filter() === 'low' && row.stock > 0 && row.stock < LOW_STOCK) ||
+        (this.filter() === 'out' && row.stock === 0);
+      return matches && fits;
+    });
+  });
+
   constructor() {
     inject(SeoService).set(
       { title: this.transloco.translate('admin.nav.stock'), path: '/admin/stock', noindex: true },
       this.language.code(),
     );
+  }
+
+  protected refresh(): void {
+    this.fresh.set(null);
+    this.stock.reload();
+    this.history.reload();
+  }
+
+  protected apply(): void {
+    this.search.set(this.searchDraft.trim());
+  }
+
+  protected clear(): void {
+    this.searchDraft = '';
+    this.search.set('');
+    this.filter.set('');
+  }
+
+  protected tone(status: string) {
+    return bookStatusTone(status);
   }
 
   protected move(): void {
