@@ -117,21 +117,21 @@
   --bs-btn-disabled-border-color: var(--gold);
 }
 
-/* A step that only moves the reader along, such as the one to the next page: an outline and
-   letters in the info colour, with no ground of its own. */
-.btn-info {
-  --bs-btn-color: var(--info);
+/* The same step when it leads nowhere: the primary button with its ground taken away, so a
+   reader sees at once which way the list still goes. */
+.btn-outline-primary {
+  --bs-btn-color: var(--cloth-text);
   --bs-btn-bg: transparent;
-  --bs-btn-border-color: var(--info);
-  --bs-btn-hover-color: var(--info);
-  --bs-btn-hover-bg: color-mix(in srgb, var(--info) 8%, var(--paper));
-  --bs-btn-hover-border-color: var(--info);
-  --bs-btn-active-color: var(--info);
-  --bs-btn-active-bg: color-mix(in srgb, var(--info) 14%, var(--paper));
-  --bs-btn-active-border-color: var(--info);
-  --bs-btn-disabled-color: var(--info);
+  --bs-btn-border-color: var(--cloth-text);
+  --bs-btn-hover-color: var(--cloth-text);
+  --bs-btn-hover-bg: color-mix(in srgb, var(--cloth) 8%, var(--paper));
+  --bs-btn-hover-border-color: var(--cloth-text);
+  --bs-btn-active-color: var(--cloth-text);
+  --bs-btn-active-bg: color-mix(in srgb, var(--cloth) 14%, var(--paper));
+  --bs-btn-active-border-color: var(--cloth-text);
+  --bs-btn-disabled-color: color-mix(in srgb, var(--cloth-text) 55%, transparent);
   --bs-btn-disabled-bg: transparent;
-  --bs-btn-disabled-border-color: color-mix(in srgb, var(--info) 35%, transparent);
+  --bs-btn-disabled-border-color: color-mix(in srgb, var(--cloth-text) 35%, transparent);
 }
 
 /* A button that borrows the colour of the text around it: on the cloth band it is gold, on
