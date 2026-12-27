@@ -237,14 +237,29 @@ const TILE_ICONS: Readonly<Record<string, IconName>> = {
                         <label class="visually-hidden" [for]="'row-carrier-' + order.id">
                           {{ 'admin.order.carrier' | transloco }}
                         </label>
-                        <input
+                        <select
                           [id]="'row-carrier-' + order.id"
-                          class="form-control form-control-sm"
-                          [placeholder]="'admin.order.carrier' | transloco"
-                          [ngModel]="draft().carrier"
+                          class="form-select form-select-sm"
+                          [ngModel]="carrierNew() ? '*' : draft().carrier"
                           [ngModelOptions]="{ standalone: true }"
-                          (ngModelChange)="patch({ carrier: $event })"
-                        />
+                          (ngModelChange)="pickCarrier($event)"
+                        >
+                          <option value="">{{ 'admin.filter.none' | transloco }}</option>
+                          @for (name of carrierOptions(order); track name) {
+                            <option [value]="name">{{ name }}</option>
+                          }
+                          <option value="*">{{ 'admin.order.carrierOther' | transloco }}</option>
+                        </select>
+                        @if (carrierNew()) {
+                          <input
+                            class="form-control form-control-sm"
+                            [placeholder]="'admin.order.carrierNew' | transloco"
+                            [attr.aria-label]="'admin.order.carrierNew' | transloco"
+                            [ngModel]="draft().carrier"
+                            [ngModelOptions]="{ standalone: true }"
+                            (ngModelChange)="patch({ carrier: $event })"
+                          />
+                        }
                         <label class="visually-hidden" [for]="'row-tracking-' + order.id">
                           {{ 'admin.order.trackingCode' | transloco }}
                         </label>
@@ -461,6 +476,10 @@ export class AdminOrdersPageComponent {
   protected readonly asked = signal<AdminOrderRow | null>(null);
   protected readonly editing = signal<string | null>(null);
   protected readonly draft = signal({ status: '', carrier: '', trackingCode: '' });
+  /** The carriers used before, so the row chooses a name instead of typing it again. */
+  protected readonly carriers = load(() => this.api.orderCarriers());
+  /** True while the row writes a carrier that is not on the list yet. */
+  protected readonly carrierNew = signal(false);
   protected readonly busy = signal(false);
   protected readonly problem = signal<string | null>(null);
   private readonly page = signal(0);
@@ -607,7 +626,24 @@ export class AdminOrdersPageComponent {
       carrier: order.carrier ?? '',
       trackingCode: order.trackingCode ?? '',
     });
+    this.carrierNew.set(false);
     this.editing.set(order.id);
+  }
+
+  /** The names to choose from, with the order's own carrier in front if it is not on the list. */
+  protected carrierOptions(order: AdminOrderRow): readonly string[] {
+    const names = [...(this.carriers.data() ?? [])];
+    const own = order.carrier?.trim();
+    if (own && !names.includes(own)) {
+      names.unshift(own);
+    }
+    return names;
+  }
+
+  /** A name from the list is taken as it stands; the last entry opens a field for a new one. */
+  protected pickCarrier(value: string): void {
+    this.carrierNew.set(value === '*');
+    this.patch({ carrier: value === '*' ? '' : value });
   }
 
   protected patch(part: Partial<{ status: string; carrier: string; trackingCode: string }>): void {
