@@ -578,10 +578,7 @@ dd a,
 }
 
 @media (min-width: 1024px) {
-  .admin-brand {
-    inline-size: 14rem;
-    border-inline-end: 1px solid color-mix(in srgb, var(--on-cloth) 25%, transparent);
-  }
+  .admin-brand { inline-size: 14rem; }
 
   /* With the column drawn in, the piece shrinks to the mark and its handle. */
   .admin-brand.admin-brand-tight { inline-size: auto; }
