@@ -571,7 +571,6 @@ dd a,
 @media (min-width: 1024px) {
   .admin-brand {
     inline-size: 14rem;
-    margin-inline-end: 0.25rem;
     border-inline-end: 1px solid color-mix(in srgb, var(--on-cloth) 25%, transparent);
   }
 }
@@ -633,13 +632,49 @@ dd a,
   text-transform: uppercase;
 }
 
-/* The column of work: one white sheet with the groups set small above their links. */
+/* Band and column are one piece of cloth: the column hangs under the band, against the
+   window edge, and stands the whole height of the screen with its own scroll. */
+.admin-body { display: block; }
+
+@media (min-width: 1024px) {
+  .admin-body {
+    display: grid;
+    grid-template-columns: 15rem minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
 .admin-side {
-  padding: 0.75rem;
-  border: 1px solid var(--line);
+  padding: 1rem 0.75rem;
+  background: var(--cloth);
+  color: var(--on-cloth);
+}
+
+@media (min-width: 1024px) {
+  .admin-side {
+    position: sticky;
+    inset-block-start: 4.5rem;
+    block-size: calc(100dvh - 4.5rem);
+    overflow-y: auto;
+    border-inline-end: 1px solid color-mix(in srgb, var(--on-cloth) 20%, transparent);
+  }
+}
+
+/* The work itself lies beside the column, with air around it. */
+.admin-main { padding: 1.25rem; }
+
+@media (min-width: 768px) { .admin-main { padding: 1.75rem; } }
+
+/* The name of the screen, on a sheet of thinned cloth, above the work (as in the model). */
+.admin-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem;
   border-radius: var(--radius-sheet);
-  background: var(--paper);
-  box-shadow: var(--shadow-soft);
+  background: color-mix(in srgb, var(--cloth) 35%, var(--paper));
 }
 
 .admin-group-label {
@@ -661,16 +696,15 @@ dd a,
   transition: background 200ms ease, color 200ms ease;
 }
 
-.admin-link:hover { background: var(--paper-warm); color: var(--cloth-text); }
+.admin-link:hover { background: color-mix(in srgb, var(--on-cloth) 12%, transparent); }
 
-/* The screen you are on: the cloth itself, with the band's own text colour on it. */
-.admin-link-here {
+/* The screen you are on: a deeper fold of the same cloth. */
+.admin-link-here,
+.admin-link-here:hover {
   font-weight: 600;
-  background: var(--cloth);
+  background: var(--cloth-deep);
   color: var(--on-cloth);
 }
-
-.admin-link-here:hover { background: var(--cloth); color: var(--on-cloth); }
 
 /* The sign beside a figure on the board, in a circle of thinned cloth. */
 .admin-tile-mark {

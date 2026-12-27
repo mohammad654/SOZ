@@ -100,10 +100,10 @@ interface AdminGroup {
         </button>
       </header>
 
-      <div class="shell shell-wide d-grid gap-5 py-5 grid-lg-side-15r">
+      <div class="admin-body">
         <nav
           [attr.aria-label]="'admin.menu' | transloco"
-          class="admin-side position-lg-sticky top-lg-header align-self-lg-start"
+          class="admin-side"
           [class]="menuOpen() ? '' : 'd-none d-lg-block'"
         >
           @for (group of visibleGroups(); track group.key) {
@@ -136,7 +136,7 @@ interface AdminGroup {
           scroll itself, so a wide table never pushes the whole page sideways on a telephone
           (Phase 22).
         -->
-        <main id="main" tabindex="-1" class="min-w-0">
+        <main id="main" tabindex="-1" class="admin-main min-w-0">
           <soz-scroll-area>
             <router-outlet />
           </soz-scroll-area>

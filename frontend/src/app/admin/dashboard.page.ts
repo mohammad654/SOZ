@@ -54,7 +54,15 @@ const WORK_ICONS: Readonly<Record<string, IconName>> = {
     StatusLabelComponent,
   ],
   template: `
-    <h1>{{ 'admin.nav.dashboard' | transloco }}</h1>
+    <!-- The name of the screen on its own sheet, with the way back to it in words. -->
+    <header class="admin-head">
+      <div>
+        <h1 class="fs-2xl">{{ 'admin.nav.dashboard' | transloco }}</h1>
+        <p class="mt-1 fs-sm opacity-70">
+          {{ 'admin.menu' | transloco }} · {{ 'admin.nav.dashboard' | transloco }}
+        </p>
+      </div>
+    </header>
 
     @if (board.loading()) {
       <soz-loading [label]="'state.loading' | transloco" />
