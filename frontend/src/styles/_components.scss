@@ -430,6 +430,13 @@
    under the cloth, and the field and the button held in a single hairline frame. */
 .newsletter-band { border-radius: var(--radius-soft); }
 
+/* The English cloth is a light green, and ink on it over a photograph reads thin. The newsletter
+   banner alone carries its words, its field and its hairline frame in paper white. */
+[data-theme="en"] .newsletter-band {
+  --on-cloth: var(--paper);
+  --on-cloth-hover: var(--paper);
+}
+
 /* The picture is a texture here and nothing more: the words have to be read over it, so the
    cloth lies thicker on this band than on a band that carries only a title. */
 .newsletter-band > .photo-veil {
