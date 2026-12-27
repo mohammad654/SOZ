@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { ApiError } from '../../core/api/api-error';
@@ -9,7 +9,9 @@ import { LanguageService } from '../../core/i18n/language.service';
 import { load } from '../../core/load';
 import { SeoService } from '../../core/seo.service';
 import { BarChartComponent } from '../../ui/bar-chart';
+import { IconComponent } from '../../ui/icon';
 import { ErrorStateComponent, LoadingComponent } from '../../ui/states';
+import { AdminBarComponent, AdminHeaderComponent, AdminTile, AdminTilesComponent } from '../admin-ui';
 
 /** The monthly and yearly report, and the file the bookkeeper opens in Excel (R7.5, §9.9). */
 @Component({
@@ -18,35 +20,44 @@ import { ErrorStateComponent, LoadingComponent } from '../../ui/states';
   imports: [
     FormsModule,
     TranslocoPipe,
+    IconComponent,
     BarChartComponent,
     LoadingComponent,
     ErrorStateComponent,
+    AdminHeaderComponent,
+    AdminTilesComponent,
+    AdminBarComponent,
   ],
   template: `
-    <h1>{{ 'finance.nav.reports' | transloco }}</h1>
-
-    <div class="mt-6 d-flex flex-wrap align-items-end gap-4">
-      <label class="d-flex flex-column gap-1.5">
-        <span class="fs-sm fw-medium">{{ 'finance.year' | transloco }}</span>
-        <input
-          name="year"
-          type="number"
-          min="2000"
-          [ngModel]="year()"
-          (ngModelChange)="setYear($event)"
-          class="min-h-44 border border-line px-3 py-2"
-        />
-      </label>
-      <button type="button" class="min-h-44 border border-ink px-5 py-2" (click)="download()">
+    <soz-admin-header [title]="'finance.nav.reports' | transloco" (refresh)="result.reload()">
+      <button type="button" class="btn btn-secondary btn-sm" (click)="download()">
+        <soz-icon [name]="'download'" [size]="16" />
         {{ 'finance.export' | transloco }}
       </button>
-    </div>
+    </soz-admin-header>
+
+    <soz-admin-tiles [tiles]="tiles()" [filters]="false" />
 
     @if (problem()) {
-      <p class="mt-6 border border-ink px-3 py-2 fs-sm fw-medium" role="alert">
+      <p class="mt-4 border border-bad px-3 py-2 fs-sm fw-medium" role="alert">
         {{ problem() | transloco }}
       </p>
     }
+
+    <soz-admin-bar [title]="'finance.nav.reports' | transloco">
+      <label class="d-flex align-items-center gap-2 fs-sm" for="report-year">
+        {{ 'finance.year' | transloco }}
+      </label>
+      <input
+        id="report-year"
+        name="year"
+        type="number"
+        min="2000"
+        class="form-control form-control-sm w-auto"
+        [ngModel]="year()"
+        (ngModelChange)="setYear($event)"
+      />
+    </soz-admin-bar>
 
     @if (result.loading()) {
       <soz-loading [label]="'state.loading' | transloco" />
@@ -66,7 +77,8 @@ import { ErrorStateComponent, LoadingComponent } from '../../ui/states';
         />
       </div>
 
-      <table class="soz-table mt-10 w-100">
+      <div class="table-card mt-4">
+        <table class="soz-table w-100">
         <caption class="visually-hidden">{{ 'finance.nav.reports' | transloco }}</caption>
         <thead>
           <tr>
@@ -100,7 +112,8 @@ import { ErrorStateComponent, LoadingComponent } from '../../ui/states';
             <td class="numeric text-end fw-bold">{{ money(report.total.result) }}</td>
           </tr>
         </tfoot>
-      </table>
+        </table>
+      </div>
     }
   `,
 })
@@ -113,6 +126,52 @@ export class FinanceReportsPageComponent {
   protected readonly year = signal(new Date().getFullYear());
   protected readonly problem = signal<string | null>(null);
   protected readonly result = load(() => this.api.year(this.year()));
+
+  /** What the whole year came to. These tiles report only. */
+  protected readonly tiles = computed<readonly AdminTile[]>(() => {
+    const total = this.result.data()?.total;
+    return [
+      {
+        key: 'copies',
+        label: this.transloco.translate('finance.copies'),
+        count: total?.copiesSold ?? 0,
+        icon: 'book',
+        tone: 'info',
+      },
+      {
+        key: 'netSales',
+        label: this.transloco.translate('finance.netSales'),
+        count: null,
+        text: this.money(total?.netSales ?? 0),
+        icon: 'bag',
+        tone: 'ok',
+      },
+      {
+        key: 'costs',
+        label: this.transloco.translate('finance.costs'),
+        count: null,
+        text: this.money(total?.costs ?? 0),
+        icon: 'card',
+        tone: 'wait',
+      },
+      {
+        key: 'royalties',
+        label: this.transloco.translate('finance.royalties'),
+        count: null,
+        text: this.money(total?.royaltyEarned ?? 0),
+        icon: 'feather',
+        tone: '',
+      },
+      {
+        key: 'result',
+        label: this.transloco.translate('finance.result'),
+        count: null,
+        text: this.money(total?.result ?? 0),
+        icon: 'award',
+        tone: 'primary',
+      },
+    ];
+  });
 
   constructor() {
     inject(SeoService).set(
