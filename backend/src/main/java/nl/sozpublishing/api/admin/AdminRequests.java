@@ -62,6 +62,10 @@ public final class AdminRequests {
     public record PreviewForm(@NotNull List<@NotNull Integer> pageNumbers) {
     }
 
+    /** The one field a row on the books list may change: the status of the book. */
+    public record BookStatusForm(@NotBlank String status) {
+    }
+
     public record AuthorForm(
             @NotBlank @Size(max = 160) @Pattern(regexp = SLUG_PATTERN) String slug,
             @NotBlank @Size(max = 200) String name,

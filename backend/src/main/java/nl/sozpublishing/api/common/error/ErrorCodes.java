@@ -20,6 +20,8 @@ public final class ErrorCodes {
     public static final String RATE_LIMITED = "rate.limited";
     public static final String CSRF_INVALID = "csrf.invalid";
     public static final String CONFLICT = "conflict";
+    /** A record is still used by other records, so it is kept. */
+    public static final String IN_USE = "admin.in.use";
     public static final String OUT_OF_STOCK = "shop.out.of.stock";
     public static final String QUOTE_EXPIRED = "shop.quote.expired";
     public static final String ORDER_STATE_INVALID = "shop.order.state.invalid";

@@ -10,6 +10,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -65,6 +66,12 @@ public class AdminCatalogueController {
         return catalogue.updateBook(id, form);
     }
 
+    @PostMapping("/books/{id}/status")
+    public AdminDtos.BookDetail changeBookStatus(@PathVariable @Min(1) long id,
+                                                 @RequestBody @Valid AdminRequests.BookStatusForm form) {
+        return catalogue.changeBookStatus(id, form);
+    }
+
     @PostMapping("/books/{id}/preview")
     public AdminDtos.BookDetail makePreview(@PathVariable @Min(1) long id,
                                             @RequestBody @Valid AdminRequests.PreviewForm form) {
@@ -72,6 +79,13 @@ public class AdminCatalogueController {
     }
 
     // ---------------------------------------------------------------- stock
+
+    /** Removing a book for good is the owner's alone, and only while nothing holds it. */
+    @DeleteMapping("/books/{id}")
+    @PreAuthorize("hasRole('OWNER')")
+    public void deleteBook(@PathVariable @Min(1) long id) {
+        catalogue.deleteBook(id);
+    }
 
     @GetMapping("/stock")
     public List<AdminDtos.StockRow> stock(@RequestParam(required = false) String lang) {
@@ -114,6 +128,13 @@ public class AdminCatalogueController {
         return catalogue.updateAuthor(id, form);
     }
 
+    /** An author goes only when nothing holds them any more. */
+    @DeleteMapping("/authors/{id}")
+    @PreAuthorize("hasRole('OWNER')")
+    public void deleteAuthor(@PathVariable @Min(1) long id) {
+        catalogue.deleteAuthor(id);
+    }
+
     @GetMapping("/genres")
     public List<AdminDtos.GenreRow> genres() {
         return catalogue.genres();
@@ -131,6 +152,13 @@ public class AdminCatalogueController {
     }
 
     // ---------------------------------------------------------------- files
+
+    /** A genre goes only when no book stands in it. */
+    @DeleteMapping("/genres/{id}")
+    @PreAuthorize("hasRole('OWNER')")
+    public List<AdminDtos.GenreRow> deleteGenre(@PathVariable @Min(1) long id) {
+        return catalogue.deleteGenre(id);
+    }
 
     @GetMapping("/files")
     public List<AdminDtos.FileRow> fileList() {

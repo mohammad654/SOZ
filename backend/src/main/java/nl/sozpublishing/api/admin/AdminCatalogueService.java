@@ -105,6 +105,19 @@ public class AdminCatalogueService {
         return book(id);
     }
 
+    /** The one change a row on the list may make: a book to draft, published or coming soon. */
+    @Transactional
+    public AdminDtos.BookDetail changeBookStatus(long id, AdminRequests.BookStatusForm form) {
+        if (!BOOK_STATUSES.contains(form.status())) {
+            throw ApiException.field(ErrorCodes.VALIDATION_FAILED, "status", "unknown");
+        }
+        AdminDtos.BookDetail book = book(id);
+        catalogue.setBookStatus(id, form.status());
+        record(AuditActions.BOOK_SAVED, "book", id,
+                Map.of("change", "status", "slug", book.slug(), "status", form.status()));
+        return book(id);
+    }
+
     private LocalizedText[] bookTexts(AdminRequests.BookForm form) {
         return new LocalizedText[]{
                 texts.required(form.title(), "title"),
@@ -232,6 +245,50 @@ public class AdminCatalogueService {
             return id;
         });
         return genres();
+    }
+
+    // ---------------------------------------------------------------- removal
+
+    /**
+     * A book leaves the catalogue for good only while nothing holds it: no order, no sale, no
+     * stock history, no agreement, cost, payout or project. The check and the removal stand in
+     * one transaction, and the line in the audit log is written before the row is gone (§6).
+     */
+    @Transactional
+    public void deleteBook(long id) {
+        AdminDtos.BookDetail book = book(id);
+        if (catalogue.bookInUse(id)) {
+            throw ApiException.conflict(ErrorCodes.IN_USE, "That book is still used; set it to draft instead");
+        }
+        record(AuditActions.BOOK_DELETED, "book", id, Map.of("slug", book.slug()));
+        catalogue.deleteBook(id);
+    }
+
+    /** An author goes only without books, projects, agreements, payouts, documents or invoices. */
+    @Transactional
+    public void deleteAuthor(long id) {
+        AdminDtos.AuthorDetail author = author(id);
+        if (catalogue.authorInUse(id)) {
+            throw ApiException.conflict(ErrorCodes.IN_USE, "That author is still used");
+        }
+        record(AuditActions.AUTHOR_DELETED, "author", id, Map.of("slug", author.slug()));
+        catalogue.deleteAuthor(id);
+    }
+
+    /** A genre goes only when no book stands in it. */
+    @Transactional
+    public List<AdminDtos.GenreRow> deleteGenre(long id) {
+        if (catalogue.genreInUse(id)) {
+            throw ApiException.conflict(ErrorCodes.IN_USE, "Books still stand in that genre");
+        }
+        record(AuditActions.GENRE_DELETED, "genre", id, Map.of());
+        catalogue.deleteGenre(id);
+        return genres();
+    }
+
+    private void record(String action, String entity, long id, Map<String, Object> detail) {
+        SozPrincipal me = currentUser.require();
+        audit.record(me.id(), me.email(), action, entity, id, detail);
     }
 
     // ---------------------------------------------------------------- helpers

@@ -219,6 +219,16 @@ public class AdminCatalogueRepository {
         return params;
     }
 
+    public void setBookStatus(long id, String status) {
+        int changed = db.sql("UPDATE books SET status = :status, updated_at = now() WHERE id = :id")
+                .param("status", status)
+                .param("id", id)
+                .update();
+        if (changed == 0) {
+            throw ApiException.notFound();
+        }
+    }
+
     public void setBookAuthors(long bookId, List<Long> authorIds) {
         db.sql("DELETE FROM book_authors WHERE book_id = :id").param("id", bookId).update();
         for (int index = 0; index < authorIds.size(); index++) {
@@ -495,6 +505,69 @@ public class AdminCatalogueRepository {
                 .param("id", id)
                 .update();
         if (changed == 0) {
+            throw ApiException.notFound();
+        }
+    }
+
+    // ---------------------------------------------------------------- removal
+
+    /**
+     * Whether anything still holds this book. The links below all cascade in the database, so a
+     * delete would quietly take sales, agreements and stock history with it; the answer here is
+     * what keeps that from happening (§6).
+     */
+    public boolean bookInUse(long id) {
+        return db.sql("""
+                        SELECT EXISTS (SELECT 1 FROM order_items WHERE book_id = :id)
+                            OR EXISTS (SELECT 1 FROM sales WHERE book_id = :id)
+                            OR EXISTS (SELECT 1 FROM stock_movements WHERE book_id = :id)
+                            OR EXISTS (SELECT 1 FROM agreements WHERE book_id = :id)
+                            OR EXISTS (SELECT 1 FROM costs WHERE book_id = :id)
+                            OR EXISTS (SELECT 1 FROM royalty_payouts WHERE book_id = :id)
+                            OR EXISTS (SELECT 1 FROM projects WHERE book_id = :id)
+                        """)
+                .param("id", id)
+                .query(Boolean.class)
+                .single();
+    }
+
+    /** Whether anything still holds this author: books, projects, money or papers. */
+    public boolean authorInUse(long id) {
+        return db.sql("""
+                        SELECT EXISTS (SELECT 1 FROM book_authors WHERE author_id = :id)
+                            OR EXISTS (SELECT 1 FROM projects WHERE author_id = :id)
+                            OR EXISTS (SELECT 1 FROM agreements WHERE author_id = :id)
+                            OR EXISTS (SELECT 1 FROM royalty_payouts WHERE author_id = :id)
+                            OR EXISTS (SELECT 1 FROM documents WHERE author_id = :id)
+                            OR EXISTS (SELECT 1 FROM invoices WHERE author_id = :id)
+                        """)
+                .param("id", id)
+                .query(Boolean.class)
+                .single();
+    }
+
+    /** Whether a book still stands in this genre. */
+    public boolean genreInUse(long id) {
+        return db.sql("SELECT EXISTS (SELECT 1 FROM book_genres WHERE genre_id = :id)")
+                .param("id", id)
+                .query(Boolean.class)
+                .single();
+    }
+
+    public void deleteBook(long id) {
+        removeOne("DELETE FROM books WHERE id = :id", id);
+    }
+
+    public void deleteAuthor(long id) {
+        removeOne("DELETE FROM authors WHERE id = :id", id);
+    }
+
+    public void deleteGenre(long id) {
+        removeOne("DELETE FROM genres WHERE id = :id", id);
+    }
+
+    private void removeOne(String sql, long id) {
+        if (db.sql(sql).param("id", id).update() == 0) {
             throw ApiException.notFound();
         }
     }

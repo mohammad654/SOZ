@@ -14,6 +14,9 @@ public final class AuditActions {
     public static final String ROLE_CHANGED = "user.role.changed";
     public static final String USER_BLOCKED = "user.blocked";
     public static final String BOOK_SAVED = "catalogue.book.saved";
+    public static final String BOOK_DELETED = "catalogue.book.deleted";
+    public static final String AUTHOR_DELETED = "catalogue.author.deleted";
+    public static final String GENRE_DELETED = "catalogue.genre.deleted";
     public static final String STOCK_MOVED = "catalogue.stock.moved";
     public static final String ORDER_STATUS = "shop.order.status";
     public static final String ORDER_REFUNDED = "shop.order.refunded";

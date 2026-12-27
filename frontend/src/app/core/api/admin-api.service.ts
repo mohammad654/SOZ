@@ -92,6 +92,16 @@ export class AdminApiService {
     return this.api.post<AdminBookDetail>(`/admin/books/${id}/preview`, { pageNumbers });
   }
 
+  /** The one change a row on the books list makes: draft, published or coming soon. */
+  changeBookStatus(id: number, status: string): Observable<AdminBookDetail> {
+    return this.api.post<AdminBookDetail>(`/admin/books/${id}/status`, { status });
+  }
+
+  /** A book leaves the catalogue only while nothing holds it; the API checks that again. */
+  deleteBook(id: number): Observable<void> {
+    return this.api.delete<void>(`/admin/books/${id}`);
+  }
+
   // -------------------------------------------------------------- stock
 
   stock(): Observable<StockRow[]> {
@@ -134,6 +144,10 @@ export class AdminApiService {
     return this.api.put<AdminAuthorDetail>(`/admin/authors/${id}`, form);
   }
 
+  deleteAuthor(id: number): Observable<void> {
+    return this.api.delete<void>(`/admin/authors/${id}`);
+  }
+
   genres(): Observable<GenreRow[]> {
     return this.api.get<GenreRow[]>('/admin/genres');
   }
@@ -151,6 +165,10 @@ export class AdminApiService {
     form: { slug: string; name: Record<string, string>; sortOrder: number },
   ): Observable<GenreRow[]> {
     return this.api.put<GenreRow[]>(`/admin/genres/${id}`, form);
+  }
+
+  deleteGenre(id: number): Observable<GenreRow[]> {
+    return this.api.delete<GenreRow[]>(`/admin/genres/${id}`);
   }
 
   // -------------------------------------------------------------- orders

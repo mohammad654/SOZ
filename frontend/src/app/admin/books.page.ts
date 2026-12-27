@@ -3,20 +3,30 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { AdminApiService } from '../core/api/admin-api.service';
+import { ApiError } from '../core/api/api-error';
 import { AdminBookRow } from '../core/api/admin.models';
 import { formatDate, formatMoney } from '../core/i18n/format';
 import { LanguageService } from '../core/i18n/language.service';
 import { load } from '../core/load';
 import { SeoService } from '../core/seo.service';
+import { SessionService } from '../core/session.service';
 import { IconComponent } from '../ui/icon';
 import { ModalComponent } from '../ui/modal';
 import { PagerComponent } from '../ui/pager';
 import { StatusLabelComponent, StatusTone } from '../ui/status-label';
 import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../ui/states';
+import { ToastService } from '../ui/toast.service';
 import { NumberPipe } from '../core/i18n/i18n.pipes';
+import {
+  AdminBarComponent,
+  AdminConfirmComponent,
+  AdminHeaderComponent,
+  AdminSearchComponent,
+  AdminSizeComponent,
+} from './admin-ui';
 
 /** The tone a book's status reads in, beside the word itself (§7). */
-function bookStatusTone(status: string): StatusTone {
+export function bookStatusTone(status: string): StatusTone {
   switch (status) {
     case 'PUBLISHED':
       return 'done';
@@ -45,57 +55,31 @@ function bookStatusTone(status: string): StatusTone {
     EmptyStateComponent,
     ErrorStateComponent,
     NumberPipe,
+    AdminHeaderComponent,
+    AdminBarComponent,
+    AdminSizeComponent,
+    AdminSearchComponent,
+    AdminConfirmComponent,
   ],
   template: `
-    <header class="d-flex flex-wrap align-items-end justify-content-between gap-4">
-      <h1>{{ 'admin.nav.books' | transloco }}</h1>
-      <span class="d-flex flex-wrap align-items-center gap-2">
-        <button type="button" class="btn btn-secondary btn-sm" (click)="refresh()">
-          <soz-icon [name]="'return'" [size]="16" />
-          {{ 'action.refresh' | transloco }}
-        </button>
-        <a
-          [routerLink]="['/', language.code(), 'admin', 'books', 'new']"
-          class="btn btn-primary btn-sm"
-        >
-          <soz-icon [name]="'plus'" [size]="16" />
-          {{ 'admin.book.add' | transloco }}
-        </a>
-      </span>
-    </header>
+    <soz-admin-header [title]="'admin.nav.books' | transloco" (refresh)="refresh()">
+      <a
+        [routerLink]="['/', language.code(), 'admin', 'books', 'new']"
+        class="btn btn-primary btn-sm"
+      >
+        <soz-icon [name]="'plus'" [size]="16" />
+        {{ 'admin.book.add' | transloco }}
+      </a>
+    </soz-admin-header>
 
-    <div class="mt-8 d-flex flex-wrap align-items-center justify-content-between gap-3">
-      <h2 class="fs-base">{{ 'admin.book.table' | transloco }}</h2>
+    <soz-admin-bar [title]="'admin.book.table' | transloco">
       <form class="d-flex flex-wrap align-items-center gap-2" (ngSubmit)="apply()">
-        <label class="d-flex align-items-center gap-2 fs-sm" for="book-size">
-          {{ 'state.perPage' | transloco }}
-        </label>
-        <select
-          id="book-size"
-          name="size"
-          class="form-select form-select-sm w-auto"
-          [ngModel]="size()"
-          (ngModelChange)="resize(+$event)"
-        >
-          @for (option of sizes; track option) {
-            <option [value]="option">{{ option | num }}</option>
-          }
-        </select>
-        <div class="position-relative grow flex-sm-grow-0">
-          <label class="visually-hidden" for="book-search">{{ 'admin.filter.search' | transloco }}</label>
-          <soz-icon
-            [name]="'search'"
-            [size]="16"
-            class="pe-none position-absolute start-3 top-50 translate-middle-y opacity-60"
-          />
-          <input
-            id="book-search"
-            name="search"
-            [(ngModel)]="searchDraft"
-            class="form-control ps-9 w-sm-80"
-            [placeholder]="'admin.book.searchHint' | transloco"
-          />
-        </div>
+        <soz-admin-size [fieldId]="'book-size'" [value]="size()" (valueChange)="resize($event)" />
+        <soz-admin-search
+          [fieldId]="'book-search'"
+          [placeholder]="'admin.book.searchHint' | transloco"
+          [(value)]="searchDraft"
+        />
         <label class="visually-hidden" for="book-status">{{ 'admin.filter.status' | transloco }}</label>
         <select
           id="book-status"
@@ -117,7 +101,13 @@ function bookStatusTone(status: string): StatusTone {
           </button>
         }
       </form>
-    </div>
+    </soz-admin-bar>
+
+    @if (problem()) {
+      <p class="mt-4 border border-bad px-3 py-2 fs-sm fw-medium" role="alert">
+        {{ problem() | transloco }}
+      </p>
+    }
 
     @if (result.loading()) {
       <soz-loading [label]="'state.loading' | transloco" />
@@ -161,10 +151,27 @@ function bookStatusTone(status: string): StatusTone {
                   </td>
                   <td>{{ book.authors }}</td>
                   <td>
-                    <soz-status
-                      [label]="'bookStatus.' + book.status | transloco"
-                      [tone]="tone(book.status)"
-                    />
+                    @if (editing() === book.id) {
+                      <label class="visually-hidden" [for]="'row-status-' + book.id">
+                        {{ 'admin.book.status' | transloco }}
+                      </label>
+                      <select
+                        [id]="'row-status-' + book.id"
+                        class="form-select form-select-sm"
+                        [ngModel]="draft()"
+                        [ngModelOptions]="{ standalone: true }"
+                        (ngModelChange)="draft.set($event)"
+                      >
+                        @for (option of statuses; track option) {
+                          <option [value]="option">{{ 'bookStatus.' + option | transloco }}</option>
+                        }
+                      </select>
+                    } @else {
+                      <soz-status
+                        [label]="'bookStatus.' + book.status | transloco"
+                        [tone]="tone(book.status)"
+                      />
+                    }
                   </td>
                   <td class="numeric text-end fw-semibold">
                     {{ money(book.salePrice ?? book.price) }}
@@ -177,23 +184,57 @@ function bookStatusTone(status: string): StatusTone {
                   </td>
                   <td>
                     <span class="d-flex align-items-center justify-content-end gap-1">
-                      <button
-                        type="button"
-                        class="btn-icon btn-icon-info"
-                        [attr.aria-label]="'admin.book.details' | transloco"
-                        [title]="'admin.book.details' | transloco"
-                        (click)="shown.set(book)"
-                      >
-                        <soz-icon [name]="'eye'" [size]="20" />
-                      </button>
-                      <a
-                        class="btn-icon btn-icon-primary"
-                        [routerLink]="['/', language.code(), 'admin', 'books', book.id]"
-                        [attr.aria-label]="'action.edit' | transloco"
-                        [title]="'action.edit' | transloco"
-                      >
-                        <soz-icon [name]="'edit'" [size]="20" />
-                      </a>
+                      @if (editing() === book.id) {
+                        <button
+                          type="button"
+                          class="btn-icon btn-icon-ok"
+                          [disabled]="busy()"
+                          [attr.aria-label]="'action.save' | transloco"
+                          [title]="'action.save' | transloco"
+                          (click)="save(book)"
+                        >
+                          <soz-icon [name]="'check'" [size]="20" />
+                        </button>
+                        <button
+                          type="button"
+                          class="btn-icon"
+                          [disabled]="busy()"
+                          [attr.aria-label]="'action.cancel' | transloco"
+                          [title]="'action.cancel' | transloco"
+                          (click)="editing.set(null)"
+                        >
+                          <soz-icon [name]="'close'" [size]="20" />
+                        </button>
+                      } @else {
+                        <button
+                          type="button"
+                          class="btn-icon btn-icon-info"
+                          [attr.aria-label]="'admin.book.details' | transloco"
+                          [title]="'admin.book.details' | transloco"
+                          (click)="shown.set(book)"
+                        >
+                          <soz-icon [name]="'eye'" [size]="20" />
+                        </button>
+                        <button
+                          type="button"
+                          class="btn-icon btn-icon-primary"
+                          [attr.aria-label]="'action.edit' | transloco"
+                          [title]="'action.edit' | transloco"
+                          (click)="edit(book)"
+                        >
+                          <soz-icon [name]="'edit'" [size]="20" />
+                        </button>
+                        <button
+                          type="button"
+                          class="btn-icon btn-icon-danger"
+                          [disabled]="!canDelete() || busy()"
+                          [attr.aria-label]="'admin.book.delete' | transloco"
+                          [title]="'admin.book.delete' | transloco"
+                          (click)="asked.set(book)"
+                        >
+                          <soz-icon [name]="'delete'" [size]="20" />
+                        </button>
+                      }
                     </span>
                   </td>
                 </tr>
@@ -275,22 +316,39 @@ function bookStatusTone(status: string): StatusTone {
         </button>
       </soz-modal>
     }
+
+    @if (asked(); as book) {
+      <soz-admin-confirm
+        [title]="'admin.book.delete' | transloco"
+        [text]="'admin.book.delete.text' | transloco: { title: book.title }"
+        [confirmLabel]="'admin.book.delete' | transloco"
+        [busy]="busy()"
+        (closed)="asked.set(null)"
+        (confirmed)="remove(book)"
+      />
+    }
   `,
 })
 export class AdminBooksPageComponent {
   protected readonly language = inject(LanguageService);
   private readonly api = inject(AdminApiService);
+  private readonly session = inject(SessionService);
   private readonly transloco = inject(TranslocoService);
+  private readonly toasts = inject(ToastService);
 
   protected readonly statuses = ['DRAFT', 'PUBLISHED', 'COMING_SOON'];
 
   protected searchDraft = '';
   protected statusDraft = '';
-  /** The book the detail sheet shows. */
+  /** The book the detail sheet shows, the one whose removal is asked for, and the row open. */
   protected readonly shown = signal<AdminBookRow | null>(null);
+  protected readonly asked = signal<AdminBookRow | null>(null);
+  protected readonly editing = signal<number | null>(null);
+  protected readonly draft = signal('');
+  protected readonly busy = signal(false);
+  protected readonly problem = signal<string | null>(null);
 
   /** How many books stand on one page; the shortest is the first. */
-  protected readonly sizes = [10, 15, 20];
   protected readonly size = signal(10);
 
   private readonly page = signal(0);
@@ -356,5 +414,63 @@ export class AdminBooksPageComponent {
 
   protected date(value: string): string {
     return formatDate(value, this.language.locale());
+  }
+
+  /** The row opens where it stands: the status becomes a field, the rest keeps its own screen. */
+  protected edit(book: AdminBookRow): void {
+    this.problem.set(null);
+    this.draft.set(book.status);
+    this.editing.set(book.id);
+  }
+
+  protected save(book: AdminBookRow): void {
+    if (this.busy()) {
+      return;
+    }
+    if (this.draft() === book.status) {
+      this.editing.set(null);
+      return;
+    }
+    this.busy.set(true);
+    this.problem.set(null);
+    this.api.changeBookStatus(book.id, this.draft()).subscribe({
+      next: () => {
+        this.busy.set(false);
+        this.editing.set(null);
+        this.toasts.show(this.transloco.translate('admin.saved'));
+        this.refresh();
+      },
+      error: (error: unknown) => {
+        this.problem.set(ApiError.from(error).messageKey);
+        this.busy.set(false);
+        this.editing.set(null);
+      },
+    });
+  }
+
+  /** Removing a book for good is the owner's alone; the API refuses one that is still used. */
+  protected canDelete(): boolean {
+    return this.session.isOwner();
+  }
+
+  protected remove(book: AdminBookRow): void {
+    if (this.busy()) {
+      return;
+    }
+    this.busy.set(true);
+    this.problem.set(null);
+    this.api.deleteBook(book.id).subscribe({
+      next: () => {
+        this.busy.set(false);
+        this.asked.set(null);
+        this.toasts.show(this.transloco.translate('admin.book.removed'), 'done');
+        this.refresh();
+      },
+      error: (error: unknown) => {
+        this.problem.set(ApiError.from(error).messageKey);
+        this.busy.set(false);
+        this.asked.set(null);
+      },
+    });
   }
 }
