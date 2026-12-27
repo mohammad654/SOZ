@@ -15,6 +15,7 @@ import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { PublicApiService } from '../core/api/public-api.service';
 import { GenreRef } from '../core/api/public.models';
 import { CartService } from '../core/cart.service';
+import { FavouritesService } from '../core/favourites.service';
 import { LanguageService } from '../core/i18n/language.service';
 import { SessionService } from '../core/session.service';
 import { IconComponent, IconName } from './icon';
@@ -65,7 +66,7 @@ interface AccountItem extends MenuItem {
         <!-- Search over the whole catalogue: a genre and a word, both optional. -->
         <form
           role="search"
-          class="header-search d-none min-w-0 flex-fill align-items-stretch d-md-flex"
+          class="header-search d-none min-w-0 flex-fill align-items-center d-md-flex"
           [attr.aria-label]="'books.filter.search' | transloco"
           (ngSubmit)="search()"
         >
@@ -73,7 +74,7 @@ interface AccountItem extends MenuItem {
           <select
             id="soz-search-genre"
             name="genre"
-            class="form-select w-auto flex-shrink-0 mw-9r rounded-end-0"
+            class="form-select w-auto flex-shrink-0 mw-9r"
             [ngModel]="genre()"
             (ngModelChange)="genre.set($event)"
           >
@@ -83,23 +84,28 @@ interface AccountItem extends MenuItem {
             }
           </select>
 
+          <span class="search-divider" aria-hidden="true"></span>
+
           <label class="visually-hidden" for="soz-search-q">{{ 'books.filter.search' | transloco }}</label>
           <input
             id="soz-search-q"
             name="q"
             type="search"
-            class="form-control flex-fill rounded-0 border-start-0"
+            class="form-control flex-fill"
             [attr.placeholder]="'books.filter.searchHint' | transloco"
             [ngModel]="term()"
             (ngModelChange)="term.set($event)"
           />
-          <button type="submit" class="btn btn-gold flex-shrink-0 rounded-start-0 px-5">
+          <button
+            type="submit"
+            class="search-go flex-shrink-0"
+            [attr.aria-label]="'action.search' | transloco"
+          >
             <soz-icon name="search" [size]="20" />
-            <span class="hidden-until-lg">{{ 'action.search' | transloco }}</span>
           </button>
         </form>
 
-        <div class="d-flex flex-shrink-0 align-items-center gap-1 ms-auto ms-md-0">
+        <div class="d-flex flex-shrink-0 align-items-center gap-2 ms-auto ms-md-0">
           <soz-language-switch
             class="d-none d-xl-block"
             [short]="true"
@@ -108,24 +114,28 @@ interface AccountItem extends MenuItem {
 
           <a
             [routerLink]="['/', language.code(), 'account', 'favourites']"
-            class="d-none min-h-44 align-items-center gap-2 px-2 fs-sm d-sm-inline-flex"
+            class="d-none min-h-44 align-items-center px-2 d-sm-inline-flex"
             [attr.aria-label]="'nav.wishlist' | transloco"
           >
-            <soz-icon name="heart" [size]="24" />
-            <span class="d-none d-xl-inline">{{ 'nav.wishlist' | transloco }}</span>
+            <span class="position-relative d-inline-flex">
+              <soz-icon name="heart" [size]="24" />
+              @if (favourites.count() > 0) {
+                <span class="numeric cart-count" aria-hidden="true">{{ favourites.count() }}</span>
+              }
+            </span>
           </a>
 
           <a
             [routerLink]="['/', language.code(), 'cart']"
-            class="d-inline-flex min-h-44 align-items-center gap-2 px-2 fs-sm"
+            class="d-inline-flex min-h-44 align-items-center px-2"
             [attr.aria-label]="
               cart.count() > 0
                 ? ('nav.cartCount' | transloco: { count: cart.count() })
                 : ('nav.cart' | transloco)
             "
           >
-            <span class="position-relative">
-              <soz-icon name="bag" [size]="24" />
+            <span class="position-relative d-inline-flex">
+              <soz-icon name="cart" [size]="24" />
               @if (cart.count() > 0) {
                 <span
                   class="numeric cart-count"
@@ -133,7 +143,6 @@ interface AccountItem extends MenuItem {
                 >{{ cart.count() }}</span>
               }
             </span>
-            <span class="d-none d-xl-inline">{{ 'nav.cart' | transloco }}</span>
           </a>
 
           <!-- The account: one button that opens the reader's own pages, or the way in. -->
@@ -333,6 +342,7 @@ export class HeaderComponent {
   protected readonly language = inject(LanguageService);
   protected readonly session = inject(SessionService);
   protected readonly cart = inject(CartService);
+  protected readonly favourites = inject(FavouritesService);
   private readonly api = inject(PublicApiService);
   private readonly router = inject(Router);
   private readonly document = inject(DOCUMENT);

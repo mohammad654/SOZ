@@ -57,30 +57,6 @@
   .top-lg-header { top: 72px; }
 }
 
-/* A word that is read aloud on a small screen and printed on a wide one. */
-.hidden-until-lg {
-  position: absolute !important;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-@media (min-width: 1024px) {
-  .hidden-until-lg {
-    position: static !important;
-    width: auto;
-    height: auto;
-    margin: 0;
-    overflow: visible;
-    clip-path: none;
-    white-space: normal;
-  }
-}
-
 /* -- the grids ---------------------------------------------------------------
    Bootstrap's own grid is a row of columns; these are the few true grids the design asks for,
    each one named after the shape it makes. */

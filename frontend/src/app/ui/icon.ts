@@ -25,6 +25,7 @@ export type IconName =
   | 'calendar'
   | 'check-circle-fill'
   | 'card'
+  | 'cart'
   | 'check'
   | 'chevron-down'
   | 'chevron-right'
@@ -106,6 +107,11 @@ const PATHS: Readonly<Record<IconName, readonly string[]>> = {
     'M3 10h18',
   ],
   card: ['M2 7a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z', 'M2 10h20'],
+  cart: [
+    'M2.5 3h2.2l2.6 12.1a2 2 0 0 0 2 1.6h9a2 2 0 0 0 1.95-1.57L21.5 7H5.7',
+    'M8.4 20.4a1.1 1.1 0 1 0 2.2 0 1.1 1.1 0 1 0-2.2 0',
+    'M16.4 20.4a1.1 1.1 0 1 0 2.2 0 1.1 1.1 0 1 0-2.2 0',
+  ],
   check: ['M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0', 'm9 12 2 2 4-4'],
   'chevron-down': ['m6 9 6 6 6-6'],
   'chevron-right': ['m9 18 6-6-6-6'],
