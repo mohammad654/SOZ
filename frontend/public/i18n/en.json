@@ -684,7 +684,7 @@
   "book.related.similar": "You may also like",
   "book.reviewBody": "Your review",
   "book.reviewBy": "{{reader}}, {{date}}",
-  "book.reviewSent": "Thank you. Your review has reached us.",
+  "book.reviewSent": "Thank you. Your review has reached us. We read it first, so it appears on the book page once it has been placed; until then you find it under My reviews.",
   "book.reviewStars": "{{rating}} out of 5",
   "book.reviewTitle": "Headline",
   "book.reviewWaits": "We read your review before it appears on this page.",
