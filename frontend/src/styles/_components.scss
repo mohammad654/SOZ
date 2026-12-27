@@ -362,9 +362,9 @@
    scrolls the header draws itself in and the search with it. */
 .header-search {
   background: var(--paper-warm);
-  border-radius: 999px;
-  box-shadow: var(--shadow-soft);
-  padding-inline: 0.25rem;
+  border-radius: 0.5rem;
+  overflow: hidden;
+  padding-inline-start: 0.5rem;
 }
 
 .header-search .form-control,
@@ -378,41 +378,43 @@
   color: var(--ink);
 }
 
-.header-search .form-control { padding-inline: 1rem; }
+/* The genre reads as a word with a mark beside it, not as a box inside a box. Its own padding
+   is Bootstrap's, so the mark keeps its place in Arabic too; the air before it is the field's. */
+.header-search .form-select { font-weight: 500; }
+
+.header-search .form-control { padding-inline: 1.25rem; }
+
+.header-search .form-control::placeholder {
+  color: color-mix(in srgb, var(--ink) 45%, transparent);
+}
 
 .header-search .form-control:focus-visible,
 .header-search .form-select:focus-visible { outline-offset: -2px; }
 
-/* The hairline between the genre and the word, so the two read as one field with two parts. */
+/* The hairline between the genre and the word runs the whole height, so the field reads as
+   one piece with two parts. */
 .header-search .search-divider {
   inline-size: 1px;
   align-self: stretch;
-  margin-block: 0.75rem;
   background: var(--line);
 }
 
-/* The glass sits inside the lozenge: no second colour, it only warms under the hand. */
+/* The glass is a mark at the end of the field, not a button drawn over it. */
 .header-search .search-go {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  inline-size: 2.75rem;
-  block-size: 2.75rem;
-  border-radius: 999px;
-  color: color-mix(in srgb, var(--ink) 60%, transparent);
-  transition: color 150ms ease, background-color 150ms ease;
+  inline-size: 3.25rem;
+  align-self: stretch;
+  color: color-mix(in srgb, var(--ink) 50%, transparent);
+  transition: color 150ms ease;
 }
 
 .header-search .search-go:hover,
-.header-search .search-go:focus-visible {
-  background: var(--gold);
-  color: var(--ink);
-}
+.header-search .search-go:focus-visible { color: var(--ink); }
 
 .header-row-compact .header-search .form-control,
 .header-row-compact .header-search .form-select { min-block-size: 2.75rem; }
-
-.header-row-compact .header-search .search-go { inline-size: 2.25rem; block-size: 2.25rem; }
 
 /* -- drawers --------------------------------------------------------- */
 

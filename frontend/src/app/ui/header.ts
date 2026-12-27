@@ -66,7 +66,7 @@ interface AccountItem extends MenuItem {
         <!-- Search over the whole catalogue: a genre and a word, both optional. -->
         <form
           role="search"
-          class="header-search d-none min-w-0 flex-fill align-items-center d-md-flex"
+          class="header-search d-none min-w-0 flex-fill align-items-stretch d-md-flex"
           [attr.aria-label]="'books.filter.search' | transloco"
           (ngSubmit)="search()"
         >
