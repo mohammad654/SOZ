@@ -126,7 +126,7 @@
   "admin.author.onSite": "Shown on the site",
   "admin.author.photo": "Photo",
   "admin.author.removed": "The author has been removed.",
-  "admin.author.searchHint": "Name, web address or email",
+  "admin.author.searchHint": "Search an author",
   "admin.author.sortName": "Name to sort on",
   "admin.author.table": "Authors table",
   "admin.author.website": "Website",
