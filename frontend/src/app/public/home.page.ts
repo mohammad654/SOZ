@@ -14,7 +14,7 @@ import { PublicApiService } from '../core/api/public-api.service';
 import { BookSummary, PostSummary, SiteConfig } from '../core/api/public.models';
 import { CartService } from '../core/cart.service';
 import { formatDate, formatMoney } from '../core/i18n/format';
-import { NumberPipe } from '../core/i18n/i18n.pipes';
+import { IsolatePipe, NumberPipe } from '../core/i18n/i18n.pipes';
 import { LANGUAGES } from '../core/i18n/languages';
 import { LanguageService } from '../core/i18n/language.service';
 import { load } from '../core/load';
@@ -47,6 +47,7 @@ interface IconLine {
     RouterLink,
     TranslocoPipe,
     NumberPipe,
+    IsolatePipe,
     LogoComponent,
     IconComponent,
     BookCardComponent,
@@ -435,6 +436,51 @@ interface IconLine {
         </section>
       }
 
+      <!-- ---------------------------------------------------------- what a reader wrote -->
+      @if (voice(); as said) {
+        <section class="panel">
+          <div class="shell section">
+            <div class="section-head">
+              <div><h2>{{ 'book.reviews' | transloco }}</h2></div>
+            </div>
+            <figure class="mt-8 d-grid align-items-center gap-8 grid-md-voice">
+              <a
+                [routerLink]="['/', language.code(), 'books', said.bookSlug]"
+                class="voice-cover d-block"
+              >
+                <soz-book-cover
+                  [title]="said.bookTitle"
+                  [imageUrl]="said.coverUrl"
+                  [language]="said.bookTitleLanguage"
+                />
+              </a>
+              <div>
+                <blockquote class="voice-mark measure position-relative fs-lg fst-italic lh-md" dir="auto">
+                  {{ said.body }}
+                </blockquote>
+                <figcaption class="mt-6">
+                  <span class="d-block fw-semibold">{{ said.reader | bidi }}</span>
+                  <a
+                    [routerLink]="['/', language.code(), 'books', said.bookSlug]"
+                    class="link mt-1 fs-sm"
+                    [attr.lang]="said.bookTitleLanguage"
+                    [attr.dir]="said.rtl ? 'rtl' : 'ltr'"
+                  >{{ said.bookTitle }}</a>
+                  <span class="mt-3 d-flex align-items-center gap-1 text-cloth-text">
+                    @for (step of stars; track step) {
+                      <soz-icon [name]="step <= said.rating ? 'star-filled' : 'star'" [size]="18" />
+                    }
+                    <span class="visually-hidden">
+                      {{ 'book.reviewStars' | transloco: { rating: said.rating | num } }}
+                    </span>
+                  </span>
+                </figcaption>
+              </div>
+            </figure>
+          </div>
+        </section>
+      }
+
       <!-- ---------------------------------------------------------- news and what is coming -->
       @if (posts().length > 0) {
         <section class="shell section">
@@ -593,6 +639,12 @@ export class HomePageComponent {
 
   /** The four languages Soz publishes in (D-01). */
   protected readonly bookLanguages = LANGUAGES.map((option) => option.code);
+
+  /** The five steps of a rating, for the row of stars. */
+  protected readonly stars = [1, 2, 3, 4, 5];
+
+  /** The newest approved review that carries words; without one the section is not there. */
+  protected readonly voice = computed(() => this.content.data()?.voices?.[0] ?? null);
 
   /** What the house watches over, in the words the about page already carries. */
   protected readonly values: readonly IconLine[] = [

@@ -163,6 +163,21 @@ export interface SiteConfig {
   };
 }
 
+/** A review as the home page shows it: the words, the reader, and the book they are about. */
+export interface ReaderVoice {
+  readonly id: number;
+  readonly rating: number;
+  readonly title: string | null;
+  readonly body: string | null;
+  readonly reader: string;
+  readonly date: string;
+  readonly bookSlug: string;
+  readonly bookTitle: string;
+  readonly bookTitleLanguage: string;
+  readonly rtl: boolean;
+  readonly coverUrl: string | null;
+}
+
 export interface HomeContent {
   readonly featured: readonly BookSummary[];
   readonly newest: readonly BookSummary[];
@@ -170,6 +185,8 @@ export interface HomeContent {
   readonly authors: readonly AuthorSummary[];
   readonly events: readonly PostSummary[];
   readonly news: readonly PostSummary[];
+  /** What readers wrote, newest first; empty until staff has approved one. */
+  readonly voices: readonly ReaderVoice[];
 }
 
 export interface BookFilters {

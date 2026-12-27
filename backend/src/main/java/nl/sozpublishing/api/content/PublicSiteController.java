@@ -7,6 +7,7 @@ import nl.sozpublishing.api.catalogue.CatalogueService;
 import nl.sozpublishing.api.catalogue.PublicAuthorDto;
 import nl.sozpublishing.api.catalogue.PublicBookDto;
 import nl.sozpublishing.api.catalogue.PublicPostDto;
+import nl.sozpublishing.api.catalogue.ReviewRepository;
 import nl.sozpublishing.api.common.config.SozProperties;
 import nl.sozpublishing.api.common.storage.FileUrls;
 import nl.sozpublishing.api.common.text.RequestLanguage;
@@ -27,6 +28,7 @@ import java.util.List;
 public class PublicSiteController {
 
     private static final int HOME_BOOKS = 6;
+    private static final int HOME_VOICES = 3;
 
     private final SozProperties properties;
     private final RequestLanguage requestLanguage;
@@ -34,16 +36,18 @@ public class PublicSiteController {
     private final AuthorRepository authors;
     private final PostRepository posts;
     private final CatalogueService catalogue;
+    private final ReviewRepository reviews;
 
     public PublicSiteController(SozProperties properties, RequestLanguage requestLanguage,
                                 BookRepository books, AuthorRepository authors, PostRepository posts,
-                                CatalogueService catalogue) {
+                                CatalogueService catalogue, ReviewRepository reviews) {
         this.properties = properties;
         this.requestLanguage = requestLanguage;
         this.books = books;
         this.authors = authors;
         this.posts = posts;
         this.catalogue = catalogue;
+        this.reviews = reviews;
     }
 
     @GetMapping("/config")
@@ -75,7 +79,14 @@ public class PublicSiteController {
                 catalogue.toSummaries(CatalogueService.mixLanguages(books.onSale(HOME_BOOKS)), language),
                 authorSummaries,
                 posts.upcomingEvents(3).stream().map(post -> catalogue.toPostSummary(post, language)).toList(),
-                posts.latestNews(3).stream().map(post -> catalogue.toPostSummary(post, language)).toList());
+                posts.latestNews(3).stream().map(post -> catalogue.toPostSummary(post, language)).toList(),
+                reviews.latestApproved(HOME_VOICES).stream()
+                        .map(row -> new PublicBookDto.Voice(
+                                row.id(), row.rating(), row.title(), row.body(), row.reader(), row.date(),
+                                row.bookSlug(), row.bookTitle().in(language),
+                                row.bookTitle().languageUsedFor(language), row.rtl(),
+                                FileUrls.publicFile(row.coverFileId())))
+                        .toList());
     }
 
     private String shorten(String text) {
@@ -110,6 +121,8 @@ public class PublicSiteController {
             List<PublicBookDto.Summary> sale,
             List<PublicAuthorDto.Summary> authors,
             List<PublicPostDto.Summary> events,
-            List<PublicPostDto.Summary> news) {
+            List<PublicPostDto.Summary> news,
+            /** What readers wrote, newest first; empty until staff has approved one. */
+            List<PublicBookDto.Voice> voices) {
     }
 }

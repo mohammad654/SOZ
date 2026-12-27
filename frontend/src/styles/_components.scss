@@ -390,6 +390,22 @@
   color: var(--ink);
 }
 
+/* What a reader wrote: the cover on the reading edge, the words beside it under a quotation
+   mark that belongs to the page and not to the sentence. */
+.voice-cover { max-inline-size: 14rem; }
+
+.voice-mark::before {
+  content: "\201C";
+  position: absolute;
+  inset-block-start: -1.5rem;
+  inset-inline-start: -0.75rem;
+  color: color-mix(in srgb, var(--cloth-text) 20%, transparent);
+  font-family: var(--font-display);
+  font-size: 5rem;
+  line-height: 1;
+  pointer-events: none;
+}
+
 /* -- header ---------------------------------------------------------- */
 
 /* The band shrinks once the page has scrolled, so the search stays within reach without

@@ -102,4 +102,20 @@ public final class PublicBookDto {
 
     public record Review(long id, int rating, String title, String body, String reader, String date) {
     }
+
+    /** A review as the home page shows it: the words, the reader, and the book they are about. */
+    public record Voice(
+            long id,
+            int rating,
+            String title,
+            String body,
+            String reader,
+            String date,
+            String bookSlug,
+            String bookTitle,
+            /** The language the title is really shown in, so the browser can set lang and dir. */
+            String bookTitleLanguage,
+            boolean rtl,
+            String coverUrl) {
+    }
 }

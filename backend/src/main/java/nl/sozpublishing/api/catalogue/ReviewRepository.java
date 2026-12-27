@@ -1,5 +1,6 @@
 package nl.sozpublishing.api.catalogue;
 
+import nl.sozpublishing.api.common.db.Json;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
@@ -19,9 +20,11 @@ public class ReviewRepository {
     private static final ZoneId DUTCH = ZoneId.of("Europe/Amsterdam");
 
     private final JdbcClient db;
+    private final Json json;
 
-    public ReviewRepository(JdbcClient db) {
+    public ReviewRepository(JdbcClient db, Json json) {
         this.db = db;
+        this.json = json;
     }
 
     public List<PublicBookDto.Review> approvedFor(long bookId, int limit) {
@@ -44,6 +47,40 @@ public class ReviewRepository {
                         // Only a first name is shown, never an email address or a surname.
                         rs.getString("first_name").isBlank() ? "" : rs.getString("first_name"),
                         rs.getTimestamp("created_at").toInstant().atZone(DUTCH).toLocalDate().toString()))
+                .list();
+    }
+
+    /**
+     * The newest approved reviews that carry words, over the whole shop. Only published books
+     * count, and only a first name is ever shown.
+     */
+    public List<ReviewVoiceRow> latestApproved(int limit) {
+        return db.sql("""
+                        SELECT r.id, r.rating, r.title, r.body, r.approved_at,
+                               coalesce(u.first_name, '') AS first_name,
+                               b.slug AS book_slug, b.title::text AS book_title,
+                               b.rtl AS book_rtl, b.cover_file_id
+                        FROM reviews r
+                        JOIN users u ON u.id = r.user_id
+                        JOIN books b ON b.id = r.book_id
+                        WHERE r.status = 'APPROVED'
+                          AND b.status = 'PUBLISHED'
+                          AND btrim(coalesce(r.body, '')) <> ''
+                        ORDER BY r.approved_at DESC
+                        LIMIT :limit
+                        """)
+                .param("limit", limit)
+                .query((rs, rowNum) -> new ReviewVoiceRow(
+                        rs.getLong("id"),
+                        rs.getInt("rating"),
+                        rs.getString("title"),
+                        rs.getString("body"),
+                        rs.getString("first_name"),
+                        rs.getTimestamp("approved_at").toInstant().atZone(DUTCH).toLocalDate().toString(),
+                        rs.getString("book_slug"),
+                        json.readText(rs.getString("book_title")),
+                        rs.getBoolean("book_rtl"),
+                        rs.getObject("cover_file_id", Long.class)))
                 .list();
     }
 
