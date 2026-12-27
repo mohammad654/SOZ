@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { Observable, switchMap } from 'rxjs';
 import { AdminApiService } from '../core/api/admin-api.service';
@@ -12,9 +12,11 @@ import { LanguageService } from '../core/i18n/language.service';
 import { load } from '../core/load';
 import { SeoService } from '../core/seo.service';
 import { SessionService } from '../core/session.service';
+import { IconComponent } from '../ui/icon';
 import { ErrorStateComponent, LoadingComponent } from '../ui/states';
 import { ToastService } from '../ui/toast.service';
 import { PHASES } from '../writer/phases';
+import { AdminBarComponent, AdminHeaderComponent } from './admin-ui';
 
 /**
  * One project: the phase track, the move to the next phase, the notes, and the documents the
@@ -23,7 +25,15 @@ import { PHASES } from '../writer/phases';
 @Component({
   selector: 'soz-admin-project-detail-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, TranslocoPipe, LoadingComponent, ErrorStateComponent],
+  imports: [
+    FormsModule,
+    TranslocoPipe,
+    IconComponent,
+    LoadingComponent,
+    ErrorStateComponent,
+    AdminHeaderComponent,
+    AdminBarComponent,
+  ],
   template: `
     @if (result.loading()) {
       <soz-loading [label]="'state.loading' | transloco" />
@@ -35,8 +45,12 @@ import { PHASES } from '../writer/phases';
         (retry)="result.reload()"
       />
     } @else if (detail(); as detail) {
-      <h1>{{ detail.project.title }}</h1>
-      <p class="mt-2">
+      <soz-admin-header [title]="detail.project.title" (refresh)="result.reload()">
+        <button type="button" class="btn btn-secondary btn-sm" (click)="back()">
+          {{ 'action.back' | transloco }}
+        </button>
+      </soz-admin-header>
+      <p class="mt-3 opacity-80">
         {{ detail.project.authorName }} · {{ 'language.' + detail.project.language | transloco }}
       </p>
 
@@ -46,19 +60,18 @@ import { PHASES } from '../writer/phases';
         </p>
       }
 
-      <ol class="mt-8 d-flex flex-wrap gap-2">
+      <ol class="mt-8 d-flex flex-wrap gap-2 list-unstyled">
         @for (value of phases; track value) {
-          <li
-            class="border px-3 py-1.5 fs-sm"
-            [class.border-ink]="value === detail.project.phase"
-            [class.border-line]="value !== detail.project.phase"
-            [class.fw-bold]="value === detail.project.phase"
-          >{{ 'phase.' + value | transloco }}</li>
+          <li>
+            <span [class]="value === detail.project.phase ? 'pill pill-ok' : 'pill'">
+              {{ 'phase.' + value | transloco }}
+            </span>
+          </li>
         }
       </ol>
 
       @if (detail.project.waitingForApproval) {
-        <p class="mt-6 border border-ink px-3 py-2">{{ 'admin.project.waitingAuthor' | transloco }}</p>
+        <p class="mt-6 border border-line px-3 py-2">{{ 'admin.project.waitingAuthor' | transloco }}</p>
       }
       @if (detail.approvedAt) {
         <p class="mt-6">
@@ -71,8 +84,11 @@ import { PHASES } from '../writer/phases';
         </p>
       }
 
-      <form class="mt-10 d-flex flex-column gap-5 border-top border-line pt-8" (ngSubmit)="move()">
-        <h2>{{ 'admin.project.move' | transloco }}</h2>
+      <form
+        class="mt-8 panel panel-round border border-line p-4 d-flex flex-column gap-4"
+        (ngSubmit)="move()"
+      >
+        <h2 class="fs-lg">{{ 'admin.project.move' | transloco }}</h2>
         <label class="d-flex mw-sm flex-column gap-1">
           <span class="form-label mb-0">{{ 'admin.project.newPhase' | transloco }}</span>
           <select name="phase" [(ngModel)]="phase" class="form-select">
@@ -125,8 +141,11 @@ import { PHASES } from '../writer/phases';
         </div>
       </form>
 
-      <form class="mt-10 d-flex flex-column gap-5 border-top border-line pt-8" (ngSubmit)="addNote()">
-        <h2>{{ 'admin.project.notes' | transloco }}</h2>
+      <form
+        class="mt-8 panel panel-round border border-line p-4 d-flex flex-column gap-4"
+        (ngSubmit)="addNote()"
+      >
+        <h2 class="fs-lg">{{ 'admin.project.notes' | transloco }}</h2>
         <label class="d-flex flex-column gap-1">
           <span class="form-label mb-0">{{ 'admin.project.noteToAuthor' | transloco }}</span>
           <textarea
@@ -154,8 +173,8 @@ import { PHASES } from '../writer/phases';
         </div>
       </form>
 
-      <h2 class="mt-12">{{ 'admin.project.history' | transloco }}</h2>
-      <ol class="mt-4 d-flex flex-column gap-4">
+      <soz-admin-bar [title]="'admin.project.history' | transloco" />
+      <ol class="mt-4 d-flex flex-column gap-4 list-unstyled">
         @for (event of detail.history; track event.id) {
           <li class="border-start border-2 border-line ps-4">
             <p class="fs-sm opacity-70">{{ moment(event.createdAt) }} · {{ event.by ?? '–' }}</p>
@@ -175,8 +194,9 @@ import { PHASES } from '../writer/phases';
         }
       </ol>
 
-      <h2 class="mt-12">{{ 'admin.nav.documents' | transloco }}</h2>
-      <table class="soz-table mt-4 w-100">
+      <soz-admin-bar [title]="'admin.nav.documents' | transloco" />
+      <div class="table-card mt-4">
+        <table class="soz-table w-100">
         <caption class="visually-hidden">{{ 'admin.nav.documents' | transloco }}</caption>
         <thead>
           <tr>
@@ -195,26 +215,34 @@ import { PHASES } from '../writer/phases';
               </td>
               <td>{{ 'documentKind.' + document.kind | transloco }}</td>
               <td>{{ (document.visibleToAuthor ? 'admin.yes' : 'admin.no') | transloco }}</td>
-              <td class="text-end">
-                <button
-                  type="button"
-                  class="btn btn-quiet btn-sm"
-                  [disabled]="busy()"
-                  (click)="toggleVisible(document.id, !document.visibleToAuthor)"
-                >
-                  {{
-                    (document.visibleToAuthor ? 'admin.document.hide' : 'admin.document.share')
-                      | transloco
-                  }}
-                </button>
+              <td>
+                <span class="d-flex align-items-center justify-content-end gap-1">
+                  <button
+                    type="button"
+                    class="btn-icon btn-icon-primary"
+                    [disabled]="busy()"
+                    [attr.aria-label]="
+                      (document.visibleToAuthor ? 'admin.document.hide' : 'admin.document.share')
+                        | transloco
+                    "
+                    [title]="
+                      (document.visibleToAuthor ? 'admin.document.hide' : 'admin.document.share')
+                        | transloco
+                    "
+                    (click)="toggleVisible(document.id, !document.visibleToAuthor)"
+                  >
+                    <soz-icon [name]="document.visibleToAuthor ? 'eye-off' : 'eye'" [size]="20" />
+                  </button>
+                </span>
               </td>
             </tr>
           }
         </tbody>
-      </table>
+        </table>
+      </div>
 
-      <form class="mt-8 d-flex flex-column gap-5 border-top border-line pt-8" (ngSubmit)="addDocument()">
-        <h2>{{ 'admin.document.add' | transloco }}</h2>
+      <form class="mt-8 d-flex flex-column gap-4" (ngSubmit)="addDocument()">
+        <h2 class="fs-lg">{{ 'admin.document.add' | transloco }}</h2>
         <div class="panel panel-round border border-line p-4 d-grid gap-4 grid-md-2">
           <label class="d-flex flex-column gap-1">
             <span class="form-label mb-0">{{ 'admin.document.title' | transloco }}</span>
@@ -266,6 +294,7 @@ export class AdminProjectDetailPageComponent {
   protected readonly session = inject(SessionService);
   private readonly api = inject(AdminApiService);
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly transloco = inject(TranslocoService);
   private readonly toasts = inject(ToastService);
 
@@ -441,6 +470,10 @@ export class AdminProjectDetailPageComponent {
   private text(value: string): string | null {
     const trimmed = value.trim();
     return trimmed === '' ? null : trimmed;
+  }
+
+  protected back(): void {
+    void this.router.navigate(['/', this.language.code(), 'admin', 'projects']);
   }
 
   protected moment(value: string): string {
