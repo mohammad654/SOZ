@@ -134,16 +134,17 @@ export const SOCIAL_LINKS: readonly SocialLink[] = [
         color: var(--paper);
       }
 
-      /* On the cloth band the mark takes the colour the band writes in, and turns the ground
-         gold under the pointer. The band is outside this component, so the ancestor is
-         matched with :host-context. */
+      /* On the cloth band the marks keep their own colours as well, so a reader meets the same
+         three marks everywhere. The ring is drawn in the colour the band writes in, so a dark
+         blue or a deep green still has an edge one can see; under the pointer the mark fills
+         with its colour and the ground carries it. The band is outside this component, so the
+         ancestor is matched with :host-context. */
       :host-context(.on-cloth) .social {
-        color: var(--on-cloth);
+        border-color: color-mix(in srgb, var(--on-cloth) 45%, transparent);
       }
 
       :host-context(.on-cloth) .social:hover {
-        background: var(--gold);
-        color: var(--cloth-text);
+        border-color: var(--brand);
       }
     `,
   ],
