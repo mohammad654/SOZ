@@ -66,10 +66,27 @@ const LOW_STOCK = 5;
           [placeholder]="'admin.stock.searchHint' | transloco"
           [(value)]="searchDraft"
         />
+        <label class="visually-hidden" for="stock-status">
+          {{ 'admin.filter.status' | transloco }}
+        </label>
+        <select
+          id="stock-status"
+          name="status"
+          class="form-select form-select-sm w-auto"
+          [ngModel]="statusDraft"
+          (ngModelChange)="pickStatus($event)"
+        >
+          <option value="">
+            {{ 'admin.filter.status' | transloco }}: {{ 'admin.filter.all' | transloco }}
+          </option>
+          @for (option of statuses; track option) {
+            <option [value]="option">{{ 'bookStatus.' + option | transloco }}</option>
+          }
+        </select>
         <button type="submit" class="btn btn-primary btn-sm">
           {{ 'admin.filter.apply' | transloco }}
         </button>
-        @if (search() !== '' || filter() !== '') {
+        @if (search() !== '' || filter() !== '' || statusDraft !== '') {
           <button type="button" class="btn btn-quiet btn-sm" (click)="clear()">
             {{ 'admin.filter.clear' | transloco }}
           </button>
@@ -199,13 +216,45 @@ const LOW_STOCK = 5;
       </form>
 
       <soz-admin-bar [title]="'admin.stock.history' | transloco">
-        <soz-admin-size
-          [fieldId]="'movement-size'"
-          [value]="moves.size()"
-          (valueChange)="moves.setSize($event)"
-        />
+        <form class="d-flex flex-wrap align-items-center gap-2" (ngSubmit)="applyMoves()">
+          <soz-admin-size
+            [fieldId]="'movement-size'"
+            [value]="moves.size()"
+            (valueChange)="moves.setSize($event)"
+          />
+          <soz-admin-search
+            [fieldId]="'movement-search'"
+            [placeholder]="'admin.stock.searchHint' | transloco"
+            [(value)]="moveSearchDraft"
+          />
+          <label class="visually-hidden" for="movement-reason">
+            {{ 'admin.stock.reason' | transloco }}
+          </label>
+          <select
+            id="movement-reason"
+            name="reason"
+            class="form-select form-select-sm w-auto"
+            [ngModel]="reasonDraft"
+            (ngModelChange)="pickReason($event)"
+          >
+            <option value="">
+              {{ 'admin.stock.reason' | transloco }}: {{ 'admin.filter.all' | transloco }}
+            </option>
+            @for (option of reasonsUsed(); track option) {
+              <option [value]="option">{{ 'stockReason.' + option | transloco }}</option>
+            }
+          </select>
+          <button type="submit" class="btn btn-primary btn-sm">
+            {{ 'admin.filter.apply' | transloco }}
+          </button>
+          @if (moveSearch() !== '' || reasonDraft !== '') {
+            <button type="button" class="btn btn-quiet btn-sm" (click)="clearMoves()">
+              {{ 'admin.filter.clear' | transloco }}
+            </button>
+          }
+        </form>
       </soz-admin-bar>
-      @if (movements().length === 0) {
+      @if (shownMovements().length === 0) {
         <soz-empty-state
           class="mt-4 d-block"
           [title]="'admin.stock.history.empty.title' | transloco"
@@ -277,10 +326,19 @@ export class AdminStockPageComponent {
 
   /** The books table and the history each show one page at a time. */
   protected readonly list = listPage(() => this.rows());
-  protected readonly moves = listPage(() => this.movements());
+  protected readonly moves = listPage(() => this.shownMovements());
 
   protected searchDraft = '';
   protected readonly search = signal('');
+  /** The status the stock table is narrowed to, and the statuses a book may stand in. */
+  protected statusDraft = '';
+  private readonly status = signal('');
+  protected readonly statuses = ['DRAFT', 'PUBLISHED', 'COMING_SOON'];
+  /** The book and the reason the movements are narrowed to. */
+  protected moveSearchDraft = '';
+  protected readonly moveSearch = signal('');
+  protected reasonDraft = '';
+  private readonly chosenReason = signal('');
   /** '' for every book, 'low' for the ones running out, 'out' for the ones that are gone. */
   protected readonly filter = signal('');
 
@@ -330,6 +388,22 @@ export class AdminStockPageComponent {
         this.filter() === '' ||
         (this.filter() === 'low' && row.stock > 0 && row.stock < LOW_STOCK) ||
         (this.filter() === 'out' && row.stock === 0);
+      const stands = this.status() === '' || row.status === this.status();
+      return matches && fits && stands;
+    });
+  });
+
+  /** The reasons that actually stand in the history, so the list offers nothing empty. */
+  protected readonly reasonsUsed = computed<readonly string[]>(() =>
+    [...new Set(this.movements().map((row) => row.reason))].sort(),
+  );
+
+  /** The movements that got through the search and the reason. */
+  protected readonly shownMovements = computed<readonly StockMovementRow[]>(() => {
+    const needle = this.moveSearch().toLowerCase();
+    return this.movements().filter((row) => {
+      const matches = needle === '' || row.title.toLowerCase().includes(needle);
+      const fits = this.chosenReason() === '' || row.reason === this.chosenReason();
       return matches && fits;
     });
   });
@@ -352,11 +426,39 @@ export class AdminStockPageComponent {
     this.list.reset();
   }
 
+  /** The status works the moment it is chosen, as a tile does. */
+  protected pickStatus(status: string): void {
+    this.statusDraft = status;
+    this.status.set(status);
+    this.list.reset();
+  }
+
   protected clear(): void {
     this.searchDraft = '';
     this.search.set('');
     this.filter.set('');
+    this.statusDraft = '';
+    this.status.set('');
     this.list.reset();
+  }
+
+  protected applyMoves(): void {
+    this.moveSearch.set(this.moveSearchDraft.trim());
+    this.moves.reset();
+  }
+
+  protected pickReason(reason: string): void {
+    this.reasonDraft = reason;
+    this.chosenReason.set(reason);
+    this.moves.reset();
+  }
+
+  protected clearMoves(): void {
+    this.moveSearchDraft = '';
+    this.moveSearch.set('');
+    this.reasonDraft = '';
+    this.chosenReason.set('');
+    this.moves.reset();
   }
 
   protected tone(status: string) {
