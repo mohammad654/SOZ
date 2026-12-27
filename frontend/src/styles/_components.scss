@@ -24,11 +24,11 @@
    Written once here, so every such surface behaves the same. */
 .table-card,
 .admin-side,
-.admin-main .scroll-strip { scrollbar-width: none; }
+.scroll-strip { scrollbar-width: none; }
 
 .table-card::-webkit-scrollbar,
 .admin-side::-webkit-scrollbar,
-.admin-main .scroll-strip::-webkit-scrollbar { inline-size: 0; block-size: 0; }
+.scroll-strip::-webkit-scrollbar { inline-size: 0; block-size: 0; }
 
 /*
  * The typographic cover sizes itself to its own width, so the same component is a thumbnail and

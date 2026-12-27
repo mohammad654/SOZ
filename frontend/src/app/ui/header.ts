@@ -225,9 +225,9 @@ interface AccountItem extends MenuItem {
         <div class="d-none border-top border-current-10 d-lg-block">
           <nav class="shell d-flex align-items-center gap-4 py-1.5" [attr.aria-label]="'nav.genres' | transloco">
             <span class="eyebrow flex-shrink-0">{{ 'nav.genres' | transloco }}</span>
-            <ul class="d-flex min-w-0 flex-fill flex-wrap align-items-center column-gap-4 row-gap-1">
+            <ul class="scroll-strip d-flex min-w-0 flex-fill flex-nowrap align-items-center overflow-x-auto column-gap-4">
               @for (option of genres(); track option.slug) {
-                <li>
+                <li class="flex-shrink-0">
                   <a
                     [routerLink]="['/', language.code(), 'books']"
                     [queryParams]="{ genre: option.slug }"
