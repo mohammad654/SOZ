@@ -14,9 +14,17 @@ export class ToastService {
   private readonly items = signal<readonly Toast[]>([]);
   readonly toasts = this.items.asReadonly();
 
+  /**
+   * The same message twice is still one message: pressing a button again does not stack a
+   * second copy under the first. The one already standing makes way for the new one, so it
+   * shows itself again and its clock starts over.
+   */
   show(message: string, tone: 'info' | 'done' | 'problem' = 'info'): void {
     const toast: Toast = { id: ++toastCounter, message, tone };
-    this.items.update((current) => [...current, toast]);
+    this.items.update((current) => [
+      ...current.filter((shown) => shown.message !== message || shown.tone !== tone),
+      toast,
+    ]);
     setTimeout(() => this.dismiss(toast.id), tone === 'problem' ? 8000 : 5000);
   }
 
