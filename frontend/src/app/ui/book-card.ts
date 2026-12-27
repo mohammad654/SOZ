@@ -1,13 +1,12 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { Availability, BookSummary } from '../core/api/public.models';
 import { CartService } from '../core/cart.service';
 import { FavouritesService } from '../core/favourites.service';
 import { formatMoney } from '../core/i18n/format';
 import { LanguageService } from '../core/i18n/language.service';
-import { SessionService } from '../core/session.service';
 import { BookCoverComponent } from './book-cover';
 import { IconComponent } from './icon';
 import { ToastService } from './toast.service';
@@ -195,9 +194,7 @@ export class BookCardComponent {
   private readonly transloco = inject(TranslocoService);
   private readonly cart = inject(CartService);
   private readonly favourites = inject(FavouritesService);
-  private readonly session = inject(SessionService);
   private readonly toasts = inject(ToastService);
-  private readonly router = inject(Router);
 
   protected readonly kept = computed(() => this.favourites.has(this.book().id));
 
@@ -239,12 +236,6 @@ export class BookCardComponent {
   /** Keeping a book needs a reader: without a session there is nowhere to keep it. */
   protected toggleFavourite(): void {
     const book = this.book();
-    if (!this.session.signedIn()) {
-      void this.router.navigate(['/', this.language.code(), 'account', 'login'], {
-        queryParams: { returnTo: this.router.url },
-      });
-      return;
-    }
     const added = this.favourites.toggle(book.id);
     this.toasts.show(
       this.transloco.translate(added ? 'book.favourited' : 'account.favourites.removed', {

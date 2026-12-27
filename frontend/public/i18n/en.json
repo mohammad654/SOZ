@@ -654,7 +654,6 @@
   "book.edition": "Edition",
   "book.favourite": "Keep in favourites",
   "book.favourite.remove": "Take out of favourites",
-  "book.favourite.signIn": "Sign in to keep a book in your favourites.",
   "book.favourited": "{{title}} is in your favourites.",
   "book.fixedPrice": "The fixed book price applies to this title.",
   "book.format": "Size",

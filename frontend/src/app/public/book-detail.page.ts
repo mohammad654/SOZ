@@ -954,10 +954,6 @@ export class BookDetailPageComponent {
 
   /** Keeping a book in sight. The server checks who is asking; this only sends the id. */
   protected toggleFavourite(book: BookDetail): void {
-    if (!this.session.signedIn()) {
-      this.toasts.show(this.transloco.translate('book.favourite.signIn'), 'problem');
-      return;
-    }
     const added = this.favourites.toggle(book.id);
     this.toasts.show(
       this.transloco.translate(added ? 'book.favourited' : 'account.favourites.removed', {

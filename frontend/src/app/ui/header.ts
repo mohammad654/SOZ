@@ -458,6 +458,7 @@ export class HeaderComponent {
   protected async signOut(): Promise<void> {
     this.accountOpen.set(false);
     await this.session.signOut();
+    this.favourites.release();
     void this.router.navigate(['/', this.language.code()]);
   }
 
