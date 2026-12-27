@@ -55,6 +55,10 @@
   cursor: pointer;
 }
 
+/* A button with a rounded corner, where the design asks for one: the thing one presses at the
+   end of a form, or a button held inside a rounded frame. */
+.btn-round { --bs-btn-border-radius: var(--radius-round); }
+
 .btn-primary {
   --bs-btn-color: var(--on-cloth);
   --bs-btn-bg: var(--cloth);

@@ -195,7 +195,7 @@ import { PageHeadComponent } from '../ui/page-head';
 
             <p class="measure fs-sm opacity-70">{{ 'contact.privacy' | transloco }}</p>
 
-            <button type="submit" class="btn btn-primary align-self-start" [disabled]="busy()">
+            <button type="submit" class="btn btn-primary btn-round align-self-start" [disabled]="busy()">
               <soz-icon [name]="'send'" [size]="20" />
               {{ 'contact.submit' | transloco }}
             </button>
@@ -212,7 +212,7 @@ import { PageHeadComponent } from '../ui/page-head';
           }
         </ol>
 
-        <div class="on-cloth mt-8 p-6">
+        <div class="manuscript on-cloth mt-8 p-6">
           <p class="fw-semibold">{{ 'contact.manuscript.title' | transloco }}</p>
           <p class="mt-2 fs-sm">{{ 'contact.manuscript.text' | transloco }}</p>
           <a [routerLink]="['/', language.code(), 'publish']" class="link mt-4 fs-sm">
@@ -229,6 +229,12 @@ import { PageHeadComponent } from '../ui/page-head';
   `,
   styles: [
     `
+      /* The card that points a manuscript on its way, and the button that sends the message:
+         both wear the rounded corner of something one presses. */
+      .manuscript {
+        border-radius: var(--radius-round);
+      }
+
       /* A way of reaching the house, under the pointer: it grows with the house hover, lifts
          off the paper and its mark turns to cloth. No colour of its own is invented. */
       .reach {

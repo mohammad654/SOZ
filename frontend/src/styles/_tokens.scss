@@ -34,6 +34,8 @@
   --radius-sheet: 2px;
   /* A panel that only shows a record may round its corners. */
   --radius-soft: 0.75rem;
+  /* The corner of a thing one presses, and of a card that sits inside such a frame. */
+  --radius-round: 0.5rem;
 
   /* The four faces of the house, self-hosted (see _fonts.scss). */
   --font-display: "Bodoni Moda", "Times New Roman", Georgia, serif;
