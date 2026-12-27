@@ -102,7 +102,8 @@ export function bookStatusTone(status: string): StatusTone {
           id="book-language"
           name="bookLang"
           class="form-select form-select-sm w-auto"
-          [(ngModel)]="languageDraft"
+          [ngModel]="languageDraft"
+          (ngModelChange)="pickLanguage($event)"
         >
           <option value="">{{ 'admin.book.language' | transloco }}: {{ 'admin.filter.all' | transloco }}</option>
           @for (code of languageCodes; track code) {
@@ -114,7 +115,8 @@ export function bookStatusTone(status: string): StatusTone {
           id="book-genre"
           name="genre"
           class="form-select form-select-sm w-auto"
-          [(ngModel)]="genreDraft"
+          [ngModel]="genreDraft"
+          (ngModelChange)="pickGenre($event)"
         >
           <option value="">{{ 'admin.book.genres' | transloco }}: {{ 'admin.filter.all' | transloco }}</option>
           @for (genre of genres(); track genre.id) {
@@ -462,14 +464,24 @@ export class AdminBooksPageComponent {
     this.result.reload();
   }
 
+  /** The language and the genre work the moment they are chosen, as a tile does. */
+  protected pickLanguage(code: string): void {
+    this.languageDraft = code;
+    this.page.set(0);
+    this.query.set({ ...this.query(), language: code });
+    this.result.reload();
+  }
+
+  protected pickGenre(id: string): void {
+    this.genreDraft = id;
+    this.page.set(0);
+    this.query.set({ ...this.query(), genre: id === '' ? null : Number(id) });
+    this.result.reload();
+  }
+
   protected apply(): void {
     this.page.set(0);
-    this.query.set({
-      ...this.query(),
-      search: this.searchDraft.trim(),
-      language: this.languageDraft,
-      genre: this.genreDraft === '' ? null : Number(this.genreDraft),
-    });
+    this.query.set({ ...this.query(), search: this.searchDraft.trim() });
     this.result.reload();
   }
 
