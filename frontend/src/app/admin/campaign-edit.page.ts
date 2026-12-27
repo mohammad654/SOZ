@@ -37,7 +37,7 @@ import { NumberPipe } from '../core/i18n/i18n.pipes';
       />
     } @else {
       @if (problem()) {
-        <p class="mt-6 border border-ink px-3 py-2 fs-sm fw-medium" role="alert">
+        <p class="mt-4 border border-bad px-3 py-2 fs-sm fw-medium" role="alert">
           {{ problem() | transloco }}
         </p>
       }
@@ -71,12 +71,12 @@ import { NumberPipe } from '../core/i18n/i18n.pipes';
         </section>
       } @else {
         <form class="mt-8 d-flex flex-column gap-8" (ngSubmit)="save()">
-          <label class="d-flex mw-xs flex-column gap-1.5">
-            <span class="fs-sm fw-medium">{{ 'admin.campaign.interest' | transloco }}</span>
+          <label class="d-flex mw-xs flex-column gap-1">
+            <span class="form-label mb-0">{{ 'admin.campaign.interest' | transloco }}</span>
             <select
               name="interest"
               [(ngModel)]="interest"
-              class="min-h-44 border border-line px-3 py-2"
+              class="form-select"
             >
               @for (value of interests; track value) {
                 <option [value]="value">{{ 'interest.' + value | transloco }}</option>
@@ -100,10 +100,10 @@ import { NumberPipe } from '../core/i18n/i18n.pipes';
           <div class="d-flex flex-wrap align-items-center gap-4">
             <button
               type="submit"
-              class="min-h-44 bg-cloth px-5 py-2 text-gold"
+              class="btn btn-primary btn-sm"
               [disabled]="saving()"
             >{{ 'action.save' | transloco }}</button>
-            <button type="button" class="min-h-44 border border-line px-5 py-2" (click)="back()">
+            <button type="button" class="btn btn-secondary btn-sm" (click)="back()">
               {{ 'action.cancel' | transloco }}
             </button>
           </div>
@@ -119,20 +119,20 @@ import { NumberPipe } from '../core/i18n/i18n.pipes';
               <div class="mt-4 d-flex flex-wrap align-items-center gap-4">
                 <button
                   type="button"
-                  class="min-h-44 bg-cloth px-5 py-2 text-gold"
+                  class="btn btn-primary btn-sm"
                   [disabled]="saving()"
                   (click)="send()"
                 >{{ 'admin.campaign.sendConfirm' | transloco }}</button>
                 <button
                   type="button"
-                  class="min-h-44 border border-line px-5 py-2"
+                  class="btn btn-secondary btn-sm"
                   (click)="confirming.set(false)"
                 >{{ 'action.cancel' | transloco }}</button>
               </div>
             } @else {
               <button
                 type="button"
-                class="mt-4 min-h-44 border-2 border-ink px-5 py-2"
+                class="mt-4 btn btn-secondary btn-sm"
                 [disabled]="saving() || readers() === 0"
                 (click)="confirming.set(true)"
               >{{ 'admin.campaign.send' | transloco }}</button>

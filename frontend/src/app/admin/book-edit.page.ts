@@ -12,6 +12,7 @@ import { SeoService } from '../core/seo.service';
 import { ToastService } from '../ui/toast.service';
 import { ErrorStateComponent, LoadingComponent } from '../ui/states';
 import { TextTabsComponent } from './text-tabs';
+import { AdminHeaderComponent } from './admin-ui';
 import { Observable, of, switchMap } from 'rxjs';
 
 /**
@@ -27,9 +28,17 @@ import { Observable, of, switchMap } from 'rxjs';
     TextTabsComponent,
     LoadingComponent,
     ErrorStateComponent,
+    AdminHeaderComponent,
   ],
   template: `
-    <h1>{{ (isNew() ? 'admin.book.add' : 'admin.book.edit') | transloco }}</h1>
+    <soz-admin-header
+      [title]="(isNew() ? 'admin.book.add' : 'admin.book.edit') | transloco"
+      (refresh)="result.reload()"
+    >
+      <button type="button" class="btn btn-secondary btn-sm" (click)="back()">
+        {{ 'action.back' | transloco }}
+      </button>
+    </soz-admin-header>
 
     @if (result.loading()) {
       <soz-loading [label]="'state.loading' | transloco" />
@@ -42,14 +51,14 @@ import { Observable, of, switchMap } from 'rxjs';
       />
     } @else {
       @if (problem()) {
-        <p class="mt-6 border border-ink px-3 py-2 fs-sm fw-medium" role="alert">
+        <p class="mt-4 border border-bad px-3 py-2 fs-sm fw-medium" role="alert">
           {{ problem() | transloco }}
         </p>
       }
 
       <form class="mt-8 d-flex flex-column gap-10" (ngSubmit)="save()">
-        <section class="d-flex flex-column gap-6">
-          <h2>{{ 'admin.book.texts' | transloco }}</h2>
+        <section class="panel panel-round border border-line p-4 d-flex flex-column gap-4">
+          <h2 class="fs-lg">{{ 'admin.book.texts' | transloco }}</h2>
           <soz-text-tabs [label]="'admin.book.title' | transloco" name="title" [(values)]="title" />
           <soz-text-tabs
             [label]="'admin.book.subtitle' | transloco"
@@ -78,100 +87,100 @@ import { Observable, of, switchMap } from 'rxjs';
           />
         </section>
 
-        <section class="d-grid gap-5 grid-md-2">
-          <h2 class="col-span-md-2">{{ 'admin.book.facts' | transloco }}</h2>
-          <label class="d-flex flex-column gap-1.5">
-            <span class="fs-sm fw-medium">{{ 'admin.book.slug' | transloco }}</span>
-            <input name="slug" dir="ltr" [(ngModel)]="form.slug" class="min-h-44 border border-line px-3 py-2" />
+        <section class="panel panel-round border border-line p-4 d-grid gap-4 grid-md-2">
+          <h2 class="fs-lg col-span-md-2">{{ 'admin.book.facts' | transloco }}</h2>
+          <label class="d-flex flex-column gap-1">
+            <span class="form-label mb-0">{{ 'admin.book.slug' | transloco }}</span>
+            <input name="slug" dir="ltr" [(ngModel)]="form.slug" class="form-control" />
           </label>
-          <label class="d-flex flex-column gap-1.5">
-            <span class="fs-sm fw-medium">{{ 'admin.book.language' | transloco }}</span>
-            <select name="language" [(ngModel)]="form.language" class="min-h-44 border border-line px-3 py-2">
+          <label class="d-flex flex-column gap-1">
+            <span class="form-label mb-0">{{ 'admin.book.language' | transloco }}</span>
+            <select name="language" [(ngModel)]="form.language" class="form-select">
               @for (option of codes; track option) {
                 <option [value]="option">{{ 'language.' + option | transloco }}</option>
               }
             </select>
           </label>
-          <label class="d-flex flex-column gap-1.5">
-            <span class="fs-sm fw-medium">{{ 'admin.book.isbn' | transloco }}</span>
-            <input name="isbn" dir="ltr" [(ngModel)]="form.isbn" class="min-h-44 border border-line px-3 py-2" />
+          <label class="d-flex flex-column gap-1">
+            <span class="form-label mb-0">{{ 'admin.book.isbn' | transloco }}</span>
+            <input name="isbn" dir="ltr" [(ngModel)]="form.isbn" class="form-control" />
           </label>
-          <label class="d-flex flex-column gap-1.5">
-            <span class="fs-sm fw-medium">{{ 'admin.book.pages' | transloco }}</span>
+          <label class="d-flex flex-column gap-1">
+            <span class="form-label mb-0">{{ 'admin.book.pages' | transloco }}</span>
             <input
               name="pages"
               type="number"
               min="1"
               [(ngModel)]="form.pages"
-              class="min-h-44 border border-line px-3 py-2"
+              class="form-control"
             />
           </label>
-          <label class="d-flex flex-column gap-1.5">
-            <span class="fs-sm fw-medium">{{ 'admin.book.format' | transloco }}</span>
-            <input name="format" [(ngModel)]="form.format" class="min-h-44 border border-line px-3 py-2" />
+          <label class="d-flex flex-column gap-1">
+            <span class="form-label mb-0">{{ 'admin.book.format' | transloco }}</span>
+            <input name="format" [(ngModel)]="form.format" class="form-control" />
           </label>
-          <label class="d-flex flex-column gap-1.5">
-            <span class="fs-sm fw-medium">{{ 'admin.book.binding' | transloco }}</span>
-            <select name="binding" [(ngModel)]="form.binding" class="min-h-44 border border-line px-3 py-2">
+          <label class="d-flex flex-column gap-1">
+            <span class="form-label mb-0">{{ 'admin.book.binding' | transloco }}</span>
+            <select name="binding" [(ngModel)]="form.binding" class="form-select">
               <option [ngValue]="null">{{ 'admin.filter.none' | transloco }}</option>
               <option value="PAPERBACK">{{ 'binding.PAPERBACK' | transloco }}</option>
               <option value="HARDCOVER">{{ 'binding.HARDCOVER' | transloco }}</option>
             </select>
           </label>
-          <label class="d-flex flex-column gap-1.5">
-            <span class="fs-sm fw-medium">{{ 'admin.book.publishedOn' | transloco }}</span>
+          <label class="d-flex flex-column gap-1">
+            <span class="form-label mb-0">{{ 'admin.book.publishedOn' | transloco }}</span>
             <input
               name="publishedOn"
               type="date"
               [(ngModel)]="form.publishedOn"
-              class="min-h-44 border border-line px-3 py-2"
+              class="form-control"
             />
           </label>
-          <label class="d-flex flex-column gap-1.5">
-            <span class="fs-sm fw-medium">{{ 'admin.book.weight' | transloco }}</span>
+          <label class="d-flex flex-column gap-1">
+            <span class="form-label mb-0">{{ 'admin.book.weight' | transloco }}</span>
             <input
               name="weightGrams"
               type="number"
               min="1"
               [(ngModel)]="form.weightGrams"
-              class="min-h-44 border border-line px-3 py-2"
+              class="form-control"
             />
           </label>
         </section>
 
-        <section class="d-grid gap-5 grid-md-2">
-          <h2 class="col-span-md-2">{{ 'admin.book.money' | transloco }}</h2>
-          <label class="d-flex flex-column gap-1.5">
-            <span class="fs-sm fw-medium">{{ 'admin.book.price' | transloco }}</span>
+        <section class="panel panel-round border border-line p-4 d-grid gap-4 grid-md-2">
+          <h2 class="fs-lg col-span-md-2">{{ 'admin.book.money' | transloco }}</h2>
+          <label class="d-flex flex-column gap-1">
+            <span class="form-label mb-0">{{ 'admin.book.price' | transloco }}</span>
             <input
               name="price"
               type="number"
               step="0.01"
               min="0"
               [(ngModel)]="form.price"
-              class="min-h-44 border border-line px-3 py-2"
+              class="form-control"
             />
           </label>
-          <label class="d-flex flex-column gap-1.5">
-            <span class="fs-sm fw-medium">{{ 'admin.book.salePrice' | transloco }}</span>
+          <label class="d-flex flex-column gap-1">
+            <span class="form-label mb-0">{{ 'admin.book.salePrice' | transloco }}</span>
             <input
               name="salePrice"
               type="number"
               step="0.01"
               min="0"
               [(ngModel)]="form.salePrice"
-              class="min-h-44 border border-line px-3 py-2"
+              class="form-control"
             />
           </label>
-          <label class="d-flex flex-column gap-1.5">
-            <span class="fs-sm fw-medium">{{ 'admin.book.vatRate' | transloco }}</span>
+          <label class="d-flex flex-column gap-1">
+            <span class="form-label mb-0">{{ 'admin.book.vatRate' | transloco }}</span>
             <input
               name="vatRate"
               type="number"
               step="0.01"
               min="0"
               [(ngModel)]="form.vatRate"
-              class="min-h-44 border border-line px-3 py-2"
+              class="form-control"
             />
           </label>
           <label class="d-flex align-items-start gap-3 py-2">
@@ -179,7 +188,7 @@ import { Observable, of, switchMap } from 'rxjs';
               name="fixedPrice"
               type="checkbox"
               [(ngModel)]="form.fixedPrice"
-              class="mt-1 size-5"
+              class="form-check-input mt-1"
             />
             <span>
               <span class="fw-medium">{{ 'admin.book.fixedPrice' | transloco }}</span>
@@ -190,30 +199,30 @@ import { Observable, of, switchMap } from 'rxjs';
           </label>
         </section>
 
-        <section class="d-grid gap-5 grid-md-2">
-          <h2 class="col-span-md-2">{{ 'admin.book.people' | transloco }}</h2>
-          <label class="d-flex flex-column gap-1.5">
-            <span class="fs-sm fw-medium">{{ 'admin.book.authors' | transloco }}</span>
+        <section class="panel panel-round border border-line p-4 d-grid gap-4 grid-md-2">
+          <h2 class="fs-lg col-span-md-2">{{ 'admin.book.people' | transloco }}</h2>
+          <label class="d-flex flex-column gap-1">
+            <span class="form-label mb-0">{{ 'admin.book.authors' | transloco }}</span>
             <select
               name="authorIds"
               multiple
               size="6"
               [(ngModel)]="form.authorIds"
-              class="border border-line px-3 py-2"
+              class="form-control"
             >
               @for (author of authors.data() ?? []; track author.id) {
                 <option [ngValue]="author.id">{{ author.name }}</option>
               }
             </select>
           </label>
-          <label class="d-flex flex-column gap-1.5">
-            <span class="fs-sm fw-medium">{{ 'admin.book.genres' | transloco }}</span>
+          <label class="d-flex flex-column gap-1">
+            <span class="form-label mb-0">{{ 'admin.book.genres' | transloco }}</span>
             <select
               name="genreIds"
               multiple
               size="6"
               [(ngModel)]="form.genreIds"
-              class="border border-line px-3 py-2"
+              class="form-control"
             >
               @for (genre of genres.data() ?? []; track genre.id) {
                 <option [ngValue]="genre.id">{{ genreName(genre.name.values) }}</option>
@@ -222,15 +231,15 @@ import { Observable, of, switchMap } from 'rxjs';
           </label>
         </section>
 
-        <section class="d-grid gap-5 grid-md-2">
-          <h2 class="col-span-md-2">{{ 'admin.book.filesAndStatus' | transloco }}</h2>
-          <label class="d-flex flex-column gap-1.5">
-            <span class="fs-sm fw-medium">{{ 'admin.book.cover' | transloco }}</span>
+        <section class="panel panel-round border border-line p-4 d-grid gap-4 grid-md-2">
+          <h2 class="fs-lg col-span-md-2">{{ 'admin.book.filesAndStatus' | transloco }}</h2>
+          <label class="d-flex flex-column gap-1">
+            <span class="form-label mb-0">{{ 'admin.book.cover' | transloco }}</span>
             <input
               type="file"
               accept="image/jpeg,image/png,image/webp"
               (change)="uploadCover($event)"
-              class="min-h-44 border border-line px-3 py-2"
+              class="form-control"
             />
             @if (form.coverFileId) {
               <span class="fs-sm opacity-70">
@@ -238,13 +247,13 @@ import { Observable, of, switchMap } from 'rxjs';
               </span>
             }
           </label>
-          <label class="d-flex flex-column gap-1.5">
-            <span class="fs-sm fw-medium">{{ 'admin.book.previewPdf' | transloco }}</span>
+          <label class="d-flex flex-column gap-1">
+            <span class="form-label mb-0">{{ 'admin.book.previewPdf' | transloco }}</span>
             <input
               type="file"
               accept="application/pdf"
               (change)="uploadPdf($event)"
-              class="min-h-44 border border-line px-3 py-2"
+              class="form-control"
             />
             @if (form.previewPdfFileId) {
               <span class="fs-sm opacity-70">
@@ -252,16 +261,16 @@ import { Observable, of, switchMap } from 'rxjs';
               </span>
             }
           </label>
-          <label class="d-flex flex-column gap-1.5">
-            <span class="fs-sm fw-medium">{{ 'admin.filter.status' | transloco }}</span>
-            <select name="status" [(ngModel)]="form.status" class="min-h-44 border border-line px-3 py-2">
+          <label class="d-flex flex-column gap-1">
+            <span class="form-label mb-0">{{ 'admin.filter.status' | transloco }}</span>
+            <select name="status" [(ngModel)]="form.status" class="form-select">
               @for (option of statuses; track option) {
                 <option [value]="option">{{ 'bookStatus.' + option | transloco }}</option>
               }
             </select>
           </label>
           <label class="d-flex align-items-start gap-3 py-2">
-            <input name="featured" type="checkbox" [(ngModel)]="form.featured" class="mt-1 size-5" />
+            <input name="featured" type="checkbox" [(ngModel)]="form.featured" class="form-check-input mt-1" />
             <span class="fw-medium">{{ 'admin.book.featured' | transloco }}</span>
           </label>
         </section>
@@ -269,79 +278,79 @@ import { Observable, of, switchMap } from 'rxjs';
         <div class="d-flex flex-wrap align-items-center gap-4">
           <button
             type="submit"
-            class="min-h-44 bg-cloth px-5 py-2 text-gold"
+            class="btn btn-primary btn-sm"
             [disabled]="saving()"
           >{{ 'action.save' | transloco }}</button>
-          <button type="button" class="link min-h-44" (click)="back()">
+          <button type="button" class="btn btn-quiet btn-sm" (click)="back()">
             {{ 'action.cancel' | transloco }}
           </button>
         </div>
       </form>
 
       @if (!isNew() && result.data(); as book) {
-        <section class="mt-14 border-top border-line pt-8">
-          <h2>{{ 'admin.book.preview' | transloco }}</h2>
+        <section class="mt-8 panel panel-round border border-line p-4">
+          <h2 class="fs-lg">{{ 'admin.book.preview' | transloco }}</h2>
           <p class="mt-2 opacity-80">{{ 'admin.book.preview.hint' | transloco }}</p>
           <p class="mt-3 fs-sm opacity-70">
             {{ 'admin.book.preview.pages' | transloco: { pages: book.previewPages.join(', ') || '-' } }}
           </p>
           <div class="mt-4 d-flex flex-wrap align-items-end gap-4">
-            <label class="d-flex flex-column gap-1.5">
-              <span class="fs-sm fw-medium">{{ 'admin.book.preview.choose' | transloco }}</span>
+            <label class="d-flex flex-column gap-1">
+              <span class="form-label mb-0">{{ 'admin.book.preview.choose' | transloco }}</span>
               <input
                 name="previewPages"
                 dir="ltr"
                 [(ngModel)]="previewPages"
                 placeholder="1,2,3"
-                class="min-h-44 border border-line px-3 py-2"
+                class="form-control"
               />
             </label>
             <button
               type="button"
-              class="min-h-44 border border-cloth px-4 py-2"
+              class="btn btn-secondary btn-sm"
               [disabled]="saving()"
               (click)="makePreview()"
             >{{ 'admin.book.preview.make' | transloco }}</button>
           </div>
         </section>
 
-        <section class="mt-10 border-top border-line pt-8">
-          <h2>{{ 'admin.book.stock' | transloco }}</h2>
+        <section class="mt-8 panel panel-round border border-line p-4">
+          <h2 class="fs-lg">{{ 'admin.book.stock' | transloco }}</h2>
           <p class="mt-2 opacity-80">{{ 'admin.stock.onlyMovements' | transloco }}</p>
           <p class="numeric mt-3 fs-2xl">{{ book.stock }}</p>
           <div class="mt-4 d-flex flex-wrap align-items-end gap-4">
-            <label class="d-flex flex-column gap-1.5">
-              <span class="fs-sm fw-medium">{{ 'admin.stock.quantity' | transloco }}</span>
+            <label class="d-flex flex-column gap-1">
+              <span class="form-label mb-0">{{ 'admin.stock.quantity' | transloco }}</span>
               <input
                 name="quantity"
                 type="number"
                 [(ngModel)]="movement.quantity"
-                class="min-h-44 w-32 border border-line px-3 py-2"
+                class="form-control w-auto"
               />
             </label>
-            <label class="d-flex flex-column gap-1.5">
-              <span class="fs-sm fw-medium">{{ 'admin.stock.reason' | transloco }}</span>
+            <label class="d-flex flex-column gap-1">
+              <span class="form-label mb-0">{{ 'admin.stock.reason' | transloco }}</span>
               <select
                 name="reason"
                 [(ngModel)]="movement.reason"
-                class="min-h-44 border border-line px-3 py-2"
+                class="form-select"
               >
                 @for (reason of reasons; track reason) {
                   <option [value]="reason">{{ 'stockReason.' + reason | transloco }}</option>
                 }
               </select>
             </label>
-            <label class="d-flex flex-column gap-1.5">
-              <span class="fs-sm fw-medium">{{ 'admin.stock.note' | transloco }}</span>
+            <label class="d-flex flex-column gap-1">
+              <span class="form-label mb-0">{{ 'admin.stock.note' | transloco }}</span>
               <input
                 name="movementNote"
                 [(ngModel)]="movement.note"
-                class="min-h-44 border border-line px-3 py-2"
+                class="form-control"
               />
             </label>
             <button
               type="button"
-              class="min-h-44 border border-cloth px-4 py-2"
+              class="btn btn-secondary btn-sm"
               [disabled]="saving()"
               (click)="moveStock(book.id)"
             >{{ 'admin.stock.book' | transloco }}</button>

@@ -112,19 +112,19 @@ import { isoDay } from './period';
 
       <div class="mt-10 border-top border-line pt-8 no-print">
         @if (problem()) {
-          <p class="mb-6 border border-ink px-3 py-2 fs-sm fw-medium" role="alert">
+          <p class="mb-4 border border-bad px-3 py-2 fs-sm fw-medium" role="alert">
             {{ problem() | transloco }}
           </p>
         }
 
         <div class="d-flex flex-wrap align-items-center gap-4">
-          <button type="button" class="min-h-44 border border-ink px-5 py-2" (click)="print()">
+          <button type="button" class="btn btn-secondary btn-sm" (click)="print()">
             {{ 'finance.invoice.print' | transloco }}
           </button>
           @if (detail.invoice.status === 'DRAFT') {
             <button
               type="button"
-              class="min-h-44 bg-cloth px-5 py-2 text-gold"
+              class="btn btn-primary btn-sm"
               [disabled]="busy()"
               (click)="send()"
             >{{ 'finance.invoice.send' | transloco }}</button>
@@ -132,7 +132,7 @@ import { isoDay } from './period';
           @if (detail.invoice.status !== 'CREDITED') {
             <button
               type="button"
-              class="min-h-44 border border-ink px-5 py-2"
+              class="btn btn-secondary btn-sm"
               [disabled]="busy()"
               (click)="credit()"
             >{{ 'finance.invoice.credit' | transloco }}</button>
@@ -141,29 +141,29 @@ import { isoDay } from './period';
 
         @if (detail.invoice.open > 0 && detail.invoice.status !== 'CREDITED') {
           <form class="mt-8 d-flex flex-wrap align-items-end gap-4" (ngSubmit)="pay()">
-            <label class="d-flex flex-column gap-1.5">
-              <span class="fs-sm fw-medium">{{ 'finance.invoice.payment' | transloco }}</span>
+            <label class="d-flex flex-column gap-1">
+              <span class="form-label mb-0">{{ 'finance.invoice.payment' | transloco }}</span>
               <input
                 name="amount"
                 type="number"
                 min="0.01"
                 step="0.01"
                 [(ngModel)]="amount"
-                class="min-h-44 border border-line px-3 py-2"
+                class="form-control"
               />
             </label>
-            <label class="d-flex flex-column gap-1.5">
-              <span class="fs-sm fw-medium">{{ 'finance.invoice.paidOn' | transloco }}</span>
+            <label class="d-flex flex-column gap-1">
+              <span class="form-label mb-0">{{ 'finance.invoice.paidOn' | transloco }}</span>
               <input
                 name="paidOn"
                 type="date"
                 [(ngModel)]="paidOn"
-                class="min-h-44 border border-line px-3 py-2"
+                class="form-control"
               />
             </label>
             <button
               type="submit"
-              class="min-h-44 bg-cloth px-5 py-2 text-gold"
+              class="btn btn-primary btn-sm"
               [disabled]="busy() || amount <= 0"
             >{{ 'action.save' | transloco }}</button>
           </form>

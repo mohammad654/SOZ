@@ -37,37 +37,37 @@ import { isoDay } from './period';
         {{ 'admin.book.stock' | transloco }}: {{ count(book.stock) }}
       </p>
 
-      <label class="mt-6 d-flex mw-xs flex-column gap-1.5">
-        <span class="fs-sm fw-medium">{{ 'finance.upTo' | transloco }}</span>
+      <label class="mt-6 d-flex mw-xs flex-column gap-1">
+        <span class="form-label mb-0">{{ 'finance.upTo' | transloco }}</span>
         <input
           name="upTo"
           type="date"
           [ngModel]="upTo()"
           (ngModelChange)="setUpTo($event)"
-          class="min-h-44 border border-line px-3 py-2"
+          class="form-control"
         />
       </label>
 
       <dl class="mt-8 d-grid gap-6 grid-sm-2 grid-lg-4">
-        <div class="border border-line p-4">
+        <div class="panel panel-round border border-line p-4">
           <dt class="fs-sm opacity-70">{{ 'finance.netSales' | transloco }}</dt>
           <dd class="numeric mt-1 fs-xl">{{ money(book.netSales) }}</dd>
           <dd class="fs-sm opacity-70">
             {{ count(book.copiesSold) }} {{ 'finance.copies' | transloco }}
           </dd>
         </div>
-        <div class="border border-line p-4">
+        <div class="panel panel-round border border-line p-4">
           <dt class="fs-sm opacity-70">{{ 'finance.costs' | transloco }}</dt>
           <dd class="numeric mt-1 fs-xl">{{ money(book.costs) }}</dd>
         </div>
-        <div class="border border-line p-4">
+        <div class="panel panel-round border border-line p-4">
           <dt class="fs-sm opacity-70">{{ 'finance.royalties' | transloco }}</dt>
           <dd class="numeric mt-1 fs-xl">{{ money(book.royaltyEarned) }}</dd>
           <dd class="fs-sm opacity-70">
             {{ 'finance.owedToAuthors' | transloco }}: {{ money(book.owedToAuthors) }}
           </dd>
         </div>
-        <div class="border border-ink p-4">
+        <div class="panel panel-round border border-ink p-4">
           <dt class="fs-sm opacity-70">{{ 'finance.result' | transloco }}</dt>
           <dd class="numeric mt-1 fs-xl">{{ money(book.result) }}</dd>
         </div>

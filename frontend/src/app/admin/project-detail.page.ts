@@ -41,7 +41,7 @@ import { PHASES } from '../writer/phases';
       </p>
 
       @if (problem()) {
-        <p class="mt-6 border border-ink px-3 py-2 fs-sm fw-medium" role="alert">
+        <p class="mt-4 border border-bad px-3 py-2 fs-sm fw-medium" role="alert">
           {{ problem() | transloco }}
         </p>
       }
@@ -73,44 +73,44 @@ import { PHASES } from '../writer/phases';
 
       <form class="mt-10 d-flex flex-column gap-5 border-top border-line pt-8" (ngSubmit)="move()">
         <h2>{{ 'admin.project.move' | transloco }}</h2>
-        <label class="d-flex mw-sm flex-column gap-1.5">
-          <span class="fs-sm fw-medium">{{ 'admin.project.newPhase' | transloco }}</span>
-          <select name="phase" [(ngModel)]="phase" class="min-h-44 border border-line px-3 py-2">
+        <label class="d-flex mw-sm flex-column gap-1">
+          <span class="form-label mb-0">{{ 'admin.project.newPhase' | transloco }}</span>
+          <select name="phase" [(ngModel)]="phase" class="form-select">
             <option value="">{{ 'admin.filter.none' | transloco }}</option>
             @for (value of phases; track value) {
               <option [value]="value">{{ 'phase.' + value | transloco }}</option>
             }
           </select>
         </label>
-        <label class="d-flex flex-column gap-1.5">
-          <span class="fs-sm fw-medium">{{ 'admin.project.noteToAuthor' | transloco }}</span>
-          <textarea name="note" rows="3" [(ngModel)]="note" class="border border-line px-3 py-2"></textarea>
+        <label class="d-flex flex-column gap-1">
+          <span class="form-label mb-0">{{ 'admin.project.noteToAuthor' | transloco }}</span>
+          <textarea name="note" rows="3" [(ngModel)]="note" class="form-control"></textarea>
         </label>
-        <label class="d-flex flex-column gap-1.5">
-          <span class="fs-sm fw-medium">{{ 'admin.project.internalNote' | transloco }}</span>
+        <label class="d-flex flex-column gap-1">
+          <span class="form-label mb-0">{{ 'admin.project.internalNote' | transloco }}</span>
           <textarea
             name="internalNote"
             rows="2"
             [(ngModel)]="internalNote"
-            class="border border-line px-3 py-2"
+            class="form-control"
           ></textarea>
         </label>
 
         @if (session.isOwner()) {
           <label class="d-flex align-items-start gap-3">
-            <input name="override" type="checkbox" [(ngModel)]="override" class="mt-1 size-5" />
+            <input name="override" type="checkbox" [(ngModel)]="override" class="form-check-input mt-1" />
             <span>
               <span class="fw-medium">{{ 'admin.project.override' | transloco }}</span>
               <span class="d-block fs-sm opacity-80">{{ 'admin.project.override.text' | transloco }}</span>
             </span>
           </label>
           @if (override) {
-            <label class="d-flex flex-column gap-1.5">
-              <span class="fs-sm fw-medium">{{ 'admin.project.overrideReason' | transloco }}</span>
+            <label class="d-flex flex-column gap-1">
+              <span class="form-label mb-0">{{ 'admin.project.overrideReason' | transloco }}</span>
               <input
                 name="overrideReason"
                 [(ngModel)]="overrideReason"
-                class="min-h-44 border border-line px-3 py-2"
+                class="form-control"
               />
             </label>
           }
@@ -119,7 +119,7 @@ import { PHASES } from '../writer/phases';
         <div>
           <button
             type="submit"
-            class="min-h-44 bg-cloth px-5 py-2 text-gold"
+            class="btn btn-primary btn-sm"
             [disabled]="busy() || phase === ''"
           >{{ 'admin.project.move.do' | transloco }}</button>
         </div>
@@ -127,28 +127,28 @@ import { PHASES } from '../writer/phases';
 
       <form class="mt-10 d-flex flex-column gap-5 border-top border-line pt-8" (ngSubmit)="addNote()">
         <h2>{{ 'admin.project.notes' | transloco }}</h2>
-        <label class="d-flex flex-column gap-1.5">
-          <span class="fs-sm fw-medium">{{ 'admin.project.noteToAuthor' | transloco }}</span>
+        <label class="d-flex flex-column gap-1">
+          <span class="form-label mb-0">{{ 'admin.project.noteToAuthor' | transloco }}</span>
           <textarea
             name="newNote"
             rows="3"
             [(ngModel)]="newNote"
-            class="border border-line px-3 py-2"
+            class="form-control"
           ></textarea>
         </label>
-        <label class="d-flex flex-column gap-1.5">
-          <span class="fs-sm fw-medium">{{ 'admin.project.internalNote' | transloco }}</span>
+        <label class="d-flex flex-column gap-1">
+          <span class="form-label mb-0">{{ 'admin.project.internalNote' | transloco }}</span>
           <textarea
             name="newInternalNote"
             rows="2"
             [(ngModel)]="newInternalNote"
-            class="border border-line px-3 py-2"
+            class="form-control"
           ></textarea>
         </label>
         <div>
           <button
             type="submit"
-            class="min-h-44 border border-ink px-5 py-2"
+            class="btn btn-secondary btn-sm"
             [disabled]="busy() || (newNote.trim() === '' && newInternalNote.trim() === '')"
           >{{ 'action.save' | transloco }}</button>
         </div>
@@ -198,7 +198,7 @@ import { PHASES } from '../writer/phases';
               <td class="text-end">
                 <button
                   type="button"
-                  class="link min-h-44"
+                  class="btn btn-quiet btn-sm"
                   [disabled]="busy()"
                   (click)="toggleVisible(document.id, !document.visibleToAuthor)"
                 >
@@ -215,37 +215,37 @@ import { PHASES } from '../writer/phases';
 
       <form class="mt-8 d-flex flex-column gap-5 border-top border-line pt-8" (ngSubmit)="addDocument()">
         <h2>{{ 'admin.document.add' | transloco }}</h2>
-        <div class="d-grid gap-5 grid-md-2">
-          <label class="d-flex flex-column gap-1.5">
-            <span class="fs-sm fw-medium">{{ 'admin.document.title' | transloco }}</span>
+        <div class="panel panel-round border border-line p-4 d-grid gap-4 grid-md-2">
+          <label class="d-flex flex-column gap-1">
+            <span class="form-label mb-0">{{ 'admin.document.title' | transloco }}</span>
             <input
               name="documentTitle"
               [(ngModel)]="documentTitle"
-              class="min-h-44 border border-line px-3 py-2"
+              class="form-control"
             />
           </label>
-          <label class="d-flex flex-column gap-1.5">
-            <span class="fs-sm fw-medium">{{ 'admin.document.kind' | transloco }}</span>
+          <label class="d-flex flex-column gap-1">
+            <span class="form-label mb-0">{{ 'admin.document.kind' | transloco }}</span>
             <select
               name="documentKind"
               [(ngModel)]="documentKind"
-              class="min-h-44 border border-line px-3 py-2"
+              class="form-select"
             >
               @for (kind of kinds; track kind) {
                 <option [value]="kind">{{ 'documentKind.' + kind | transloco }}</option>
               }
             </select>
           </label>
-          <label class="d-flex flex-column gap-1.5">
-            <span class="fs-sm fw-medium">{{ 'admin.document.file' | transloco }}</span>
-            <input type="file" (change)="pickFile($event)" class="min-h-44 border border-line px-3 py-2" />
+          <label class="d-flex flex-column gap-1">
+            <span class="form-label mb-0">{{ 'admin.document.file' | transloco }}</span>
+            <input type="file" (change)="pickFile($event)" class="form-control" />
           </label>
           <label class="d-flex align-items-center gap-3 mt-md-7">
             <input
               name="documentVisible"
               type="checkbox"
               [(ngModel)]="documentVisible"
-              class="size-5"
+              class="form-check-input"
             />
             <span class="fw-medium">{{ 'admin.document.visible' | transloco }}</span>
           </label>
@@ -253,7 +253,7 @@ import { PHASES } from '../writer/phases';
         <div>
           <button
             type="submit"
-            class="min-h-44 bg-cloth px-5 py-2 text-gold"
+            class="btn btn-primary btn-sm"
             [disabled]="busy() || fileId() === null || documentTitle.trim() === ''"
           >{{ 'action.save' | transloco }}</button>
         </div>

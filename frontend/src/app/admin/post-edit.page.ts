@@ -32,80 +32,80 @@ import { TextTabsComponent } from './text-tabs';
       />
     } @else {
       @if (problem()) {
-        <p class="mt-6 border border-ink px-3 py-2 fs-sm fw-medium" role="alert">
+        <p class="mt-4 border border-bad px-3 py-2 fs-sm fw-medium" role="alert">
           {{ problem() | transloco }}
         </p>
       }
 
       <form class="mt-8 d-flex flex-column gap-8" (ngSubmit)="save()">
-        <div class="d-grid gap-5 grid-md-2">
-          <label class="d-flex flex-column gap-1.5">
-            <span class="fs-sm fw-medium">{{ 'admin.book.slug' | transloco }}</span>
-            <input name="slug" dir="ltr" [(ngModel)]="form.slug" class="min-h-44 border border-line px-3 py-2" />
+        <div class="panel panel-round border border-line p-4 d-grid gap-4 grid-md-2">
+          <label class="d-flex flex-column gap-1">
+            <span class="form-label mb-0">{{ 'admin.book.slug' | transloco }}</span>
+            <input name="slug" dir="ltr" [(ngModel)]="form.slug" class="form-control" />
           </label>
-          <label class="d-flex flex-column gap-1.5">
-            <span class="fs-sm fw-medium">{{ 'admin.post.type' | transloco }}</span>
-            <select name="type" [(ngModel)]="form.type" class="min-h-44 border border-line px-3 py-2">
+          <label class="d-flex flex-column gap-1">
+            <span class="form-label mb-0">{{ 'admin.post.type' | transloco }}</span>
+            <select name="type" [(ngModel)]="form.type" class="form-select">
               @for (value of types; track value) {
                 <option [value]="value">{{ 'news.type.' + value | transloco }}</option>
               }
             </select>
           </label>
-          <label class="d-flex flex-column gap-1.5">
-            <span class="fs-sm fw-medium">{{ 'admin.post.eventAt' | transloco }}</span>
+          <label class="d-flex flex-column gap-1">
+            <span class="form-label mb-0">{{ 'admin.post.eventAt' | transloco }}</span>
             <input
               name="eventAt"
               type="datetime-local"
               [(ngModel)]="form.eventAt"
-              class="min-h-44 border border-line px-3 py-2"
+              class="form-control"
             />
           </label>
-          <label class="d-flex flex-column gap-1.5">
-            <span class="fs-sm fw-medium">{{ 'admin.post.eventEndAt' | transloco }}</span>
+          <label class="d-flex flex-column gap-1">
+            <span class="form-label mb-0">{{ 'admin.post.eventEndAt' | transloco }}</span>
             <input
               name="eventEndAt"
               type="datetime-local"
               [(ngModel)]="form.eventEndAt"
-              class="min-h-44 border border-line px-3 py-2"
+              class="form-control"
             />
           </label>
-          <label class="d-flex flex-column gap-1.5">
-            <span class="fs-sm fw-medium">{{ 'admin.post.place' | transloco }}</span>
-            <input name="place" [(ngModel)]="form.place" class="min-h-44 border border-line px-3 py-2" />
+          <label class="d-flex flex-column gap-1">
+            <span class="form-label mb-0">{{ 'admin.post.place' | transloco }}</span>
+            <input name="place" [(ngModel)]="form.place" class="form-control" />
           </label>
-          <label class="d-flex flex-column gap-1.5">
-            <span class="fs-sm fw-medium">{{ 'admin.post.status' | transloco }}</span>
-            <select name="status" [(ngModel)]="form.status" class="min-h-44 border border-line px-3 py-2">
+          <label class="d-flex flex-column gap-1">
+            <span class="form-label mb-0">{{ 'admin.post.status' | transloco }}</span>
+            <select name="status" [(ngModel)]="form.status" class="form-select">
               @for (value of statuses; track value) {
                 <option [value]="value">{{ 'contentStatus.' + value | transloco }}</option>
               }
             </select>
           </label>
-          <label class="d-flex flex-column gap-1.5">
-            <span class="fs-sm fw-medium">{{ 'admin.post.book' | transloco }}</span>
-            <select name="bookId" [(ngModel)]="form.bookId" class="min-h-44 border border-line px-3 py-2">
+          <label class="d-flex flex-column gap-1">
+            <span class="form-label mb-0">{{ 'admin.post.book' | transloco }}</span>
+            <select name="bookId" [(ngModel)]="form.bookId" class="form-select">
               <option [ngValue]="null">{{ 'admin.filter.none' | transloco }}</option>
               @for (book of books(); track book.id) {
                 <option [ngValue]="book.id">{{ book.title }}</option>
               }
             </select>
           </label>
-          <label class="d-flex flex-column gap-1.5">
-            <span class="fs-sm fw-medium">{{ 'admin.post.author' | transloco }}</span>
-            <select name="authorId" [(ngModel)]="form.authorId" class="min-h-44 border border-line px-3 py-2">
+          <label class="d-flex flex-column gap-1">
+            <span class="form-label mb-0">{{ 'admin.post.author' | transloco }}</span>
+            <select name="authorId" [(ngModel)]="form.authorId" class="form-select">
               <option [ngValue]="null">{{ 'admin.filter.none' | transloco }}</option>
               @for (author of authors.data() ?? []; track author.id) {
                 <option [ngValue]="author.id">{{ author.name }}</option>
               }
             </select>
           </label>
-          <label class="d-flex flex-column gap-1.5">
-            <span class="fs-sm fw-medium">{{ 'admin.post.image' | transloco }}</span>
+          <label class="d-flex flex-column gap-1">
+            <span class="form-label mb-0">{{ 'admin.post.image' | transloco }}</span>
             <input
               type="file"
               accept="image/jpeg,image/png,image/webp"
               (change)="uploadImage($event)"
-              class="min-h-44 border border-line px-3 py-2"
+              class="form-control"
             />
           </label>
         </div>
@@ -126,10 +126,10 @@ import { TextTabsComponent } from './text-tabs';
         />
 
         <div class="d-flex flex-wrap align-items-center gap-4">
-          <button type="submit" class="min-h-44 bg-cloth px-5 py-2 text-gold" [disabled]="saving()">
+          <button type="submit" class="btn btn-primary btn-sm" [disabled]="saving()">
             {{ 'action.save' | transloco }}
           </button>
-          <button type="button" class="link min-h-44" (click)="back()">
+          <button type="button" class="btn btn-quiet btn-sm" (click)="back()">
             {{ 'action.cancel' | transloco }}
           </button>
         </div>
