@@ -660,6 +660,11 @@ dd a,
   }
 }
 
+/* The column still scrolls when the work is long, but it does not draw a bar over its own
+   cloth: the wheel, a finger and the keyboard reach the rest. */
+.admin-side { scrollbar-width: none; }
+.admin-side::-webkit-scrollbar { inline-size: 0; block-size: 0; }
+
 /* Drawn in, the column keeps only the signs: a narrow rail, the words read aloud but not
    printed, and the name of each screen under the pointer. */
 @media (min-width: 1024px) {
