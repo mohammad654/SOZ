@@ -247,11 +247,18 @@ import { PageHeadComponent } from '../ui/page-head';
          not move a pixel when it appears. */
       .reach {
         border-block-start: 2px solid transparent;
-        transition: box-shadow var(--grow-ms) ease-out, border-color 200ms ease;
+        /* The house hover is written once in _motion.scss; this rule stands closer to the
+           element, so it has to carry the growth along with what it adds itself. */
+        transition:
+          background-color 200ms ease,
+          border-color 200ms ease,
+          box-shadow var(--grow-ms) ease-out,
+          transform var(--grow-ms) ease-out;
       }
 
       .reach:hover {
         border-block-start-color: var(--cloth-text);
+        background: var(--paper);
         box-shadow: var(--shadow-lift);
       }
 
