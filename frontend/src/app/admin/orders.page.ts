@@ -10,6 +10,7 @@ import { formatDate, formatMoney, formatTime } from '../core/i18n/format';
 import { LanguageService } from '../core/i18n/language.service';
 import { load } from '../core/load';
 import { SeoService } from '../core/seo.service';
+import { SessionService } from '../core/session.service';
 import { IconComponent, IconName } from '../ui/icon';
 import { ModalComponent } from '../ui/modal';
 import { PagerComponent } from '../ui/pager';
@@ -296,9 +297,9 @@ const TILE_ICONS: Readonly<Record<string, IconName>> = {
                         <button
                           type="button"
                           class="btn-icon btn-icon-danger"
-                          [disabled]="!canCancel(order) || busy()"
-                          [attr.aria-label]="'admin.order.cancel' | transloco"
-                          [title]="'admin.order.cancel' | transloco"
+                          [disabled]="(!canCancel(order) && !canDelete(order)) || busy()"
+                          [attr.aria-label]="rowActionLabel(order) | transloco"
+                          [title]="rowActionLabel(order) | transloco"
                           (click)="asked.set(order)"
                         >
                           <soz-icon [name]="'delete'" [size]="20" />
@@ -388,14 +389,20 @@ const TILE_ICONS: Readonly<Record<string, IconName>> = {
       </soz-modal>
     }
 
-    <!-- An order is never removed; what the sign offers is the cancellation, after a question. -->
+    <!-- The sign at the end of a row asks first: it cancels while the road still allows it,
+         and otherwise, for the owner and an order that was never paid, it removes. -->
     @if (asked(); as order) {
       <soz-modal
-        [title]="'admin.order.cancel' | transloco"
+        [title]="rowActionLabel(order) | transloco"
         [closeLabel]="'action.close' | transloco"
         (closed)="asked.set(null)"
       >
-        <p class="mb-0">{{ 'admin.order.cancelText' | transloco: { number: order.number } }}</p>
+        <p class="mb-0">
+          {{
+            (canCancel(order) ? 'admin.order.cancelText' : 'admin.order.deleteText')
+              | transloco: { number: order.number }
+          }}
+        </p>
         <button modalFooter type="button" class="btn btn-secondary btn-sm" (click)="asked.set(null)">
           {{ 'action.close' | transloco }}
         </button>
@@ -404,9 +411,9 @@ const TILE_ICONS: Readonly<Record<string, IconName>> = {
           type="button"
           class="btn btn-danger btn-sm"
           [disabled]="busy()"
-          (click)="cancel(order.id)"
+          (click)="confirm(order)"
         >
-          {{ 'admin.order.cancelAsk' | transloco }}
+          {{ (canCancel(order) ? 'admin.order.cancelAsk' : 'admin.order.deleteAsk') | transloco }}
         </button>
       </soz-modal>
     }
@@ -414,6 +421,7 @@ const TILE_ICONS: Readonly<Record<string, IconName>> = {
 })
 export class AdminOrdersPageComponent {
   protected readonly language = inject(LanguageService);
+  private readonly session = inject(SessionService);
   private readonly api = inject(AdminApiService);
   private readonly transloco = inject(TranslocoService);
 
@@ -644,9 +652,56 @@ export class AdminOrdersPageComponent {
   }
 
   /**
-   * The row's last action. An order is never removed — the books, the money and the trail stay
-   * — so what the sign offers is the cancellation, and only after a second, deliberate click.
+   * Removing an order for good is the owner's alone, and only while no money has been taken:
+   * the four statuses below are the ones an order can only reach unpaid. The API holds the
+   * same rule, so a row that slips through is still refused.
    */
+  protected canDelete(order: AdminOrderRow): boolean {
+    return (
+      this.session.isOwner() &&
+      ['QUOTE', 'PENDING_PAYMENT', 'EXPIRED', 'CANCELLED'].includes(order.status)
+    );
+  }
+
+  /** What the sign at the end of the row offers: cancelling while it can, else removing. */
+  protected rowActionLabel(order: AdminOrderRow): string {
+    return this.canCancel(order) ? 'admin.order.cancel' : 'admin.order.delete';
+  }
+
+  /**
+   * The row's last action, taken only after a second, deliberate click: the cancellation while
+   * the road allows it — the books go back and the trail stays — and otherwise, for the owner
+   * and an order that was never paid, the removal.
+   */
+  protected confirm(order: AdminOrderRow): void {
+    if (this.canCancel(order)) {
+      this.cancel(order.id);
+    } else {
+      this.remove(order.id);
+    }
+  }
+
+  protected remove(id: number): void {
+    if (this.busy()) {
+      return;
+    }
+    this.busy.set(true);
+    this.problem.set(null);
+    this.api.deleteOrder(id).subscribe({
+      next: () => {
+        this.busy.set(false);
+        this.asked.set(null);
+        this.toasts.show(this.transloco.translate('admin.saved'));
+        this.refresh();
+      },
+      error: (error: unknown) => {
+        this.problem.set(ApiError.from(error).messageKey);
+        this.busy.set(false);
+        this.asked.set(null);
+      },
+    });
+  }
+
   protected cancel(id: number): void {
     if (this.busy()) {
       return;

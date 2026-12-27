@@ -141,6 +141,27 @@ public class AdminShopService {
         return order(id);
     }
 
+    /**
+     * Removing an order for good, which only the owner may do (§11) and only while no money
+     * has been taken: a paid order keeps its row, its invoice and its trail, and is refunded
+     * instead (§9). The copies go back to stock first, and the audit line is written before
+     * the row disappears.
+     */
+    @Transactional
+    public void deleteOrder(long id) {
+        OrderRow order = orders.findById(id).orElseThrow(ApiException::notFound);
+        if (order.isPaid()) {
+            throw ApiException.conflict(ErrorCodes.ORDER_STATE_INVALID,
+                    "A paid order is kept; refund it instead of removing it");
+        }
+        orderService.returnStock(order);
+        recordOrder(id, AuditActions.ORDER_DELETED,
+                Map.of("number", order.number(), "status", order.status()));
+        if (!shop.deleteUnpaid(id)) {
+            throw ApiException.conflict(ErrorCodes.ORDER_STATE_INVALID, "That order was paid meanwhile");
+        }
+    }
+
     @Transactional
     public AdminDtos.OrderDetail setTracking(long id, AdminRequests.TrackingForm form) {
         OrderRow order = orders.findById(id).orElseThrow(ApiException::notFound);

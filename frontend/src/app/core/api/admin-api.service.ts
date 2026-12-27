@@ -180,6 +180,11 @@ export class AdminApiService {
     return this.api.post<AdminOrderDetail>(`/admin/orders/${id}/status`, { status, note });
   }
 
+  /** Removing an order for good; the API lets only the owner do it, and only when unpaid. */
+  deleteOrder(id: number): Observable<void> {
+    return this.api.delete<void>(`/admin/orders/${id}`);
+  }
+
   setTracking(id: number, carrier: string, trackingCode: string): Observable<AdminOrderDetail> {
     return this.api.post<AdminOrderDetail>(`/admin/orders/${id}/tracking`, {
       carrier,

@@ -17,6 +17,7 @@ public final class AuditActions {
     public static final String STOCK_MOVED = "catalogue.stock.moved";
     public static final String ORDER_STATUS = "shop.order.status";
     public static final String ORDER_REFUNDED = "shop.order.refunded";
+    public static final String ORDER_DELETED = "shop.order.deleted";
     public static final String PAYMENT_UPDATED = "shop.payment.updated";
     public static final String WITHDRAWAL = "shop.withdrawal";
     public static final String PROJECT_PHASE = "publishing.project.phase";

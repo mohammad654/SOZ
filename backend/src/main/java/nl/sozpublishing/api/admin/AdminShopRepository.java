@@ -174,6 +174,23 @@ public class AdminShopRepository {
     }
 
     /**
+     * Removes an order that was never paid. Its lines, payments and withdrawal go with it; a
+     * sale or an invoice that points at it keeps its own row and loses the pointer. The rule
+     * stands in the query itself, so an order paid in the meantime is never removed.
+     */
+    public boolean deleteUnpaid(long id) {
+        return db.sql("""
+                        DELETE FROM orders
+                        WHERE id = :id
+                          AND paid_at IS NULL
+                          AND NOT EXISTS (SELECT 1 FROM payments p
+                                           WHERE p.order_id = orders.id AND p.paid_at IS NOT NULL)
+                        """)
+                .param("id", id)
+                .update() == 1;
+    }
+
+    /**
      * The shop's pipeline: how many orders stand in each status, the quotation among them, so
      * the tiles add up to the whole list; the counts are made in the database, never by reading
      * the rows.

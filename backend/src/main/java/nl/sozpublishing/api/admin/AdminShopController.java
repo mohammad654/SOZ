@@ -6,6 +6,7 @@ import nl.sozpublishing.api.common.page.PageQuery;
 import nl.sozpublishing.api.common.page.PagedResult;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -58,6 +59,13 @@ public class AdminShopController {
     public AdminDtos.OrderDetail changeStatus(@PathVariable @Min(1) long id,
                                               @RequestBody @Valid AdminRequests.OrderStatusForm form) {
         return shop.changeStatus(id, form);
+    }
+
+    /** Removing an order is the owner's alone, and the service keeps a paid one out of it. */
+    @DeleteMapping("/orders/{id}")
+    @PreAuthorize("hasRole('OWNER')")
+    public void delete(@PathVariable @Min(1) long id) {
+        shop.deleteOrder(id);
     }
 
     @PostMapping("/orders/{id}/tracking")
