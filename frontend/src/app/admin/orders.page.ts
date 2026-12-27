@@ -691,7 +691,7 @@ export class AdminOrdersPageComponent {
       next: () => {
         this.busy.set(false);
         this.asked.set(null);
-        this.toasts.show(this.transloco.translate('admin.saved'));
+        this.toasts.show(this.transloco.translate('admin.order.removed'), 'done');
         this.refresh();
       },
       error: (error: unknown) => {

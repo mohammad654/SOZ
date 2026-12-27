@@ -333,6 +333,7 @@
   "admin.order.provider": "Provider",
   "admin.order.quantity": "Quantity",
   "admin.order.quoteExpires": "Quote expires",
+  "admin.order.removed": "The order was removed.",
   "admin.order.refund": "Refund",
   "admin.order.refund.do": "Refund this order",
   "admin.order.refund.text": "A refund books negative lines and returns the stock. Sending the money back itself is done at the payment provider.",

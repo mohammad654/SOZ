@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
-import { ToastService } from './toast.service';
+import { Toast, ToastService } from './toast.service';
 
 /** Where the toasts appear. One of these in the application shell is enough. */
 @Component({
@@ -12,7 +12,7 @@ import { ToastService } from './toast.service';
       aria-live="polite"
     >
       @for (toast of toasts.toasts(); track toast.id) {
-        <div class="enter d-flex align-items-start gap-3 border border-line bg-paper px-4 py-3 shadow-lg">
+        <div [class]="classes(toast.tone)">
           <span aria-hidden="true">{{ toast.tone === 'problem' ? '!' : '\u2713' }}</span>
           <p class="fs-sm">{{ toast.message }}</p>
           <button
@@ -38,4 +38,10 @@ import { ToastService } from './toast.service';
 export class ToastsComponent {
   readonly closeLabel = input('');
   protected readonly toasts = inject(ToastService);
+
+  /** A done message stands in the colour of what went well; the rest keeps the hairline. */
+  protected classes(tone: Toast['tone']): string {
+    const edge = tone === 'done' ? 'border-ok text-ok' : tone === 'problem' ? 'border-bad' : 'border-line';
+    return `enter d-flex align-items-start gap-3 border ${edge} bg-paper px-4 py-3 shadow-lg`;
+  }
 }
