@@ -174,8 +174,9 @@ public class AdminShopRepository {
     }
 
     /**
-     * The shop's pipeline: how many orders stand in each status. A quotation is not an order yet,
-     * so it is left out; the counts are made in the database, never by reading the rows.
+     * The shop's pipeline: how many orders stand in each status, the quotation among them, so
+     * the tiles add up to the whole list; the counts are made in the database, never by reading
+     * the rows.
      */
     public List<AdminDtos.StatusCount> ordersByStatus() {
         return db.sql("""
