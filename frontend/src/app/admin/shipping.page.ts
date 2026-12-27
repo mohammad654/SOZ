@@ -239,21 +239,25 @@ import {
               />
             </div>
             <div class="col-12 col-md-6">
-              <label class="form-label fs-sm fw-medium" for="shipping-countries">
+              <span class="form-label fs-sm fw-medium d-block">
                 {{ 'admin.shipping.countries' | transloco }}
-              </label>
-              <select
-                id="shipping-countries"
-                name="countries"
-                multiple
-                size="6"
-                class="form-select"
-                [(ngModel)]="form.countries"
-              >
+              </span>
+              <div class="d-flex flex-wrap gap-3">
                 @for (code of countries; track code) {
-                  <option [value]="code">{{ 'country.' + code | transloco }}</option>
+                  <div class="form-check">
+                    <input
+                      id="shipping-country-{{ code }}"
+                      type="checkbox"
+                      class="form-check-input"
+                      [checked]="form.countries.includes(code)"
+                      (change)="toggleCountry(code)"
+                    />
+                    <label class="form-check-label fs-sm" for="shipping-country-{{ code }}">
+                      {{ 'country.' + code | transloco }}
+                    </label>
+                  </div>
                 }
-              </select>
+              </div>
             </div>
             <div class="col-12 col-md-6">
               <label class="form-label fs-sm fw-medium" for="shipping-weight">
@@ -483,6 +487,13 @@ export class AdminShippingPageComponent {
     this.open.set(false);
     this.editing.set(null);
     this.form = this.empty();
+  }
+
+  /** One country on or off; the list keeps the order of the country list itself. */
+  protected toggleCountry(code: string): void {
+    this.form.countries = this.form.countries.includes(code)
+      ? this.form.countries.filter((chosen) => chosen !== code)
+      : this.countries.filter((known) => known === code || this.form.countries.includes(known));
   }
 
   protected save(): void {
