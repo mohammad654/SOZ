@@ -201,8 +201,12 @@ public class WriterRepository {
 
     private WriterDtos.ProjectSummary toProject(ResultSet rs, int rowNum) throws SQLException {
         String phase = rs.getString("phase");
+        // Waiting means the writer has not answered at all. Asking for changes is an answer:
+        // it clears approved_at and sets changes_asked_at, and until the office moves the
+        // project on the writer must not be asked the same question again.
         boolean waiting = ProjectPhases.AUTHOR_APPROVAL.equals(phase)
-                && rs.getTimestamp("approved_at") == null;
+                && rs.getTimestamp("approved_at") == null
+                && rs.getTimestamp("changes_asked_at") == null;
         return new WriterDtos.ProjectSummary(
                 rs.getObject("public_id", UUID.class),
                 rs.getString("title"),

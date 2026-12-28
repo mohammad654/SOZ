@@ -22,7 +22,7 @@ Branch `go-live`, from tag `pre-go-live` (3d199c9 on `soz/build`). Last session:
 | 11 | speed | done | measured on the built site behind the proxy, on a Pixel 5 with a four times slower processor and a slow 4G line, three cold loads per page, middle run. Before and after below; the whole browser suite green after every change |
 | 12 | clean | done | knip, a key check, a style-class check and a search over every Java type, method and file: 4 findings. One real one (the admin's order lines still carried the database's own book number), eight dead methods, five dead style rules. The whole suite once: 8 unit + 87 backend tests, 59 browser tests, lint and build quiet |
 | 13 | release | done | the log says what went wrong without an address, a token or a password; `/actuator/health` answers `DOWN` 503 in 5 s with the database stopped, where it took 30 s before; a GitHub Actions file builds, lints and tests on every push, with no deploy step and no secret, proved locally in its own shape (8 + 87 green without the demo books); the prod profile refuses an http address, the test gateway, a `test_` key, a missing webhook, demo data and a localhost origin, all named at once. `go-live/CHECKLIST.md` is the list to tick |
-| 14 | verdict | open | |
+| 14 | verdict | done | **GO WITH CONDITIONS**, `go-live/REPORT.md`. The branch was cloned into an empty folder and built, linted, knip-checked and tested from nothing: 8 + 87 backend tests and 59 browser tests green. The five most important security tests repeated by hand, each one blocked. One real fault found in this phase (a writer who asked for changes was asked again) and fixed. Across the fourteen scored parts: 88.6 |
 
 ## How to run this test setup
 
@@ -73,9 +73,9 @@ Branch `go-live`, from tag `pre-go-live` (3d199c9 on `soz/build`). Last session:
 
 ## Findings
 
-All of them, with fix and proof, are in `go-live/FINDINGS.md`: 58 so far — 14 high, 19 medium,
-17 low and 8 that needed no fix. Every one of the 50 real faults is fixed; all but the Caddy log
-filter are proved here, and that one waits on a machine with Docker. Nothing is open. The two numbers that stayed over target are written down under speed, with what was tried.
+All of them, with fix and proof, are in `go-live/FINDINGS.md`: 60 — 15 high, 19 medium, 17 low
+and 9 that needed no fix. Every one of the 51 real faults is fixed; all but the Caddy log filter
+are proved here, and that one waits on a machine with Docker. Nothing is open. The two numbers that stayed over target are written down under speed, with what was tried.
 
 ## Choices made
 

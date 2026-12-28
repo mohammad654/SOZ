@@ -184,7 +184,7 @@ Endpoints: 179. Routes: 76.
 | `GET /api/v1/writer/overview` | WriterController | yes | 2 | ok |
 | `GET /api/v1/writer/projects` | WriterController | yes | 2 | ok |
 | `GET /api/v1/writer/projects/{id}` | WriterController | yes | 2 | ok |
-| `POST /api/v1/writer/projects/{id}/decision` | WriterController | yes | 2 | ok |
+| `POST /api/v1/writer/projects/{id}/decision` | WriterController | yes | 2, 14 | ok |
 | `GET /api/v1/writer/royalties` | WriterController | yes | 2 | ok |
 | `GET /api/v1/writer/sales` | WriterController | yes | 2 | ok |
 | `GET /robots.txt` | SitemapController | no | — | out of scope (§2.8) |
@@ -267,7 +267,7 @@ Endpoints: 179. Routes: 76.
 | `/:lang/writer/documents` | app.routes.ts | yes | 9, 10 | ok |
 | `/:lang/writer/notifications` | app.routes.ts | yes | 10 | ok |
 | `/:lang/writer/projects` | app.routes.ts | yes | 9, 10 | ok |
-| `/:lang/writer/projects/:id` | app.routes.ts | yes | 9, 10 | ok |
+| `/:lang/writer/projects/:id` | app.routes.ts | yes | 9, 10, 14 | ok |
 | `/:lang/writer/royalties` | app.routes.ts | yes | 9, 10 | ok |
 | `/:lang/writer/sales` | app.routes.ts | yes | 10 | ok |
 
