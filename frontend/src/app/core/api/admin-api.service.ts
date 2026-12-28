@@ -359,7 +359,7 @@ export class AdminApiService {
     return this.api.get<PostRow[]>('/admin/posts', { type, status, lang: this.language.code() });
   }
 
-  post(id: number): Observable<PostDetail> {
+  post(id: string): Observable<PostDetail> {
     return this.api.get<PostDetail>(`/admin/posts/${id}`);
   }
 
@@ -367,12 +367,12 @@ export class AdminApiService {
     return this.api.post<PostDetail>('/admin/posts', form);
   }
 
-  updatePost(id: number, form: PostForm): Observable<PostDetail> {
+  updatePost(id: string, form: PostForm): Observable<PostDetail> {
     return this.api.put<PostDetail>(`/admin/posts/${id}`, form);
   }
 
   /** A news post may be removed for good. */
-  deletePost(id: number): Observable<void> {
+  deletePost(id: string): Observable<void> {
     return this.api.delete<void>(`/admin/posts/${id}`);
   }
 
@@ -380,7 +380,7 @@ export class AdminApiService {
     return this.api.get<WrittenPageRow[]>('/admin/pages', { lang: this.language.code() });
   }
 
-  page(id: number): Observable<WrittenPageDetail> {
+  page(id: string): Observable<WrittenPageDetail> {
     return this.api.get<WrittenPageDetail>(`/admin/pages/${id}`);
   }
 
@@ -388,7 +388,7 @@ export class AdminApiService {
     return this.api.post<WrittenPageDetail>('/admin/pages', form);
   }
 
-  updatePage(id: number, form: WrittenPageForm): Observable<WrittenPageDetail> {
+  updatePage(id: string, form: WrittenPageForm): Observable<WrittenPageDetail> {
     return this.api.put<WrittenPageDetail>(`/admin/pages/${id}`, form);
   }
 
@@ -396,12 +396,12 @@ export class AdminApiService {
     return this.api.get<MessageRow[]>('/admin/messages', { openOnly });
   }
 
-  handleMessage(id: number): Observable<MessageRow[]> {
+  handleMessage(id: string): Observable<MessageRow[]> {
     return this.api.post<MessageRow[]>(`/admin/messages/${id}/handled`);
   }
 
   /** A handled message may be cleared away; the API refuses an open one. */
-  deleteMessage(id: number): Observable<MessageRow[]> {
+  deleteMessage(id: string): Observable<MessageRow[]> {
     return this.api.delete<MessageRow[]>(`/admin/messages/${id}`);
   }
 
@@ -430,7 +430,7 @@ export class AdminApiService {
     return this.api.get<SubscriberRow[]>('/admin/newsletter', { activeOnly });
   }
 
-  unsubscribe(id: number): Observable<SubscriberRow[]> {
+  unsubscribe(id: string): Observable<SubscriberRow[]> {
     return this.api.post<SubscriberRow[]>(`/admin/newsletter/${id}/unsubscribe`);
   }
 
@@ -440,7 +440,7 @@ export class AdminApiService {
     return this.api.get<CampaignRow[]>('/admin/campaigns', { status });
   }
 
-  campaign(id: number): Observable<CampaignDetail> {
+  campaign(id: string): Observable<CampaignDetail> {
     return this.api.get<CampaignDetail>(`/admin/campaigns/${id}`);
   }
 
@@ -448,16 +448,16 @@ export class AdminApiService {
     return this.api.post<CampaignDetail>('/admin/campaigns', form);
   }
 
-  updateCampaign(id: number, form: CampaignForm): Observable<CampaignDetail> {
+  updateCampaign(id: string, form: CampaignForm): Observable<CampaignDetail> {
     return this.api.put<CampaignDetail>(`/admin/campaigns/${id}`, form);
   }
 
-  sendCampaign(id: number): Observable<CampaignDetail> {
+  sendCampaign(id: string): Observable<CampaignDetail> {
     return this.api.post<CampaignDetail>(`/admin/campaigns/${id}/send`);
   }
 
   /** Only a draft is cleared away; the API refuses one that went out. */
-  deleteCampaign(id: number): Observable<void> {
+  deleteCampaign(id: string): Observable<void> {
     return this.api.delete<void>(`/admin/campaigns/${id}`);
   }
 
@@ -465,7 +465,7 @@ export class AdminApiService {
     return this.api.get<MailQueue>('/admin/mail');
   }
 
-  retryMail(id: number): Observable<MailQueue> {
+  retryMail(id: string): Observable<MailQueue> {
     return this.api.post<MailQueue>(`/admin/mail/${id}/retry`);
   }
 

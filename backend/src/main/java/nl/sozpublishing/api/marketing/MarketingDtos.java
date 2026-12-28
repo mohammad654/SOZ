@@ -4,6 +4,7 @@ import nl.sozpublishing.api.admin.AdminDtos;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.UUID;
 
 /** What the newsletter pages and the admin screens read back. */
 public final class MarketingDtos {
@@ -23,7 +24,7 @@ public final class MarketingDtos {
     }
 
     public record CampaignRow(
-            long id,
+            UUID id,
             AdminDtos.TextInLanguages subject,
             String interest,
             String status,
@@ -33,7 +34,7 @@ public final class MarketingDtos {
     }
 
     public record CampaignDetail(
-            long id,
+            UUID id,
             AdminDtos.TextInLanguages subject,
             AdminDtos.TextInLanguages body,
             String interest,
@@ -52,7 +53,7 @@ public final class MarketingDtos {
 
     /** One mail that keeps failing, with the error in plain words for the admin. */
     public record MailRow(
-            long id,
+            UUID id,
             String toAddress,
             String subject,
             String template,

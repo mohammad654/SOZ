@@ -32,7 +32,7 @@ public class AdminContentRepository {
     public List<AdminDtos.PostRow> posts(String type, String status, String language,
                                          List<String> languages) {
         return db.sql("""
-                        SELECT id, slug, title, type, status, event_at, published_at
+                        SELECT public_id, slug, title, type, status, event_at, published_at
                         FROM posts
                         WHERE (CAST(:type AS text) IS NULL OR type = :type)
                           AND (CAST(:status AS text) IS NULL OR status = :status)
@@ -44,7 +44,7 @@ public class AdminContentRepository {
                 .query((ResultSet rs, int rowNum) -> {
                     LocalizedText title = json.readText(rs.getString("title"));
                     return new AdminDtos.PostRow(
-                            rs.getLong("id"),
+                            rs.getObject("public_id", UUID.class),
                             rs.getString("slug"),
                             title.in(language),
                             rs.getString("type"),
@@ -58,7 +58,7 @@ public class AdminContentRepository {
 
     public Optional<AdminDtos.PostDetail> post(long id, List<String> languages) {
         return db.sql("""
-                        SELECT p.id, p.slug, p.type, p.title, p.intro, p.body, p.event_at,
+                        SELECT p.public_id, p.slug, p.type, p.title, p.intro, p.body, p.event_at,
                                p.event_end_at, p.place, p.status, p.published_at,
                                b.public_id AS book_public_id, a.public_id AS author_public_id,
                                (SELECT public_id FROM stored_files WHERE id = p.image_file_id)
@@ -70,7 +70,7 @@ public class AdminContentRepository {
                         """)
                 .param("id", id)
                 .query((ResultSet rs, int rowNum) -> new AdminDtos.PostDetail(
-                        rs.getLong("id"),
+                        rs.getObject("public_id", UUID.class),
                         rs.getString("slug"),
                         rs.getString("type"),
                         text(rs, "title", languages),
@@ -150,13 +150,13 @@ public class AdminContentRepository {
 
     public List<AdminDtos.PageRow> pages(String language, List<String> languages) {
         return db.sql("""
-                        SELECT id, slug, title, status, legal, concept, updated_at
+                        SELECT public_id, slug, title, status, legal, concept, updated_at
                         FROM pages ORDER BY legal, slug
                         """)
                 .query((ResultSet rs, int rowNum) -> {
                     LocalizedText title = json.readText(rs.getString("title"));
                     return new AdminDtos.PageRow(
-                            rs.getLong("id"),
+                            rs.getObject("public_id", UUID.class),
                             rs.getString("slug"),
                             title.in(language),
                             rs.getString("status"),
@@ -170,12 +170,12 @@ public class AdminContentRepository {
 
     public Optional<AdminDtos.PageDetail> page(long id, List<String> languages) {
         return db.sql("""
-                        SELECT id, slug, title, body, legal, concept, status, updated_at
+                        SELECT public_id, slug, title, body, legal, concept, status, updated_at
                         FROM pages WHERE id = :id
                         """)
                 .param("id", id)
                 .query((ResultSet rs, int rowNum) -> new AdminDtos.PageDetail(
-                        rs.getLong("id"),
+                        rs.getObject("public_id", UUID.class),
                         rs.getString("slug"),
                         text(rs, "title", languages),
                         text(rs, "body", languages),
@@ -229,7 +229,8 @@ public class AdminContentRepository {
 
     public List<AdminDtos.MessageRow> messages(boolean openOnly) {
         return db.sql("""
-                        SELECT m.id, m.name, m.email, m.phone, m.subject, m.message, m.kind, m.locale,
+                        SELECT m.public_id, m.name, m.email, m.phone, m.subject, m.message, m.kind,
+                               m.locale,
                                m.created_at, m.handled_at, u.email AS handled_by
                         FROM contact_messages m
                         LEFT JOIN users u ON u.id = m.handled_by
@@ -239,7 +240,7 @@ public class AdminContentRepository {
                         """)
                 .param("openOnly", openOnly)
                 .query((ResultSet rs, int rowNum) -> new AdminDtos.MessageRow(
-                        rs.getLong("id"),
+                        rs.getObject("public_id", UUID.class),
                         rs.getString("name"),
                         rs.getString("email"),
                         rs.getString("phone"),
@@ -358,7 +359,7 @@ public class AdminContentRepository {
 
     public List<AdminDtos.SubscriberRow> subscribers(boolean activeOnly) {
         return db.sql("""
-                        SELECT id, email, name, locale, wants_books, wants_events, wants_offers,
+                        SELECT public_id, email, name, locale, wants_books, wants_events, wants_offers,
                                confirmed_at, unsubscribed_at, created_at
                         FROM newsletter_subscribers
                         WHERE NOT :activeOnly
@@ -368,7 +369,7 @@ public class AdminContentRepository {
                         """)
                 .param("activeOnly", activeOnly)
                 .query((ResultSet rs, int rowNum) -> new AdminDtos.SubscriberRow(
-                        rs.getLong("id"),
+                        rs.getObject("public_id", UUID.class),
                         rs.getString("email"),
                         rs.getString("name"),
                         rs.getString("locale"),

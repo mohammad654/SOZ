@@ -375,7 +375,7 @@ export interface ManuscriptRow {
 }
 
 export interface PostRow {
-  readonly id: number;
+  readonly id: string;
   readonly slug: string;
   readonly title: string;
   readonly type: string;
@@ -386,7 +386,7 @@ export interface PostRow {
 }
 
 export interface PostDetail {
-  readonly id: number;
+  readonly id: string;
   readonly slug: string;
   readonly type: string;
   readonly title: TextInLanguages;
@@ -418,7 +418,7 @@ export interface PostForm {
 }
 
 export interface WrittenPageRow {
-  readonly id: number;
+  readonly id: string;
   readonly slug: string;
   readonly title: string;
   readonly status: string;
@@ -429,7 +429,7 @@ export interface WrittenPageRow {
 }
 
 export interface WrittenPageDetail {
-  readonly id: number;
+  readonly id: string;
   readonly slug: string;
   readonly title: TextInLanguages;
   readonly body: TextInLanguages;
@@ -449,7 +449,7 @@ export interface WrittenPageForm {
 }
 
 export interface MessageRow {
-  readonly id: number;
+  readonly id: string;
   readonly name: string;
   readonly email: string;
   readonly phone: string | null;
@@ -476,7 +476,7 @@ export interface AdminReviewRow {
 }
 
 export interface SubscriberRow {
-  readonly id: number;
+  readonly id: string;
   readonly email: string;
   readonly name: string | null;
   readonly locale: string;
@@ -523,7 +523,7 @@ export interface AuditRow {
 }
 
 export interface CampaignRow {
-  readonly id: number;
+  readonly id: string;
   readonly subject: TextInLanguages;
   readonly interest: string;
   readonly status: string;
@@ -544,7 +544,7 @@ export interface CampaignForm {
 }
 
 export interface MailRow {
-  readonly id: number;
+  readonly id: string;
   readonly toAddress: string;
   readonly subject: string;
   readonly template: string;

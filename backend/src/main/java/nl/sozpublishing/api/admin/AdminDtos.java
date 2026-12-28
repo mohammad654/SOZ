@@ -322,7 +322,7 @@ public final class AdminDtos {
     // ---------------------------------------------------------------- content
 
     public record PostRow(
-            long id,
+            UUID id,
             String slug,
             String title,
             String type,
@@ -333,7 +333,7 @@ public final class AdminDtos {
     }
 
     public record PostDetail(
-            long id,
+            UUID id,
             String slug,
             String type,
             TextInLanguages title,
@@ -350,7 +350,7 @@ public final class AdminDtos {
     }
 
     public record PageRow(
-            long id,
+            UUID id,
             String slug,
             String title,
             String status,
@@ -361,7 +361,7 @@ public final class AdminDtos {
     }
 
     public record PageDetail(
-            long id,
+            UUID id,
             String slug,
             TextInLanguages title,
             TextInLanguages body,
@@ -372,7 +372,7 @@ public final class AdminDtos {
     }
 
     public record MessageRow(
-            long id,
+            UUID id,
             String name,
             String email,
             String phone,
@@ -399,7 +399,7 @@ public final class AdminDtos {
     }
 
     public record SubscriberRow(
-            long id,
+            UUID id,
             String email,
             String name,
             String locale,

@@ -1,7 +1,6 @@
 package nl.sozpublishing.api.admin;
 
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.Min;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -38,7 +37,7 @@ public class AdminContentController {
     }
 
     @GetMapping("/posts/{id}")
-    public AdminDtos.PostDetail post(@PathVariable @Min(1) long id) {
+    public AdminDtos.PostDetail post(@PathVariable UUID id) {
         return content.post(id);
     }
 
@@ -48,14 +47,14 @@ public class AdminContentController {
     }
 
     @PutMapping("/posts/{id}")
-    public AdminDtos.PostDetail updatePost(@PathVariable @Min(1) long id,
+    public AdminDtos.PostDetail updatePost(@PathVariable UUID id,
                                            @RequestBody @Valid AdminRequests.PostForm form) {
         return content.updatePost(id, form);
     }
 
     /** A news post may be removed for good. */
     @DeleteMapping("/posts/{id}")
-    public void deletePost(@PathVariable @Min(1) long id) {
+    public void deletePost(@PathVariable UUID id) {
         content.deletePost(id);
     }
 
@@ -65,7 +64,7 @@ public class AdminContentController {
     }
 
     @GetMapping("/pages/{id}")
-    public AdminDtos.PageDetail page(@PathVariable @Min(1) long id) {
+    public AdminDtos.PageDetail page(@PathVariable UUID id) {
         return content.page(id);
     }
 
@@ -75,7 +74,7 @@ public class AdminContentController {
     }
 
     @PutMapping("/pages/{id}")
-    public AdminDtos.PageDetail updatePage(@PathVariable @Min(1) long id,
+    public AdminDtos.PageDetail updatePage(@PathVariable UUID id,
                                            @RequestBody @Valid AdminRequests.PageForm form) {
         return content.updatePage(id, form);
     }
@@ -86,13 +85,13 @@ public class AdminContentController {
     }
 
     @PostMapping("/messages/{id}/handled")
-    public List<AdminDtos.MessageRow> handleMessage(@PathVariable @Min(1) long id) {
+    public List<AdminDtos.MessageRow> handleMessage(@PathVariable UUID id) {
         return content.handleMessage(id);
     }
 
     /** A handled message may be cleared away. */
     @DeleteMapping("/messages/{id}")
-    public List<AdminDtos.MessageRow> deleteMessage(@PathVariable @Min(1) long id) {
+    public List<AdminDtos.MessageRow> deleteMessage(@PathVariable UUID id) {
         return content.deleteMessage(id);
     }
 
@@ -122,7 +121,7 @@ public class AdminContentController {
     }
 
     @PostMapping("/newsletter/{id}/unsubscribe")
-    public List<AdminDtos.SubscriberRow> unsubscribe(@PathVariable @Min(1) long id) {
+    public List<AdminDtos.SubscriberRow> unsubscribe(@PathVariable UUID id) {
         return content.unsubscribe(id);
     }
 }

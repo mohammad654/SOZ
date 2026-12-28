@@ -13,6 +13,7 @@ import java.sql.SQLException;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 /** The campaigns: what was written, who it went to and when it left. */
 @Repository
@@ -28,7 +29,8 @@ public class CampaignRepository {
 
     public List<MarketingDtos.CampaignRow> rows(String status, List<String> languages) {
         return db.sql("""
-                        SELECT id, subject::text AS subject, interest, status, sent_at, sent_count, created_at
+                        SELECT public_id, subject::text AS subject, interest, status, sent_at,
+                               sent_count, created_at
                         FROM campaigns
                         WHERE (CAST(:status AS text) IS NULL OR status = :status)
                         ORDER BY created_at DESC
@@ -36,7 +38,7 @@ public class CampaignRepository {
                         """)
                 .param("status", status)
                 .query((ResultSet rs, int rowNum) -> new MarketingDtos.CampaignRow(
-                        rs.getLong("id"),
+                        rs.getObject("public_id", UUID.class),
                         text(rs, "subject", languages),
                         rs.getString("interest"),
                         rs.getString("status"),
@@ -48,14 +50,15 @@ public class CampaignRepository {
 
     public Optional<MarketingDtos.CampaignDetail> detail(long id, List<String> languages) {
         return db.sql("""
-                        SELECT id, subject::text AS subject, body::text AS body, interest, status,
+                        SELECT public_id, subject::text AS subject, body::text AS body, interest,
+                               status,
                                sent_at, sent_count, created_at
                         FROM campaigns
                         WHERE id = :id
                         """)
                 .param("id", id)
                 .query((ResultSet rs, int rowNum) -> new MarketingDtos.CampaignDetail(
-                        rs.getLong("id"),
+                        rs.getObject("public_id", UUID.class),
                         text(rs, "subject", languages),
                         text(rs, "body", languages),
                         rs.getString("interest"),

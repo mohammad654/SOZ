@@ -11,6 +11,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.Instant;
 import java.util.List;
+import java.util.UUID;
 
 /**
  * Mail goes into a table first, inside the same transaction as the change it belongs to. Nothing
@@ -20,7 +21,7 @@ import java.util.List;
 public class MailOutbox {
 
     private static final String COLUMNS = """
-            id, to_address, subject, body_text, body_html, language, template,
+            id, public_id, to_address, subject, body_text, body_html, language, template,
             attempts, created_at, sent_at, last_error
                         """;
 
@@ -134,6 +135,7 @@ public class MailOutbox {
     private MailMessage toMessage(ResultSet rs, int rowNum) throws SQLException {
         return new MailMessage(
                 rs.getLong("id"),
+                rs.getObject("public_id", UUID.class),
                 rs.getString("to_address"),
                 rs.getString("subject"),
                 rs.getString("body_text"),

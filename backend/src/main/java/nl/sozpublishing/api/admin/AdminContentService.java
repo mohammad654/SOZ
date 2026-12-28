@@ -54,7 +54,11 @@ public class AdminContentService {
                 languages.resolve(language), texts.codes());
     }
 
-    public AdminDtos.PostDetail post(long id) {
+    public AdminDtos.PostDetail post(UUID publicId) {
+        return postDetail(publicIds.require("posts", publicId));
+    }
+
+    private AdminDtos.PostDetail postDetail(long id) {
         return content.post(id, texts.codes()).orElseThrow(ApiException::notFound);
     }
 
@@ -62,17 +66,18 @@ public class AdminContentService {
     public AdminDtos.PostDetail createPost(AdminRequests.PostForm form) {
         checkPost(form);
         long id = conflictAware(() -> content.insertPost(form, postTexts(form), postRefs(form)));
-        return post(id);
+        return postDetail(id);
     }
 
     @Transactional
-    public AdminDtos.PostDetail updatePost(long id, AdminRequests.PostForm form) {
+    public AdminDtos.PostDetail updatePost(UUID publicId, AdminRequests.PostForm form) {
         checkPost(form);
+        long id = publicIds.require("posts", publicId);
         conflictAware(() -> {
             content.updatePost(id, form, postTexts(form), postRefs(form));
             return id;
         });
-        return post(id);
+        return postDetail(id);
     }
 
     /** A post may point at a book, an author and a picture; each arrives as its uuid (§11). */
@@ -109,7 +114,11 @@ public class AdminContentService {
         return content.pages(languages.resolve(language), texts.codes());
     }
 
-    public AdminDtos.PageDetail page(long id) {
+    public AdminDtos.PageDetail page(UUID publicId) {
+        return pageDetail(publicIds.require("pages", publicId));
+    }
+
+    private AdminDtos.PageDetail pageDetail(long id) {
         return content.page(id, texts.codes()).orElseThrow(ApiException::notFound);
     }
 
@@ -118,7 +127,7 @@ public class AdminContentService {
         checkStatus(form.status());
         long id = conflictAware(() -> content.insertPage(form,
                 texts.required(form.title(), "title"), texts.clean(form.body())));
-        return page(id);
+        return pageDetail(id);
     }
 
     /**
@@ -126,14 +135,15 @@ public class AdminContentService {
      * cannot be dropped by accident: it is part of the form and shown on the page itself.
      */
     @Transactional
-    public AdminDtos.PageDetail updatePage(long id, AdminRequests.PageForm form) {
+    public AdminDtos.PageDetail updatePage(UUID publicId, AdminRequests.PageForm form) {
         checkStatus(form.status());
+        long id = publicIds.require("pages", publicId);
         conflictAware(() -> {
             content.updatePage(id, form,
                     texts.required(form.title(), "title"), texts.clean(form.body()));
             return id;
         });
-        return page(id);
+        return pageDetail(id);
     }
 
     // ---------------------------------------------------------------- messages
@@ -143,14 +153,16 @@ public class AdminContentService {
     }
 
     @Transactional
-    public List<AdminDtos.MessageRow> handleMessage(long id) {
+    public List<AdminDtos.MessageRow> handleMessage(UUID publicId) {
+        long id = publicIds.require("contact_messages", publicId);
         content.handleMessage(id, currentUser.requireId());
         return content.messages(false);
     }
 
     /** A message is cleared away only once it has been handled. */
     @Transactional
-    public List<AdminDtos.MessageRow> deleteMessage(long id) {
+    public List<AdminDtos.MessageRow> deleteMessage(UUID publicId) {
+        long id = publicIds.require("contact_messages", publicId);
         boolean handled = content.messageHandled(id).orElseThrow(ApiException::notFound);
         if (!handled) {
             throw ApiException.conflict(ErrorCodes.CONFLICT, "Handle the message before removing it");
@@ -195,8 +207,8 @@ public class AdminContentService {
     }
 
     @Transactional
-    public List<AdminDtos.SubscriberRow> unsubscribe(long id) {
-        content.unsubscribe(id);
+    public List<AdminDtos.SubscriberRow> unsubscribe(UUID publicId) {
+        content.unsubscribe(publicIds.require("newsletter_subscribers", publicId));
         return content.subscribers(false);
     }
 
@@ -204,8 +216,9 @@ public class AdminContentService {
 
     /** A news post may go for good; nothing else hangs on it. */
     @Transactional
-    public void deletePost(long id) {
-        AdminDtos.PostDetail post = post(id);
+    public void deletePost(UUID publicId) {
+        long id = publicIds.require("posts", publicId);
+        AdminDtos.PostDetail post = postDetail(id);
         record(AuditActions.POST_DELETED, "post", id, Map.of("slug", post.slug()));
         content.deletePost(id);
     }

@@ -3,6 +3,7 @@ package nl.sozpublishing.api.marketing;
 import nl.sozpublishing.api.admin.AdminTexts;
 import nl.sozpublishing.api.common.audit.AuditActions;
 import nl.sozpublishing.api.common.audit.AuditService;
+import nl.sozpublishing.api.common.db.PublicIds;
 import nl.sozpublishing.api.common.error.ApiException;
 import nl.sozpublishing.api.common.error.ErrorCodes;
 import nl.sozpublishing.api.common.mail.MailOutbox;
@@ -17,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 
 /**
  * A campaign goes only to the readers who said yes to that interest (R8.1). Every mail is written
@@ -37,11 +39,12 @@ public class CampaignService {
     private final Languages languages;
     private final AuditService audit;
     private final CurrentUser currentUser;
+    private final PublicIds publicIds;
 
     public CampaignService(CampaignRepository campaigns, NewsletterRepository subscribers,
                            NewsletterService newsletter, AdminTexts texts, MailOutbox outbox,
                            MailTexts mailTexts, Languages languages, AuditService audit,
-                           CurrentUser currentUser) {
+                           CurrentUser currentUser, PublicIds publicIds) {
         this.campaigns = campaigns;
         this.subscribers = subscribers;
         this.newsletter = newsletter;
@@ -51,6 +54,7 @@ public class CampaignService {
         this.languages = languages;
         this.audit = audit;
         this.currentUser = currentUser;
+        this.publicIds = publicIds;
     }
 
     public List<MarketingDtos.CampaignRow> campaigns(String status) {
@@ -61,7 +65,11 @@ public class CampaignService {
         return campaigns.rows(wanted, texts.codes());
     }
 
-    public MarketingDtos.CampaignDetail campaign(long id) {
+    public MarketingDtos.CampaignDetail campaign(UUID publicId) {
+        return campaignDetail(publicIds.require("campaigns", publicId));
+    }
+
+    private MarketingDtos.CampaignDetail campaignDetail(long id) {
         MarketingDtos.CampaignDetail detail = campaigns.detail(id, texts.codes())
                 .orElseThrow(ApiException::notFound);
         return detail.withAudience(subscribers.audience(detail.interest()));
@@ -72,12 +80,13 @@ public class CampaignService {
         checkInterest(form.interest());
         long id = campaigns.insert(texts.required(form.subject(), "subject"),
                 texts.required(form.body(), "body"), form.interest(), currentUser.idOrNull());
-        return campaign(id);
+        return campaignDetail(id);
     }
 
     @Transactional
-    public MarketingDtos.CampaignDetail update(long id, MarketingRequests.CampaignForm form) {
+    public MarketingDtos.CampaignDetail update(UUID publicId, MarketingRequests.CampaignForm form) {
         checkInterest(form.interest());
+        long id = publicIds.require("campaigns", publicId);
         // A campaign that is not there is a 404; one that was sent is a conflict.
         campaigns.content(id).orElseThrow(ApiException::notFound);
         int changed = campaigns.update(id, texts.required(form.subject(), "subject"),
@@ -85,12 +94,13 @@ public class CampaignService {
         if (changed == 0) {
             throw sentAlready(id);
         }
-        return campaign(id);
+        return campaignDetail(id);
     }
 
     /** Only a draft is cleared away; one that went out stays, with the count it reached. */
     @Transactional
-    public void delete(long id) {
+    public void delete(UUID publicId) {
+        long id = publicIds.require("campaigns", publicId);
         CampaignRepository.Content content = campaigns.content(id).orElseThrow(ApiException::notFound);
         if (!"DRAFT".equals(content.status())) {
             throw sentAlready(id);
@@ -107,7 +117,8 @@ public class CampaignService {
      * mail is never sent for a campaign that was not saved.
      */
     @Transactional
-    public MarketingDtos.CampaignDetail send(long id) {
+    public MarketingDtos.CampaignDetail send(UUID publicId) {
+        long id = publicIds.require("campaigns", publicId);
         CampaignRepository.Content content = campaigns.content(id).orElseThrow(ApiException::notFound);
         if (!"DRAFT".equals(content.status())) {
             throw sentAlready(id);
@@ -124,7 +135,7 @@ public class CampaignService {
         SozPrincipal me = currentUser.require();
         audit.record(me.id(), me.email(), AuditActions.CAMPAIGN_SENT, "campaign", id,
                 Map.of("interest", content.interest(), "readers", readers.size()));
-        return campaign(id);
+        return campaignDetail(id);
     }
 
     /** The words of the campaign, the signature, and the one click that ends the subscription. */

@@ -1,7 +1,6 @@
 package nl.sozpublishing.api.marketing;
 
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.Min;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -15,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
+import java.util.UUID;
 
 /** Campaigns and the mail queue, for staff and the owner. */
 @RestController
@@ -37,7 +37,7 @@ public class AdminMarketingController {
     }
 
     @GetMapping("/campaigns/{id}")
-    public MarketingDtos.CampaignDetail campaign(@PathVariable @Min(1) long id) {
+    public MarketingDtos.CampaignDetail campaign(@PathVariable UUID id) {
         return campaigns.campaign(id);
     }
 
@@ -47,19 +47,19 @@ public class AdminMarketingController {
     }
 
     @PutMapping("/campaigns/{id}")
-    public MarketingDtos.CampaignDetail update(@PathVariable @Min(1) long id,
+    public MarketingDtos.CampaignDetail update(@PathVariable UUID id,
                                                @RequestBody @Valid MarketingRequests.CampaignForm form) {
         return campaigns.update(id, form);
     }
 
     /** A draft may be cleared away; one that went out is kept. */
     @DeleteMapping("/campaigns/{id}")
-    public void delete(@PathVariable @Min(1) long id) {
+    public void delete(@PathVariable UUID id) {
         campaigns.delete(id);
     }
 
     @PostMapping("/campaigns/{id}/send")
-    public MarketingDtos.CampaignDetail send(@PathVariable @Min(1) long id) {
+    public MarketingDtos.CampaignDetail send(@PathVariable UUID id) {
         return campaigns.send(id);
     }
 
@@ -69,7 +69,7 @@ public class AdminMarketingController {
     }
 
     @PostMapping("/mail/{id}/retry")
-    public MarketingDtos.MailQueue retry(@PathVariable @Min(1) long id) {
+    public MarketingDtos.MailQueue retry(@PathVariable UUID id) {
         return mail.retry(id);
     }
 }

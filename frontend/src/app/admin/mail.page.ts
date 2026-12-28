@@ -240,7 +240,7 @@ export class AdminMailPageComponent {
     this.result.reload();
   }
 
-  protected retry(id: number): void {
+  protected retry(id: string): void {
     if (this.busy()) {
       return;
     }
