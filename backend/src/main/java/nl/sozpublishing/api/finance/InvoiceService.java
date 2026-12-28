@@ -37,6 +37,9 @@ public class InvoiceService {
 
     private static final Set<String> INVOICE_TYPES = Set.of("SALE", "ROYALTY");
 
+    /** No screen shows more than this; the CSV export is the way to take a whole year. */
+    private static final int MOST_ON_A_SCREEN = 500;
+
     private final InvoiceRepository repository;
     private final OrderRepository orders;
     private final AuditService audit;
@@ -53,7 +56,7 @@ public class InvoiceService {
     }
 
     public List<InvoiceRow> invoices(String status) {
-        return repository.invoiceRows(status);
+        return repository.invoiceRows(status, MOST_ON_A_SCREEN);
     }
 
     public InvoiceDetail invoice(UUID publicId) {

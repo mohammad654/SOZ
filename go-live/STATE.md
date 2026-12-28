@@ -14,7 +14,7 @@ Branch `go-live`, from tag `pre-go-live` (3d199c9 on `soz/build`). Last session:
 | 3 | login | done | 28 tests green: registering, confirming, signing in and out, forgetting and changing a password, the rate limit, the cookies, the CSRF token and the one-use links |
 | 4 | email | done | 5 tests green: all 20 English mails that no payment makes were triggered and read, a real send over a test mail server, five failed tries with the admin screen and a new try, and no extra recipient or live html from a form |
 | 5 | security | done | 11 tests green: the whole access table (674 calls), another person's records, nasty input in every search (936 calls), uploads and private files, the headers, errors and the actuator, and the export, erasure and written periods |
-| 6 | database | open | |
+| 6 | database | done | 18 tests green: every migration on a copy of the working database with rows, the rules of the schema, two people at the same moment, a delete that keeps the books of account, midnight and the turn of a month, and the §9.6 sums to the cent |
 | 7 | api | open | |
 | 8 | angular | open | |
 | 9 | flows | open | |
@@ -36,6 +36,11 @@ Branch `go-live`, from tag `pre-go-live` (3d199c9 on `soz/build`). Last session:
 
 ## For Mohammad
 
+- **`scripts/backup.sh` itself could not be run**: it works through `docker compose exec`, and
+  this machine has no Docker. What it does was done by hand instead, with the same flags, and is
+  in `go-live/logs/db-backup-restore.txt`: a 110 KB dump of `soz`, restored into an empty database
+  with no error and the same row counts. Run the script itself once on the server, as
+  `docs/deploy.md` says, before going live.
 - **A dependency check against a CVE list still has to run online.** This machine works offline, so
   `npm audit` (0 vulnerabilities, with and without dev) is the only list that could be read. The
   Maven side was only read by eye: Spring Boot 4.2.0, Tomcat 11.0.29, PostgreSQL 42.7.14, PDFBox
@@ -67,6 +72,9 @@ Branch `go-live`, from tag `pre-go-live` (3d199c9 on `soz/build`). Last session:
 | SEC-01 | medium | `writer/WriterService.java:211` | a writer with no work of their own got 200 and an empty list for `documents?projectId=`, where `GET /writer/projects/{id}` gives 404, so the two answers differed | fixed: no work of one's own means a named project is somebody else's, so 404 | `OtherPeoplesDataIT.aNewWriterSeesNothingOfAnotherWriter` |
 | SEC-02 | medium | `common/privacy/RetentionJob.java` | `docs/data-inventory.md` left three periods to a human: sent mail, answered messages and the log. At go-live that means they never happen | fixed: the nightly job now carries out all three (90, 730 and 730 days) and the inventory names the job | `PrivacyIT.theWrittenPeriodsAreTheRealOnes` |
 | SEC-03 | none | `backend/pom.xml:96` | `spring-boot-devtools` is a dependency of the backend | no fix: the repackaged jar holds no devtools class, checked in `target/soz-api-1.0.0.jar` | `unzip -l target/soz-api-1.0.0.jar \| grep -c devtools` is 0 |
+| DB-01 | high | `finance/InvoiceRepository.java:163` | two invoices saved in the same second both read the same highest number, so one was refused by the unique rule and lost; the office would have to type it again | fixed: the number is taken behind `pg_advisory_xact_lock` on the year, so the second caller waits a moment and gets the next number | `TwoAtOnceIT.twoInvoicesInTheSameSecondAreNumberedCleanly` |
+| DB-02 | high | `db/migration/V1__schema.sql` | six foreign keys said ON DELETE CASCADE, so removing a book or an author would have taken their sales, agreements, costs, payouts and stock history with them. The screens refuse such a delete, but the database allowed it | fixed in `V15__money_rows_are_never_cascaded.sql`: RESTRICT on all six; the lines of an invoice and the payments of an unpaid order stay cascaded on purpose | `DeletingKeepsHistoryIT.noCascadeReachesTheMoney` |
+| DB-03 | low | `finance/InvoiceRepository.java:35` | the invoice list asked for every invoice ever made, with no maximum | fixed: the newest 500, and the CSV export for a whole year | `go-live/logs/db-list-queries.txt` names the four lists without a maximum and why the other three are bounded |
 | LOG-02 | medium | `common/ratelimit/ClientAddress.java:21` | the list of private networks held the prefix `172.2`, so a visitor from a public address such as `172.200.0.1` was taken for the proxy and could set their own rate limit key with a header | fixed: 172.16.0.0/12 is matched exactly | `ClientAddressTest`, 8 cases |
 | PRE-01 | low | `public/book-detail.page.ts:686,693`, `ui/modal.ts:15` | 5 lint errors: a click handler without a key handler, and not focusable | open — phases `angular` and `layout` | `go-live/logs/frontend-lint.log` |
 | PRE-02 | none | `proxy.conf.mjs`, `bootstrap` | knip calls both unused; both are used | no fix: `angular.json:80` names the proxy, `src/styles.scss:18` imports bootstrap | `go-live/logs/knip.log` |
@@ -110,6 +118,14 @@ Branch `go-live`, from tag `pre-go-live` (3d199c9 on `soz/build`). Last session:
 - **A campaign is what makes the stop link.** `newsletter-goodbye` only exists after a campaign
   went out, so the mail test signs up, confirms, sends a campaign as staff and follows the stop
   link in it. The three campaign mails to demo readers are part of that.
+- **A copy of the working database is made with `CREATE DATABASE … TEMPLATE soz`.** No dump file,
+  no password on a command line, and `soz` itself is only read. `MigrationsOnDataIT` takes the
+  public ids of V8 to V14 off the copy, lets Flyway put them back, counts the rows before and
+  after, and drops the copy again. It is the only database that test may make or drop.
+- **No index was added.** The five screens of §5.6 were run through EXPLAIN ANALYZE
+  (`go-live/logs/db-explain.txt`); every column they filter or sort on already has an index
+  (`books_status_idx`, `books_search_idx`, `orders_status_idx`, `sales_date_idx`,
+  `sales_book_date_idx`) and the worst plan costs 38. Adding anything now would be a guess.
 - Graphify ran with `--code-only`: the full run wants an LLM key, and clustering was labelled
   with `GRAPHIFY_BACKEND=none`. 4029 nodes, 12877 edges.
 

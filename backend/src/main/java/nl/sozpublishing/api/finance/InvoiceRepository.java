@@ -32,15 +32,18 @@ public class InvoiceRepository {
         this.db = db;
     }
 
-    public List<InvoiceRow> invoiceRows(String status) {
+    /** The newest invoices, never the whole book: the list grows with every year of business. */
+    public List<InvoiceRow> invoiceRows(String status, int limit) {
         return db.sql("""
                         SELECT public_id, number, type, status, customer_name, issued_on, due_on,
                                subtotal, vat_amount, total, paid_amount
                         FROM invoices
                         WHERE (CAST(:status AS text) IS NULL OR status = :status)
                         ORDER BY issued_on DESC, id DESC
+                        LIMIT :limit
                         """)
                 .param("status", status)
+                .param("limit", limit)
                 .query(this::toInvoiceRow)
                 .list();
     }
@@ -160,7 +163,18 @@ public class InvoiceRepository {
         return id;
     }
 
+    /**
+     * The next number of the year. Two people saving in the same second would both read the same
+     * highest number, so one of them would be refused by the unique rule and lose their invoice.
+     * The lock below is held until the transaction ends, so the second caller waits a moment and
+     * then reads the number the first one really took. It is a lock on a number, not on a table:
+     * nothing else in the database is kept waiting (§9.8).
+     */
     private int nextSequence(int year) {
+        db.sql("SELECT pg_advisory_xact_lock(hashtext('soz-invoice-year-' || :year))")
+                .param("year", year)
+                .query(String.class)
+                .optional();
         return db.sql("""
                         SELECT COALESCE(MAX(sequence), 0) + 1 AS next
                         FROM invoices WHERE year = :year
