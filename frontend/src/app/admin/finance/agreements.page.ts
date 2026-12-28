@@ -378,8 +378,8 @@ export class FinanceAgreementsPageComponent {
   protected readonly list = listPage(() => this.shownRows());
 
   protected form: AgreementForm = {
-    authorId: 0,
-    bookId: 0,
+    authorId: '',
+    bookId: '',
     model: 'PERCENT_OF_SALES',
     share: 10,
     amountPerCopy: null,
@@ -436,7 +436,7 @@ export class FinanceAgreementsPageComponent {
     });
   }
 
-  protected end(id: number): void {
+  protected end(id: string): void {
     if (this.saving()) {
       return;
     }

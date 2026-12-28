@@ -34,8 +34,8 @@ public class InvoiceRepository {
 
     public List<InvoiceRow> invoiceRows(String status) {
         return db.sql("""
-                        SELECT id, number, type, status, customer_name, issued_on, due_on, subtotal,
-                               vat_amount, total, paid_amount
+                        SELECT public_id, number, type, status, customer_name, issued_on, due_on,
+                               subtotal, vat_amount, total, paid_amount
                         FROM invoices
                         WHERE (CAST(:status AS text) IS NULL OR status = :status)
                         ORDER BY issued_on DESC, id DESC
@@ -47,12 +47,13 @@ public class InvoiceRepository {
 
     public InvoiceDetail invoice(long id) {
         List<InvoiceLineRow> lines = db.sql("""
-                        SELECT id, description, quantity, unit_price, vat_rate, line_total, line_vat
+                        SELECT public_id, description, quantity, unit_price, vat_rate, line_total,
+                               line_vat
                         FROM invoice_lines WHERE invoice_id = :id ORDER BY sort_order, id
                         """)
                 .param("id", id)
                 .query((ResultSet rs, int rowNum) -> new InvoiceLineRow(
-                        rs.getLong("id"),
+                        rs.getObject("public_id", UUID.class),
                         rs.getString("description"),
                         rs.getBigDecimal("quantity"),
                         rs.getBigDecimal("unit_price"),
@@ -61,11 +62,13 @@ public class InvoiceRepository {
                         rs.getBigDecimal("line_vat")))
                 .list();
         return db.sql("""
-                        SELECT i.id, i.number, i.type, i.status, i.customer_name, i.issued_on,
-                               i.due_on, i.subtotal, i.vat_amount, i.total, i.paid_amount,
-                               i.author_id, a.name AS author_name, o.public_id AS order_public_id,
+                        SELECT i.public_id, i.number, i.type, i.status, i.customer_name,
+                               i.issued_on, i.due_on, i.subtotal, i.vat_amount, i.total,
+                               i.paid_amount, a.public_id AS author_public_id,
+                               a.name AS author_name, o.public_id AS order_public_id,
                                o.number AS order_number, i.customer_address, i.customer_email,
-                               i.note, i.credit_of_invoice_id, c.number AS credit_of_number
+                               i.note, c.public_id AS credit_of_public_id,
+                               c.number AS credit_of_number
                         FROM invoices i
                         LEFT JOIN authors a ON a.id = i.author_id
                         LEFT JOIN orders o ON o.id = i.order_id
@@ -75,14 +78,14 @@ public class InvoiceRepository {
                 .param("id", id)
                 .query((ResultSet rs, int rowNum) -> new InvoiceDetail(
                         toInvoiceRow(rs, rowNum),
-                        rs.getObject("author_id", Long.class),
+                        rs.getObject("author_public_id", UUID.class),
                         rs.getString("author_name"),
                         rs.getObject("order_public_id", UUID.class),
                         rs.getString("order_number"),
                         rs.getString("customer_address"),
                         rs.getString("customer_email"),
                         rs.getString("note"),
-                        rs.getObject("credit_of_invoice_id", Long.class),
+                        rs.getObject("credit_of_public_id", UUID.class),
                         rs.getString("credit_of_number"),
                         lines))
                 .optional()
@@ -95,8 +98,8 @@ public class InvoiceRepository {
      */
     @Transactional
     public long insertInvoice(InvoiceForm form, List<BigDecimal[]> lineAmounts, BigDecimal subtotal,
-                              BigDecimal vat, BigDecimal total, Long orderId, Long creditOfInvoiceId,
-                              Long userId) {
+                              BigDecimal vat, BigDecimal total, Long authorId, Long orderId,
+                              Long creditOfInvoiceId, Long userId) {
         int year = form.issuedOn().getYear();
         int sequence = nextSequence(year);
         String number = "%d-%04d".formatted(year, sequence);
@@ -106,7 +109,7 @@ public class InvoiceRepository {
         params.put("year", year);
         params.put("sequence", sequence);
         params.put("type", form.type());
-        params.put("author", form.authorId());
+        params.put("author", authorId);
         params.put("order", orderId);
         params.put("name", form.customerName());
         params.put("address", form.customerAddress());
@@ -167,14 +170,6 @@ public class InvoiceRepository {
                 .single();
     }
 
-    /** An invoice that is not there is a 404, not a conflict about its state. */
-    public boolean invoiceExists(long id) {
-        return Boolean.TRUE.equals(db.sql("SELECT EXISTS (SELECT 1 FROM invoices WHERE id = :id)")
-                .param("id", id)
-                .query(Boolean.class)
-                .single());
-    }
-
     public int markInvoiceSent(long id) {
         return db.sql("""
                         UPDATE invoices SET status = 'SENT', sent_at = now()
@@ -212,7 +207,7 @@ public class InvoiceRepository {
         BigDecimal total = rs.getBigDecimal("total");
         BigDecimal paid = rs.getBigDecimal("paid_amount");
         return new InvoiceRow(
-                rs.getLong("id"),
+                rs.getObject("public_id", UUID.class),
                 rs.getString("number"),
                 rs.getString("type"),
                 rs.getString("status"),

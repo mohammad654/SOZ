@@ -325,7 +325,7 @@ export class FinancePayoutsPageComponent {
   protected readonly list = listPage(() => this.rows());
 
   protected form: PayoutForm = {
-    authorId: 0,
+    authorId: '',
     bookId: null,
     amount: 0,
     paidOn: this.today,

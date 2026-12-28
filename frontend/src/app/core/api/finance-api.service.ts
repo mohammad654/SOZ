@@ -35,7 +35,7 @@ export class FinanceApiService {
     });
   }
 
-  book(id: number, upTo: string): Observable<BookFinanceResult> {
+  book(id: string, upTo: string): Observable<BookFinanceResult> {
     return this.api.get<BookFinanceResult>(`${this.base}/books/${id}`, {
       upTo,
       lang: this.language.code(),
@@ -46,7 +46,7 @@ export class FinanceApiService {
     return this.api.get<AuthorOwed[]>(`${this.base}/authors-owed`, { upTo });
   }
 
-  agreements(authorId: number | null, bookId: number | null): Observable<AgreementRow[]> {
+  agreements(authorId: string | null, bookId: string | null): Observable<AgreementRow[]> {
     return this.api.get<AgreementRow[]>(`${this.base}/agreements`, {
       authorId,
       bookId,
@@ -60,7 +60,7 @@ export class FinanceApiService {
     });
   }
 
-  endAgreement(id: number, endsOn: string): Observable<AgreementRow[]> {
+  endAgreement(id: string, endsOn: string): Observable<AgreementRow[]> {
     return this.api.post<AgreementRow[]>(
       `${this.base}/agreements/${id}/end`,
       { endsOn },
@@ -68,7 +68,7 @@ export class FinanceApiService {
     );
   }
 
-  costs(from: string, to: string, bookId: number | null): Observable<FinanceCostRow[]> {
+  costs(from: string, to: string, bookId: string | null): Observable<FinanceCostRow[]> {
     return this.api.get<FinanceCostRow[]>(`${this.base}/costs`, {
       from,
       to,
@@ -85,7 +85,7 @@ export class FinanceApiService {
     });
   }
 
-  sales(from: string, to: string, bookId: number | null): Observable<FinanceSaleRow[]> {
+  sales(from: string, to: string, bookId: string | null): Observable<FinanceSaleRow[]> {
     return this.api.get<FinanceSaleRow[]>(`${this.base}/sales`, {
       from,
       to,
@@ -102,7 +102,7 @@ export class FinanceApiService {
     });
   }
 
-  payouts(from: string, to: string, authorId: number | null): Observable<PayoutRow[]> {
+  payouts(from: string, to: string, authorId: string | null): Observable<PayoutRow[]> {
     return this.api.get<PayoutRow[]>(`${this.base}/payouts`, {
       from,
       to,
@@ -123,7 +123,7 @@ export class FinanceApiService {
     return this.api.get<InvoiceRow[]>(`${this.base}/invoices`, { status });
   }
 
-  invoice(id: number): Observable<InvoiceDetail> {
+  invoice(id: string): Observable<InvoiceDetail> {
     return this.api.get<InvoiceDetail>(`${this.base}/invoices/${id}`);
   }
 
@@ -131,15 +131,15 @@ export class FinanceApiService {
     return this.api.post<InvoiceDetail>(`${this.base}/invoices`, form);
   }
 
-  sendInvoice(id: number): Observable<InvoiceDetail> {
+  sendInvoice(id: string): Observable<InvoiceDetail> {
     return this.api.post<InvoiceDetail>(`${this.base}/invoices/${id}/sent`);
   }
 
-  payInvoice(id: number, amount: number, paidOn: string): Observable<InvoiceDetail> {
+  payInvoice(id: string, amount: number, paidOn: string): Observable<InvoiceDetail> {
     return this.api.post<InvoiceDetail>(`${this.base}/invoices/${id}/payments`, { amount, paidOn });
   }
 
-  creditInvoice(id: number): Observable<InvoiceDetail> {
+  creditInvoice(id: string): Observable<InvoiceDetail> {
     return this.api.post<InvoiceDetail>(`${this.base}/invoices/${id}/credit`);
   }
 

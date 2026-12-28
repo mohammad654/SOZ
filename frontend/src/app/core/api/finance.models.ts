@@ -6,7 +6,7 @@ export interface ChartPoint {
 }
 
 export interface FinanceBookLine {
-  readonly bookId: number;
+  readonly bookId: string;
   readonly title: string;
   readonly copies: number;
   readonly netSales: number;
@@ -33,10 +33,10 @@ export interface FinanceOverview {
 }
 
 export interface AgreementRow {
-  readonly id: number;
-  readonly authorId: number;
+  readonly id: string;
+  readonly authorId: string;
   readonly authorName: string;
-  readonly bookId: number;
+  readonly bookId: string;
   readonly bookTitle: string;
   readonly model: string;
   readonly share: number | null;
@@ -48,8 +48,8 @@ export interface AgreementRow {
 }
 
 export interface AgreementForm {
-  authorId: number;
-  bookId: number;
+  authorId: string;
+  bookId: string;
   model: string;
   share: number | null;
   amountPerCopy: number | null;
@@ -60,7 +60,7 @@ export interface AgreementForm {
 }
 
 export interface AuthorRoyaltyLine {
-  readonly authorId: number;
+  readonly authorId: string;
   readonly authorName: string;
   readonly model: string | null;
   readonly share: number | null;
@@ -72,10 +72,10 @@ export interface AuthorRoyaltyLine {
 }
 
 export interface FinanceCostRow {
-  readonly id: number;
-  readonly bookId: number | null;
+  readonly id: string;
+  readonly bookId: string | null;
   readonly bookTitle: string | null;
-  readonly projectId: number | null;
+  readonly projectId: string | null;
   readonly projectTitle: string | null;
   readonly description: string;
   readonly category: string;
@@ -86,8 +86,8 @@ export interface FinanceCostRow {
 }
 
 export interface CostForm {
-  bookId: number | null;
-  projectId: number | null;
+  bookId: string | null;
+  projectId: string | null;
   description: string;
   category: string;
   amount: number;
@@ -97,7 +97,7 @@ export interface CostForm {
 }
 
 export interface BookFinanceResult {
-  readonly bookId: number;
+  readonly bookId: string;
   readonly title: string;
   readonly slug: string | null;
   readonly stock: number;
@@ -119,8 +119,8 @@ export interface BookFinanceResult {
 }
 
 export interface FinanceSaleRow {
-  readonly id: number;
-  readonly bookId: number;
+  readonly id: string;
+  readonly bookId: string;
   readonly bookTitle: string;
   readonly channel: string;
   readonly orderId: string | null;
@@ -135,7 +135,7 @@ export interface FinanceSaleRow {
 }
 
 export interface ManualSaleForm {
-  bookId: number;
+  bookId: string;
   channel: string;
   soldOn: string;
   quantity: number;
@@ -146,10 +146,10 @@ export interface ManualSaleForm {
 }
 
 export interface PayoutRow {
-  readonly id: number;
-  readonly authorId: number;
+  readonly id: string;
+  readonly authorId: string;
   readonly authorName: string;
-  readonly bookId: number | null;
+  readonly bookId: string | null;
   readonly bookTitle: string | null;
   readonly amount: number;
   readonly paidOn: string;
@@ -159,8 +159,8 @@ export interface PayoutRow {
 }
 
 export interface PayoutForm {
-  authorId: number;
-  bookId: number | null;
+  authorId: string;
+  bookId: string | null;
   amount: number;
   paidOn: string;
   method: string | null;
@@ -169,7 +169,7 @@ export interface PayoutForm {
 }
 
 export interface AuthorOwed {
-  readonly authorId: number;
+  readonly authorId: string;
   readonly authorName: string;
   readonly earned: number;
   readonly advances: number;
@@ -178,7 +178,7 @@ export interface AuthorOwed {
 }
 
 export interface InvoiceLineRow {
-  readonly id: number;
+  readonly id: string;
   readonly description: string;
   readonly quantity: number;
   readonly unitPrice: number;
@@ -195,7 +195,7 @@ export interface InvoiceLineForm {
 }
 
 export interface InvoiceRow {
-  readonly id: number;
+  readonly id: string;
   readonly number: string;
   readonly type: string;
   readonly status: string;
@@ -211,21 +211,21 @@ export interface InvoiceRow {
 
 export interface InvoiceDetail {
   readonly invoice: InvoiceRow;
-  readonly authorId: number | null;
+  readonly authorId: string | null;
   readonly authorName: string | null;
   readonly orderId: string | null;
   readonly orderNumber: string | null;
   readonly customerAddress: string | null;
   readonly customerEmail: string | null;
   readonly note: string | null;
-  readonly creditOfInvoiceId: number | null;
+  readonly creditOfInvoiceId: string | null;
   readonly creditOfNumber: string | null;
   readonly lines: readonly InvoiceLineRow[];
 }
 
 export interface InvoiceForm {
   type: string;
-  authorId: number | null;
+  authorId: string | null;
   orderId: string | null;
   customerName: string;
   customerAddress: string | null;

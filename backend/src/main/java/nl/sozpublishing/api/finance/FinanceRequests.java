@@ -23,8 +23,8 @@ public final class FinanceRequests {
      * gets an end date and a new one starts the next day, so nothing is counted twice (§9.6).
      */
     public record AgreementForm(
-            @NotNull Long authorId,
-            @NotNull Long bookId,
+            @NotNull UUID authorId,
+            @NotNull UUID bookId,
             @NotBlank @Size(max = 40) String model,
             @DecimalMin("0.00") BigDecimal share,
             @DecimalMin("0.00") BigDecimal amountPerCopy,
@@ -40,8 +40,8 @@ public final class FinanceRequests {
 
     /** A cost on a book or a project: editing, design, printing, ISBN, promotion and the rest. */
     public record CostForm(
-            Long bookId,
-            Long projectId,
+            UUID bookId,
+            UUID projectId,
             @NotBlank @Size(max = 300) String description,
             @NotBlank @Size(max = 40) String category,
             @NotNull @DecimalMin("0.00") BigDecimal amount,
@@ -55,7 +55,7 @@ public final class FinanceRequests {
      * its own rows, so those are never entered here.
      */
     public record ManualSaleForm(
-            @NotNull Long bookId,
+            @NotNull UUID bookId,
             @NotBlank @Size(max = 20) String channel,
             @NotNull LocalDate soldOn,
             @NotNull Integer quantity,
@@ -67,8 +67,8 @@ public final class FinanceRequests {
 
     /** Money paid to a writer. It lowers what is owed, never what was earned. */
     public record PayoutForm(
-            @NotNull Long authorId,
-            Long bookId,
+            @NotNull UUID authorId,
+            UUID bookId,
             @NotNull @DecimalMin("0.01") BigDecimal amount,
             @NotNull LocalDate paidOn,
             @Size(max = 40) String method,
@@ -87,7 +87,7 @@ public final class FinanceRequests {
     /** A new invoice. Its number is taken in the same transaction that saves it (§9.8). */
     public record InvoiceForm(
             @NotBlank @Size(max = 20) String type,
-            Long authorId,
+            UUID authorId,
             UUID orderId,
             @NotBlank @Size(max = 200) String customerName,
             @Size(max = 500) String customerAddress,

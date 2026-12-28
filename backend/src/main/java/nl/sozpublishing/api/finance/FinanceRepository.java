@@ -51,6 +51,17 @@ public class FinanceRepository {
         return titles;
     }
 
+    /** The random id of every book, so a row can name its book without its number. */
+    public Map<Long, UUID> bookPublicIds() {
+        Map<Long, UUID> ids = new LinkedHashMap<>();
+        db.sql("SELECT id, public_id FROM books ORDER BY id")
+                .query((ResultSet rs, int rowNum) ->
+                        Map.entry(rs.getLong("id"), rs.getObject("public_id", UUID.class)))
+                .list()
+                .forEach(entry -> ids.put(entry.getKey(), entry.getValue()));
+        return ids;
+    }
+
     public String bookSlug(long bookId) {
         return db.sql("SELECT slug FROM books WHERE id = :id")
                 .param("id", bookId)
@@ -131,11 +142,12 @@ public class FinanceRepository {
     public List<SaleRow> saleRows(Long bookId, LocalDate from, LocalDate to, String language) {
         Map<Long, String> titles = bookTitles(language);
         return db.sql("""
-                        SELECT s.id, s.book_id, s.channel, o.public_id AS order_public_id,
-                               o.number AS order_number,
+                        SELECT s.public_id, s.book_id, b.public_id AS book_public_id, s.channel,
+                               o.public_id AS order_public_id, o.number AS order_number,
                                s.sold_on, s.quantity, s.gross_amount, s.vat_amount, s.net_amount,
                                s.correction, s.note
                         FROM sales s
+                        JOIN books b ON b.id = s.book_id
                         LEFT JOIN orders o ON o.id = s.order_id
                         WHERE (CAST(:book AS bigint) IS NULL OR s.book_id = :book)
                           AND s.sold_on BETWEEN :from AND :to
@@ -145,8 +157,8 @@ public class FinanceRepository {
                 .param("from", from)
                 .param("to", to)
                 .query((ResultSet rs, int rowNum) -> new SaleRow(
-                        rs.getLong("id"),
-                        rs.getLong("book_id"),
+                        rs.getObject("public_id", UUID.class),
+                        rs.getObject("book_public_id", UUID.class),
                         titles.getOrDefault(rs.getLong("book_id"), ""),
                         rs.getString("channel"),
                         rs.getObject("order_public_id", UUID.class),
@@ -162,10 +174,10 @@ public class FinanceRepository {
     }
 
     /** A sale the owner entered by hand. The amounts are worked out before they arrive here. */
-    public void insertSale(ManualSaleForm form, BigDecimal gross, BigDecimal vat, BigDecimal net,
-                           Long userId) {
+    public void insertSale(ManualSaleForm form, long bookId, BigDecimal gross, BigDecimal vat,
+                           BigDecimal net, Long userId) {
         Map<String, Object> params = new LinkedHashMap<>();
-        params.put("book", form.bookId());
+        params.put("book", bookId);
         params.put("channel", form.channel());
         params.put("sold", form.soldOn());
         params.put("quantity", form.quantity());
@@ -239,9 +251,12 @@ public class FinanceRepository {
                                   String language) {
         Map<Long, String> titles = bookTitles(language);
         return db.sql("""
-                        SELECT c.id, c.book_id, c.project_id, p.title AS project_title, c.description,
-                               c.category, c.amount, c.vat_amount, c.supplier, c.incurred_on
+                        SELECT c.public_id, c.book_id, b.public_id AS book_public_id,
+                               p.public_id AS project_public_id, p.title AS project_title,
+                               c.description, c.category, c.amount, c.vat_amount, c.supplier,
+                               c.incurred_on
                         FROM costs c
+                        LEFT JOIN books b ON b.id = c.book_id
                         LEFT JOIN projects p ON p.id = c.project_id
                         WHERE (CAST(:book AS bigint) IS NULL OR c.book_id = :book)
                           AND (CAST(:project AS bigint) IS NULL OR c.project_id = :project)
@@ -253,10 +268,10 @@ public class FinanceRepository {
                 .param("from", from)
                 .param("to", to)
                 .query((ResultSet rs, int rowNum) -> new CostRow(
-                        rs.getLong("id"),
-                        rs.getObject("book_id", Long.class),
+                        rs.getObject("public_id", UUID.class),
+                        rs.getObject("book_public_id", UUID.class),
                         titles.get(rs.getObject("book_id", Long.class)),
-                        rs.getObject("project_id", Long.class),
+                        rs.getObject("project_public_id", UUID.class),
                         rs.getString("project_title"),
                         rs.getString("description"),
                         rs.getString("category"),
@@ -267,19 +282,23 @@ public class FinanceRepository {
                 .list();
     }
 
-    public void insertCost(CostForm form, Long userId) {
+    /** What a cost hangs on, looked up once from the random ids the form carries. */
+    public record CostRefs(Long bookId, Long projectId) {
+    }
+
+    public void insertCost(CostForm form, CostRefs refs, Long userId) {
         db.sql("""
                         INSERT INTO costs (book_id, project_id, description, category, amount,
                                            vat_amount, supplier, incurred_on, created_by)
                         VALUES (:book, :project, :description, :category, :amount, :vat, :supplier,
                                 :incurred, :user)
                         """)
-                .params(costParams(form, userId))
+                .params(costParams(form, refs, userId))
                 .update();
     }
 
-    public int updateCost(long id, CostForm form) {
-        Map<String, Object> params = costParams(form, null);
+    public int updateCost(long id, CostForm form, CostRefs refs) {
+        Map<String, Object> params = costParams(form, refs, null);
         params.remove("user");
         params.put("id", id);
         return db.sql("""
@@ -293,10 +312,10 @@ public class FinanceRepository {
                 .update();
     }
 
-    private Map<String, Object> costParams(CostForm form, Long userId) {
+    private Map<String, Object> costParams(CostForm form, CostRefs refs, Long userId) {
         Map<String, Object> params = new LinkedHashMap<>();
-        params.put("book", form.bookId());
-        params.put("project", form.projectId());
+        params.put("book", refs.bookId());
+        params.put("project", refs.projectId());
         params.put("description", form.description());
         params.put("category", form.category());
         params.put("amount", form.amount());
@@ -312,11 +331,13 @@ public class FinanceRepository {
     public List<AgreementRow> agreementRows(Long authorId, Long bookId, String language) {
         Map<Long, String> titles = bookTitles(language);
         return db.sql("""
-                        SELECT ag.id, ag.author_id, a.name AS author_name, ag.book_id, ag.model,
-                               ag.share, ag.amount_per_copy, ag.advance, ag.starts_on, ag.ends_on,
-                               ag.note
+                        SELECT ag.public_id, a.public_id AS author_public_id,
+                               a.name AS author_name, ag.book_id, b.public_id AS book_public_id,
+                               ag.model, ag.share, ag.amount_per_copy, ag.advance, ag.starts_on,
+                               ag.ends_on, ag.note
                         FROM agreements ag
                         JOIN authors a ON a.id = ag.author_id
+                        JOIN books b ON b.id = ag.book_id
                         WHERE (CAST(:author AS bigint) IS NULL OR ag.author_id = :author)
                           AND (CAST(:book AS bigint) IS NULL OR ag.book_id = :book)
                         ORDER BY ag.starts_on DESC, ag.id DESC
@@ -324,10 +345,10 @@ public class FinanceRepository {
                 .param("author", authorId)
                 .param("book", bookId)
                 .query((ResultSet rs, int rowNum) -> new AgreementRow(
-                        rs.getLong("id"),
-                        rs.getLong("author_id"),
+                        rs.getObject("public_id", UUID.class),
+                        rs.getObject("author_public_id", UUID.class),
                         rs.getString("author_name"),
-                        rs.getLong("book_id"),
+                        rs.getObject("book_public_id", UUID.class),
                         titles.getOrDefault(rs.getLong("book_id"), ""),
                         rs.getString("model"),
                         rs.getBigDecimal("share"),
@@ -339,10 +360,11 @@ public class FinanceRepository {
                 .list();
     }
 
-    public long insertAgreement(FinanceRequests.AgreementForm form, Long userId) {
+    public long insertAgreement(FinanceRequests.AgreementForm form, long authorId, long bookId,
+                                Long userId) {
         Map<String, Object> params = new LinkedHashMap<>();
-        params.put("author", form.authorId());
-        params.put("book", form.bookId());
+        params.put("author", authorId);
+        params.put("book", bookId);
         params.put("model", form.model());
         params.put("share", form.share());
         params.put("amount", form.amountPerCopy());
@@ -379,10 +401,12 @@ public class FinanceRepository {
     public List<PayoutRow> payoutRows(Long authorId, LocalDate from, LocalDate to, String language) {
         Map<Long, String> titles = bookTitles(language);
         return db.sql("""
-                        SELECT p.id, p.author_id, a.name AS author_name, p.book_id, p.amount,
-                               p.paid_on, p.method, p.reference, p.note
+                        SELECT p.public_id, a.public_id AS author_public_id,
+                               a.name AS author_name, p.book_id, b.public_id AS book_public_id,
+                               p.amount, p.paid_on, p.method, p.reference, p.note
                         FROM royalty_payouts p
                         JOIN authors a ON a.id = p.author_id
+                        LEFT JOIN books b ON b.id = p.book_id
                         WHERE (CAST(:author AS bigint) IS NULL OR p.author_id = :author)
                           AND p.paid_on BETWEEN :from AND :to
                         ORDER BY p.paid_on DESC, p.id DESC
@@ -391,10 +415,10 @@ public class FinanceRepository {
                 .param("from", from)
                 .param("to", to)
                 .query((ResultSet rs, int rowNum) -> new PayoutRow(
-                        rs.getLong("id"),
-                        rs.getLong("author_id"),
+                        rs.getObject("public_id", UUID.class),
+                        rs.getObject("author_public_id", UUID.class),
                         rs.getString("author_name"),
-                        rs.getObject("book_id", Long.class),
+                        rs.getObject("book_public_id", UUID.class),
                         titles.get(rs.getObject("book_id", Long.class)),
                         rs.getBigDecimal("amount"),
                         rs.getDate("paid_on").toLocalDate(),
@@ -404,10 +428,10 @@ public class FinanceRepository {
                 .list();
     }
 
-    public void insertPayout(PayoutForm form, Long userId) {
+    public void insertPayout(PayoutForm form, long authorId, Long bookId, Long userId) {
         Map<String, Object> params = new LinkedHashMap<>();
-        params.put("author", form.authorId());
-        params.put("book", form.bookId());
+        params.put("author", authorId);
+        params.put("book", bookId);
         params.put("amount", form.amount());
         params.put("paid", form.paidOn());
         params.put("method", form.method());
@@ -425,18 +449,19 @@ public class FinanceRepository {
 
     // ---------------------------------------------------------------- who is owed what
 
+    /** A writer as the finance screens name one: inside by number, outside by random id. */
+    public record AuthorName(long id, UUID publicId, String name) {
+    }
+
     /** Every author who has at least one agreement, with the books those agreements cover. */
-    public Map<Long, String> authorsWithAgreements() {
-        Map<Long, String> authors = new LinkedHashMap<>();
-        db.sql("""
-                        SELECT DISTINCT a.id, a.name
+    public List<AuthorName> authorsWithAgreements() {
+        return db.sql("""
+                        SELECT DISTINCT a.id, a.public_id, a.name
                         FROM agreements ag JOIN authors a ON a.id = ag.author_id
                         ORDER BY a.name
                         """)
-                .query((ResultSet rs, int rowNum) -> Map.entry(rs.getLong("id"), rs.getString("name")))
-                .list()
-                .forEach(entry -> authors.put(entry.getKey(), entry.getValue()));
-        return authors;
+                .query(FinanceRepository::toAuthorName)
+                .list();
     }
 
     public List<Long> booksOfAuthorAgreements(long authorId) {
@@ -446,19 +471,21 @@ public class FinanceRepository {
                 .list();
     }
 
-    public List<Long> authorsOfBookAgreements(long bookId) {
-        return db.sql("SELECT DISTINCT author_id FROM agreements WHERE book_id = :book")
+    public List<AuthorName> authorsOfBookAgreements(long bookId) {
+        return db.sql("""
+                        SELECT DISTINCT a.id, a.public_id, a.name
+                        FROM agreements ag JOIN authors a ON a.id = ag.author_id
+                        WHERE ag.book_id = :book
+                        ORDER BY a.name
+                        """)
                 .param("book", bookId)
-                .query(Long.class)
+                .query(FinanceRepository::toAuthorName)
                 .list();
     }
 
-    public String authorName(long authorId) {
-        return db.sql("SELECT name FROM authors WHERE id = :id")
-                .param("id", authorId)
-                .query(String.class)
-                .optional()
-                .orElse("");
+    private static AuthorName toAuthorName(ResultSet rs, int rowNum) throws SQLException {
+        return new AuthorName(rs.getLong("id"), rs.getObject("public_id", UUID.class),
+                rs.getString("name"));
     }
 
     // ---------------------------------------------------------------- open invoices

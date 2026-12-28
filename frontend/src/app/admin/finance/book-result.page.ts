@@ -178,12 +178,12 @@ export class FinanceBookResultPageComponent {
   private readonly transloco = inject(TranslocoService);
 
   protected readonly upTo = signal(isoDay(new Date()));
-  private readonly bookId = signal<number | null>(null);
+  private readonly bookId = signal<string | null>(null);
 
   protected readonly result = load(() =>
     this.route.paramMap.pipe(
       switchMap((params) => {
-        const id = Number(params.get('id'));
+        const id = params.get('id') ?? '';
         this.bookId.set(id);
         return this.api.book(id, this.upTo());
       }),

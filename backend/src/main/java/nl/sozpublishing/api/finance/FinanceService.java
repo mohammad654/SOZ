@@ -5,9 +5,12 @@ import nl.sozpublishing.api.common.audit.AuditService;
 import nl.sozpublishing.api.common.error.ApiException;
 import nl.sozpublishing.api.common.error.ErrorCodes;
 import nl.sozpublishing.api.common.db.Months;
+import nl.sozpublishing.api.common.db.PublicIds;
 import nl.sozpublishing.api.common.money.Money;
 import nl.sozpublishing.api.common.security.CurrentUser;
 import nl.sozpublishing.api.common.text.Languages;
+import nl.sozpublishing.api.finance.FinanceRepository.AuthorName;
+import nl.sozpublishing.api.finance.FinanceRepository.CostRefs;
 import nl.sozpublishing.api.finance.FinanceDtos.AgreementRow;
 import nl.sozpublishing.api.finance.FinanceDtos.AuthorOwed;
 import nl.sozpublishing.api.finance.FinanceDtos.AuthorRoyaltyLine;
@@ -38,6 +41,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 
 /**
  * The finance use cases, for the owner only (R7.8). Every amount it answers with comes from
@@ -60,10 +64,12 @@ public class FinanceService {
     private final AuditService audit;
     private final CurrentUser currentUser;
     private final Languages languages;
+    private final PublicIds publicIds;
 
     public FinanceService(FinanceRepository repository, RoyaltyRepository royalties,
                           RoyaltyService royaltyService, RoyaltyCalculator calculator,
-                          AuditService audit, CurrentUser currentUser, Languages languages) {
+                          AuditService audit, CurrentUser currentUser, Languages languages,
+                          PublicIds publicIds) {
         this.repository = repository;
         this.royalties = royalties;
         this.royaltyService = royaltyService;
@@ -71,6 +77,7 @@ public class FinanceService {
         this.audit = audit;
         this.currentUser = currentUser;
         this.languages = languages;
+        this.publicIds = publicIds;
     }
 
     // ---------------------------------------------------------------- overview
@@ -80,6 +87,7 @@ public class FinanceService {
         checkPeriod(from, to);
         String language = languages.resolve(asked);
         Map<Long, String> titles = repository.bookTitles(language);
+        Map<Long, UUID> bookIds = repository.bookPublicIds();
         Map<Long, SalesTotals> salesPerBook = repository.salesPerBook(from, to);
         Map<Long, BigDecimal> costsPerBook = repository.costsPerBook(from, to);
 
@@ -97,7 +105,7 @@ public class FinanceService {
             BigDecimal royalty = window.earnedInPeriod(bookId, from, to);
             royaltyTotal = royaltyTotal.add(royalty);
             lines.add(new BookLine(
-                    bookId,
+                    bookIds.get(bookId),
                     titles.getOrDefault(bookId, ""),
                     sales.copies(),
                     sales.net(),
@@ -171,19 +179,21 @@ public class FinanceService {
         Map<Long, BigDecimal> paidOutPerAuthor = royalties.paidOutPerAuthor(upTo);
 
         List<AuthorOwed> owed = new ArrayList<>();
-        repository.authorsWithAgreements().forEach((authorId, name) -> {
+        for (AuthorName author : repository.authorsWithAgreements()) {
             BigDecimal earned = Money.ZERO;
             BigDecimal advances = Money.ZERO;
             BigDecimal owedNow = Money.ZERO;
-            for (Long bookId : booksPerAuthor.getOrDefault(authorId, Set.of())) {
-                BookRoyalty royalty = window.forBook(authorId, bookId, upTo, paidOutPerAuthorAndBook);
+            for (Long bookId : booksPerAuthor.getOrDefault(author.id(), Set.of())) {
+                BookRoyalty royalty =
+                        window.forBook(author.id(), bookId, upTo, paidOutPerAuthorAndBook);
                 earned = earned.add(royalty.earned());
                 advances = advances.add(royalty.advance());
                 owedNow = owedNow.add(royalty.owed());
             }
-            owed.add(new AuthorOwed(authorId, name, Money.cents(earned), Money.cents(advances),
-                    paidOutPerAuthor.getOrDefault(authorId, Money.ZERO), Money.cents(owedNow)));
-        });
+            owed.add(new AuthorOwed(author.publicId(), author.name(), Money.cents(earned),
+                    Money.cents(advances),
+                    paidOutPerAuthor.getOrDefault(author.id(), Money.ZERO), Money.cents(owedNow)));
+        }
         return owed;
     }
 
@@ -198,7 +208,8 @@ public class FinanceService {
     // ---------------------------------------------------------------- one book (R7.7)
 
     /** For one book at any moment: cost, income, what the writers are owed, what Soz keeps. */
-    public BookResult bookResult(long bookId, LocalDate upTo, String asked) {
+    public BookResult bookResult(UUID bookPublicId, LocalDate upTo, String asked) {
+        long bookId = publicIds.require("books", bookPublicId);
         String language = languages.resolve(asked);
         Map<Long, String> titles = repository.bookTitles(language);
         if (!titles.containsKey(bookId)) {
@@ -214,18 +225,18 @@ public class FinanceService {
         BigDecimal paidOut = Money.ZERO;
         BigDecimal owed = Money.ZERO;
         List<AgreementRow> agreements = repository.agreementRows(null, bookId, language);
-        for (Long authorId : repository.authorsOfBookAgreements(bookId)) {
-            BookRoyalty royalty = royaltyService.forBook(authorId, bookId, upTo);
+        for (AuthorName author : repository.authorsOfBookAgreements(bookId)) {
+            BookRoyalty royalty = royaltyService.forBook(author.id(), bookId, upTo);
             AgreementRow newest = agreements.stream()
-                    .filter(row -> row.authorId() == authorId)
+                    .filter(row -> author.publicId().equals(row.authorId()))
                     .findFirst()
                     .orElse(null);
             advances = advances.add(royalty.advance());
             paidOut = paidOut.add(royalty.paidOut());
             owed = owed.add(royalty.owed());
             authorLines.add(new AuthorRoyaltyLine(
-                    authorId,
-                    repository.authorName(authorId),
+                    author.publicId(),
+                    author.name(),
                     newest == null ? null : newest.model(),
                     newest == null ? null : newest.share(),
                     newest == null ? null : newest.amountPerCopy(),
@@ -240,7 +251,7 @@ public class FinanceService {
                 .forEach((month, totals) -> perMonth.add(new Point(month.toString(), totals.net())));
 
         return new BookResult(
-                bookId,
+                bookPublicId,
                 titles.get(bookId),
                 repository.bookSlug(bookId),
                 stock == null ? 0 : stock,
@@ -263,8 +274,9 @@ public class FinanceService {
 
     // ---------------------------------------------------------------- agreements
 
-    public List<AgreementRow> agreements(Long authorId, Long bookId, String asked) {
-        return repository.agreementRows(authorId, bookId, languages.resolve(asked));
+    public List<AgreementRow> agreements(UUID authorId, UUID bookId, String asked) {
+        return repository.agreementRows(publicIds.optional("authors", authorId),
+                publicIds.optional("books", bookId), languages.resolve(asked));
     }
 
     /** A new agreement. The terms of an agreement are never edited; a new one replaces it (§9.6). */
@@ -283,20 +295,24 @@ public class FinanceService {
         if (form.endsOn() != null && form.endsOn().isBefore(form.startsOn())) {
             throw ApiException.field(ErrorCodes.VALIDATION_FAILED, "endsOn", "before.start");
         }
+        long authorId = publicIds.require("authors", form.authorId());
+        long bookId = publicIds.require("books", form.bookId());
         long id;
         try {
-            id = repository.insertAgreement(form, currentUser.idOrNull());
+            id = repository.insertAgreement(form, authorId, bookId, currentUser.idOrNull());
         } catch (DuplicateKeyException alreadyOpen) {
             throw ApiException.conflict(ErrorCodes.AGREEMENT_OVERLAP,
                     "This writer already has an open agreement for this book.");
         }
         record(AuditActions.AGREEMENT_SAVED, "agreement", id,
-                Map.of("author", form.authorId(), "book", form.bookId(), "model", form.model()));
-        return repository.agreementRows(null, form.bookId(), languages.resolve(asked));
+                Map.of("author", form.authorId().toString(), "book", form.bookId().toString(),
+                        "model", form.model()));
+        return repository.agreementRows(null, bookId, languages.resolve(asked));
     }
 
     /** Closing an agreement, so a new one can take over from the next day. */
-    public List<AgreementRow> endAgreement(long id, AgreementEndForm form, String asked) {
+    public List<AgreementRow> endAgreement(UUID publicId, AgreementEndForm form, String asked) {
+        long id = publicIds.require("agreements", publicId);
         if (repository.endAgreement(id, form.endsOn()) == 0) {
             throw ApiException.notFound();
         }
@@ -306,13 +322,14 @@ public class FinanceService {
 
     // ---------------------------------------------------------------- costs
 
-    public List<CostRow> costs(Long bookId, Long projectId, LocalDate from, LocalDate to,
+    public List<CostRow> costs(UUID bookId, UUID projectId, LocalDate from, LocalDate to,
                                String asked) {
         checkPeriod(from, to);
-        return repository.costRows(bookId, projectId, from, to, languages.resolve(asked));
+        return repository.costRows(publicIds.optional("books", bookId),
+                publicIds.optional("projects", projectId), from, to, languages.resolve(asked));
     }
 
-    public List<CostRow> saveCost(Long id, CostForm form, LocalDate from, LocalDate to,
+    public List<CostRow> saveCost(UUID publicId, CostForm form, LocalDate from, LocalDate to,
                                   String asked) {
         if (!COST_CATEGORIES.contains(form.category())) {
             throw ApiException.field(ErrorCodes.VALIDATION_FAILED, "category", "unknown");
@@ -320,9 +337,12 @@ public class FinanceService {
         if (form.bookId() == null && form.projectId() == null) {
             throw ApiException.field(ErrorCodes.VALIDATION_FAILED, "bookId", "required");
         }
+        CostRefs refs = new CostRefs(publicIds.optional("books", form.bookId()),
+                publicIds.optional("projects", form.projectId()));
+        Long id = publicId == null ? null : publicIds.require("costs", publicId);
         if (id == null) {
-            repository.insertCost(form, currentUser.idOrNull());
-        } else if (repository.updateCost(id, form) == 0) {
+            repository.insertCost(form, refs, currentUser.idOrNull());
+        } else if (repository.updateCost(id, form, refs) == 0) {
             throw ApiException.notFound();
         }
         record(AuditActions.COST_SAVED, "cost", id,
@@ -332,9 +352,10 @@ public class FinanceService {
 
     // ---------------------------------------------------------------- sales
 
-    public List<SaleRow> sales(Long bookId, LocalDate from, LocalDate to, String asked) {
+    public List<SaleRow> sales(UUID bookId, LocalDate from, LocalDate to, String asked) {
         checkPeriod(from, to);
-        return repository.saleRows(bookId, from, to, languages.resolve(asked));
+        return repository.saleRows(publicIds.optional("books", bookId), from, to,
+                languages.resolve(asked));
     }
 
     /**
@@ -361,8 +382,9 @@ public class FinanceService {
             vat = vat.negate();
             net = net.negate();
         }
-        repository.insertSale(form, gross, vat, net, currentUser.idOrNull());
-        record(AuditActions.SALE_ENTERED, "book", form.bookId(),
+        long bookId = publicIds.require("books", form.bookId());
+        repository.insertSale(form, bookId, gross, vat, net, currentUser.idOrNull());
+        record(AuditActions.SALE_ENTERED, "book", bookId,
                 Map.of("quantity", form.quantity(), "gross", gross.toPlainString(),
                         "channel", form.channel()));
         return repository.saleRows(null, from, to, languages.resolve(asked));
@@ -370,14 +392,17 @@ public class FinanceService {
 
     // ---------------------------------------------------------------- payouts
 
-    public List<PayoutRow> payouts(Long authorId, LocalDate from, LocalDate to, String asked) {
+    public List<PayoutRow> payouts(UUID authorId, LocalDate from, LocalDate to, String asked) {
         checkPeriod(from, to);
-        return repository.payoutRows(authorId, from, to, languages.resolve(asked));
+        return repository.payoutRows(publicIds.optional("authors", authorId), from, to,
+                languages.resolve(asked));
     }
 
     public List<PayoutRow> addPayout(PayoutForm form, LocalDate from, LocalDate to, String asked) {
-        repository.insertPayout(form, currentUser.idOrNull());
-        record(AuditActions.PAYOUT_SAVED, "author", form.authorId(),
+        long authorId = publicIds.require("authors", form.authorId());
+        repository.insertPayout(form, authorId, publicIds.optional("books", form.bookId()),
+                currentUser.idOrNull());
+        record(AuditActions.PAYOUT_SAVED, "author", authorId,
                 Map.of("amount", form.amount().toPlainString(), "paidOn", form.paidOn().toString()));
         return repository.payoutRows(null, from, to, languages.resolve(asked));
     }

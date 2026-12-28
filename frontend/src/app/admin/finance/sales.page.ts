@@ -306,7 +306,7 @@ export class FinanceSalesPageComponent {
   protected readonly list = listPage(() => this.rows());
 
   protected form: ManualSaleForm = {
-    bookId: 0,
+    bookId: '',
     channel: 'BOOKSHOP',
     soldOn: isoDay(new Date()),
     quantity: 1,

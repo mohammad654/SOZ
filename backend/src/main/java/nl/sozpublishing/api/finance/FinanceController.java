@@ -36,6 +36,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.UUID;
 
 /**
  * The finance screens, for the owner only (R7.8). It sits under /owner, where the security rules
@@ -68,7 +69,7 @@ public class FinanceController {
     }
 
     @GetMapping("/books/{id}")
-    public BookResult book(@PathVariable @Min(1) long id,
+    public BookResult book(@PathVariable UUID id,
                            @RequestParam(required = false)
                            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate upTo,
                            @RequestParam(required = false) String lang) {
@@ -84,8 +85,8 @@ public class FinanceController {
     // ---------------------------------------------------------------- agreements
 
     @GetMapping("/agreements")
-    public List<AgreementRow> agreements(@RequestParam(required = false) Long authorId,
-                                         @RequestParam(required = false) Long bookId,
+    public List<AgreementRow> agreements(@RequestParam(required = false) UUID authorId,
+                                         @RequestParam(required = false) UUID bookId,
                                          @RequestParam(required = false) String lang) {
         return finance.agreements(authorId, bookId, lang);
     }
@@ -97,7 +98,7 @@ public class FinanceController {
     }
 
     @PostMapping("/agreements/{id}/end")
-    public List<AgreementRow> endAgreement(@PathVariable @Min(1) long id,
+    public List<AgreementRow> endAgreement(@PathVariable UUID id,
                                            @Valid @RequestBody AgreementEndForm form,
                                            @RequestParam(required = false) String lang) {
         return finance.endAgreement(id, form, lang);
@@ -106,8 +107,8 @@ public class FinanceController {
     // ---------------------------------------------------------------- costs
 
     @GetMapping("/costs")
-    public List<CostRow> costs(@RequestParam(required = false) Long bookId,
-                               @RequestParam(required = false) Long projectId,
+    public List<CostRow> costs(@RequestParam(required = false) UUID bookId,
+                               @RequestParam(required = false) UUID projectId,
                                @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
                                @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
                                @RequestParam(required = false) String lang) {
@@ -123,7 +124,7 @@ public class FinanceController {
     }
 
     @PutMapping("/costs/{id}")
-    public List<CostRow> updateCost(@PathVariable @Min(1) long id,
+    public List<CostRow> updateCost(@PathVariable UUID id,
                                     @Valid @RequestBody CostForm form,
                                     @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
                                     @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
@@ -134,7 +135,7 @@ public class FinanceController {
     // ---------------------------------------------------------------- sales and payouts
 
     @GetMapping("/sales")
-    public List<SaleRow> sales(@RequestParam(required = false) Long bookId,
+    public List<SaleRow> sales(@RequestParam(required = false) UUID bookId,
                                @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
                                @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
                                @RequestParam(required = false) String lang) {
@@ -150,7 +151,7 @@ public class FinanceController {
     }
 
     @GetMapping("/payouts")
-    public List<PayoutRow> payouts(@RequestParam(required = false) Long authorId,
+    public List<PayoutRow> payouts(@RequestParam(required = false) UUID authorId,
                                    @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
                                    @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
                                    @RequestParam(required = false) String lang) {
@@ -173,7 +174,7 @@ public class FinanceController {
     }
 
     @GetMapping("/invoices/{id}")
-    public InvoiceDetail invoice(@PathVariable @Min(1) long id) {
+    public InvoiceDetail invoice(@PathVariable UUID id) {
         return invoices.invoice(id);
     }
 
@@ -183,18 +184,18 @@ public class FinanceController {
     }
 
     @PostMapping("/invoices/{id}/sent")
-    public InvoiceDetail sendInvoice(@PathVariable @Min(1) long id) {
+    public InvoiceDetail sendInvoice(@PathVariable UUID id) {
         return invoices.sendInvoice(id);
     }
 
     @PostMapping("/invoices/{id}/payments")
-    public InvoiceDetail payInvoice(@PathVariable @Min(1) long id,
+    public InvoiceDetail payInvoice(@PathVariable UUID id,
                                     @Valid @RequestBody InvoicePaymentForm form) {
         return invoices.payInvoice(id, form);
     }
 
     @PostMapping("/invoices/{id}/credit")
-    public InvoiceDetail creditInvoice(@PathVariable @Min(1) long id) {
+    public InvoiceDetail creditInvoice(@PathVariable UUID id) {
         return invoices.creditInvoice(id);
     }
 

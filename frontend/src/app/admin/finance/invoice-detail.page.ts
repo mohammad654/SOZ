@@ -198,13 +198,13 @@ export class FinanceInvoiceDetailPageComponent {
   private readonly transloco = inject(TranslocoService);
   private readonly toasts = inject(ToastService);
 
-  private readonly invoiceId = signal<number | null>(null);
+  private readonly invoiceId = signal<string | null>(null);
   private readonly changed = signal<InvoiceDetail | null>(null);
 
   protected readonly result = load(() =>
     this.route.paramMap.pipe(
       switchMap((params) => {
-        const id = Number(params.get('id'));
+        const id = params.get('id') ?? '';
         this.invoiceId.set(id);
         this.changed.set(null);
         return this.api.invoice(id);

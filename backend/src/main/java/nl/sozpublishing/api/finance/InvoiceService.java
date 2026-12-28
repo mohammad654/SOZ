@@ -3,6 +3,7 @@ package nl.sozpublishing.api.finance;
 import nl.sozpublishing.api.common.audit.AuditActions;
 import nl.sozpublishing.api.common.audit.AuditService;
 import nl.sozpublishing.api.common.config.TimeConfig;
+import nl.sozpublishing.api.common.db.PublicIds;
 import nl.sozpublishing.api.common.error.ApiException;
 import nl.sozpublishing.api.common.error.ErrorCodes;
 import nl.sozpublishing.api.common.money.Money;
@@ -40,20 +41,26 @@ public class InvoiceService {
     private final OrderRepository orders;
     private final AuditService audit;
     private final CurrentUser currentUser;
+    private final PublicIds publicIds;
 
     public InvoiceService(InvoiceRepository repository, OrderRepository orders, AuditService audit,
-                          CurrentUser currentUser) {
+                          CurrentUser currentUser, PublicIds publicIds) {
         this.repository = repository;
         this.orders = orders;
         this.audit = audit;
         this.currentUser = currentUser;
+        this.publicIds = publicIds;
     }
 
     public List<InvoiceRow> invoices(String status) {
         return repository.invoiceRows(status);
     }
 
-    public InvoiceDetail invoice(long id) {
+    public InvoiceDetail invoice(UUID publicId) {
+        return invoiceById(publicIds.require("invoices", publicId));
+    }
+
+    private InvoiceDetail invoiceById(long id) {
         InvoiceDetail detail = repository.invoice(id);
         if (detail == null) {
             throw ApiException.notFound();
@@ -68,7 +75,7 @@ public class InvoiceService {
             throw ApiException.field(ErrorCodes.VALIDATION_FAILED, "type", "unknown");
         }
         long id = saveInvoice(form, null);
-        InvoiceDetail detail = repository.invoice(id);
+        InvoiceDetail detail = invoiceById(id);
         record(AuditActions.INVOICE_ISSUED, id,
                 Map.of("number", detail.invoice().number(), "total",
                         detail.invoice().total().toPlainString()));
@@ -89,7 +96,8 @@ public class InvoiceService {
         }
         BigDecimal total = Money.cents(subtotal.add(vat));
         return repository.insertInvoice(form, amounts, Money.cents(subtotal), Money.cents(vat),
-                total, orderIdOf(form.orderId()), creditOfInvoiceId, currentUser.idOrNull());
+                total, publicIds.optional("authors", form.authorId()), orderIdOf(form.orderId()),
+                creditOfInvoiceId, currentUser.idOrNull());
     }
 
     /**
@@ -104,28 +112,22 @@ public class InvoiceService {
                 .orElseThrow(() -> ApiException.field(ErrorCodes.VALIDATION_FAILED, "orderId", "unknown"));
     }
 
-    public InvoiceDetail sendInvoice(long id) {
-        requireInvoice(id);
+    public InvoiceDetail sendInvoice(UUID publicId) {
+        long id = publicIds.require("invoices", publicId);
         if (repository.markInvoiceSent(id) == 0) {
             throw ApiException.conflict(ErrorCodes.INVOICE_SENT, "This invoice was already sent.");
         }
-        return invoice(id);
+        return invoiceById(id);
     }
 
-    public InvoiceDetail payInvoice(long id, InvoicePaymentForm form) {
-        requireInvoice(id);
+    public InvoiceDetail payInvoice(UUID publicId, InvoicePaymentForm form) {
+        long id = publicIds.require("invoices", publicId);
         Instant paidAt = form.paidOn().atStartOfDay(TimeConfig.DUTCH_ZONE).toInstant();
         if (repository.addInvoicePayment(id, Money.cents(form.amount()), paidAt) == 0) {
             throw ApiException.conflict(ErrorCodes.INVOICE_SENT,
                     "This invoice can no longer take a payment.");
         }
-        return invoice(id);
-    }
-
-    private void requireInvoice(long id) {
-        if (!repository.invoiceExists(id)) {
-            throw ApiException.notFound();
-        }
+        return invoiceById(id);
     }
 
     /**
@@ -133,8 +135,9 @@ public class InvoiceService {
      * round, and the original is closed (§9.8).
      */
     @Transactional
-    public InvoiceDetail creditInvoice(long id) {
-        InvoiceDetail original = invoice(id);
+    public InvoiceDetail creditInvoice(UUID publicId) {
+        long id = publicIds.require("invoices", publicId);
+        InvoiceDetail original = invoiceById(id);
         if ("CREDITED".equals(original.invoice().status())) {
             throw ApiException.conflict(ErrorCodes.CONFLICT, "This invoice was already credited.");
         }

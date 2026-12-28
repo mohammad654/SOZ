@@ -38,7 +38,7 @@ public final class FinanceDtos {
 
     /** A book in the overview: enough to see which titles carry the period. */
     public record BookLine(
-            long bookId,
+            UUID bookId,
             String title,
             int copies,
             BigDecimal netSales,
@@ -52,7 +52,7 @@ public final class FinanceDtos {
      * keeps (R7.7). The share is shown here because this screen is the owner's.
      */
     public record BookResult(
-            long bookId,
+            UUID bookId,
             String title,
             String slug,
             int stock,
@@ -75,7 +75,7 @@ public final class FinanceDtos {
 
     /** What one writer earned and is owed on one book. */
     public record AuthorRoyaltyLine(
-            long authorId,
+            UUID authorId,
             String authorName,
             String model,
             BigDecimal share,
@@ -87,10 +87,10 @@ public final class FinanceDtos {
     }
 
     public record AgreementRow(
-            long id,
-            long authorId,
+            UUID id,
+            UUID authorId,
             String authorName,
-            long bookId,
+            UUID bookId,
             String bookTitle,
             String model,
             BigDecimal share,
@@ -102,10 +102,10 @@ public final class FinanceDtos {
     }
 
     public record CostRow(
-            long id,
-            Long bookId,
+            UUID id,
+            UUID bookId,
             String bookTitle,
-            Long projectId,
+            UUID projectId,
             String projectTitle,
             String description,
             String category,
@@ -116,8 +116,8 @@ public final class FinanceDtos {
     }
 
     public record SaleRow(
-            long id,
-            long bookId,
+            UUID id,
+            UUID bookId,
             String bookTitle,
             String channel,
             UUID orderId,
@@ -132,10 +132,10 @@ public final class FinanceDtos {
     }
 
     public record PayoutRow(
-            long id,
-            long authorId,
+            UUID id,
+            UUID authorId,
             String authorName,
-            Long bookId,
+            UUID bookId,
             String bookTitle,
             BigDecimal amount,
             LocalDate paidOn,
@@ -146,7 +146,7 @@ public final class FinanceDtos {
 
     /** What one writer is owed over all their books, and what has already gone out. */
     public record AuthorOwed(
-            long authorId,
+            UUID authorId,
             String authorName,
             BigDecimal earned,
             BigDecimal advances,
@@ -155,7 +155,7 @@ public final class FinanceDtos {
     }
 
     public record InvoiceLineRow(
-            long id,
+            UUID id,
             String description,
             BigDecimal quantity,
             BigDecimal unitPrice,
@@ -165,7 +165,7 @@ public final class FinanceDtos {
     }
 
     public record InvoiceRow(
-            long id,
+            UUID id,
             String number,
             String type,
             String status,
@@ -182,14 +182,14 @@ public final class FinanceDtos {
     /** One invoice with everything the print layout needs (§9.8, D-12 for the layout). */
     public record InvoiceDetail(
             InvoiceRow invoice,
-            Long authorId,
+            UUID authorId,
             String authorName,
             UUID orderId,
             String orderNumber,
             String customerAddress,
             String customerEmail,
             String note,
-            Long creditOfInvoiceId,
+            UUID creditOfInvoiceId,
             String creditOfNumber,
             List<InvoiceLineRow> lines) {
     }
