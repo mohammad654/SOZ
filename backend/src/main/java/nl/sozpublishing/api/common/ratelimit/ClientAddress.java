@@ -5,6 +5,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.List;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 /**
  * The real client address. X-Forwarded-For is trusted only when the request comes from the local
@@ -14,8 +15,9 @@ import java.util.Set;
 public class ClientAddress {
 
     private static final Set<String> TRUSTED_PROXIES = Set.of("127.0.0.1", "0:0:0:0:0:0:0:1", "::1");
-    private static final List<String> PRIVATE_PREFIXES = List.of("10.", "192.168.", "172.16.", "172.17.",
-            "172.18.", "172.19.", "172.2", "172.30.", "172.31.");
+    private static final List<String> PRIVATE_PREFIXES = List.of("10.", "192.168.");
+    /** 172.16.0.0/12: the second number runs from 16 to 31 and 172.200.0.1 is not in it. */
+    private static final Pattern PRIVATE_172 = Pattern.compile("^172\\.(1[6-9]|2[0-9]|3[01])\\..*");
 
     public String of(HttpServletRequest request) {
         String direct = request.getRemoteAddr();
@@ -36,6 +38,7 @@ public class ClientAddress {
 
     private boolean isTrusted(String address) {
         return TRUSTED_PROXIES.contains(address)
-                || PRIVATE_PREFIXES.stream().anyMatch(address::startsWith);
+                || PRIVATE_PREFIXES.stream().anyMatch(address::startsWith)
+                || PRIVATE_172.matcher(address).matches();
     }
 }

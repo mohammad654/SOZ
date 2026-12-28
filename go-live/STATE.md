@@ -11,7 +11,7 @@ Branch `go-live`, from tag `pre-go-live` (3d199c9 on `soz/build`). Last session:
 | --- | --- | --- | --- |
 | 1 | prepare | done | `mvn verify` green, 5 tests; COVERAGE.md has 178 endpoints + 76 routes |
 | 2 | ids | done | 12 tests green: every table has a filled unique `public_id`, no GET answer, export or mail link holds a number, and `1`/`2`/another writer's uuid/rubbish in every `{id}` address is refused |
-| 3 | login | open | |
+| 3 | login | done | 28 tests green: registering, confirming, signing in and out, forgetting and changing a password, the rate limit, the cookies, the CSRF token and the one-use links |
 | 4 | email | open | |
 | 5 | security | open | |
 | 6 | database | open | |
@@ -57,6 +57,8 @@ Branch `go-live`, from tag `pre-go-live` (3d199c9 on `soz/build`). Last session:
 | ID-03 | high | `owner/OwnerRepository.java:22` | after the audit query took a join, the sort fallback named `l.at` as a key, so `GET /owner/audit` answered 500 (`non-integer constant in ORDER BY`) | fixed: the fallback is the request name `at`; the JSON scan now fails on any 5xx as well | `go-live/logs/ids-get-scan.txt` has `200 owner /api/v1/owner/audit` |
 | ID-04 | medium | `db/demo/demo-data.sql:359` | two demo notifications linked to `/writer/projects/3`, a number in a link a writer clicks | fixed: the seed takes the project's `public_id` | `go-live/logs/ids-mail-links.txt` empty |
 | ID-05 | low | `frontend` templates | `npx tsc --noEmit` does not read Angular templates: four `form.authorId === 0` tests survived the change to a uuid and only `npm run build` found them | fixed; from now on a frontend change is proved with `npm run build`, not with `tsc` | `go-live/logs/ids-web-build.log` |
+| LOG-01 | high | `auth/AuthService.java:115` | registering hashed the password only for a new address, so the answer said which addresses exist: 26 ms against 505 ms | fixed: the password is hashed before the address is looked up, so both paths cost the same bcrypt | `RegisterIT.anExistingAddressIsNotFaster`, ratio 0.05 → over 0.5 |
+| LOG-02 | medium | `common/ratelimit/ClientAddress.java:21` | the list of private networks held the prefix `172.2`, so a visitor from a public address such as `172.200.0.1` was taken for the proxy and could set their own rate limit key with a header | fixed: 172.16.0.0/12 is matched exactly | `ClientAddressTest`, 8 cases |
 | PRE-01 | low | `public/book-detail.page.ts:686,693`, `ui/modal.ts:15` | 5 lint errors: a click handler without a key handler, and not focusable | open — phases `angular` and `layout` | `go-live/logs/frontend-lint.log` |
 | PRE-02 | none | `proxy.conf.mjs`, `bootstrap` | knip calls both unused; both are used | no fix: `angular.json:80` names the proxy, `src/styles.scss:18` imports bootstrap | `go-live/logs/knip.log` |
 | PRE-03 | low | `src/styles.scss` | 8 Sass `@import` / `mixed-decls` deprecation warnings in the build | open — phase `clean` | `go-live/logs/frontend-build.log` |
@@ -82,6 +84,13 @@ Branch `go-live`, from tag `pre-go-live` (3d199c9 on `soz/build`). Last session:
 - **The audit log keeps the number it was written with.** `common/audit/AuditEntities` says which
   table an entity name belongs to, and the owner's screen is given the uuid: one query per kind of
   record on the page, never one per row.
+- **Every login case gets its own `X-Forwarded-For`.** The limit stays 5 forms an hour and 10
+  sign-ins in 15 minutes; `ApiClient.from(ip)` gives each case an address of its own, which the API
+  believes only because the test itself runs on localhost. One test spends a whole limit on purpose,
+  to prove the 429 and its `Retry-After`.
+- **Nothing secret is kept in the browser.** `localStorage` and `sessionStorage` hold only the
+  consent choice, the basket, the favourites, the purchases already counted and the admin's dark
+  coat; no token and no password. Checked by reading every use in `frontend/src/app`.
 - **An old basket or favourites list in the browser is dropped, not migrated.** `isUuid` in
   `core/favourites.service.ts` throws numeric entries away while reading, so nothing numeric is
   ever sent and no error is shown.

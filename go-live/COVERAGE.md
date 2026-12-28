@@ -20,10 +20,10 @@ Endpoints: 178. Routes: 76.
 | `GET /api/v1/account/offers` | AccountController | yes | 2 | ok |
 | `GET /api/v1/account/orders` | AccountController | yes | 2 | ok |
 | `GET /api/v1/account/orders/{number}` | AccountController | yes | 2 | ok |
-| `GET /api/v1/account/overview` | AccountController | yes | 2 | ok |
-| `POST /api/v1/account/password` | AccountController | no |  |  |
+| `GET /api/v1/account/overview` | AccountController | yes | 2, 3 | ok |
+| `POST /api/v1/account/password` | AccountController | yes | 3 | ok |
 | `GET /api/v1/account/profile` | AccountController | yes | 2 | ok |
-| `PUT /api/v1/account/profile` | AccountController | no |  |  |
+| `PUT /api/v1/account/profile` | AccountController | yes | 3 | ok |
 | `GET /api/v1/account/reviews` | AccountController | yes | 2 | ok |
 | `POST /api/v1/account/reviews` | AccountController | no |  |  |
 | `DELETE /api/v1/account/reviews/{id}` | AccountController | yes | 2 | ok |
@@ -109,13 +109,13 @@ Endpoints: 178. Routes: 76.
 | `POST /api/v1/admin/stock/movements` | AdminCatalogueController | no |  |  |
 | `GET /api/v1/admin/withdrawals` | AdminShopController | yes | 2 | ok |
 | `POST /api/v1/admin/withdrawals/{id}/handled` | AdminShopController | yes | 2 | ok |
-| `POST /api/v1/auth/forgot` | AuthController | yes | 2 | ok |
-| `POST /api/v1/auth/login` | AuthController | part | prepare | ok: right and wrong password (DemoReaderSignsInIT); the rest in `login` |
-| `POST /api/v1/auth/logout` | AuthController | no |  |  |
-| `GET /api/v1/auth/me` | AuthController | part | prepare | ok: signed out and signed in (ApiStartsIT, DemoReaderSignsInIT); numeric id open (ID-01) |
-| `POST /api/v1/auth/register` | AuthController | no |  |  |
-| `POST /api/v1/auth/reset` | AuthController | no |  |  |
-| `POST /api/v1/auth/verify` | AuthController | no |  |  |
+| `POST /api/v1/auth/forgot` | AuthController | yes | 2, 3 | ok |
+| `POST /api/v1/auth/login` | AuthController | yes | prepare, 3 | ok |
+| `POST /api/v1/auth/logout` | AuthController | yes | 3 | ok |
+| `GET /api/v1/auth/me` | AuthController | yes | prepare, 3 | ok |
+| `POST /api/v1/auth/register` | AuthController | yes | 3 | ok |
+| `POST /api/v1/auth/reset` | AuthController | yes | 3 | ok |
+| `POST /api/v1/auth/verify` | AuthController | yes | 3 | ok |
 | `GET /api/v1/owner/audit` | OwnerController | yes | 2 | ok |
 | `GET /api/v1/owner/audit/actions` | OwnerController | yes | 2 | ok |
 | `GET /api/v1/owner/finance/agreements` | FinanceController | yes | 2 | ok |
@@ -144,8 +144,8 @@ Endpoints: 178. Routes: 76.
 | `POST /api/v1/owner/finance/sales` | FinanceController | no |  |  |
 | `GET /api/v1/owner/finance/years/{year}` | FinanceController | yes | 2 | ok |
 | `GET /api/v1/owner/users` | OwnerController | yes | 2 | ok |
-| `POST /api/v1/owner/users/{id}/enabled` | OwnerController | yes | 2 | ok |
-| `POST /api/v1/owner/users/{id}/role` | OwnerController | yes | 2 | ok |
+| `POST /api/v1/owner/users/{id}/enabled` | OwnerController | yes | 2, 3 | ok |
+| `POST /api/v1/owner/users/{id}/role` | OwnerController | yes | 2, 3 | ok |
 | `GET /api/v1/public/authors` | PublicCatalogueController | yes | 2 | ok |
 | `GET /api/v1/public/authors/{slug}` | PublicCatalogueController | yes | 2 | ok |
 | `GET /api/v1/public/books` | PublicCatalogueController | yes | 2 | ok |

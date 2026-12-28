@@ -114,6 +114,9 @@ public class AuthService {
         String email = request.email().trim().toLowerCase(Locale.ROOT);
         checkPassword(request.password(), email);
         String language = languages.resolve(request.language());
+        // Hashing before asking whether the address exists: bcrypt is by far the slowest step, so
+        // doing it only for a new address would let the answer time say that an address is taken.
+        String passwordHash = passwordEncoder.encode(request.password());
 
         if (users.emailExists(email)) {
             // The answer must not say that the address is taken; the owner of the address is told
@@ -124,7 +127,7 @@ public class AuthService {
             return;
         }
 
-        long userId = users.create(email, passwordEncoder.encode(request.password()), role, language,
+        long userId = users.create(email, passwordHash, role, language,
                 trimmed(request.firstName()), trimmed(request.lastName()));
         String token = tokens.create(userId, email, TokenService.EMAIL_VERIFY, VERIFY_VALID);
         MailTexts.MailContent mail = mailTexts.render("verify-email", language,

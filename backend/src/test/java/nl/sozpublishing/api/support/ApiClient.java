@@ -33,9 +33,49 @@ public class ApiClient {
             .build();
     private final Map<String, String> cookies = new LinkedHashMap<>();
     private final String baseUrl;
+    private String forwardedFor;
+    private boolean sendCsrf = true;
+    private String csrfOverride;
 
     public ApiClient(int port) {
         this.baseUrl = "http://localhost:" + port;
+    }
+
+    /**
+     * Makes every request look as if it came through the proxy from this address. The API trusts
+     * X-Forwarded-For only from localhost, which is where a test runs, so one case can have a rate
+     * limit of its own instead of using up the limit of the next case.
+     */
+    public ApiClient from(String address) {
+        this.forwardedFor = address;
+        return this;
+    }
+
+    /** The next requests carry no CSRF token, the way a forged request from another site does. */
+    public ApiClient withoutCsrf() {
+        this.sendCsrf = false;
+        this.csrfOverride = null;
+        return this;
+    }
+
+    /** The next requests carry this CSRF token instead of the one in the cookie. */
+    public ApiClient withCsrf(String token) {
+        this.sendCsrf = true;
+        this.csrfOverride = token;
+        return this;
+    }
+
+    /** Back to a normal browser: the token from the cookie. */
+    public ApiClient withOwnCsrf() {
+        this.sendCsrf = true;
+        this.csrfOverride = null;
+        return this;
+    }
+
+    /** Puts a session cookie back, to try an id that was signed out. */
+    public ApiClient withSession(String value) {
+        cookies.put(SESSION_COOKIE, value);
+        return this;
     }
 
     public Response get(String path) {
@@ -68,8 +108,11 @@ public class ApiClient {
                     .reduce((a, b) -> a + "; " + b)
                     .orElseThrow());
         }
-        String csrf = cookies.get(CSRF_COOKIE);
-        if (csrf != null && !"GET".equals(method)) {
+        if (forwardedFor != null) {
+            request.header("X-Forwarded-For", forwardedFor);
+        }
+        String csrf = csrfOverride != null ? csrfOverride : cookies.get(CSRF_COOKIE);
+        if (sendCsrf && csrf != null && !"GET".equals(method)) {
             request.header(CSRF_HEADER, csrf);
         }
         request.method(method, json == null
@@ -121,6 +164,14 @@ public class ApiClient {
 
         public boolean isOk() {
             return status >= 200 && status < 300;
+        }
+
+        /** Every value of a header, such as all the Set-Cookie lines of one answer. */
+        public List<String> headerValues(String name) {
+            return headers.entrySet().stream()
+                    .filter(e -> e.getKey().equalsIgnoreCase(name))
+                    .flatMap(e -> e.getValue().stream())
+                    .toList();
         }
 
         public String header(String name) {
