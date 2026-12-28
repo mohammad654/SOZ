@@ -19,7 +19,7 @@ server:
 soz:
   # The demo accounts of DemoDataLoader are what the tests sign in with.
   demo-data: true
-  demo-books-dir: ../resources/soz-demo-books
+  demo-books-dir: ${SOZ_DEMO_BOOKS_DIR:../resources/soz-demo-books}
   storage:
     dir: ./var/storage-it
   site:

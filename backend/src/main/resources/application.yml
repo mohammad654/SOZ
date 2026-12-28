@@ -11,6 +11,12 @@ spring:
     hikari:
       maximum-pool-size: 10
       pool-name: soz-pool
+      # Hikari waits 30 s for a connection by default. With the database away that makes
+      # /actuator/health answer DOWN only after half a minute, long after any watchdog has
+      # given up, and every waiting request holds on. Five seconds is plenty for a busy pool
+      # and short enough for a health check to be read.
+      connection-timeout: 5000
+      validation-timeout: 2000
   flyway:
     enabled: true
     locations: classpath:db/migration

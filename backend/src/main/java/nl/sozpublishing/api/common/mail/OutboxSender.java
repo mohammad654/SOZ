@@ -43,7 +43,9 @@ public class OutboxSender {
                     outbox.clearText(message.id());
                 }
             } catch (Exception e) {
-                log.warn("Mail {} to {} failed: {}", message.template(), message.toAddress(), e.getMessage());
+                // The row says who it was for; a log file is read by more eyes than the database.
+                log.warn("Mail {} (row {} of mail_outbox) failed: {}",
+                        message.template(), message.id(), e.getMessage());
                 outbox.markFailed(message.id(), e.getMessage());
             }
         }
@@ -54,8 +56,8 @@ public class OutboxSender {
         if (!properties.mail().enabled()) {
             // The text itself stays in mail_outbox and out of the log: a confirmation or reset mail
             // carries a one-time link, and a link in a log file is a secret in a log file (§3.3).
-            log.info("Mail not sent (mail disabled). To: {} | {} | the text is row {} of mail_outbox",
-                    message.toAddress(), message.template(), message.id());
+            log.info("Mail not sent (mail disabled). {} | the whole mail is row {} of mail_outbox",
+                    message.template(), message.id());
             return false;
         }
         MimeMessage mime = sender.createMimeMessage();

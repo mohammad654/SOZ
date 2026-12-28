@@ -63,13 +63,21 @@
 			roll_keep 5
 		}
 		# A visitor's address is personal data; the log keeps the page, not the person.
+		# The confirmation and reset links carry their one-time token in the address
+		# (/<lang>/account/verify?token=...), and a token in a log file is a password in a log
+		# file, so the token is blanked before the line is written.
 		format filter {
 			wrap console
 			fields {
 				request>remote_ip delete
+				request>client_ip delete
 				request>headers>User-Agent delete
 				request>headers>Cookie delete
 				request>headers>Authorization delete
+				request>headers>Referer delete
+				request>uri query {
+					replace token REDACTED
+				}
 			}
 		}
 	}

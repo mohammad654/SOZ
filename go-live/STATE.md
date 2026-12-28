@@ -21,7 +21,7 @@ Branch `go-live`, from tag `pre-go-live` (3d199c9 on `soz/build`). Last session:
 | 10 | layout | done | a script opened all 75 routes at 360/768/1024/1440 (and 640/1280 where a table turns): 382 page/width pairs, 0 faults — no sideways scrolling, nothing cut off, no broken picture, no target under 24, no link under 4.5:1. axe (WCAG 2.2 AA) quiet on 13 page types, keyboard, dialog and 200% as well: 22 green. The 11 other admin lists measure the same as the orders page. 12 findings, 11 fixed |
 | 11 | speed | done | measured on the built site behind the proxy, on a Pixel 5 with a four times slower processor and a slow 4G line, three cold loads per page, middle run. Before and after below; the whole browser suite green after every change |
 | 12 | clean | done | knip, a key check, a style-class check and a search over every Java type, method and file: 4 findings. One real one (the admin's order lines still carried the database's own book number), eight dead methods, five dead style rules. The whole suite once: 8 unit + 87 backend tests, 59 browser tests, lint and build quiet |
-| 13 | release | open | |
+| 13 | release | done | the log says what went wrong without an address, a token or a password; `/actuator/health` answers `DOWN` 503 in 5 s with the database stopped, where it took 30 s before; a GitHub Actions file builds, lints and tests on every push, with no deploy step and no secret, proved locally in its own shape (8 + 87 green without the demo books); the prod profile refuses an http address, the test gateway, a `test_` key, a missing webhook, demo data and a localhost origin, all named at once. `go-live/CHECKLIST.md` is the list to tick |
 | 14 | verdict | open | |
 
 ## How to run this test setup
@@ -36,6 +36,11 @@ Branch `go-live`, from tag `pre-go-live` (3d199c9 on `soz/build`). Last session:
 
 ## For Mohammad
 
+- **`docker compose build` could not be tried**: this machine has no Docker at all. Both
+  Dockerfiles and the compose file were read instead, and the one fault found (the image build
+  carried the browser tests and their saved sign-ins) is fixed. The new Caddy log filter could
+  not be run either. Build the images once on a machine with Docker, then
+  `docker compose config` and `caddy validate --config Caddyfile`, before going live.
 - **`scripts/backup.sh` itself could not be run**: it works through `docker compose exec`, and
   this machine has no Docker. What it does was done by hand instead, with the same flags, and is
   in `go-live/logs/db-backup-restore.txt`: a 110 KB dump of `soz`, restored into an empty database
@@ -68,9 +73,9 @@ Branch `go-live`, from tag `pre-go-live` (3d199c9 on `soz/build`). Last session:
 
 ## Findings
 
-All of them, with fix and proof, are in `go-live/FINDINGS.md`: 53 so far — 13 high, 17 medium,
-16 low and 7 that needed no fix. Every one of the 46 real faults is fixed and proved; nothing is
-open. The two numbers that stayed over target are written down under speed, with what was tried.
+All of them, with fix and proof, are in `go-live/FINDINGS.md`: 58 so far — 14 high, 19 medium,
+17 low and 8 that needed no fix. Every one of the 50 real faults is fixed; all but the Caddy log
+filter are proved here, and that one waits on a machine with Docker. Nothing is open. The two numbers that stayed over target are written down under speed, with what was tried.
 
 ## Choices made
 

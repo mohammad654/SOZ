@@ -3,3 +3,9 @@ dist/
 .angular/
 *.log
 .git/
+# The browser tests are not part of the site: their saved sign-ins are real session cookies,
+# and the reports are large. Nothing here is needed to build the bundle.
+e2e/
+playwright.config.ts
+test-results/
+playwright-report/
