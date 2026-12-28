@@ -17,6 +17,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 
 /**
  * Turns a basket of book ids into money (§9). The browser sends ids, quantities, a country and
@@ -40,11 +41,11 @@ public class QuoteCalculator {
 
     public PricedOrder price(List<ShopRequests.CartLine> items, String country, String discountCode,
                              String language) {
-        Map<Long, Integer> wanted = merge(items);
-        List<BookRow> rows = books.findAllByIds(List.copyOf(wanted.keySet()));
-        Map<Long, BookRow> byId = new LinkedHashMap<>();
+        Map<UUID, Integer> wanted = merge(items);
+        List<BookRow> rows = books.findAllByPublicIds(List.copyOf(wanted.keySet()));
+        Map<UUID, BookRow> byId = new LinkedHashMap<>();
         for (BookRow row : rows) {
-            byId.put(row.id(), row);
+            byId.put(row.publicId(), row);
         }
 
         Optional<DiscountRepository.Discount> discount = discounts.findUsable(
@@ -60,7 +61,7 @@ public class QuoteCalculator {
         BigDecimal highestVatRate = BigDecimal.ZERO;
         int weight = 0;
 
-        for (Map.Entry<Long, Integer> entry : wanted.entrySet()) {
+        for (Map.Entry<UUID, Integer> entry : wanted.entrySet()) {
             BookRow book = byId.get(entry.getKey());
             if (book == null || !book.isPublished()) {
                 throw ApiException.badRequest(ErrorCodes.VALIDATION_FAILED,
@@ -145,8 +146,8 @@ public class QuoteCalculator {
     }
 
     /** The same book twice in the basket is one line, so the quote reads like a receipt. */
-    private Map<Long, Integer> merge(List<ShopRequests.CartLine> items) {
-        Map<Long, Integer> wanted = new LinkedHashMap<>();
+    private Map<UUID, Integer> merge(List<ShopRequests.CartLine> items) {
+        Map<UUID, Integer> wanted = new LinkedHashMap<>();
         for (ShopRequests.CartLine line : items) {
             wanted.merge(line.bookId(), line.quantity(), Integer::sum);
         }

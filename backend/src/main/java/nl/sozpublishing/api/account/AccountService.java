@@ -4,6 +4,7 @@ import nl.sozpublishing.api.auth.User;
 import nl.sozpublishing.api.auth.UserRepository;
 import nl.sozpublishing.api.common.audit.AuditActions;
 import nl.sozpublishing.api.common.audit.AuditService;
+import nl.sozpublishing.api.common.db.PublicIds;
 import nl.sozpublishing.api.common.error.ApiException;
 import nl.sozpublishing.api.common.error.ErrorCodes;
 import nl.sozpublishing.api.common.page.PageQuery;
@@ -21,6 +22,7 @@ import java.security.SecureRandom;
 import java.util.Base64;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 /**
  * The reader portal (R6.2). Everything here is about the person who is signed in: their own
@@ -41,10 +43,11 @@ public class AccountService {
     private final AuditService audit;
     private final Languages languages;
     private final RateLimiter rateLimiter;
+    private final PublicIds publicIds;
 
     public AccountService(AccountRepository accounts, UserRepository users, CurrentUser currentUser,
                           PasswordEncoder passwordEncoder, SessionService sessions, AuditService audit,
-                          Languages languages, RateLimiter rateLimiter) {
+                          Languages languages, RateLimiter rateLimiter, PublicIds publicIds) {
         this.accounts = accounts;
         this.users = users;
         this.currentUser = currentUser;
@@ -53,6 +56,7 @@ public class AccountService {
         this.audit = audit;
         this.languages = languages;
         this.rateLimiter = rateLimiter;
+        this.publicIds = publicIds;
     }
 
     public AccountDtos.Overview overview(String language) {
@@ -105,15 +109,16 @@ public class AccountService {
     }
 
     @Transactional
-    public void addFavourite(long bookId) {
+    public void addFavourite(UUID book) {
+        long bookId = publicIds.require("books", book);
         if (!accounts.addFavourite(currentUser.requireId(), bookId)) {
             throw ApiException.notFound();
         }
     }
 
     @Transactional
-    public void removeFavourite(long bookId) {
-        accounts.removeFavourite(currentUser.requireId(), bookId);
+    public void removeFavourite(UUID book) {
+        accounts.removeFavourite(currentUser.requireId(), publicIds.require("books", book));
     }
 
     public List<AccountDtos.MyReview> reviews(String language) {
@@ -129,17 +134,18 @@ public class AccountService {
         long me = currentUser.requireId();
         rateLimiter.check(RateLimits.REVIEW, String.valueOf(me),
                 RateLimits.FORM_LIMIT, RateLimits.FORM_WINDOW);
-        if (!accounts.hasBought(me, review.bookId())) {
+        long bookId = publicIds.require("books", review.bookId());
+        if (!accounts.hasBought(me, bookId)) {
             throw ApiException.badRequest(ErrorCodes.FORBIDDEN,
                     "A review is only possible for a book you have bought");
         }
-        accounts.saveReview(me, review);
+        accounts.saveReview(me, bookId, review);
         return accounts.reviews(me, languages.resolve(language));
     }
 
     @Transactional
-    public void removeReview(long reviewId) {
-        if (!accounts.removeReview(currentUser.requireId(), reviewId)) {
+    public void removeReview(UUID review) {
+        if (!accounts.removeReview(currentUser.requireId(), publicIds.require("reviews", review))) {
             throw ApiException.notFound();
         }
     }

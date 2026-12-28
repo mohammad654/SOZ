@@ -26,6 +26,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.util.List;
+import java.util.UUID;
 
 /** The catalogue as a visitor reads it: books, authors, genres, covers and the look inside. */
 @RestController
@@ -122,8 +123,8 @@ public class PublicCatalogueController {
 
     /** Covers and photographs. Only files marked public are ever served here. */
     @GetMapping("/files/{id}")
-    public ResponseEntity<byte[]> file(@PathVariable @Min(1) long id) {
-        StoredFile file = files.get(id);
+    public ResponseEntity<byte[]> file(@PathVariable UUID id) {
+        StoredFile file = files.getByPublicId(id);
         if (file.visibility() != FileVisibility.PUBLIC) {
             throw ApiException.notFound();
         }

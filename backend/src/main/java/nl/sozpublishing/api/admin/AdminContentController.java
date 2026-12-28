@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
+import java.util.UUID;
 
 /** News, events, written pages, messages, reviews and the newsletter list. */
 @RestController
@@ -102,14 +103,14 @@ public class AdminContentController {
     }
 
     @PostMapping("/reviews/{id}/decision")
-    public List<AdminDtos.ReviewRow> decideReview(@PathVariable @Min(1) long id,
+    public List<AdminDtos.ReviewRow> decideReview(@PathVariable UUID id,
                                                   @RequestBody @Valid AdminRequests.ReviewDecisionForm form,
                                                   @RequestParam(required = false) String lang) {
         return content.decideReview(id, form, lang);
     }
 
     @DeleteMapping("/reviews/{id}")
-    public List<AdminDtos.ReviewRow> deleteReview(@PathVariable @Min(1) long id,
+    public List<AdminDtos.ReviewRow> deleteReview(@PathVariable UUID id,
                                                   @RequestParam(required = false) String lang) {
         return content.deleteReview(id, lang);
     }

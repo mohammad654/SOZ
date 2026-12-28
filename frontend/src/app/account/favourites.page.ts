@@ -112,7 +112,7 @@ export class AccountFavouritesPageComponent {
   }
 
   /** The hearts on the cards read from the same list, so both stay in step. */
-  protected remove(bookId: number): void {
+  protected remove(bookId: string): void {
     this.api.removeFavourite(bookId).subscribe({
       next: () => {
         this.favourites.forget(bookId);

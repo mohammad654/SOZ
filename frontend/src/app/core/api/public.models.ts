@@ -25,7 +25,7 @@ export interface BookImage {
 }
 
 export interface BookSummary {
-  readonly id: number;
+  readonly id: string;
   readonly slug: string;
   readonly language: string;
   readonly title: string;
@@ -46,7 +46,7 @@ export interface BookSummary {
 }
 
 export interface BookReview {
-  readonly id: number;
+  readonly id: string;
   readonly rating: number;
   readonly title: string | null;
   readonly body: string | null;
@@ -165,7 +165,7 @@ export interface SiteConfig {
 
 /** A review as the home page shows it: the words, the reader, and the book they are about. */
 export interface ReaderVoice {
-  readonly id: number;
+  readonly id: string;
   readonly rating: number;
   readonly title: string | null;
   readonly body: string | null;

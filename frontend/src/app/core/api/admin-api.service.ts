@@ -85,7 +85,7 @@ export class AdminApiService {
     });
   }
 
-  book(id: number): Observable<AdminBookDetail> {
+  book(id: string): Observable<AdminBookDetail> {
     return this.api.get<AdminBookDetail>(`/admin/books/${id}`);
   }
 
@@ -93,21 +93,21 @@ export class AdminApiService {
     return this.api.post<AdminBookDetail>('/admin/books', form);
   }
 
-  updateBook(id: number, form: BookForm): Observable<AdminBookDetail> {
+  updateBook(id: string, form: BookForm): Observable<AdminBookDetail> {
     return this.api.put<AdminBookDetail>(`/admin/books/${id}`, form);
   }
 
-  makePreview(id: number, pageNumbers: number[]): Observable<AdminBookDetail> {
+  makePreview(id: string, pageNumbers: number[]): Observable<AdminBookDetail> {
     return this.api.post<AdminBookDetail>(`/admin/books/${id}/preview`, { pageNumbers });
   }
 
   /** The one change a row on the books list makes: draft, published or coming soon. */
-  changeBookStatus(id: number, status: string): Observable<AdminBookDetail> {
+  changeBookStatus(id: string, status: string): Observable<AdminBookDetail> {
     return this.api.post<AdminBookDetail>(`/admin/books/${id}/status`, { status });
   }
 
   /** A book leaves the catalogue only while nothing holds it; the API checks that again. */
-  deleteBook(id: number): Observable<void> {
+  deleteBook(id: string): Observable<void> {
     return this.api.delete<void>(`/admin/books/${id}`);
   }
 
@@ -117,7 +117,7 @@ export class AdminApiService {
     return this.api.get<StockRow[]>('/admin/stock', { lang: this.language.code() });
   }
 
-  movements(bookId?: number): Observable<StockMovementRow[]> {
+  movements(bookId?: string): Observable<StockMovementRow[]> {
     return this.api.get<StockMovementRow[]>('/admin/stock/movements', {
       bookId,
       lang: this.language.code(),
@@ -125,7 +125,7 @@ export class AdminApiService {
   }
 
   moveStock(move: {
-    bookId: number;
+    bookId: string;
     quantity: number;
     reason: string;
     note: string | null;
@@ -170,13 +170,13 @@ export class AdminApiService {
   }
 
   updateGenre(
-    id: number,
+    id: string,
     form: { slug: string; name: Record<string, string>; sortOrder: number },
   ): Observable<GenreRow[]> {
     return this.api.put<GenreRow[]>(`/admin/genres/${id}`, form);
   }
 
-  deleteGenre(id: number): Observable<GenreRow[]> {
+  deleteGenre(id: string): Observable<GenreRow[]> {
     return this.api.delete<GenreRow[]>(`/admin/genres/${id}`);
   }
 
@@ -337,7 +337,7 @@ export class AdminApiService {
   addDocument(form: {
     projectId: number | null;
     authorId: number | null;
-    fileId: number;
+    fileId: string;
     title: string;
     kind: string;
     visibleToAuthor: boolean;
@@ -412,7 +412,7 @@ export class AdminApiService {
     });
   }
 
-  decideReview(id: number, approve: boolean, reason: string | null): Observable<AdminReviewRow[]> {
+  decideReview(id: string, approve: boolean, reason: string | null): Observable<AdminReviewRow[]> {
     return this.api.post<AdminReviewRow[]>(
       `/admin/reviews/${id}/decision`,
       { approve, reason },
@@ -420,7 +420,7 @@ export class AdminApiService {
     );
   }
 
-  deleteReview(id: number): Observable<AdminReviewRow[]> {
+  deleteReview(id: string): Observable<AdminReviewRow[]> {
     return this.api.delete<AdminReviewRow[]>(`/admin/reviews/${id}`, {
       lang: this.language.code(),
     });
@@ -475,7 +475,7 @@ export class AdminApiService {
     return this.api.get<FileRow[]>('/admin/files');
   }
 
-  downloadFile(id: number): Observable<Blob> {
+  downloadFile(id: string): Observable<Blob> {
     return this.api.download(`/admin/files/${id}/content`);
   }
 

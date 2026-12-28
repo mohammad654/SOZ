@@ -53,7 +53,7 @@ public class CatalogueService {
         List<PublicBookDto.AuthorRef> bookAuthors =
                 books.authorsOf(List.of(row.id())).getOrDefault(row.id(), List.of());
         return new PublicBookDto.Detail(
-                row.id(),
+                row.publicId(),
                 row.slug(),
                 row.sku(),
                 row.language(),
@@ -137,7 +137,7 @@ public class CatalogueService {
         Map<Long, String> mockups = books.mockupsOf(ids);
         return rows.stream()
                 .map(row -> new PublicBookDto.Summary(
-                        row.id(),
+                        row.publicId(),
                         row.slug(),
                         row.language(),
                         row.title().in(language),

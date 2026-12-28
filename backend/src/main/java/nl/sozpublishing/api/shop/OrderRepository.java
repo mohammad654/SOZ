@@ -147,7 +147,9 @@ public class OrderRepository {
     public List<OrderItemRow> itemsOf(long orderId) {
         return db.sql("""
                         SELECT i.id, i.book_id, b.slug, i.title, i.language, i.quantity, i.unit_price,
-                               i.vat_rate, i.fixed_price, i.line_total, i.line_vat, b.cover_file_id
+                               i.vat_rate, i.fixed_price, i.line_total, i.line_vat,
+                               (SELECT public_id FROM stored_files WHERE id = b.cover_file_id)
+                                   AS cover_file_id
                         FROM order_items i
                         LEFT JOIN books b ON b.id = i.book_id
                         WHERE i.order_id = :orderId
@@ -166,7 +168,7 @@ public class OrderRepository {
                         rs.getBoolean("fixed_price"),
                         rs.getBigDecimal("line_total"),
                         rs.getBigDecimal("line_vat"),
-                        FileUrls.publicFile((Long) rs.getObject("cover_file_id"))))
+                        FileUrls.publicFile(rs.getObject("cover_file_id", UUID.class))))
                 .list();
     }
 

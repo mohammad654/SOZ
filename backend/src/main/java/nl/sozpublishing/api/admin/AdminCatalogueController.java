@@ -45,7 +45,7 @@ public class AdminCatalogueController {
     public PagedResult<AdminDtos.BookRow> books(@RequestParam(required = false) String status,
                                                 @RequestParam(required = false) String search,
                                                 @RequestParam(required = false) String bookLang,
-                                                @RequestParam(required = false) @Min(1) Long genre,
+                                                @RequestParam(required = false) UUID genre,
                                                 @RequestParam(required = false) Integer page,
                                                 @RequestParam(required = false) Integer size,
                                                 @RequestParam(required = false) String sort,
@@ -59,7 +59,7 @@ public class AdminCatalogueController {
     }
 
     @GetMapping("/books/{id}")
-    public AdminDtos.BookDetail book(@PathVariable @Min(1) long id) {
+    public AdminDtos.BookDetail book(@PathVariable UUID id) {
         return catalogue.book(id);
     }
 
@@ -69,19 +69,19 @@ public class AdminCatalogueController {
     }
 
     @PutMapping("/books/{id}")
-    public AdminDtos.BookDetail updateBook(@PathVariable @Min(1) long id,
+    public AdminDtos.BookDetail updateBook(@PathVariable UUID id,
                                            @RequestBody @Valid AdminRequests.BookForm form) {
         return catalogue.updateBook(id, form);
     }
 
     @PostMapping("/books/{id}/status")
-    public AdminDtos.BookDetail changeBookStatus(@PathVariable @Min(1) long id,
+    public AdminDtos.BookDetail changeBookStatus(@PathVariable UUID id,
                                                  @RequestBody @Valid AdminRequests.BookStatusForm form) {
         return catalogue.changeBookStatus(id, form);
     }
 
     @PostMapping("/books/{id}/preview")
-    public AdminDtos.BookDetail makePreview(@PathVariable @Min(1) long id,
+    public AdminDtos.BookDetail makePreview(@PathVariable UUID id,
                                             @RequestBody @Valid AdminRequests.PreviewForm form) {
         return catalogue.makePreview(id, form);
     }
@@ -91,7 +91,7 @@ public class AdminCatalogueController {
     /** Removing a book for good is the owner's alone, and only while nothing holds it. */
     @DeleteMapping("/books/{id}")
     @PreAuthorize("hasRole('OWNER')")
-    public void deleteBook(@PathVariable @Min(1) long id) {
+    public void deleteBook(@PathVariable UUID id) {
         catalogue.deleteBook(id);
     }
 
@@ -101,7 +101,7 @@ public class AdminCatalogueController {
     }
 
     @GetMapping("/stock/movements")
-    public List<AdminDtos.StockMovementRow> movements(@RequestParam(required = false) Long bookId,
+    public List<AdminDtos.StockMovementRow> movements(@RequestParam(required = false) UUID bookId,
                                                       @RequestParam(required = false) String lang) {
         return catalogue.movements(bookId, lang);
     }
@@ -154,7 +154,7 @@ public class AdminCatalogueController {
     }
 
     @PutMapping("/genres/{id}")
-    public List<AdminDtos.GenreRow> updateGenre(@PathVariable @Min(1) long id,
+    public List<AdminDtos.GenreRow> updateGenre(@PathVariable UUID id,
                                                 @RequestBody @Valid AdminRequests.GenreForm form) {
         return catalogue.updateGenre(id, form);
     }
@@ -164,7 +164,7 @@ public class AdminCatalogueController {
     /** A genre goes only when no book stands in it. */
     @DeleteMapping("/genres/{id}")
     @PreAuthorize("hasRole('OWNER')")
-    public List<AdminDtos.GenreRow> deleteGenre(@PathVariable @Min(1) long id) {
+    public List<AdminDtos.GenreRow> deleteGenre(@PathVariable UUID id) {
         return catalogue.deleteGenre(id);
     }
 
@@ -190,7 +190,7 @@ public class AdminCatalogueController {
 
     /** Staff may look at any stored file; nothing is cached, because some of it is private. */
     @GetMapping("/files/{id}/content")
-    public ResponseEntity<byte[]> content(@PathVariable @Min(1) long id) {
+    public ResponseEntity<byte[]> content(@PathVariable UUID id) {
         StoredFile file = files.file(id);
         return ResponseEntity.ok()
                 .contentType(MediaType.parseMediaType(file.contentType()))

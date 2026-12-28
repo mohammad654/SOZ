@@ -46,15 +46,15 @@ public final class AdminRequests {
             @Min(1) int weightGrams,
             @NotBlank String status,
             boolean featured,
-            Long coverFileId,
-            Long previewPdfFileId,
-            @NotNull List<@NotNull Long> authorIds,
-            List<@NotNull Long> genreIds) {
+            UUID coverFileId,
+            UUID previewPdfFileId,
+            @NotNull List<@NotNull UUID> authorIds,
+            List<@NotNull UUID> genreIds) {
     }
 
     /** Stock only ever changes through a movement with a reason (§13, phase 10). */
     public record StockMovementForm(
-            @NotNull Long bookId,
+            @NotNull UUID bookId,
             @NotNull Integer quantity,
             @NotBlank String reason,
             @Size(max = 400) String note) {
@@ -71,7 +71,7 @@ public final class AdminRequests {
             @NotBlank @Size(max = 160) @Pattern(regexp = SLUG_PATTERN) String slug,
             @NotBlank @Size(max = 200) String name,
             UUID userId,
-            Long photoFileId,
+            UUID photoFileId,
             Map<String, String> bio,
             List<@NotBlank String> languages,
             @Size(max = 2) String country,
@@ -135,7 +135,7 @@ public final class AdminRequests {
     public record DocumentForm(
             Long projectId,
             Long authorId,
-            @NotNull Long fileId,
+            @NotNull UUID fileId,
             @NotBlank @Size(max = 300) String title,
             @NotBlank String kind,
             boolean visibleToAuthor) {
@@ -150,9 +150,9 @@ public final class AdminRequests {
             Instant eventAt,
             Instant eventEndAt,
             @Size(max = 300) String place,
-            Long bookId,
-            Long authorId,
-            Long imageFileId,
+            UUID bookId,
+            UUID authorId,
+            UUID imageFileId,
             @NotBlank String status) {
     }
 

@@ -948,7 +948,7 @@ export class BookDetailPageComponent {
     }
   }
 
-  protected kept(bookId: number): boolean {
+  protected kept(bookId: string): boolean {
     return this.favourites.has(bookId);
   }
 

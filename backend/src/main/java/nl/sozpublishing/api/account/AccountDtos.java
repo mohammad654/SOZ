@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.UUID;
 
 /** What the reader portal shows (R6.2). No field here belongs to the office. */
 public final class AccountDtos {
@@ -52,7 +53,7 @@ public final class AccountDtos {
     }
 
     public record FavouriteBook(
-            long bookId,
+            UUID bookId,
             String slug,
             String title,
             String titleLanguage,
@@ -76,7 +77,7 @@ public final class AccountDtos {
     }
 
     public record MyReview(
-            long id,
+            UUID id,
             String bookSlug,
             String bookTitle,
             int rating,

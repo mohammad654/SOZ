@@ -385,7 +385,7 @@ export class AdminBooksPageComponent {
   /** The book the detail sheet shows, the one whose removal is asked for, and the row open. */
   protected readonly shown = signal<AdminBookRow | null>(null);
   protected readonly asked = signal<AdminBookRow | null>(null);
-  protected readonly editing = signal<number | null>(null);
+  protected readonly editing = signal<string | null>(null);
   protected readonly draft = signal('');
   protected readonly busy = signal(false);
   protected readonly problem = signal<string | null>(null);

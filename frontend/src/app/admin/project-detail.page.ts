@@ -326,7 +326,7 @@ export class AdminProjectDetailPageComponent {
     changed: this.changed,
     saved: () => this.toasts.show(this.transloco.translate('admin.saved')),
   };
-  protected readonly fileId = signal<number | null>(null);
+  protected readonly fileId = signal<string | null>(null);
 
   protected phase = '';
   protected note = '';

@@ -60,10 +60,11 @@ public class AdminCatalogueService {
     // ---------------------------------------------------------------- books
 
     public PagedResult<AdminDtos.BookRow> books(String status, String search, String bookLanguage,
-                                                Long genreId, PageQuery paging, String language) {
+                                                UUID genre, PageQuery paging, String language) {
         String wantedStatus = blankToNull(status);
         String wantedSearch = blankToNull(search);
         String wantedLanguage = blankToNull(bookLanguage);
+        Long genreId = publicIds.optional("genres", genre);
         long total = catalogue.countBooks(wantedStatus, wantedSearch, wantedLanguage, genreId);
         if (total == 0) {
             return PagedResult.empty(paging);
@@ -79,7 +80,11 @@ public class AdminCatalogueService {
         return catalogue.booksByStatus();
     }
 
-    public AdminDtos.BookDetail book(long id) {
+    public AdminDtos.BookDetail book(UUID publicId) {
+        return bookDetail(publicIds.require("books", publicId));
+    }
+
+    private AdminDtos.BookDetail bookDetail(long id) {
         return catalogue.book(id, texts.codes()).orElseThrow(ApiException::notFound);
     }
 
@@ -87,48 +92,74 @@ public class AdminCatalogueService {
     public AdminDtos.BookDetail createBook(AdminRequests.BookForm form) {
         LocalizedText[] parts = bookTexts(form);
         check(form);
-        long id = insertOrConflict(() -> catalogue.insertBook(form, parts, searchText(form, parts)));
-        catalogue.setBookAuthors(id, form.authorIds());
-        catalogue.setBookGenres(id, genreIds(form));
+        BookRefs refs = refsOf(form);
+        long id = insertOrConflict(() ->
+                catalogue.insertBook(form, parts, searchText(parts, form.isbn(), refs), refs.files()));
+        saveBookLinks(id, refs);
         recordBook(id, "created", form);
-        return book(id);
+        return bookDetail(id);
     }
 
     @Transactional
-    public AdminDtos.BookDetail updateBook(long id, AdminRequests.BookForm form) {
+    public AdminDtos.BookDetail updateBook(UUID publicId, AdminRequests.BookForm form) {
+        long id = publicIds.require("books", publicId);
         LocalizedText[] parts = bookTexts(form);
         check(form);
+        BookRefs refs = refsOf(form);
         insertOrConflict(() -> {
-            catalogue.updateBook(id, form, parts, searchText(form, parts));
+            catalogue.updateBook(id, form, parts, searchText(parts, form.isbn(), refs), refs.files());
             return id;
         });
-        catalogue.setBookAuthors(id, form.authorIds());
-        catalogue.setBookGenres(id, genreIds(form));
+        saveBookLinks(id, refs);
         recordBook(id, "updated", form);
-        return book(id);
+        return bookDetail(id);
+    }
+
+    /**
+     * Everything a book form points at, turned from its uuid into the key inside the database.
+     * A uuid that belongs to nothing stops the save with a 404, before anything is written.
+     */
+    private record BookRefs(AdminCatalogueRepository.BookFiles files, List<Long> authorIds,
+                            List<Long> genreIds) {
+    }
+
+    private BookRefs refsOf(AdminRequests.BookForm form) {
+        return new BookRefs(
+                new AdminCatalogueRepository.BookFiles(
+                        publicIds.optional("stored_files", form.coverFileId()),
+                        publicIds.optional("stored_files", form.previewPdfFileId())),
+                publicIds.requireAll("authors", form.authorIds()),
+                publicIds.requireAll("genres", form.genreIds() == null ? List.of() : form.genreIds()));
+    }
+
+    private void saveBookLinks(long id, BookRefs refs) {
+        catalogue.setBookAuthors(id, refs.authorIds());
+        catalogue.setBookGenres(id, refs.genreIds());
     }
 
     /** Pages of the preview PDF are rendered to watermarked images; the PDF stays on the server. */
     @Transactional
-    public AdminDtos.BookDetail makePreview(long id, AdminRequests.PreviewForm form) {
+    public AdminDtos.BookDetail makePreview(UUID publicId, AdminRequests.PreviewForm form) {
+        long id = publicIds.require("books", publicId);
         SozPrincipal me = currentUser.require();
         previews.generate(id, form.pageNumbers(), me.id());
         audit.record(me.id(), me.email(), AuditActions.BOOK_SAVED, "book", id,
                 Map.of("preview", form.pageNumbers().size()));
-        return book(id);
+        return bookDetail(id);
     }
 
     /** The one change a row on the list may make: a book to draft, published or coming soon. */
     @Transactional
-    public AdminDtos.BookDetail changeBookStatus(long id, AdminRequests.BookStatusForm form) {
+    public AdminDtos.BookDetail changeBookStatus(UUID publicId, AdminRequests.BookStatusForm form) {
+        long id = publicIds.require("books", publicId);
         if (!BOOK_STATUSES.contains(form.status())) {
             throw ApiException.field(ErrorCodes.VALIDATION_FAILED, "status", "unknown");
         }
-        AdminDtos.BookDetail book = book(id);
+        AdminDtos.BookDetail book = bookDetail(id);
         catalogue.setBookStatus(id, form.status());
         record(AuditActions.BOOK_SAVED, "book", id,
                 Map.of("change", "status", "slug", book.slug(), "status", form.status()));
-        return book(id);
+        return bookDetail(id);
     }
 
     private LocalizedText[] bookTexts(AdminRequests.BookForm form) {
@@ -140,12 +171,8 @@ public class AdminCatalogueService {
                 texts.clean(form.metaDescription())};
     }
 
-    private String searchText(AdminRequests.BookForm form, LocalizedText[] parts) {
-        return catalogue.searchTextFor(parts[0], parts[1], form.isbn(), form.authorIds());
-    }
-
-    private List<Long> genreIds(AdminRequests.BookForm form) {
-        return form.genreIds() == null ? List.of() : form.genreIds();
+    private String searchText(LocalizedText[] parts, String isbn, BookRefs refs) {
+        return catalogue.searchTextFor(parts[0], parts[1], isbn, refs.authorIds());
     }
 
     private void check(AdminRequests.BookForm form) {
@@ -194,8 +221,9 @@ public class AdminCatalogueService {
         return catalogue.stock(languages.resolve(language), LOW_STOCK, 20);
     }
 
-    public List<AdminDtos.StockMovementRow> movements(Long bookId, String language) {
-        return catalogue.movements(bookId, 100, languages.resolve(language));
+    public List<AdminDtos.StockMovementRow> movements(UUID book, String language) {
+        return catalogue.movements(publicIds.optional("books", book), 100,
+                languages.resolve(language));
     }
 
     /** Stock changes only through a movement with a reason, never by typing a new number. */
@@ -207,9 +235,10 @@ public class AdminCatalogueService {
         if (form.quantity() == 0) {
             throw ApiException.field(ErrorCodes.VALIDATION_FAILED, "quantity", "zero");
         }
+        long bookId = publicIds.require("books", form.bookId());
         SozPrincipal me = currentUser.require();
-        catalogue.moveStock(form, me.id());
-        audit.record(me.id(), me.email(), AuditActions.STOCK_MOVED, "book", form.bookId(),
+        catalogue.moveStock(form, bookId, me.id());
+        audit.record(me.id(), me.email(), AuditActions.STOCK_MOVED, "book", bookId,
                 Map.of("quantity", form.quantity(), "reason", form.reason()));
         return movements(form.bookId(), language);
     }
@@ -231,7 +260,9 @@ public class AdminCatalogueService {
     @Transactional
     public AdminDtos.AuthorDetail createAuthor(AdminRequests.AuthorForm form) {
         Long userId = publicIds.optional("users", form.userId());
-        long id = insertOrConflict(() -> catalogue.insertAuthor(form, texts.clean(form.bio()), userId));
+        Long photoFileId = publicIds.optional("stored_files", form.photoFileId());
+        long id = insertOrConflict(() ->
+                catalogue.insertAuthor(form, texts.clean(form.bio()), userId, photoFileId));
         return authorDetail(id);
     }
 
@@ -240,7 +271,8 @@ public class AdminCatalogueService {
         long id = publicIds.require("authors", publicId);
         Long userId = publicIds.optional("users", form.userId());
         insertOrConflict(() -> {
-            catalogue.updateAuthor(id, form, texts.clean(form.bio()), userId);
+            catalogue.updateAuthor(id, form, texts.clean(form.bio()), userId,
+                    publicIds.optional("stored_files", form.photoFileId()));
             return id;
         });
         return authorDetail(id);
@@ -259,7 +291,8 @@ public class AdminCatalogueService {
     }
 
     @Transactional
-    public List<AdminDtos.GenreRow> updateGenre(long id, AdminRequests.GenreForm form) {
+    public List<AdminDtos.GenreRow> updateGenre(UUID publicId, AdminRequests.GenreForm form) {
+        long id = publicIds.require("genres", publicId);
         insertOrConflict(() -> {
             catalogue.updateGenre(id, form, texts.required(form.name(), "name"));
             return id;
@@ -275,8 +308,9 @@ public class AdminCatalogueService {
      * one transaction, and the line in the audit log is written before the row is gone (§6).
      */
     @Transactional
-    public void deleteBook(long id) {
-        AdminDtos.BookDetail book = book(id);
+    public void deleteBook(UUID publicId) {
+        long id = publicIds.require("books", publicId);
+        AdminDtos.BookDetail book = bookDetail(id);
         if (catalogue.bookInUse(id)) {
             throw ApiException.conflict(ErrorCodes.IN_USE, "That book is still used; set it to draft instead");
         }
@@ -298,7 +332,8 @@ public class AdminCatalogueService {
 
     /** A genre goes only when no book stands in it. */
     @Transactional
-    public List<AdminDtos.GenreRow> deleteGenre(long id) {
+    public List<AdminDtos.GenreRow> deleteGenre(UUID publicId) {
+        long id = publicIds.require("genres", publicId);
         if (catalogue.genreInUse(id)) {
             throw ApiException.conflict(ErrorCodes.IN_USE, "Books still stand in that genre");
         }

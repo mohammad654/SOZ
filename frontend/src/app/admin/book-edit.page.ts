@@ -402,8 +402,8 @@ export class AdminBookEditPageComponent {
     featured: false,
     coverFileId: null,
     previewPdfFileId: null,
-    authorIds: [],
-    genreIds: [],
+    authorIds: [] as string[],
+    genreIds: [] as string[],
   };
 
   protected previewPages = '';
@@ -411,7 +411,7 @@ export class AdminBookEditPageComponent {
 
   protected readonly saving = signal(false);
   protected readonly problem = signal<string | null>(null);
-  private readonly bookId = signal<number | null>(null);
+  private readonly bookId = signal<string | null>(null);
   private filled = false;
 
   protected readonly isNew = computed(() => this.bookId() === null);
@@ -423,7 +423,7 @@ export class AdminBookEditPageComponent {
     this.route.paramMap.pipe(
       switchMap((params) => {
         const raw = params.get('id');
-        const id = raw === null || raw === 'new' ? null : Number(raw);
+        const id = raw === null || raw === 'new' ? null : raw;
         this.bookId.set(id);
         return id === null ? of(null) : this.api.book(id);
       }),
@@ -541,7 +541,7 @@ export class AdminBookEditPageComponent {
     });
   }
 
-  protected moveStock(bookId: number): void {
+  protected moveStock(bookId: string): void {
     if (this.movement.quantity === 0) {
       this.problem.set('admin.stock.needQuantity');
       return;
@@ -578,8 +578,8 @@ export class AdminBookEditPageComponent {
 
   private upload(
     event: Event,
-    send: (file: File) => Observable<{ id: number }>,
-    keep: (id: number) => void,
+    send: (file: File) => Observable<{ id: string }>,
+    keep: (id: string) => void,
   ): void {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];

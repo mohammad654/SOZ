@@ -103,7 +103,7 @@ export class AccountReviewsPageComponent {
     );
   }
 
-  protected remove(id: number): void {
+  protected remove(id: string): void {
     this.busy.set(true);
     this.api.removeReview(id).subscribe({
       next: () => {

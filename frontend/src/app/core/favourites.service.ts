@@ -6,6 +6,13 @@ import { SessionService } from './session.service';
 
 const STORAGE_KEY = 'soz-favourites';
 
+/** A book is named by a version 4 uuid. Anything else in a kept list is from before that. */
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+export function isUuid(value: unknown): value is string {
+  return typeof value === 'string' && UUID.test(value);
+}
+
 /**
  * Which books this reader keeps an eye on. Nobody has to sign in first: while there is no
  * account the list lives in the browser, the way the basket does, and the moment someone signs
@@ -20,7 +27,7 @@ export class FavouritesService {
   private readonly api = inject(AccountApiService);
   private readonly session = inject(SessionService);
   private readonly inBrowser = isPlatformBrowser(inject(PLATFORM_ID));
-  private readonly ids = signal<ReadonlySet<number>>(new Set());
+  private readonly ids = signal<ReadonlySet<string>>(new Set());
   private asked = false;
 
   readonly count = computed(() => this.ids().size);
@@ -41,7 +48,7 @@ export class FavouritesService {
     });
   }
 
-  has(bookId: number): boolean {
+  has(bookId: string): boolean {
     return this.ids().has(bookId);
   }
 
@@ -63,7 +70,7 @@ export class FavouritesService {
   /**
    * @returns true when the book was added, false when it was taken off the list
    */
-  toggle(bookId: number): boolean {
+  toggle(bookId: string): boolean {
     const adding = !this.has(bookId);
     this.write(bookId, adding);
     if (!this.session.signedIn()) {
@@ -76,7 +83,7 @@ export class FavouritesService {
   }
 
   /** Notes that a book is off the list, when another screen did the taking off. */
-  forget(bookId: number): void {
+  forget(bookId: string): void {
     this.write(bookId, false);
   }
 
@@ -112,7 +119,7 @@ export class FavouritesService {
     });
   }
 
-  private write(bookId: number, present: boolean): void {
+  private write(bookId: string, present: boolean): void {
     this.ids.update((current) => {
       const next = new Set(current);
       if (present) {
@@ -137,14 +144,18 @@ export class FavouritesService {
     storage.setItem(STORAGE_KEY, JSON.stringify([...this.ids()]));
   }
 
-  private read(): ReadonlySet<number> {
+  /**
+   * What the browser kept. A book is named by its uuid (§11); a list from before that change
+   * holds numbers, and those are quietly dropped instead of being sent to the server.
+   */
+  private read(): ReadonlySet<string> {
     const raw = this.storage()?.getItem(STORAGE_KEY);
     if (!raw) {
       return new Set();
     }
     try {
-      const parsed = JSON.parse(raw) as number[];
-      return new Set(parsed.filter((bookId) => Number.isInteger(bookId) && bookId > 0));
+      const parsed = JSON.parse(raw) as unknown[];
+      return new Set(parsed.filter((bookId): bookId is string => isUuid(bookId)));
     } catch {
       return new Set();
     }

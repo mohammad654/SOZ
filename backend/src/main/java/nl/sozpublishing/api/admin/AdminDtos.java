@@ -60,13 +60,13 @@ public final class AdminDtos {
     }
 
     /** A title that sells, counted in copies. Money per title is finance, so it is not here. */
-    public record TopBookRow(long bookId, String slug, String title, int copies) {
+    public record TopBookRow(UUID bookId, String slug, String title, int copies) {
     }
 
     // ---------------------------------------------------------------- catalogue
 
     public record BookRow(
-            long id,
+            UUID id,
             String slug,
             String title,
             String language,
@@ -81,7 +81,7 @@ public final class AdminDtos {
     }
 
     public record BookDetail(
-            long id,
+            UUID id,
             String slug,
             String language,
             TextInLanguages title,
@@ -102,11 +102,11 @@ public final class AdminDtos {
             int weightGrams,
             String status,
             boolean featured,
-            Long coverFileId,
-            Long previewPdfFileId,
+            UUID coverFileId,
+            UUID previewPdfFileId,
             List<Integer> previewPages,
-            List<Long> authorIds,
-            List<Long> genreIds) {
+            List<UUID> authorIds,
+            List<UUID> genreIds) {
     }
 
     public record AuthorRow(
@@ -126,7 +126,7 @@ public final class AdminDtos {
             String name,
             UUID userId,
             String email,
-            Long photoFileId,
+            UUID photoFileId,
             TextInLanguages bio,
             List<String> languages,
             String country,
@@ -135,15 +135,15 @@ public final class AdminDtos {
             String sortName) {
     }
 
-    public record GenreRow(long id, String slug, TextInLanguages name, int sortOrder, int books) {
+    public record GenreRow(UUID id, String slug, TextInLanguages name, int sortOrder, int books) {
     }
 
-    public record StockRow(long bookId, String slug, String title, int stock, String status) {
+    public record StockRow(UUID bookId, String slug, String title, int stock, String status) {
     }
 
     public record StockMovementRow(
-            long id,
-            long bookId,
+            UUID id,
+            UUID bookId,
             String title,
             int quantity,
             String reason,
@@ -297,7 +297,7 @@ public final class AdminDtos {
             String summary,
             String language,
             String status,
-            Long fileId,
+            UUID fileId,
             String note,
             Instant createdAt,
             Instant handledAt,
@@ -312,7 +312,7 @@ public final class AdminDtos {
             String projectTitle,
             Long authorId,
             String authorName,
-            long fileId,
+            UUID fileId,
             String fileName,
             long sizeBytes,
             boolean visibleToAuthor,
@@ -342,9 +342,9 @@ public final class AdminDtos {
             Instant eventAt,
             Instant eventEndAt,
             String place,
-            Long bookId,
-            Long authorId,
-            Long imageFileId,
+            UUID bookId,
+            UUID authorId,
+            UUID imageFileId,
             String status,
             Instant publishedAt) {
     }
@@ -386,8 +386,8 @@ public final class AdminDtos {
     }
 
     public record ReviewRow(
-            long id,
-            long bookId,
+            UUID id,
+            UUID bookId,
             String bookTitle,
             String bookSlug,
             String reader,
@@ -412,7 +412,7 @@ public final class AdminDtos {
     }
 
     public record FileRow(
-            long id,
+            UUID id,
             String originalName,
             String contentType,
             long sizeBytes,

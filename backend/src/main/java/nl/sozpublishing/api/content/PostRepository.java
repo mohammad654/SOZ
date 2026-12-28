@@ -9,6 +9,7 @@ import java.sql.SQLException;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 /**
  * News and events. Upcoming events come first and past ones below, which is why the list is
@@ -18,8 +19,9 @@ import java.util.Optional;
 public class PostRepository {
 
     private static final String COLUMNS = """
-            p.id, p.slug, p.type, p.title::text AS title, p.intro::text AS intro, p.body::text AS body,
-            p.event_at, p.event_end_at, p.place, p.book_id, p.author_id, p.image_file_id,
+            p.id, p.public_id, p.slug, p.type, p.title::text AS title, p.intro::text AS intro, p.body::text AS body,
+            p.event_at, p.event_end_at, p.place, p.book_id, p.author_id,
+            (SELECT public_id FROM stored_files WHERE id = p.image_file_id) AS image_file_id,
             p.status, p.published_at
             """;
 
@@ -166,6 +168,7 @@ public class PostRepository {
     private PostRow map(ResultSet rs, int rowNum) throws SQLException {
         return new PostRow(
                 rs.getLong("id"),
+                rs.getObject("public_id", UUID.class),
                 rs.getString("slug"),
                 rs.getString("type"),
                 json.readText(rs.getString("title")),
@@ -176,7 +179,7 @@ public class PostRepository {
                 rs.getString("place"),
                 rs.getObject("book_id", Long.class),
                 rs.getObject("author_id", Long.class),
-                rs.getObject("image_file_id", Long.class),
+                rs.getObject("image_file_id", UUID.class),
                 rs.getString("status"),
                 instant(rs, "published_at"));
     }

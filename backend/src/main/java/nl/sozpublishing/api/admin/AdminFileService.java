@@ -11,6 +11,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.sql.ResultSet;
 import java.util.List;
+import java.util.UUID;
 
 /**
  * Uploads for the admin screens. A cover or a photo is public, because a visitor must see it; a
@@ -47,14 +48,14 @@ public class AdminFileService {
 
     public List<AdminDtos.FileRow> recent(int limit) {
         return db.sql("""
-                        SELECT id, original_name, content_type, size_bytes, visibility, created_at
+                        SELECT public_id, original_name, content_type, size_bytes, visibility, created_at
                         FROM stored_files
                         ORDER BY created_at DESC
                         LIMIT :limit
                         """)
                 .param("limit", limit)
                 .query((ResultSet rs, int rowNum) -> new AdminDtos.FileRow(
-                        rs.getLong("id"),
+                        rs.getObject("public_id", UUID.class),
                         rs.getString("original_name"),
                         rs.getString("content_type"),
                         rs.getLong("size_bytes"),
@@ -63,8 +64,8 @@ public class AdminFileService {
                 .list();
     }
 
-    public StoredFile file(long id) {
-        return storage.get(id);
+    public StoredFile file(UUID publicId) {
+        return storage.getByPublicId(publicId);
     }
 
     public byte[] read(StoredFile file) {
@@ -72,7 +73,7 @@ public class AdminFileService {
     }
 
     private AdminDtos.FileRow toRow(StoredFile file) {
-        return new AdminDtos.FileRow(file.id(), file.originalName(), file.contentType(),
+        return new AdminDtos.FileRow(file.publicId(), file.originalName(), file.contentType(),
                 file.sizeBytes(), file.visibility().name(), file.createdAt());
     }
 }

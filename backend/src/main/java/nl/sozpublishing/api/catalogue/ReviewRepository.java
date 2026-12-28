@@ -9,6 +9,7 @@ import java.math.RoundingMode;
 import java.time.ZoneId;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 /**
  * Book reviews (R8.2). One review per reader per book, and a review is shown only after staff
@@ -29,7 +30,7 @@ public class ReviewRepository {
 
     public List<PublicBookDto.Review> approvedFor(long bookId, int limit) {
         return db.sql("""
-                        SELECT r.id, r.rating, r.title, r.body, r.created_at,
+                        SELECT r.public_id, r.rating, r.title, r.body, r.created_at,
                                coalesce(u.first_name, '') AS first_name
                         FROM reviews r
                         JOIN users u ON u.id = r.user_id
@@ -40,7 +41,7 @@ public class ReviewRepository {
                 .param("bookId", bookId)
                 .param("limit", limit)
                 .query((rs, rowNum) -> new PublicBookDto.Review(
-                        rs.getLong("id"),
+                        rs.getObject("public_id", UUID.class),
                         rs.getInt("rating"),
                         rs.getString("title"),
                         rs.getString("body"),
@@ -56,10 +57,12 @@ public class ReviewRepository {
      */
     public List<ReviewVoiceRow> latestApproved(int limit) {
         return db.sql("""
-                        SELECT r.id, r.rating, r.title, r.body, r.approved_at,
+                        SELECT r.public_id, r.rating, r.title, r.body, r.approved_at,
                                coalesce(u.first_name, '') AS first_name,
                                b.slug AS book_slug, b.title::text AS book_title,
-                               b.rtl AS book_rtl, b.cover_file_id
+                               b.rtl AS book_rtl,
+                               (SELECT public_id FROM stored_files WHERE id = b.cover_file_id)
+                                   AS cover_file_id
                         FROM reviews r
                         JOIN users u ON u.id = r.user_id
                         JOIN books b ON b.id = r.book_id
@@ -71,7 +74,7 @@ public class ReviewRepository {
                         """)
                 .param("limit", limit)
                 .query((rs, rowNum) -> new ReviewVoiceRow(
-                        rs.getLong("id"),
+                        rs.getObject("public_id", UUID.class),
                         rs.getInt("rating"),
                         rs.getString("title"),
                         rs.getString("body"),
@@ -80,7 +83,7 @@ public class ReviewRepository {
                         rs.getString("book_slug"),
                         json.readText(rs.getString("book_title")),
                         rs.getBoolean("book_rtl"),
-                        rs.getObject("cover_file_id", Long.class)))
+                        rs.getObject("cover_file_id", UUID.class)))
                 .list();
     }
 

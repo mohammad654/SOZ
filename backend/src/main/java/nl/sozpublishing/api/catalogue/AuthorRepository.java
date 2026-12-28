@@ -12,13 +12,16 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 
 /** Every query about authors. */
 @Repository
 public class AuthorRepository {
 
     private static final String COLUMNS = """
-            a.id, a.slug, a.name, a.user_id, a.photo_file_id, a.bio::text AS bio, a.languages,
+            a.id, a.public_id, a.slug, a.name, a.user_id,
+            (SELECT public_id FROM stored_files WHERE id = a.photo_file_id) AS photo_file_id,
+            a.bio::text AS bio, a.languages,
             a.country, a.website, a.published, a.sort_name
             """;
 
@@ -128,10 +131,11 @@ public class AuthorRepository {
                 : Arrays.asList((String[]) array.getArray());
         return new AuthorRow(
                 rs.getLong("id"),
+                rs.getObject("public_id", UUID.class),
                 rs.getString("slug"),
                 rs.getString("name"),
                 rs.getObject("user_id", Long.class),
-                rs.getObject("photo_file_id", Long.class),
+                rs.getObject("photo_file_id", UUID.class),
                 json.readText(rs.getString("bio")),
                 languages,
                 rs.getString("country"),

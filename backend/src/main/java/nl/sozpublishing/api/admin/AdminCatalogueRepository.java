@@ -78,7 +78,7 @@ public class AdminCatalogueRepository {
     public List<AdminDtos.BookRow> books(String status, String search, String bookLanguage,
                                          Long genreId, PageQuery paging, String language) {
         return db.sql("""
-                        SELECT b.id, b.slug, b.title, b.language, b.status, b.price, b.sale_price,
+                        SELECT b.public_id, b.slug, b.title, b.language, b.status, b.price, b.sale_price,
                                b.stock, b.featured, b.published_on, b.updated_at,
                                COALESCE(string_agg(a.name, ', ' ORDER BY ba.sort_order), '') AS authors
                         FROM books b
@@ -102,7 +102,7 @@ public class AdminCatalogueRepository {
                 .param("size", paging.size())
                 .param("offset", paging.offset())
                 .query((ResultSet rs, int rowNum) -> new AdminDtos.BookRow(
-                        rs.getLong("id"),
+                        rs.getObject("public_id", UUID.class),
                         rs.getString("slug"),
                         json.readText(rs.getString("title")).in(language),
                         rs.getString("language"),
@@ -119,18 +119,21 @@ public class AdminCatalogueRepository {
 
     public Optional<AdminDtos.BookDetail> book(long id, List<String> languages) {
         List<Integer> preview = previewPages(id);
-        List<Long> authorIds = authorIdsOf(id);
-        List<Long> genreIds = genreIdsOf(id);
+        List<UUID> authorIds = authorIdsOf(id);
+        List<UUID> genreIds = genreIdsOf(id);
         return db.sql("""
-                        SELECT id, slug, language, title, subtitle, summary_short, summary_long,
+                        SELECT public_id, slug, language, title, subtitle, summary_short, summary_long,
                                meta_description, pages, format, binding, isbn, published_on, price,
-                               sale_price, vat_rate, fixed_price, stock, weight_grams, status,
-                               featured, cover_file_id, preview_pdf_file_id
+                               sale_price, vat_rate, fixed_price, stock, weight_grams, status, featured,
+                               (SELECT public_id FROM stored_files WHERE id = books.cover_file_id)
+                                   AS cover_file_id,
+                               (SELECT public_id FROM stored_files WHERE id = books.preview_pdf_file_id)
+                                   AS preview_pdf_file_id
                         FROM books WHERE id = :id
                         """)
                 .param("id", id)
                 .query((ResultSet rs, int rowNum) -> new AdminDtos.BookDetail(
-                        rs.getLong("id"),
+                        rs.getObject("public_id", UUID.class),
                         rs.getString("slug"),
                         rs.getString("language"),
                         text(rs, "title", languages),
@@ -151,8 +154,8 @@ public class AdminCatalogueRepository {
                         rs.getInt("weight_grams"),
                         rs.getString("status"),
                         rs.getBoolean("featured"),
-                        rs.getObject("cover_file_id", Long.class),
-                        rs.getObject("preview_pdf_file_id", Long.class),
+                        rs.getObject("cover_file_id", UUID.class),
+                        rs.getObject("preview_pdf_file_id", UUID.class),
                         preview,
                         authorIds,
                         genreIds))
@@ -166,21 +169,30 @@ public class AdminCatalogueRepository {
                 .list();
     }
 
-    public List<Long> authorIdsOf(long bookId) {
-        return db.sql("SELECT author_id FROM book_authors WHERE book_id = :id ORDER BY sort_order")
+    public List<UUID> authorIdsOf(long bookId) {
+        return db.sql("""
+                        SELECT a.public_id FROM book_authors ba
+                        JOIN authors a ON a.id = ba.author_id
+                        WHERE ba.book_id = :id ORDER BY ba.sort_order
+                        """)
                 .param("id", bookId)
-                .query(Long.class)
+                .query(UUID.class)
                 .list();
     }
 
-    public List<Long> genreIdsOf(long bookId) {
-        return db.sql("SELECT genre_id FROM book_genres WHERE book_id = :id ORDER BY genre_id")
+    public List<UUID> genreIdsOf(long bookId) {
+        return db.sql("""
+                        SELECT g.public_id FROM book_genres bg
+                        JOIN genres g ON g.id = bg.genre_id
+                        WHERE bg.book_id = :id ORDER BY bg.genre_id
+                        """)
                 .param("id", bookId)
-                .query(Long.class)
+                .query(UUID.class)
                 .list();
     }
 
-    public long insertBook(AdminRequests.BookForm form, LocalizedText[] texts, String searchText) {
+    public long insertBook(AdminRequests.BookForm form, LocalizedText[] texts, String searchText,
+                           BookFiles files) {
         return db.sql("""
                         INSERT INTO books (slug, language, title, subtitle, summary_short, summary_long,
                                            meta_description, pages, format, binding, isbn, published_on,
@@ -193,12 +205,17 @@ public class AdminCatalogueRepository {
                                 :cover, :previewPdf, :searchText)
                         RETURNING id
                         """)
-                .params(bookParams(form, texts, searchText))
+                .params(bookParams(form, texts, searchText, files))
                 .query(Long.class)
                 .single();
     }
 
-    public void updateBook(long id, AdminRequests.BookForm form, LocalizedText[] texts, String searchText) {
+    /** The two files of a book, already turned from their uuid into the key inside the database. */
+    public record BookFiles(Long coverFileId, Long previewPdfFileId) {
+    }
+
+    public void updateBook(long id, AdminRequests.BookForm form, LocalizedText[] texts,
+                           String searchText, BookFiles files) {
         int changed = db.sql("""
                         UPDATE books SET slug = :slug, language = :language, title = CAST(:title AS jsonb),
                                subtitle = CAST(:subtitle AS jsonb),
@@ -213,7 +230,7 @@ public class AdminCatalogueRepository {
                                updated_at = now()
                         WHERE id = :id
                         """)
-                .params(bookParams(form, texts, searchText))
+                .params(bookParams(form, texts, searchText, files))
                 .param("id", id)
                 .update();
         if (changed == 0) {
@@ -221,7 +238,8 @@ public class AdminCatalogueRepository {
         }
     }
 
-    private Map<String, Object> bookParams(AdminRequests.BookForm form, LocalizedText[] texts, String searchText) {
+    private Map<String, Object> bookParams(AdminRequests.BookForm form, LocalizedText[] texts,
+                                           String searchText, BookFiles files) {
         Map<String, Object> params = new LinkedHashMap<>();
         params.put("slug", form.slug());
         params.put("language", form.language());
@@ -242,8 +260,8 @@ public class AdminCatalogueRepository {
         params.put("weight", form.weightGrams());
         params.put("status", form.status());
         params.put("featured", form.featured());
-        params.put("cover", form.coverFileId());
-        params.put("previewPdf", form.previewPdfFileId());
+        params.put("cover", files.coverFileId());
+        params.put("previewPdf", files.previewPdfFileId());
         params.put("searchText", searchText);
         return params;
     }
@@ -304,7 +322,7 @@ public class AdminCatalogueRepository {
 
     public List<AdminDtos.StockRow> stock(String language, int lowerThan, Integer limit) {
         return db.sql("""
-                        SELECT id, slug, title, stock, status
+                        SELECT public_id, slug, title, stock, status
                         FROM books
                         WHERE stock < :lower AND status <> 'DRAFT'
                         ORDER BY stock, id
@@ -313,7 +331,7 @@ public class AdminCatalogueRepository {
                 .param("lower", lowerThan)
                 .param("limit", limit == null ? 100 : limit)
                 .query((ResultSet rs, int rowNum) -> new AdminDtos.StockRow(
-                        rs.getLong("id"),
+                        rs.getObject("public_id", UUID.class),
                         rs.getString("slug"),
                         json.readText(rs.getString("title")).in(language),
                         rs.getInt("stock"),
@@ -323,10 +341,10 @@ public class AdminCatalogueRepository {
 
     public List<AdminDtos.StockRow> allStock(String language) {
         return db.sql("""
-                        SELECT id, slug, title, stock, status FROM books ORDER BY stock, id LIMIT 500
+                        SELECT public_id, slug, title, stock, status FROM books ORDER BY stock, id LIMIT 500
                         """)
                 .query((ResultSet rs, int rowNum) -> new AdminDtos.StockRow(
-                        rs.getLong("id"),
+                        rs.getObject("public_id", UUID.class),
                         rs.getString("slug"),
                         json.readText(rs.getString("title")).in(language),
                         rs.getInt("stock"),
@@ -338,13 +356,13 @@ public class AdminCatalogueRepository {
      * Stock only ever moves together with a movement row, and never below zero. The amount is part
      * of the statement, so two staff members at once cannot make it negative.
      */
-    public void moveStock(AdminRequests.StockMovementForm form, long staffUserId) {
+    public void moveStock(AdminRequests.StockMovementForm form, long bookId, long staffUserId) {
         int changed = db.sql("""
                         UPDATE books SET stock = stock + :quantity, updated_at = now()
                         WHERE id = :id AND stock + :quantity >= 0
                         """)
                 .param("quantity", form.quantity())
-                .param("id", form.bookId())
+                .param("id", bookId)
                 .update();
         if (changed == 0) {
             throw ApiException.conflict(ErrorCodes.CONFLICT, "That would put the stock below zero");
@@ -353,7 +371,7 @@ public class AdminCatalogueRepository {
                         INSERT INTO stock_movements (book_id, quantity, reason, note, created_by)
                         VALUES (:book, :quantity, :reason, :note, :by)
                         """)
-                .param("book", form.bookId())
+                .param("book", bookId)
                 .param("quantity", form.quantity())
                 .param("reason", form.reason())
                 .param("note", blankToNull(form.note()))
@@ -363,8 +381,8 @@ public class AdminCatalogueRepository {
 
     public List<AdminDtos.StockMovementRow> movements(Long bookId, int limit, String language) {
         return db.sql("""
-                        SELECT m.id, m.book_id, b.title, m.quantity, m.reason,
-                               o.public_id AS order_public_id, m.note,
+                        SELECT m.public_id, b.public_id AS book_public_id, b.title, m.quantity,
+                               m.reason, o.public_id AS order_public_id, m.note,
                                u.email AS by_email, m.created_at
                         FROM stock_movements m
                         JOIN books b ON b.id = m.book_id
@@ -377,8 +395,8 @@ public class AdminCatalogueRepository {
                 .param("book", bookId)
                 .param("limit", limit)
                 .query((ResultSet rs, int rowNum) -> new AdminDtos.StockMovementRow(
-                        rs.getLong("id"),
-                        rs.getLong("book_id"),
+                        rs.getObject("public_id", UUID.class),
+                        rs.getObject("book_public_id", UUID.class),
                         json.readText(rs.getString("title")).in(language),
                         rs.getInt("quantity"),
                         rs.getString("reason"),
@@ -424,7 +442,9 @@ public class AdminCatalogueRepository {
     public Optional<AdminDtos.AuthorDetail> author(long id, List<String> languages) {
         return db.sql("""
                         SELECT a.public_id, a.slug, a.name, u.public_id AS user_public_id, u.email,
-                               a.photo_file_id, a.bio,
+                               (SELECT public_id FROM stored_files WHERE id = a.photo_file_id)
+                                   AS photo_file_id,
+                               a.bio,
                                a.languages, a.country, a.website, a.published, a.sort_name
                         FROM authors a
                         LEFT JOIN users u ON u.id = a.user_id
@@ -437,7 +457,7 @@ public class AdminCatalogueRepository {
                         rs.getString("name"),
                         rs.getObject("user_public_id", UUID.class),
                         rs.getString("email"),
-                        rs.getObject("photo_file_id", Long.class),
+                        rs.getObject("photo_file_id", UUID.class),
                         text(rs, "bio", languages),
                         textArray(rs, "languages"),
                         rs.getString("country"),
@@ -447,7 +467,8 @@ public class AdminCatalogueRepository {
                 .optional();
     }
 
-    public long insertAuthor(AdminRequests.AuthorForm form, LocalizedText bio, Long userId) {
+    public long insertAuthor(AdminRequests.AuthorForm form, LocalizedText bio, Long userId,
+                             Long photoFileId) {
         return db.sql("""
                         INSERT INTO authors (slug, name, user_id, photo_file_id, bio, languages,
                                              country, website, published, sort_name)
@@ -456,12 +477,13 @@ public class AdminCatalogueRepository {
                                 :country, :website, :published, :sortName)
                         RETURNING id
                         """)
-                .params(authorParams(form, bio, userId))
+                .params(authorParams(form, bio, userId, photoFileId))
                 .query(Long.class)
                 .single();
     }
 
-    public void updateAuthor(long id, AdminRequests.AuthorForm form, LocalizedText bio, Long userId) {
+    public void updateAuthor(long id, AdminRequests.AuthorForm form, LocalizedText bio, Long userId,
+                             Long photoFileId) {
         int changed = db.sql("""
                         UPDATE authors SET slug = :slug, name = :name, user_id = :user,
                                photo_file_id = :photo, bio = CAST(:bio AS jsonb),
@@ -470,7 +492,7 @@ public class AdminCatalogueRepository {
                                sort_name = :sortName, updated_at = now()
                         WHERE id = :id
                         """)
-                .params(authorParams(form, bio, userId))
+                .params(authorParams(form, bio, userId, photoFileId))
                 .param("id", id)
                 .update();
         if (changed == 0) {
@@ -479,12 +501,12 @@ public class AdminCatalogueRepository {
     }
 
     private Map<String, Object> authorParams(AdminRequests.AuthorForm form, LocalizedText bio,
-                                             Long userId) {
+                                             Long userId, Long photoFileId) {
         Map<String, Object> params = new LinkedHashMap<>();
         params.put("slug", form.slug());
         params.put("name", form.name());
         params.put("user", userId);
-        params.put("photo", form.photoFileId());
+        params.put("photo", photoFileId);
         params.put("bio", json.writeText(bio));
         params.put("languages", form.languages() == null ? "" : String.join(",", form.languages()));
         params.put("country", blankToNull(form.country()));
@@ -498,14 +520,14 @@ public class AdminCatalogueRepository {
 
     public List<AdminDtos.GenreRow> genres(List<String> languages) {
         return db.sql("""
-                        SELECT g.id, g.slug, g.name, g.sort_order, count(bg.book_id) AS books
+                        SELECT g.public_id, g.slug, g.name, g.sort_order, count(bg.book_id) AS books
                         FROM genres g
                         LEFT JOIN book_genres bg ON bg.genre_id = g.id
                         GROUP BY g.id
                         ORDER BY g.sort_order, g.slug
                         """)
                 .query((ResultSet rs, int rowNum) -> new AdminDtos.GenreRow(
-                        rs.getLong("id"),
+                        rs.getObject("public_id", UUID.class),
                         rs.getString("slug"),
                         text(rs, "name", languages),
                         rs.getInt("sort_order"),

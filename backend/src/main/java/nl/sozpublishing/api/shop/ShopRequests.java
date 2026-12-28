@@ -6,9 +6,11 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 import java.util.List;
+import java.util.UUID;
 
 /**
  * What the browser may send about an order. It never sends a price: the server sets every amount
@@ -21,7 +23,7 @@ public final class ShopRequests {
 
     /** One line of the basket: which book, how many. */
     public record CartLine(
-            @Min(1) long bookId,
+            @NotNull UUID bookId,
             @Min(1) @Max(99) int quantity) {
     }
 

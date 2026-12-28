@@ -14,6 +14,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 
 /**
  * Everything a reader may read or change about their own account. The user id is part of every
@@ -218,8 +219,11 @@ public class AccountRepository {
 
     public List<AccountDtos.FavouriteBook> favourites(long me, String language) {
         return db.sql("""
-                        SELECT b.id, b.slug, b.title::text AS title, b.price, b.sale_price, b.stock, b.status,
-                               b.cover_file_id, f.created_at,
+                        SELECT b.public_id, b.slug, b.title::text AS title, b.price, b.sale_price,
+                               b.stock, b.status,
+                               (SELECT public_id FROM stored_files WHERE id = b.cover_file_id)
+                                   AS cover_file_id,
+                               f.created_at,
                                COALESCE((SELECT string_agg(a.name, ', ' ORDER BY ba.sort_order)
                                          FROM book_authors ba JOIN authors a ON a.id = ba.author_id
                                          WHERE ba.book_id = b.id), '') AS authors
@@ -233,12 +237,12 @@ public class AccountRepository {
                     LocalizedText title = json.readText(rs.getString("title"));
                     boolean orderable = "PUBLISHED".equals(rs.getString("status")) && rs.getInt("stock") > 0;
                     return new AccountDtos.FavouriteBook(
-                            rs.getLong("id"),
+                            rs.getObject("public_id", UUID.class),
                             rs.getString("slug"),
                             title.in(language),
                             title.languageUsedFor(language),
                             rs.getString("authors"),
-                            FileUrls.publicFile((Long) rs.getObject("cover_file_id")),
+                            FileUrls.publicFile(rs.getObject("cover_file_id", UUID.class)),
                             rs.getBigDecimal("price"),
                             rs.getBigDecimal("sale_price"),
                             orderable ? "IN_STOCK"
@@ -285,7 +289,7 @@ public class AccountRepository {
 
     public List<AccountDtos.MyReview> reviews(long me, String language) {
         return db.sql("""
-                        SELECT r.id, r.rating, r.title, r.body, r.status, r.created_at,
+                        SELECT r.public_id, r.rating, r.title, r.body, r.status, r.created_at,
                                b.slug, b.title::text AS book_title
                         FROM reviews r
                         JOIN books b ON b.id = r.book_id
@@ -294,7 +298,7 @@ public class AccountRepository {
                         """)
                 .param("me", me)
                 .query((ResultSet rs, int rowNum) -> new AccountDtos.MyReview(
-                        rs.getLong("id"),
+                        rs.getObject("public_id", UUID.class),
                         rs.getString("slug"),
                         json.readText(rs.getString("book_title")).in(language),
                         rs.getInt("rating"),
@@ -321,7 +325,7 @@ public class AccountRepository {
     }
 
     /** One review per reader and book; editing it puts it back in the queue for checking. */
-    public void saveReview(long me, AccountRequests.ReviewSubmission review) {
+    public void saveReview(long me, long bookId, AccountRequests.ReviewSubmission review) {
         db.sql("""
                 INSERT INTO reviews (book_id, user_id, rating, title, body, status)
                 VALUES (:bookId, :me, :rating, :title, :body, 'PENDING')
@@ -329,7 +333,7 @@ public class AccountRepository {
                 SET rating = excluded.rating, title = excluded.title, body = excluded.body,
                     status = 'PENDING', approved_at = NULL, approved_by = NULL, created_at = now()
                 """)
-                .param("bookId", review.bookId())
+                .param("bookId", bookId)
                 .param("me", me)
                 .param("rating", review.rating())
                 .param("title", blankToNull(review.title()))

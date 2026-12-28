@@ -2,6 +2,7 @@ package nl.sozpublishing.api.admin;
 
 import nl.sozpublishing.api.common.audit.AuditActions;
 import nl.sozpublishing.api.common.audit.AuditService;
+import nl.sozpublishing.api.common.db.PublicIds;
 import nl.sozpublishing.api.common.error.ApiException;
 import nl.sozpublishing.api.common.error.ErrorCodes;
 import nl.sozpublishing.api.common.security.CurrentUser;
@@ -15,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 
 /**
  * News, events, written pages, messages, reviews and the newsletter list. Every text has a tab per
@@ -32,14 +34,17 @@ public class AdminContentService {
     private final AuditService audit;
     private final CurrentUser currentUser;
     private final Languages languages;
+    private final PublicIds publicIds;
 
     public AdminContentService(AdminContentRepository content, AdminTexts texts, AuditService audit,
-                               CurrentUser currentUser, Languages languages) {
+                               CurrentUser currentUser, Languages languages,
+                               PublicIds publicIds) {
         this.content = content;
         this.texts = texts;
         this.audit = audit;
         this.currentUser = currentUser;
         this.languages = languages;
+        this.publicIds = publicIds;
     }
 
     // ---------------------------------------------------------------- posts
@@ -56,7 +61,7 @@ public class AdminContentService {
     @Transactional
     public AdminDtos.PostDetail createPost(AdminRequests.PostForm form) {
         checkPost(form);
-        long id = conflictAware(() -> content.insertPost(form, postTexts(form)));
+        long id = conflictAware(() -> content.insertPost(form, postTexts(form), postRefs(form)));
         return post(id);
     }
 
@@ -64,10 +69,18 @@ public class AdminContentService {
     public AdminDtos.PostDetail updatePost(long id, AdminRequests.PostForm form) {
         checkPost(form);
         conflictAware(() -> {
-            content.updatePost(id, form, postTexts(form));
+            content.updatePost(id, form, postTexts(form), postRefs(form));
             return id;
         });
         return post(id);
+    }
+
+    /** A post may point at a book, an author and a picture; each arrives as its uuid (§11). */
+    private AdminContentRepository.PostRefs postRefs(AdminRequests.PostForm form) {
+        return new AdminContentRepository.PostRefs(
+                publicIds.optional("books", form.bookId()),
+                publicIds.optional("authors", form.authorId()),
+                publicIds.optional("stored_files", form.imageFileId()));
     }
 
     private LocalizedText[] postTexts(AdminRequests.PostForm form) {
@@ -155,8 +168,9 @@ public class AdminContentService {
 
     /** A review is read before it reaches a book page; what is refused keeps its reason in the log. */
     @Transactional
-    public List<AdminDtos.ReviewRow> decideReview(long id, AdminRequests.ReviewDecisionForm form,
+    public List<AdminDtos.ReviewRow> decideReview(UUID publicId, AdminRequests.ReviewDecisionForm form,
                                                   String language) {
+        long id = publicIds.require("reviews", publicId);
         SozPrincipal me = currentUser.require();
         boolean approve = Boolean.TRUE.equals(form.approve());
         content.decideReview(id, approve, me.id());
@@ -167,7 +181,8 @@ public class AdminContentService {
 
     /** A review may go for good; the book keeps its other reviews. */
     @Transactional
-    public List<AdminDtos.ReviewRow> deleteReview(long id, String language) {
+    public List<AdminDtos.ReviewRow> deleteReview(UUID publicId, String language) {
+        long id = publicIds.require("reviews", publicId);
         record(AuditActions.REVIEW_DELETED, "review", id, Map.of());
         content.deleteReview(id);
         return reviews(null, language);

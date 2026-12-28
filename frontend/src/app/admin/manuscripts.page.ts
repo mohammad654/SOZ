@@ -554,7 +554,7 @@ export class AdminManuscriptsPageComponent {
     });
   }
 
-  protected download(fileId: number): void {
+  protected download(fileId: string): void {
     this.api.downloadFile(fileId).subscribe({
       next: (blob) => this.save(blob, `manuscript-${fileId}`),
       error: (error: unknown) => this.problem.set(ApiError.from(error).messageKey),

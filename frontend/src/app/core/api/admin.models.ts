@@ -17,7 +17,7 @@ export interface PhaseCount {
 }
 
 export interface StockRow {
-  readonly bookId: number;
+  readonly bookId: string;
   readonly slug: string;
   readonly title: string;
   readonly stock: number;
@@ -35,7 +35,7 @@ export interface DayCount {
 }
 
 export interface TopBookRow {
-  readonly bookId: number;
+  readonly bookId: string;
   readonly slug: string;
   readonly title: string;
   readonly copies: number;
@@ -55,7 +55,7 @@ export interface Dashboard {
 }
 
 export interface AdminBookRow {
-  readonly id: number;
+  readonly id: string;
   readonly slug: string;
   readonly title: string;
   readonly language: string;
@@ -70,7 +70,7 @@ export interface AdminBookRow {
 }
 
 export interface AdminBookDetail {
-  readonly id: number;
+  readonly id: string;
   readonly slug: string;
   readonly language: string;
   readonly title: TextInLanguages;
@@ -91,11 +91,11 @@ export interface AdminBookDetail {
   readonly weightGrams: number;
   readonly status: string;
   readonly featured: boolean;
-  readonly coverFileId: number | null;
-  readonly previewPdfFileId: number | null;
+  readonly coverFileId: string | null;
+  readonly previewPdfFileId: string | null;
   readonly previewPages: readonly number[];
-  readonly authorIds: readonly number[];
-  readonly genreIds: readonly number[];
+  readonly authorIds: readonly string[];
+  readonly genreIds: readonly string[];
 }
 
 export interface BookForm {
@@ -118,10 +118,10 @@ export interface BookForm {
   weightGrams: number;
   status: string;
   featured: boolean;
-  coverFileId: number | null;
-  previewPdfFileId: number | null;
-  authorIds: number[];
-  genreIds: number[];
+  coverFileId: string | null;
+  previewPdfFileId: string | null;
+  authorIds: string[];
+  genreIds: string[];
 }
 
 export interface AdminAuthorRow {
@@ -142,7 +142,7 @@ export interface AdminAuthorDetail {
   readonly name: string;
   readonly userId: string | null;
   readonly email: string | null;
-  readonly photoFileId: number | null;
+  readonly photoFileId: string | null;
   readonly bio: TextInLanguages;
   readonly languages: readonly string[];
   readonly country: string | null;
@@ -155,7 +155,7 @@ export interface AuthorForm {
   slug: string;
   name: string;
   userId: string | null;
-  photoFileId: number | null;
+  photoFileId: string | null;
   bio: Record<string, string>;
   languages: string[];
   country: string | null;
@@ -165,7 +165,7 @@ export interface AuthorForm {
 }
 
 export interface GenreRow {
-  readonly id: number;
+  readonly id: string;
   readonly slug: string;
   readonly name: TextInLanguages;
   readonly sortOrder: number;
@@ -173,8 +173,8 @@ export interface GenreRow {
 }
 
 export interface StockMovementRow {
-  readonly id: number;
-  readonly bookId: number;
+  readonly id: string;
+  readonly bookId: string;
   readonly title: string;
   readonly quantity: number;
   readonly reason: string;
@@ -201,7 +201,7 @@ export interface AdminOrderRow {
 
 export interface AdminOrderLine {
   readonly id: string;
-  readonly bookId: number | null;
+  readonly bookId: string | null;
   readonly title: string;
   readonly quantity: number;
   readonly unitPrice: number;
@@ -337,7 +337,7 @@ export interface AdminDocumentRow {
   readonly projectTitle: string | null;
   readonly authorId: number | null;
   readonly authorName: string | null;
-  readonly fileId: number;
+  readonly fileId: string;
   readonly fileName: string;
   readonly sizeBytes: number;
   readonly visibleToAuthor: boolean;
@@ -367,7 +367,7 @@ export interface ManuscriptRow {
   readonly summary: string | null;
   readonly language: string;
   readonly status: string;
-  readonly fileId: number | null;
+  readonly fileId: string | null;
   readonly note: string | null;
   readonly createdAt: string;
   readonly handledAt: string | null;
@@ -395,9 +395,9 @@ export interface PostDetail {
   readonly eventAt: string | null;
   readonly eventEndAt: string | null;
   readonly place: string | null;
-  readonly bookId: number | null;
-  readonly authorId: number | null;
-  readonly imageFileId: number | null;
+  readonly bookId: string | null;
+  readonly authorId: string | null;
+  readonly imageFileId: string | null;
   readonly status: string;
   readonly publishedAt: string | null;
 }
@@ -411,9 +411,9 @@ export interface PostForm {
   eventAt: string | null;
   eventEndAt: string | null;
   place: string | null;
-  bookId: number | null;
-  authorId: number | null;
-  imageFileId: number | null;
+  bookId: string | null;
+  authorId: string | null;
+  imageFileId: string | null;
   status: string;
 }
 
@@ -463,8 +463,8 @@ export interface MessageRow {
 }
 
 export interface AdminReviewRow {
-  readonly id: number;
-  readonly bookId: number;
+  readonly id: string;
+  readonly bookId: string;
   readonly bookTitle: string;
   readonly bookSlug: string;
   readonly reader: string;
@@ -489,7 +489,7 @@ export interface SubscriberRow {
 }
 
 export interface FileRow {
-  readonly id: number;
+  readonly id: string;
   readonly originalName: string;
   readonly contentType: string;
   readonly sizeBytes: number;

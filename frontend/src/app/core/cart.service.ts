@@ -1,7 +1,9 @@
 import { DOCUMENT, Injectable, computed, inject, signal } from '@angular/core';
+import { isUuid } from './favourites.service';
 
 export interface CartLine {
-  readonly bookId: number;
+  /** The book's public uuid; the number that links the tables never leaves the server (§11). */
+  readonly bookId: string;
   readonly quantity: number;
 }
 
@@ -25,7 +27,7 @@ export class CartService {
     this.state.set(this.read());
   }
 
-  add(bookId: number, quantity = 1): void {
+  add(bookId: string, quantity = 1): void {
     this.state.update((lines) => {
       const existing = lines.find((line) => line.bookId === bookId);
       const next = existing
@@ -40,7 +42,7 @@ export class CartService {
     this.write();
   }
 
-  setQuantity(bookId: number, quantity: number): void {
+  setQuantity(bookId: string, quantity: number): void {
     if (quantity <= 0) {
       this.remove(bookId);
       return;
@@ -51,7 +53,7 @@ export class CartService {
     this.write();
   }
 
-  remove(bookId: number): void {
+  remove(bookId: string): void {
     this.state.update((lines) => lines.filter((line) => line.bookId !== bookId));
     this.write();
   }
@@ -61,7 +63,7 @@ export class CartService {
     this.write();
   }
 
-  quantityOf(bookId: number): number {
+  quantityOf(bookId: string): number {
     return this.state().find((line) => line.bookId === bookId)?.quantity ?? 0;
   }
 
@@ -75,9 +77,11 @@ export class CartService {
       return [];
     }
     try {
+      /* A basket from before the books were named by uuid holds numbers. Such a line is
+         dropped, so the basket opens empty instead of asking the server about a number. */
       const parsed = JSON.parse(raw) as CartLine[];
       return parsed
-        .filter((line) => Number.isInteger(line.bookId) && line.quantity > 0)
+        .filter((line) => isUuid(line.bookId) && line.quantity > 0)
         .map((line) => ({ bookId: line.bookId, quantity: clamp(line.quantity) }));
     } catch {
       return [];

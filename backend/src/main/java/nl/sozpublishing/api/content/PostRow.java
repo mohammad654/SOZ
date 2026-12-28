@@ -3,10 +3,12 @@ package nl.sozpublishing.api.content;
 import nl.sozpublishing.api.common.text.LocalizedText;
 
 import java.time.Instant;
+import java.util.UUID;
 
 /** A news item or an event as stored, with every text in all its languages. */
 public record PostRow(
         long id,
+        UUID publicId,
         String slug,
         String type,
         LocalizedText title,
@@ -17,7 +19,7 @@ public record PostRow(
         String place,
         Long bookId,
         Long authorId,
-        Long imageFileId,
+        UUID imageFileId,
         String status,
         Instant publishedAt) {
 

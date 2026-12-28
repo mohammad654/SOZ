@@ -23,6 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 /**
  * The reader portal (R6.2). Everything under /account belongs to the person who is signed in; the
@@ -87,13 +88,13 @@ public class AccountController {
     }
 
     @PostMapping("/favourites/{bookId}")
-    public ResponseEntity<Void> addFavourite(@PathVariable long bookId) {
+    public ResponseEntity<Void> addFavourite(@PathVariable UUID bookId) {
         accounts.addFavourite(bookId);
         return ResponseEntity.noContent().build();
     }
 
     @DeleteMapping("/favourites/{bookId}")
-    public ResponseEntity<Void> removeFavourite(@PathVariable long bookId) {
+    public ResponseEntity<Void> removeFavourite(@PathVariable UUID bookId) {
         accounts.removeFavourite(bookId);
         return ResponseEntity.noContent().build();
     }
@@ -110,7 +111,7 @@ public class AccountController {
     }
 
     @DeleteMapping("/reviews/{id}")
-    public ResponseEntity<Void> removeReview(@PathVariable long id) {
+    public ResponseEntity<Void> removeReview(@PathVariable UUID id) {
         accounts.removeReview(id);
         return ResponseEntity.noContent().build();
     }

@@ -3,6 +3,7 @@ package nl.sozpublishing.api.catalogue;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.UUID;
 
 /** What the public site is told about a book. Costs, stock numbers and drafts stay inside. */
 public final class PublicBookDto {
@@ -28,7 +29,7 @@ public final class PublicBookDto {
     }
 
     public record Summary(
-            long id,
+            UUID id,
             String slug,
             String language,
             String title,
@@ -50,7 +51,7 @@ public final class PublicBookDto {
     }
 
     public record Detail(
-            long id,
+            UUID id,
             String slug,
             /** The number this book is kept by in the catalogue. */
             String sku,
@@ -100,12 +101,12 @@ public final class PublicBookDto {
     public record Rating(BigDecimal average, int count) {
     }
 
-    public record Review(long id, int rating, String title, String body, String reader, String date) {
+    public record Review(UUID id, int rating, String title, String body, String reader, String date) {
     }
 
     /** A review as the home page shows it: the words, the reader, and the book they are about. */
     public record Voice(
-            long id,
+            UUID id,
             int rating,
             String title,
             String body,

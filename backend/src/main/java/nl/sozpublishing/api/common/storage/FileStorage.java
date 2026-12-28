@@ -15,6 +15,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.time.Instant;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -65,11 +66,11 @@ public class FileStorage {
                 Files.deleteIfExists(target);
                 throw ApiException.badRequest(ErrorCodes.FILE_TOO_LARGE, "File too large");
             }
-            Long id = db.sql("""
+            var created = db.sql("""
                             INSERT INTO stored_files (storage_name, original_name, content_type, size_bytes,
                                                       visibility, uploaded_by, created_at)
                             VALUES (:storageName, :originalName, :contentType, :size, :visibility, :uploadedBy, :now)
-                            RETURNING id
+                            RETURNING id, public_id
                             """)
                     .param("storageName", storageName)
                     .param("originalName", originalName)
@@ -78,9 +79,10 @@ public class FileStorage {
                     .param("visibility", visibility.name())
                     .param("uploadedBy", uploadedBy)
                     .param("now", SqlTime.now())
-                    .query(Long.class)
+                    .query((rs, rowNum) -> Map.entry(rs.getLong("id"), rs.getObject("public_id", UUID.class)))
                     .single();
-            return new StoredFile(id, storageName, originalName, contentType, size, visibility, uploadedBy, Instant.now());
+            return new StoredFile(created.getKey(), created.getValue(), storageName, originalName,
+                    contentType, size, visibility, uploadedBy, Instant.now());
         } catch (IOException e) {
             throw new ApiException(org.springframework.http.HttpStatus.INTERNAL_SERVER_ERROR,
                     ErrorCodes.UPLOAD_FAILED, "Could not store the file", null, null);
@@ -88,22 +90,43 @@ public class FileStorage {
     }
 
     public Optional<StoredFile> find(long id) {
-        return db.sql("""
-                        SELECT id, storage_name, original_name, content_type, size_bytes, visibility,
-                               uploaded_by, created_at
-                        FROM stored_files WHERE id = :id
-                        """)
+        return db.sql(SELECT_FILE + " WHERE id = :id")
                 .param("id", id)
-                .query((rs, rowNum) -> new StoredFile(
-                        rs.getLong("id"),
-                        rs.getString("storage_name"),
-                        rs.getString("original_name"),
-                        rs.getString("content_type"),
-                        rs.getLong("size_bytes"),
-                        FileVisibility.valueOf(rs.getString("visibility")),
-                        rs.getObject("uploaded_by", Long.class),
-                        rs.getTimestamp("created_at").toInstant()))
+                .query(FileStorage::mapFile)
                 .optional();
+    }
+
+    /** The same file, found by the uuid the outside knows it by (§11). */
+    public Optional<StoredFile> findByPublicId(UUID publicId) {
+        if (publicId == null) {
+            return Optional.empty();
+        }
+        return db.sql(SELECT_FILE + " WHERE public_id = :publicId")
+                .param("publicId", publicId)
+                .query(FileStorage::mapFile)
+                .optional();
+    }
+
+    public StoredFile getByPublicId(UUID publicId) {
+        return findByPublicId(publicId).orElseThrow(ApiException::notFound);
+    }
+
+    private static final String SELECT_FILE = """
+            SELECT id, public_id, storage_name, original_name, content_type, size_bytes, visibility,
+                   uploaded_by, created_at
+            FROM stored_files""";
+
+    private static StoredFile mapFile(java.sql.ResultSet rs, int rowNum) throws java.sql.SQLException {
+        return new StoredFile(
+                rs.getLong("id"),
+                rs.getObject("public_id", UUID.class),
+                rs.getString("storage_name"),
+                rs.getString("original_name"),
+                rs.getString("content_type"),
+                rs.getLong("size_bytes"),
+                FileVisibility.valueOf(rs.getString("visibility")),
+                rs.getObject("uploaded_by", Long.class),
+                rs.getTimestamp("created_at").toInstant());
     }
 
     public StoredFile get(long id) {

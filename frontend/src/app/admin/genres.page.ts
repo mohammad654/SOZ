@@ -256,7 +256,7 @@ export class AdminGenresPageComponent {
 
   protected readonly result = load(() => this.api.genres());
   protected readonly genres = signal<readonly GenreRow[]>([]);
-  protected readonly editing = signal<number | null>(null);
+  protected readonly editing = signal<string | null>(null);
   protected readonly open = signal(false);
   protected readonly asked = signal<GenreRow | null>(null);
   protected readonly saving = signal(false);

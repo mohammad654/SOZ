@@ -344,7 +344,7 @@ export class AdminStockPageComponent {
 
   protected readonly saving = signal(false);
   protected readonly problem = signal<string | null>(null);
-  protected bookId: number | null = null;
+  protected bookId: string | null = null;
   protected quantity = 0;
   protected reason = 'PRINT_RUN';
   protected note = '';

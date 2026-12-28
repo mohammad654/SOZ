@@ -14,6 +14,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 
 /** Every query about books. Plain SQL, named parameters, sort columns from a fixed list. */
 @Repository
@@ -27,11 +28,13 @@ public class BookRepository {
             "newest");
 
     private static final String COLUMNS = """
-            b.id, b.slug, b.sku, b.language, b.title::text AS title, b.subtitle::text AS subtitle,
+            b.id, b.public_id, b.slug, b.sku, b.language, b.title::text AS title, b.subtitle::text AS subtitle,
             b.summary_short::text AS summary_short, b.summary_long::text AS summary_long,
             b.meta_description::text AS meta_description, b.pages, b.format, b.binding, b.isbn,
             b.published_on, b.price, b.sale_price, b.vat_rate, b.fixed_price, b.stock,
-            b.weight_grams, b.status, b.featured, b.cover_file_id, b.preview_pdf_file_id,
+            b.weight_grams, b.status, b.featured,
+            (SELECT public_id FROM stored_files WHERE id = b.cover_file_id) AS cover_file_id,
+            (SELECT public_id FROM stored_files WHERE id = b.preview_pdf_file_id) AS preview_pdf_file_id,
             b.title_latin, b.publisher, b.edition, b.age_group, b.rtl, b.tags, b.width_mm,
             b.height_mm, b.spine_mm, b.shipping_info, b.cover_alt_text, b.is_new, b.demo_rating,
             b.demo_reviews_count
@@ -66,6 +69,17 @@ public class BookRepository {
         }
         return db.sql("SELECT " + COLUMNS + " FROM books b WHERE b.id = ANY (:ids)")
                 .param("ids", ids.toArray(Long[]::new))
+                .query(this::map)
+                .list();
+    }
+
+    /** The same, asked by the uuids a basket carries (§11). An unknown uuid is simply not there. */
+    public List<BookRow> findAllByPublicIds(List<UUID> publicIds) {
+        if (publicIds.isEmpty()) {
+            return List.of();
+        }
+        return db.sql("SELECT " + COLUMNS + " FROM books b WHERE b.public_id = ANY (:ids)")
+                .param("ids", publicIds.toArray(UUID[]::new))
                 .query(this::map)
                 .list();
     }
@@ -210,12 +224,15 @@ public class BookRepository {
             return result;
         }
         db.sql("""
-                        SELECT book_id, COALESCE(medium_file_id, file_id) AS file_id
-                        FROM book_images
-                        WHERE kind = 'MOCKUP' AND book_id = ANY (:ids)
+                        SELECT bi.book_id,
+                               (SELECT public_id FROM stored_files
+                                WHERE id = COALESCE(bi.medium_file_id, bi.file_id)) AS file_id
+                        FROM book_images bi
+                        WHERE bi.kind = 'MOCKUP' AND bi.book_id = ANY (:ids)
                         """)
                 .param("ids", bookIds.toArray(Long[]::new))
-                .query((rs, rowNum) -> Map.entry(rs.getLong("book_id"), rs.getLong("file_id")))
+                .query((rs, rowNum) -> Map.entry(rs.getLong("book_id"),
+                        rs.getObject("file_id", UUID.class)))
                 .list()
                 .forEach(entry -> result.put(entry.getKey(), FileUrls.publicFile(entry.getValue())));
         return result;
@@ -238,17 +255,20 @@ public class BookRepository {
     /** The gallery of one book: front cover, back cover and mockup, in that order. */
     public List<PublicBookDto.Image> imagesOf(long bookId) {
         return db.sql("""
-                        SELECT kind, file_id, small_file_id, medium_file_id, alt_text
-                        FROM book_images
-                        WHERE book_id = :bookId
-                        ORDER BY sort_order, id
+                        SELECT bi.kind, bi.alt_text,
+                               (SELECT public_id FROM stored_files WHERE id = bi.file_id) AS file_id,
+                               (SELECT public_id FROM stored_files WHERE id = bi.small_file_id) AS small_file_id,
+                               (SELECT public_id FROM stored_files WHERE id = bi.medium_file_id) AS medium_file_id
+                        FROM book_images bi
+                        WHERE bi.book_id = :bookId
+                        ORDER BY bi.sort_order, bi.id
                         """)
                 .param("bookId", bookId)
                 .query((rs, rowNum) -> new PublicBookDto.Image(
                         rs.getString("kind"),
-                        FileUrls.publicFile(rs.getLong("file_id")),
-                        FileUrls.publicFile(rs.getObject("small_file_id", Long.class)),
-                        FileUrls.publicFile(rs.getObject("medium_file_id", Long.class)),
+                        FileUrls.publicFile(rs.getObject("file_id", UUID.class)),
+                        FileUrls.publicFile(rs.getObject("small_file_id", UUID.class)),
+                        FileUrls.publicFile(rs.getObject("medium_file_id", UUID.class)),
                         rs.getString("alt_text")))
                 .list();
     }
@@ -337,6 +357,7 @@ public class BookRepository {
     private BookRow map(ResultSet rs, int rowNum) throws SQLException {
         return new BookRow(
                 rs.getLong("id"),
+                rs.getObject("public_id", UUID.class),
                 rs.getString("slug"),
                 rs.getString("sku"),
                 rs.getString("language"),
@@ -358,8 +379,8 @@ public class BookRepository {
                 rs.getInt("weight_grams"),
                 rs.getString("status"),
                 rs.getBoolean("featured"),
-                rs.getObject("cover_file_id", Long.class),
-                rs.getObject("preview_pdf_file_id", Long.class),
+                rs.getObject("cover_file_id", UUID.class),
+                rs.getObject("preview_pdf_file_id", UUID.class),
                 rs.getString("title_latin"),
                 rs.getString("publisher"),
                 rs.getString("edition"),

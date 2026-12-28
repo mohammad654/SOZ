@@ -12,7 +12,7 @@ import { IconComponent } from './icon';
 import { ToastService } from './toast.service';
 
 export interface BookCardData {
-  readonly id: number;
+  readonly id: string;
   readonly slug: string;
   readonly title: string;
   readonly titleLanguage: string;

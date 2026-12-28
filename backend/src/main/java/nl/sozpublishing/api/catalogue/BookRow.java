@@ -5,10 +5,15 @@ import nl.sozpublishing.api.common.text.LocalizedText;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.UUID;
 
-/** A book as it comes out of the database, with every text still in all its languages. */
+/**
+ * A book as it comes out of the database, with every text still in all its languages. {@code id}
+ * links the tables; {@code publicId} is the only id an answer ever carries (§11).
+ */
 public record BookRow(
         long id,
+        UUID publicId,
         String slug,
         /** The key the demo catalogue is kept by; null for a book that was entered by hand. */
         String sku,
@@ -31,8 +36,8 @@ public record BookRow(
         int weightGrams,
         String status,
         boolean featured,
-        Long coverFileId,
-        Long previewPdfFileId,
+        UUID coverFileId,
+        UUID previewPdfFileId,
         /** The title in Latin letters, for a title that is written in another script. */
         String titleLatin,
         String publisher,

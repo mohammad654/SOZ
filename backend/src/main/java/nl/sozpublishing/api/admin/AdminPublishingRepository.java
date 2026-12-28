@@ -13,6 +13,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 
 /** Projects, manuscripts and documents, as staff read and change them (§11, STAFF row). */
 @Repository
@@ -216,7 +217,8 @@ public class AdminPublishingRepository {
     private List<AdminDtos.ManuscriptRow> manuscriptRows(String status, Long id) {
         return db.sql("""
                         SELECT m.id, m.name, m.email, m.phone, m.title, m.genre, m.summary, m.language,
-                               m.status, m.file_id, m.note, m.created_at, m.handled_at,
+                               m.status, m.note, m.created_at, m.handled_at,
+                               (SELECT public_id FROM stored_files WHERE id = m.file_id) AS file_id,
                                (SELECT p.id FROM projects p WHERE p.manuscript_id = m.id LIMIT 1) AS project_id
                         FROM manuscripts m
                         WHERE (CAST(:status AS text) IS NULL OR m.status = :status)
@@ -236,7 +238,7 @@ public class AdminPublishingRepository {
                         rs.getString("summary"),
                         rs.getString("language"),
                         rs.getString("status"),
-                        rs.getObject("file_id", Long.class),
+                        rs.getObject("file_id", UUID.class),
                         rs.getString("note"),
                         rs.getTimestamp("created_at").toInstant(),
                         instant(rs, "handled_at"),
@@ -278,7 +280,8 @@ public class AdminPublishingRepository {
     public List<AdminDtos.DocumentRow> documents(Long projectId, Long authorId) {
         return db.sql("""
                         SELECT d.id, d.title, d.kind, d.project_id, p.title AS project_title,
-                               d.author_id, a.name AS author_name, d.file_id, f.original_name,
+                               d.author_id, a.name AS author_name, f.public_id AS file_id,
+                               f.original_name,
                                f.size_bytes, d.visible_to_author, d.created_at
                         FROM documents d
                         JOIN stored_files f ON f.id = d.file_id
@@ -299,7 +302,7 @@ public class AdminPublishingRepository {
                         rs.getString("project_title"),
                         rs.getObject("author_id", Long.class),
                         rs.getString("author_name"),
-                        rs.getLong("file_id"),
+                        rs.getObject("file_id", UUID.class),
                         rs.getString("original_name"),
                         rs.getLong("size_bytes"),
                         rs.getBoolean("visible_to_author"),
@@ -307,11 +310,11 @@ public class AdminPublishingRepository {
                 .list();
     }
 
-    public long insertDocument(AdminRequests.DocumentForm form, long staffUserId) {
+    public long insertDocument(AdminRequests.DocumentForm form, long fileId, long staffUserId) {
         Map<String, Object> params = new LinkedHashMap<>();
         params.put("project", form.projectId());
         params.put("author", form.authorId());
-        params.put("file", form.fileId());
+        params.put("file", fileId);
         params.put("title", form.title());
         params.put("kind", form.kind());
         params.put("visible", form.visibleToAuthor());

@@ -54,11 +54,11 @@ export class AccountApiService {
     return this.api.get<FavouriteBook[]>('/account/favourites', { lang: this.language.code() });
   }
 
-  addFavourite(bookId: number): Observable<void> {
+  addFavourite(bookId: string): Observable<void> {
     return this.api.post<void>(`/account/favourites/${bookId}`);
   }
 
-  removeFavourite(bookId: number): Observable<void> {
+  removeFavourite(bookId: string): Observable<void> {
     return this.api.delete<void>(`/account/favourites/${bookId}`);
   }
 
@@ -71,7 +71,7 @@ export class AccountApiService {
   }
 
   saveReview(review: {
-    bookId: number;
+    bookId: string;
     rating: number;
     title: string;
     body: string;
@@ -79,7 +79,7 @@ export class AccountApiService {
     return this.api.post<MyReview[]>('/account/reviews', review, { lang: this.language.code() });
   }
 
-  removeReview(id: number): Observable<void> {
+  removeReview(id: string): Observable<void> {
     return this.api.delete<void>(`/account/reviews/${id}`);
   }
 

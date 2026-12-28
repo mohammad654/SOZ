@@ -2,6 +2,7 @@ package nl.sozpublishing.api.admin;
 
 import nl.sozpublishing.api.common.audit.AuditActions;
 import nl.sozpublishing.api.common.audit.AuditService;
+import nl.sozpublishing.api.common.db.PublicIds;
 import nl.sozpublishing.api.common.error.ApiException;
 import nl.sozpublishing.api.common.error.ErrorCodes;
 import nl.sozpublishing.api.common.security.CurrentUser;
@@ -36,16 +37,19 @@ public class AdminPublishingService {
     private final AuditService audit;
     private final CurrentUser currentUser;
     private final Languages languages;
+    private final PublicIds publicIds;
 
     public AdminPublishingService(AdminPublishingRepository publishing,
                                   NotificationService notifications, AdminPublishingMails mails,
-                                  AuditService audit, CurrentUser currentUser, Languages languages) {
+                                  AuditService audit, CurrentUser currentUser, Languages languages,
+                                  PublicIds publicIds) {
         this.publishing = publishing;
         this.notifications = notifications;
         this.mails = mails;
         this.audit = audit;
         this.currentUser = currentUser;
         this.languages = languages;
+        this.publicIds = publicIds;
     }
 
     // ---------------------------------------------------------------- projects
@@ -242,7 +246,8 @@ public class AdminPublishingService {
             throw ApiException.field(ErrorCodes.VALIDATION_FAILED, "projectId", "required");
         }
         SozPrincipal me = currentUser.require();
-        long id = publishing.insertDocument(form, me.id());
+        long fileId = publicIds.require("stored_files", form.fileId());
+        long id = publishing.insertDocument(form, fileId, me.id());
         if (form.visibleToAuthor() && form.projectId() != null) {
             publishing.writerOf(form.projectId()).ifPresent(writer -> notifications.notify(
                     writer.userId(), NotificationService.DOCUMENT, "notification.document.shared",

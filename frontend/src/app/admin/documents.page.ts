@@ -423,7 +423,7 @@ export class AdminDocumentsPageComponent {
   /** '' for every paper, 'on' for the ones the writer sees, 'off' for the ones they do not. */
   protected readonly filter = signal('');
 
-  protected readonly fileId = signal<number | null>(null);
+  protected readonly fileId = signal<string | null>(null);
   protected form = {
     projectId: null as number | null,
     authorId: null as number | null,

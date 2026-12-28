@@ -13,6 +13,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 
 /** News, events, written pages, messages, reviews and the newsletter list. */
 @Repository
@@ -57,9 +58,15 @@ public class AdminContentRepository {
 
     public Optional<AdminDtos.PostDetail> post(long id, List<String> languages) {
         return db.sql("""
-                        SELECT id, slug, type, title, intro, body, event_at, event_end_at, place,
-                               book_id, author_id, image_file_id, status, published_at
-                        FROM posts WHERE id = :id
+                        SELECT p.id, p.slug, p.type, p.title, p.intro, p.body, p.event_at,
+                               p.event_end_at, p.place, p.status, p.published_at,
+                               b.public_id AS book_public_id, a.public_id AS author_public_id,
+                               (SELECT public_id FROM stored_files WHERE id = p.image_file_id)
+                                   AS image_file_id
+                        FROM posts p
+                        LEFT JOIN books b ON b.id = p.book_id
+                        LEFT JOIN authors a ON a.id = p.author_id
+                        WHERE p.id = :id
                         """)
                 .param("id", id)
                 .query((ResultSet rs, int rowNum) -> new AdminDtos.PostDetail(
@@ -72,15 +79,15 @@ public class AdminContentRepository {
                         instant(rs, "event_at"),
                         instant(rs, "event_end_at"),
                         rs.getString("place"),
-                        rs.getObject("book_id", Long.class),
-                        rs.getObject("author_id", Long.class),
-                        rs.getObject("image_file_id", Long.class),
+                        rs.getObject("book_public_id", UUID.class),
+                        rs.getObject("author_public_id", UUID.class),
+                        rs.getObject("image_file_id", UUID.class),
                         rs.getString("status"),
                         instant(rs, "published_at")))
                 .optional();
     }
 
-    public long insertPost(AdminRequests.PostForm form, LocalizedText[] parts) {
+    public long insertPost(AdminRequests.PostForm form, LocalizedText[] parts, PostRefs refs) {
         return db.sql("""
                         INSERT INTO posts (slug, type, title, intro, body, event_at, event_end_at,
                                            place, book_id, author_id, image_file_id, status, published_at)
@@ -90,13 +97,17 @@ public class AdminContentRepository {
                                 CASE WHEN :status = 'PUBLISHED' THEN now() ELSE NULL END)
                         RETURNING id
                         """)
-                .params(postParams(form, parts))
+                .params(postParams(form, parts, refs))
                 .query(Long.class)
                 .single();
     }
 
-    public void updatePost(long id, AdminRequests.PostForm form, LocalizedText[] parts) {
-        Map<String, Object> params = postParams(form, parts);
+    /** What a post form points at, turned from its uuid into the key inside the database. */
+    public record PostRefs(Long bookId, Long authorId, Long imageFileId) {
+    }
+
+    public void updatePost(long id, AdminRequests.PostForm form, LocalizedText[] parts, PostRefs refs) {
+        Map<String, Object> params = postParams(form, parts, refs);
         params.put("id", id);
         int changed = db.sql("""
                         UPDATE posts SET slug = :slug, type = :type, title = CAST(:title AS jsonb),
@@ -116,7 +127,8 @@ public class AdminContentRepository {
         }
     }
 
-    private Map<String, Object> postParams(AdminRequests.PostForm form, LocalizedText[] parts) {
+    private Map<String, Object> postParams(AdminRequests.PostForm form, LocalizedText[] parts,
+                                           PostRefs refs) {
         Map<String, Object> params = new LinkedHashMap<>();
         params.put("slug", form.slug());
         params.put("type", form.type());
@@ -127,9 +139,9 @@ public class AdminContentRepository {
         params.put("eventEndAt", form.eventEndAt() == null
                 ? null : java.sql.Timestamp.from(form.eventEndAt()));
         params.put("place", blankToNull(form.place()));
-        params.put("book", form.bookId());
-        params.put("author", form.authorId());
-        params.put("image", form.imageFileId());
+        params.put("book", refs.bookId());
+        params.put("author", refs.authorId());
+        params.put("image", refs.imageFileId());
         params.put("status", form.status());
         return params;
     }
@@ -290,7 +302,8 @@ public class AdminContentRepository {
 
     public List<AdminDtos.ReviewRow> reviews(String status, String language, int limit) {
         return db.sql("""
-                        SELECT r.id, r.book_id, b.title AS book_title, b.slug AS book_slug,
+                        SELECT r.public_id, b.public_id AS book_public_id, b.title AS book_title,
+                               b.slug AS book_slug,
                                COALESCE(NULLIF(trim(concat_ws(' ', u.first_name, u.last_name)), ''),
                                         u.email) AS reader,
                                r.rating, r.title, r.body, r.status, r.created_at
@@ -304,8 +317,8 @@ public class AdminContentRepository {
                 .param("status", status)
                 .param("limit", limit)
                 .query((ResultSet rs, int rowNum) -> new AdminDtos.ReviewRow(
-                        rs.getLong("id"),
-                        rs.getLong("book_id"),
+                        rs.getObject("public_id", UUID.class),
+                        rs.getObject("book_public_id", UUID.class),
                         json.readText(rs.getString("book_title")).in(language),
                         rs.getString("book_slug"),
                         rs.getString("reader"),

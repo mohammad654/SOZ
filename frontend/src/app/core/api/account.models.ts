@@ -41,7 +41,7 @@ export interface AccountOrder {
 }
 
 export interface FavouriteBook {
-  readonly bookId: number;
+  readonly bookId: string;
   readonly slug: string;
   readonly title: string;
   readonly titleLanguage: string;
@@ -65,7 +65,7 @@ export interface Offer {
 }
 
 export interface MyReview {
-  readonly id: number;
+  readonly id: string;
   readonly bookSlug: string;
   readonly bookTitle: string;
   readonly rating: number;

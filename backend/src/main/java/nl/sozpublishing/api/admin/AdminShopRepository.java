@@ -243,21 +243,21 @@ public class AdminShopRepository {
      */
     public List<AdminDtos.TopBookRow> topBooks(LocalDate from, int limit, String language) {
         return db.sql("""
-                        SELECT i.book_id, b.slug, b.title, SUM(i.quantity) AS copies
+                        SELECT b.public_id AS book_public_id, b.slug, b.title, SUM(i.quantity) AS copies
                         FROM order_items i
                         JOIN orders o ON o.id = i.order_id
                         JOIN books b ON b.id = i.book_id
                         WHERE o.status IN ('PAID', 'PACKED', 'SHIPPED', 'DELIVERED')
                           AND o.created_at >= CAST(:from AS date) - interval '1 day'
                           AND (o.created_at AT TIME ZONE 'Europe/Amsterdam')::date >= CAST(:from AS date)
-                        GROUP BY i.book_id, b.slug, b.title
+                        GROUP BY b.public_id, b.slug, b.title
                         ORDER BY copies DESC, b.slug
                         LIMIT :limit
                         """)
                 .param("from", from)
                 .param("limit", limit)
                 .query((ResultSet rs, int rowNum) -> new AdminDtos.TopBookRow(
-                        rs.getLong("book_id"),
+                        rs.getObject("book_public_id", UUID.class),
                         rs.getString("slug"),
                         json.readText(rs.getString("title")).in(language),
                         rs.getInt("copies")))
