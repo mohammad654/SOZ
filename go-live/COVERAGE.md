@@ -32,7 +32,7 @@ Endpoints: 179. Routes: 76.
 | `DELETE /api/v1/admin/authors/{id}` | AdminCatalogueController | yes | 2 | ok |
 | `GET /api/v1/admin/authors/{id}` | AdminCatalogueController | yes | 2 | ok |
 | `PUT /api/v1/admin/authors/{id}` | AdminCatalogueController | yes | 2 | ok |
-| `GET /api/v1/admin/books` | AdminCatalogueController | yes | 2 | ok |
+| `GET /api/v1/admin/books` | AdminCatalogueController | yes | 2, 11 | ok |
 | `POST /api/v1/admin/books` | AdminCatalogueController | yes | 5, 7 | ok |
 | `GET /api/v1/admin/books/counts` | AdminCatalogueController | yes | 2 | ok |
 | `DELETE /api/v1/admin/books/{id}` | AdminCatalogueController | yes | 2 | ok |
@@ -74,7 +74,7 @@ Endpoints: 179. Routes: 76.
 | `POST /api/v1/admin/messages/{id}/handled` | AdminContentController | yes | 2 | ok |
 | `GET /api/v1/admin/newsletter` | AdminContentController | yes | 2 | ok |
 | `POST /api/v1/admin/newsletter/{id}/unsubscribe` | AdminContentController | yes | 2 | ok |
-| `GET /api/v1/admin/orders` | AdminShopController | yes | 2 | ok |
+| `GET /api/v1/admin/orders` | AdminShopController | yes | 2, 11 | ok |
 | `GET /api/v1/admin/orders/carriers` | AdminShopController | yes | 2 | ok |
 | `GET /api/v1/admin/orders/counts` | AdminShopController | yes | 2 | ok |
 | `DELETE /api/v1/admin/orders/{id}` | AdminShopController | yes | 2 | ok |
@@ -116,7 +116,7 @@ Endpoints: 179. Routes: 76.
 | `POST /api/v1/auth/register` | AuthController | yes | 3 | ok |
 | `POST /api/v1/auth/reset` | AuthController | yes | 3 | ok |
 | `POST /api/v1/auth/verify` | AuthController | yes | 3 | ok |
-| `GET /api/v1/owner/audit` | OwnerController | yes | 2 | ok |
+| `GET /api/v1/owner/audit` | OwnerController | yes | 2, 11 | ok |
 | `GET /api/v1/owner/audit/actions` | OwnerController | yes | 2 | ok |
 | `GET /api/v1/owner/finance/agreements` | FinanceController | yes | 2 | ok |
 | `POST /api/v1/owner/finance/agreements` | FinanceController | yes | 5, 7 | ok |
@@ -131,7 +131,7 @@ Endpoints: 179. Routes: 76.
 | `GET /api/v1/owner/finance/exports/royalties` | FinanceController | yes | 2 | ok |
 | `GET /api/v1/owner/finance/exports/sales` | FinanceController | yes | 2 | ok |
 | `GET /api/v1/owner/finance/exports/years/{year}` | FinanceController | yes | 2 | ok |
-| `GET /api/v1/owner/finance/invoices` | FinanceController | yes | 2 | ok |
+| `GET /api/v1/owner/finance/invoices` | FinanceController | yes | 2, 11 | ok |
 | `POST /api/v1/owner/finance/invoices` | FinanceController | yes | 5, 7 | ok |
 | `GET /api/v1/owner/finance/invoices/{id}` | FinanceController | yes | 2 | ok |
 | `POST /api/v1/owner/finance/invoices/{id}/credit` | FinanceController | yes | 2 | ok |
@@ -143,21 +143,21 @@ Endpoints: 179. Routes: 76.
 | `GET /api/v1/owner/finance/sales` | FinanceController | yes | 2 | ok |
 | `POST /api/v1/owner/finance/sales` | FinanceController | yes | 5, 7 | ok |
 | `GET /api/v1/owner/finance/years/{year}` | FinanceController | yes | 2 | ok |
-| `GET /api/v1/owner/users` | OwnerController | yes | 2 | ok |
+| `GET /api/v1/owner/users` | OwnerController | yes | 2, 11 | ok |
 | `POST /api/v1/owner/users/{id}/enabled` | OwnerController | yes | 2, 3 | ok |
 | `POST /api/v1/owner/users/{id}/role` | OwnerController | yes | 2, 3 | ok |
 | `GET /api/v1/public/authors` | PublicCatalogueController | yes | 2 | ok |
-| `GET /api/v1/public/authors/{slug}` | PublicCatalogueController | yes | 2 | ok |
-| `GET /api/v1/public/books` | PublicCatalogueController | yes | 2 | ok |
-| `GET /api/v1/public/books/{slug}` | PublicCatalogueController | yes | 2 | ok |
+| `GET /api/v1/public/authors/{slug}` | PublicCatalogueController | yes | 2, 11 | ok |
+| `GET /api/v1/public/books` | PublicCatalogueController | yes | 2, 11 | ok |
+| `GET /api/v1/public/books/{slug}` | PublicCatalogueController | yes | 2, 11 | ok |
 | `GET /api/v1/public/books/{slug}/preview/{page}` | PublicCatalogueController | yes | 2 | ok |
-| `GET /api/v1/public/books/{slug}/related` | PublicCatalogueController | yes | 2 | ok |
+| `GET /api/v1/public/books/{slug}/related` | PublicCatalogueController | yes | 2, 11 | ok |
 | `POST /api/v1/public/cart/price` | ShopController | yes | 5, 7 | ok |
 | `GET /api/v1/public/config` | PublicSiteController | yes | 2 | ok |
 | `POST /api/v1/public/contact` | PublicFormController | yes | 4 | ok |
 | `GET /api/v1/public/files/{id}` | PublicCatalogueController | yes | 2 | ok |
-| `GET /api/v1/public/genres` | PublicCatalogueController | yes | 2 | ok |
-| `GET /api/v1/public/home` | PublicSiteController | yes | 2 | ok |
+| `GET /api/v1/public/genres` | PublicCatalogueController | yes | 2, 11 | ok |
+| `GET /api/v1/public/home` | PublicSiteController | yes | 2, 11 | ok |
 | `POST /api/v1/public/manuscripts` | PublicManuscriptController | yes | 4 | ok |
 | `POST /api/v1/public/newsletter` | PublicNewsletterController | yes | 2 | ok |
 | `POST /api/v1/public/newsletter/confirm` | PublicNewsletterController | yes | 4 | ok |
@@ -194,7 +194,7 @@ Endpoints: 179. Routes: 76.
 
 | What | Where | Tested | Phase | Result |
 | --- | --- | --- | --- | --- |
-| `/:lang` | app.routes.ts | yes | 9, 10 | ok |
+| `/:lang` | app.routes.ts | yes | 9, 10, 11 | ok |
 | `/:lang/about` | app.routes.ts | yes | 10 | ok |
 | `/:lang/account` | app.routes.ts | yes | 9, 10 | ok |
 | `/:lang/account/favourites` | app.routes.ts | yes | 9, 10 | ok |
@@ -232,7 +232,7 @@ Endpoints: 179. Routes: 76.
 | `/:lang/admin/manuscripts` | app.routes.ts | yes | 10 | ok |
 | `/:lang/admin/messages` | app.routes.ts | yes | 10 | ok |
 | `/:lang/admin/newsletter` | app.routes.ts | yes | 10 | ok |
-| `/:lang/admin/orders` | app.routes.ts | yes | 9, 10 | ok |
+| `/:lang/admin/orders` | app.routes.ts | yes | 9, 10, 11 | ok |
 | `/:lang/admin/orders/:id` | app.routes.ts | yes | 10 | ok |
 | `/:lang/admin/pages` | app.routes.ts | yes | 10 | ok |
 | `/:lang/admin/pages/:id` | app.routes.ts | yes | 10 | ok |
@@ -247,8 +247,8 @@ Endpoints: 179. Routes: 76.
 | `/:lang/admin/withdrawals` | app.routes.ts | yes | 10 | ok |
 | `/:lang/authors` | app.routes.ts | yes | 10 | ok |
 | `/:lang/authors/:slug` | app.routes.ts | yes | 10 | ok |
-| `/:lang/books` | app.routes.ts | yes | 9, 10 | ok |
-| `/:lang/books/:slug` | app.routes.ts | yes | 9, 10 | ok |
+| `/:lang/books` | app.routes.ts | yes | 9, 10, 11 | ok |
+| `/:lang/books/:slug` | app.routes.ts | yes | 9, 10, 11 | ok |
 | `/:lang/cart` | app.routes.ts | yes | 9, 10 | ok |
 | `/:lang/checkout` | app.routes.ts | yes | 9, 10 | ok |
 | `/:lang/contact` | app.routes.ts | yes | 9, 10 | ok |

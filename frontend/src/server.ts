@@ -108,7 +108,10 @@ async function finishPage(result: Response, nonce: string): Promise<Response> {
   if (!type.includes('text/html')) {
     return result;
   }
-  const html = withNonceOnAppRoot(withNonceOnDispatchScript(await result.text(), nonce), nonce);
+  const html = withNonceOnCriticalStyle(
+    withNonceOnAppRoot(withNonceOnDispatchScript(await result.text(), nonce), nonce),
+    nonce,
+  );
   const match = /<meta[^>]+name="soz-http-status"[^>]+content="(\d{3})"/.exec(html);
   const status = match && result.status === 200 ? Number(match[1]) : result.status;
   const headers = new Headers(result.headers);
@@ -127,6 +130,26 @@ function withNonceOnDispatchScript(html: string, nonce: string): string {
     /<script(?=[^>]*\bid="ng-event-dispatch-contract")(?![^>]*\bnonce=)/,
     () => `<script nonce="${nonce}"`,
   );
+}
+
+/**
+ * The build lifts the few rules the first screenful needs into the page itself and lets the whole
+ * sheet come after, which is what makes a telephone paint before the stylesheet has arrived. Two
+ * pieces of that are written by the build and carry no number of their own: the lifted rules, and
+ * the one line that hands the whole sheet from `media="print"` to the screen once it is there.
+ * Both get this answer's number here, exactly like the dispatch script above. Without the second
+ * one the sheet never reaches the screen and a page stands in its first-screenful clothes.
+ *
+ * The line is found by what it says, not by its shape, so nothing else is ever stamped: Angular
+ * writes a number on everything it makes itself, and no text from the database becomes a tag.
+ */
+function withNonceOnCriticalStyle(html: string, nonce: string): string {
+  return html
+    .replace(/<style>/g, () => `<style nonce="${nonce}">`)
+    .replace(
+      /<script>(?=[^<]*data-beasties-media)/,
+      () => `<script nonce="${nonce}">`,
+    );
 }
 
 /**

@@ -60,7 +60,7 @@
                 "styles": {
                   "minify": true,
                   "removeSpecialComments": true,
-                  "inlineCritical": false
+                  "inlineCritical": true
                 }
               },
               "extractLicenses": true

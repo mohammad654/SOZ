@@ -1,6 +1,7 @@
+import { isPlatformServer } from '@angular/common';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
-import { Observable, catchError, throwError } from 'rxjs';
+import { Injectable, PLATFORM_ID, TransferState, inject, makeStateKey } from '@angular/core';
+import { Observable, catchError, of, tap, throwError } from 'rxjs';
 import { ApiError } from './api-error';
 
 export type QueryValues = Record<string, string | number | boolean | null | undefined>;
@@ -13,12 +14,40 @@ export type QueryValues = Record<string, string | number | boolean | null | unde
 @Injectable({ providedIn: 'root' })
 export class ApiService {
   private readonly http = inject(HttpClient);
+  private readonly state = inject(TransferState);
+  /** Only the renderer writes into the page; in the browser a second ask must really ask. */
+  private readonly rendering = isPlatformServer(inject(PLATFORM_ID));
   private readonly base = '/api/v1';
 
+  /**
+   * What the renderer read for an open page travels with the page itself, so the browser does
+   * not ask the same question again the moment it takes over. Without it a server-rendered page
+   * fetches its book, its writer and its shelves a second time, and the parts that depend on
+   * them disappear and come back while the visitor is already reading: the book page jumped by
+   * two screens that way. Angular's own answer store cannot do it here, because every call
+   * carries the session cookie, and it keeps none of those.
+   *
+   * Only the open part of the API, never a page or an answer that belongs to one person.
+   */
   get<T>(path: string, query?: QueryValues): Observable<T> {
+    const key = handOver<T>(path, query);
+    if (key && this.state.hasKey(key)) {
+      const kept = this.state.get<T | null>(key, null);
+      this.state.remove(key);
+      if (kept !== null) {
+        return of(kept);
+      }
+    }
     return this.http
       .get<T>(this.base + path, { params: toParams(query), withCredentials: true })
-      .pipe(catchError(toApiError));
+      .pipe(
+        tap((answer) => {
+          if (key && this.rendering) {
+            this.state.set<T | null>(key, answer);
+          }
+        }),
+        catchError(toApiError),
+      );
   }
 
   post<T>(path: string, body?: unknown, query?: QueryValues): Observable<T> {
@@ -62,6 +91,13 @@ export class ApiService {
       })
       .pipe(catchError(toApiError));
   }
+}
+
+/** The name an open answer is kept under, the same on both sides; anything else is not kept. */
+function handOver<T>(path: string, query?: QueryValues) {
+  return path.startsWith('/public/')
+    ? makeStateKey<T | null>(`soz${path}?${toParams(query).toString()}`)
+    : null;
 }
 
 function toParams(query?: QueryValues): HttpParams {
