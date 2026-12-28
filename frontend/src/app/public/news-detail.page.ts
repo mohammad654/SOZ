@@ -36,11 +36,13 @@ import { IconComponent } from '../ui/icon';
       </div>
     } @else if (result.data(); as post) {
       <article class="shell section-tight mw-3xl">
-        <p class="fs-sm opacity-70">
+        <!-- Thinned word by word, not as a block: opacity carries down the tree and a link
+             cannot undo it, which would take its green under the contrast a link owes. -->
+        <p class="fs-sm">
           <a [routerLink]="['/', language.code(), 'news']" class="link">
             {{ 'news.title' | transloco }}
           </a>
-          · {{ 'news.type.' + post.type | transloco }}
+          <span class="opacity-70">· {{ 'news.type.' + post.type | transloco }}</span>
         </p>
         <h1 class="mt-3" [attr.lang]="post.titleLanguage" dir="auto">{{ post.title }}</h1>
 

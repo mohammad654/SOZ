@@ -1110,6 +1110,7 @@
   "nav.store": "Online store",
   "nav.toTop": "Back to the top of the page",
   "nav.wishlist": "Favourites",
+  "nav.wishlistCount": "{{count}} books in your favourites",
   "nav.writerPortal": "Writer portal",
   "news.aboutAuthor": "About this writer",
   "news.aboutBook": "About this book",

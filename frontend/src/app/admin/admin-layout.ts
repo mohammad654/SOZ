@@ -59,7 +59,8 @@ interface AdminGroup {
           <a [routerLink]="link('')" class="d-flex align-items-center gap-2 no-grow">
             <soz-logo [height]="26" />
             @if (!sideHidden()) {
-              <span class="fs-sm fw-semibold">{{ 'admin.menu' | transloco }}</span>
+              <!-- On the smallest screen the mark says it on its own. -->
+              <span class="d-none d-sm-inline fs-sm fw-semibold">{{ 'admin.menu' | transloco }}</span>
             }
           </a>
 

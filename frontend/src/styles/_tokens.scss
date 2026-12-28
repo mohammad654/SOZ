@@ -64,7 +64,9 @@
 [data-theme="en"] {
   --cloth: #81d2a8;
   --cloth-deep: #4fb488;
-  --cloth-text: #1f5c3a;
+  /* Dark enough to read on its own green: #1f5c3a was 4.42:1 as a link under the pointer on
+     the band, just under the 4.5:1 a normal size asks for. */
+  --cloth-text: #1b5234;
   --on-cloth: var(--ink);
   --on-cloth-hover: var(--cloth-text);
 }

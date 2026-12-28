@@ -18,7 +18,7 @@ Branch `go-live`, from tag `pre-go-live` (3d199c9 on `soz/build`). Last session:
 | 7 | api | done | 8 tests green: every endpoint that makes, changes, finds or removes something, each with a good case, a wrong form and an id that names nothing; and every refusal in the one shape with a code the English file can say |
 | 8 | angular | done | build and lint clean with no warning, no `any`, no innerHTML, the guards match §11, every model is the picture of a record, no key missing or unused, and a server-rendered English page is really English |
 | 9 | flows | done | 37 Playwright tests green in Chromium against the built site, every one failing on a console error, a failed request or a 5xx: guest, account, reader, writer, staff, owner and a day's wear (refresh, back, double click, session gone, wrong role, API down) |
-| 10 | layout | open | |
+| 10 | layout | done | a script opened all 75 routes at 360/768/1024/1440 (and 640/1280 where a table turns): 382 page/width pairs, 0 faults — no sideways scrolling, nothing cut off, no broken picture, no target under 24, no link under 4.5:1. axe (WCAG 2.2 AA) quiet on 13 page types, keyboard, dialog and 200% as well: 22 green. The 11 other admin lists measure the same as the orders page. 12 findings, 11 fixed |
 | 11 | speed | open | |
 | 12 | clean | open | |
 | 13 | release | open | |
@@ -45,9 +45,12 @@ Branch `go-live`, from tag `pre-go-live` (3d199c9 on `soz/build`). Last session:
   right (ANG-03); `nl.json`, `ku.json` and `ar.json` still carry "— Soz Publishing" inside the
   title, so those pages read "… — Soz Publishing — Soz Publishing". One line each, when the other
   languages are worked on.
-- **The cookie bar covers the foot of a long page.** It is fixed to the bottom, so on the admin's
-  long forms it sits over the Save button until the visitor answers it. It is not wrong, but it is
-  worth a look in `layout`: the band could take its own space instead of lying over the page.
+- **The cookie bar still covers the foot of a long page.** It is fixed to the bottom and lies over
+  what is there until the visitor answers it. In `layout` it was left as it is: it is answered once
+  and the answer is kept, and giving the band its own space moves every page on the first visit.
+  Worth one look with your own eyes before going live.
+- **The admin's own screens are not translated yet.** This run is English only (§2.6); the admin
+  was read and measured in English alone.
 - **A dependency check against a CVE list still has to run online.** This machine works offline, so
   `npm audit` (0 vulnerabilities, with and without dev) is the only list that could be read. The
   Maven side was only read by eye: Spring Boot 4.2.0, Tomcat 11.0.29, PostgreSQL 42.7.14, PDFBox
@@ -65,8 +68,8 @@ Branch `go-live`, from tag `pre-go-live` (3d199c9 on `soz/build`). Last session:
 
 ## Findings
 
-All of them, with fix and proof, are in `go-live/FINDINGS.md`: 33 so far — 10 high, 10 medium,
-9 low and 4 that needed no fix. Every one of the 29 real faults is fixed and proved; nothing is
+All of them, with fix and proof, are in `go-live/FINDINGS.md`: 45 so far — 11 high, 14 medium,
+15 low and 5 that needed no fix. Every one of the 40 real faults is fixed and proved; nothing is
 open.
 
 ## Choices made
@@ -118,6 +121,15 @@ open.
 - **A screen that answers with the whole list again** (genres, codes, rates, papers) does not say which
   row is new, so the tests look the row up by the name the form gave it instead of taking the first
   id in the answer. Changing such a screen is tested through the list, the way the screen works.
+- **The layout is judged by a script first, eyes second.** `frontend/e2e/layout-scan.mjs` opens
+  every route at four widths with the saved sign-ins and asks the page itself about sideways
+  scrolling, text cut off, broken pictures, targets under 24 and the real colour of every link
+  (its own colour, thinned by every block above it, over the first painted background). Only what
+  it reports, and one page per type, is looked at as a picture: `go-live/screens/`.
+- **A target may be 24 through its label.** WCAG 2.5.8 lets a second control that does the same
+  work carry the size, so a tick box of 16 is in order when the label beside or around it is big
+  enough. The scan takes the larger of the two, and a label that is read out but not printed
+  (1 by 1) never counts.
 - **The browser tests sign in once per role and reuse it.** `e2e/.auth/<role>.json` is written by
   `sign-in.setup.ts`, which also answers the cookie bar, because that bar stands over the foot of a
   long page and would swallow a Save. Every test gets its own `X-Forwarded-For`, so a run never

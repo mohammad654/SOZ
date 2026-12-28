@@ -109,15 +109,15 @@ import { FinancePeriodComponent, Period, isoDay, thisYear } from './period';
           <tbody>
             @for (row of list.items(); track row.id) {
               <tr>
-                <td class="text-nowrap fs-sm">{{ date(row.incurredOn) }}</td>
-                <td class="fs-sm">{{ row.bookTitle ?? row.projectTitle ?? '–' }}</td>
+                <td class="text-nowrap">{{ date(row.incurredOn) }}</td>
+                <td>{{ row.bookTitle ?? row.projectTitle ?? '–' }}</td>
                 <td>
                   <span class="d-block fw-medium">{{ row.description }}</span>
                   @if (row.supplier) {
                     <span class="d-block fs-sm opacity-70">{{ row.supplier }}</span>
                   }
                 </td>
-                <td class="fs-sm">{{ 'costCategory.' + row.category | transloco }}</td>
+                <td>{{ 'costCategory.' + row.category | transloco }}</td>
                 <td class="numeric text-end fw-semibold">{{ money(row.amount) }}</td>
               </tr>
             }

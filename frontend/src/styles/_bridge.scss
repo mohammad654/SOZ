@@ -31,6 +31,10 @@
 .border-primary,
 .border-cloth { border-color: var(--cloth) !important; }
 
+/* Gold is the mark on a dark cloth. On a light cloth, such as the English green, gold text
+   reads 1.3:1, so what sits on the cloth asks for --on-cloth: gold where the cloth is dark,
+   ink where it is light (D-05). */
+.text-on-cloth { color: var(--on-cloth) !important; }
 .text-gold { color: var(--gold) !important; }
 .bg-gold { background-color: var(--gold) !important; }
 .text-ink { color: var(--ink) !important; }

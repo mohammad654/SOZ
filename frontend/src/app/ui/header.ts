@@ -116,7 +116,11 @@ interface AccountItem extends MenuItem {
           <a
             [routerLink]="['/', language.code(), 'account', 'favourites']"
             class="d-none min-h-44 align-items-center px-2 d-sm-inline-flex"
-            [attr.aria-label]="'nav.wishlist' | transloco"
+            [attr.aria-label]="
+              favourites.count() > 0
+                ? ('nav.wishlistCount' | transloco: { count: favourites.count() })
+                : ('nav.wishlist' | transloco)
+            "
           >
             <span class="position-relative d-inline-flex">
               <soz-icon name="heart" [size]="24" />
@@ -194,6 +198,7 @@ interface AccountItem extends MenuItem {
           </div>
 
           <button
+            id="soz-menu-button"
             type="button"
             class="d-inline-flex min-h-44 align-items-center gap-2 px-2 fs-sm d-lg-none"
             [attr.aria-expanded]="open()"
@@ -426,7 +431,11 @@ export class HeaderComponent {
       /* As soon as the page moves at all: the band waited a hundred and twenty pixels, which is
          less than its own height, so the three rows stood over the top of the page one had just
          scrolled to. A few pixels keep it still while a phone rubber-bands. */
-      const onScroll = (): void => this.compact.set(view.scrollY > 8);
+      /* Drawn in it stays until the page is back at the very top. Both heights are real: the
+         band drops the genre strip and shrinks the mark, so the page under it is some sixty
+         pixels shorter. With one line for both ways, a scroll that lands on the line makes the
+         page taller, which moves the page back over the line, which makes it shorter again. */
+      const onScroll = (): void => this.compact.set(view.scrollY > (this.compact() ? 0 : 8));
       onScroll();
       view.addEventListener('scroll', onScroll, { passive: true });
       this.destroyRef.onDestroy(() => view.removeEventListener('scroll', onScroll));
@@ -443,10 +452,18 @@ export class HeaderComponent {
     this.document.defaultView?.setTimeout(() => this.document.getElementById(id)?.focus(), 0);
   }
 
-  /** Escape closes whatever is open, wherever the focus happens to be. */
+  /**
+   * Escape closes whatever is open, wherever the focus happens to be, and hands the focus back
+   * to the button that opened it; left alone it falls to the top of the page and a keyboard
+   * has to walk the whole header again (WCAG 2.4.3).
+   */
   protected closeAll(): void {
+    const wasOpen = this.open();
     this.open.set(false);
     this.accountOpen.set(false);
+    if (wasOpen) {
+      this.focusLater('soz-menu-button');
+    }
   }
 
   /** The panel closes when focus leaves it altogether, not when it moves inside it. */

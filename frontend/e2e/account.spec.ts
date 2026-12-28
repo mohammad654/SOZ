@@ -18,6 +18,10 @@ test.describe('an account', () => {
     await page.locator('input[name="email"]').fill(address);
     await page.locator('input[name="password"]').fill(password);
     await page.locator('input[name="terms"]').check();
+    // A form that is filled in under two seconds is refused as a machine's work
+    // (`AuthService.checkSpamTrap`), and on a warm machine the typing above takes less than
+    // that. The test waits the way a person would read the sentence it just ticked.
+    await page.waitForTimeout(2200);
     await page.locator('#main').getByRole('button', { name: 'Create account' }).click();
     await expect(page.locator('#main')).toContainText('Check your email');
 

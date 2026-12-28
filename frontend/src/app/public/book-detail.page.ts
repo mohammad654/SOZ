@@ -73,9 +73,9 @@ type Tab = 'about' | 'details' | 'reviews';
       </div>
     } @else if (result.data(); as book) {
       <div class="shell section-tight">
-        <nav class="fs-sm opacity-70" [attr.aria-label]="'book.trail' | transloco">
+        <nav class="fs-sm" [attr.aria-label]="'book.trail' | transloco">
           <a [routerLink]="['/', language.code()]" class="menu-link">{{ 'nav.home' | transloco }}</a>
-          <span aria-hidden="true"> / </span>
+          <span class="opacity-70" aria-hidden="true"> / </span>
           <a [routerLink]="['/', language.code(), 'books']" class="menu-link">
             {{ 'nav.books' | transloco }}
           </a>
@@ -181,7 +181,9 @@ type Tab = 'about' | 'details' | 'reviews';
 
           <div class="min-w-0">
             <p class="eyebrow">{{ 'language.' + book.language | transloco }}</p>
-            <p class="mt-2 fs-sm opacity-70" [attr.dir]="direction(book)">
+            <!-- Not thinned: the names here are links, and opacity carries down the tree,
+                 which would take the green under the contrast a link owes (WCAG 1.4.3). -->
+            <p class="mt-2 fs-sm" [attr.dir]="direction(book)">
               @for (author of book.authors; track author.slug) {
                 <a [routerLink]="['/', language.code(), 'authors', author.slug]" class="link">
                   {{ author.name }}

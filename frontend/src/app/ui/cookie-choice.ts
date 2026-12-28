@@ -31,7 +31,7 @@ import { ConsentService } from '../core/consent.service';
             </button>
             <button
               type="button"
-              class="min-h-44 bg-cloth px-4 py-2 text-gold"
+              class="min-h-44 bg-cloth px-4 py-2 text-on-cloth"
               (click)="consent.accept()"
             >
               {{ acceptLabel() }}

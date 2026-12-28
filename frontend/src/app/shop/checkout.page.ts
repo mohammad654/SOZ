@@ -19,11 +19,13 @@ import { SeoService } from '../core/seo.service';
   imports: [FormsModule, RouterLink, TranslocoPipe],
   template: `
     <div class="shell section-tight mw-2xl">
-      <p class="fs-sm opacity-70">
+      <!-- Thinned word by word, not as a block: opacity carries down the tree and a link
+           cannot undo it, which would take its green under the contrast a link owes. -->
+      <p class="fs-sm">
         <a [routerLink]="['/', language.code(), 'cart']" class="link">
           {{ 'cart.title' | transloco }}
         </a>
-        · {{ 'checkout.step' | transloco }}
+        <span class="opacity-70">· {{ 'checkout.step' | transloco }}</span>
       </p>
       <h1 class="mt-2">{{ 'checkout.title' | transloco }}</h1>
       <p class="mt-3 measure opacity-85">{{ 'checkout.intro' | transloco }}</p>

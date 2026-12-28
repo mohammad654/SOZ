@@ -87,7 +87,7 @@ import { IconComponent } from '../ui/icon';
           <div class="mt-5 d-flex flex-wrap gap-3">
             <button
               type="button"
-              class="min-h-44 bg-cloth px-5 py-2 text-gold"
+              class="min-h-44 bg-cloth px-5 py-2 text-on-cloth"
               [disabled]="saving()"
               (click)="decide(true)"
             >

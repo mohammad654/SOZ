@@ -19,19 +19,21 @@ import { LanguageService } from '../core/i18n/language.service';
       <ul class="d-flex align-items-center gap-1">
         @for (option of languages; track option.code) {
           <li>
+            <!-- Short, the link shows the code and the own name follows for ears only, so what
+                 is read out begins with the word that is seen (WCAG 2.5.3, label in name). -->
             <a
               [href]="urlFor(option.code)"
               [attr.lang]="option.code"
               [attr.dir]="option.dir"
               [attr.hreflang]="option.code"
               [attr.aria-current]="option.code === active() ? 'true' : null"
-              [attr.aria-label]="short() ? option.ownName : null"
               [attr.title]="short() ? option.ownName : null"
               class="d-inline-flex min-h-32 align-items-center px-2 py-1 fs-sm"
               [class.is-here]="option.code === active()"
               [class.fw-semibold]="option.code === active()"
               (click)="switch($event, option.code)"
-            >{{ short() ? option.code.toUpperCase() : option.ownName }}</a>
+            >{{ short() ? option.code.toUpperCase() : option.ownName
+            }}@if (short()) {<span class="visually-hidden">&nbsp;{{ option.ownName }}</span>}</a>
           </li>
         }
       </ul>

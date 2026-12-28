@@ -586,8 +586,20 @@
   display: inline-flex;
   align-items: center;
   gap: 0.375rem;
+  /* A quiet button wears this too, and a button is a target: 24 CSS pixels is the smallest
+     a finger may be asked for (WCAG 2.5.8). Two pixels, invisible, enough. */
+  min-block-size: 1.5rem;
   color: var(--cloth-text);
   font-weight: 600;
+}
+
+/* A tick box is small on purpose; what you press is the label around it, so that is the thing
+   that has to measure 24 (WCAG 2.5.8). */
+label:has(> input[type="checkbox"]),
+label:has(> input[type="radio"]),
+.form-check,
+.form-check-label {
+  min-block-size: 1.5rem;
 }
 
 /* A link inside running text keeps its place in the line and never grows; colour and weight
@@ -721,7 +733,11 @@ dd a,
   z-index: 30;
   display: flex;
   align-items: center;
+  /* On a telephone the band holds more than one line's worth, so it wraps: the search drops
+     under the signs instead of pushing the whole admin sideways (Phase 10). */
+  flex-wrap: wrap;
   gap: 0.75rem;
+  row-gap: 0.5rem;
   min-block-size: 4.5rem;
   padding-inline: 1rem;
   background: var(--cloth);
@@ -765,7 +781,22 @@ dd a,
 .admin-search {
   position: relative;
   flex: 1 1 auto;
+  /* An input brings its own smallest width; without this the band cannot shrink. */
+  min-inline-size: 0;
   max-inline-size: 34rem;
+}
+
+/* Under the wide screen it takes a line of its own, so the signs keep theirs. */
+@media (max-width: 991.98px) {
+  .admin-search {
+    order: 1;
+    flex-basis: 100%;
+    max-inline-size: none;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .admin-bar { gap: 0.5rem; }
 }
 
 /* From a wide screen on it stands in the true middle, whatever stands left and right of it. */
@@ -889,7 +920,9 @@ dd a,
   font-size: 0.65rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  opacity: 0.6;
+  /* Quiet, but still readable: at 0.6 the thinned ink measured 4.01 on the English green,
+     under the 4.5 a word this small asks for. At 0.7 the lightest cloth gives 5.1. */
+  opacity: 0.7;
 }
 
 .admin-link {
