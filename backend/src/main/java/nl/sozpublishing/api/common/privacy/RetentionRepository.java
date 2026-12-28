@@ -83,6 +83,39 @@ public class RetentionRepository {
     }
 
     /** A manuscript that may go, and the uploaded file that goes with it. */
+    /** A message that was answered long ago; the answer itself went out by mail. */
+    public int removeHandledMessagesBefore(int days, int limit) {
+        return db.sql("""
+                        DELETE FROM contact_messages
+                        WHERE id IN (
+                            SELECT id FROM contact_messages
+                            WHERE handled_at IS NOT NULL
+                              AND handled_at < now() - make_interval(days => :days)
+                            ORDER BY id
+                            LIMIT :limit
+                        )
+                        """)
+                .param("days", days)
+                .param("limit", limit)
+                .update();
+    }
+
+    /** The log of who changed what, no longer than the inventory promises. */
+    public int removeAuditBefore(int days, int limit) {
+        return db.sql("""
+                        DELETE FROM audit_log
+                        WHERE id IN (
+                            SELECT id FROM audit_log
+                            WHERE at < now() - make_interval(days => :days)
+                            ORDER BY id
+                            LIMIT :limit
+                        )
+                        """)
+                .param("days", days)
+                .param("limit", limit)
+                .update();
+    }
+
     /** An old sent mail is only an address and a subject by then, and nobody needs it. */
     public int removeSentMailBefore(int days, int limit) {
         return db.sql("""

@@ -41,6 +41,23 @@ public class RetentionJob {
         removeUnpaidOrders();
         removeDeclinedManuscripts();
         removeOldSentMail();
+        removeHandledMessages();
+        removeOldAuditEntries();
+    }
+
+    private void removeHandledMessages() {
+        int removed = retention.removeHandledMessagesBefore(
+                properties.retention().handledMessageDays(), BATCH);
+        if (removed > 0) {
+            log.info("Removed {} messages that were answered long ago", removed);
+        }
+    }
+
+    private void removeOldAuditEntries() {
+        int removed = retention.removeAuditBefore(properties.retention().auditDays(), BATCH);
+        if (removed > 0) {
+            log.info("Removed {} log entries that may go", removed);
+        }
     }
 
     private void removeOldSentMail() {

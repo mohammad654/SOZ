@@ -115,6 +115,8 @@ soz:
     unpaid-order-days: ${SOZ_RETENTION_UNPAID_ORDER_DAYS:180}
     declined-manuscript-days: ${SOZ_RETENTION_DECLINED_MANUSCRIPT_DAYS:365}
     sent-mail-days: ${SOZ_RETENTION_SENT_MAIL_DAYS:90}
+    handled-message-days: ${SOZ_RETENTION_HANDLED_MESSAGE_DAYS:730}
+    audit-days: ${SOZ_RETENTION_AUDIT_DAYS:730}
 
 logging:
   level:

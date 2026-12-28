@@ -34,6 +34,7 @@ public class ApiClient {
     private final Map<String, String> cookies = new LinkedHashMap<>();
     private final String baseUrl;
     private String forwardedFor;
+    private final Map<String, String> extraHeaders = new LinkedHashMap<>();
     private boolean sendCsrf = true;
     private String csrfOverride;
 
@@ -48,6 +49,12 @@ public class ApiClient {
      */
     public ApiClient from(String address) {
         this.forwardedFor = address;
+        return this;
+    }
+
+    /** One more header on every request, such as Origin or X-Forwarded-Proto. */
+    public ApiClient header(String name, String value) {
+        extraHeaders.put(name, value);
         return this;
     }
 
@@ -111,6 +118,7 @@ public class ApiClient {
         if (forwardedFor != null) {
             request.header("X-Forwarded-For", forwardedFor);
         }
+        extraHeaders.forEach(request::header);
         String csrf = csrfOverride != null ? csrfOverride : cookies.get(CSRF_COOKIE);
         if (sendCsrf && csrf != null && !"GET".equals(method)) {
             request.header(CSRF_HEADER, csrf);
@@ -176,6 +184,7 @@ public class ApiClient {
         if (forwardedFor != null) {
             request.header("X-Forwarded-For", forwardedFor);
         }
+        extraHeaders.forEach(request::header);
         String csrf = csrfOverride != null ? csrfOverride : cookies.get(CSRF_COOKIE);
         if (sendCsrf && csrf != null) {
             request.header(CSRF_HEADER, csrf);

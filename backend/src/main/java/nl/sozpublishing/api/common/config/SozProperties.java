@@ -104,6 +104,8 @@ public record SozProperties(
             @DefaultValue("7") @Min(1) int tokenDays,
             @DefaultValue("180") @Min(30) int unpaidOrderDays,
             @DefaultValue("365") @Min(30) int declinedManuscriptDays,
-            @DefaultValue("90") @Min(7) int sentMailDays) {
+            @DefaultValue("90") @Min(7) int sentMailDays,
+            @DefaultValue("730") @Min(30) int handledMessageDays,
+            @DefaultValue("730") @Min(30) int auditDays) {
     }
 }

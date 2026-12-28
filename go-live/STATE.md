@@ -13,7 +13,7 @@ Branch `go-live`, from tag `pre-go-live` (3d199c9 on `soz/build`). Last session:
 | 2 | ids | done | 12 tests green: every table has a filled unique `public_id`, no GET answer, export or mail link holds a number, and `1`/`2`/another writer's uuid/rubbish in every `{id}` address is refused |
 | 3 | login | done | 28 tests green: registering, confirming, signing in and out, forgetting and changing a password, the rate limit, the cookies, the CSRF token and the one-use links |
 | 4 | email | done | 5 tests green: all 20 English mails that no payment makes were triggered and read, a real send over a test mail server, five failed tries with the admin screen and a new try, and no extra recipient or live html from a form |
-| 5 | security | open | |
+| 5 | security | done | 11 tests green: the whole access table (674 calls), another person's records, nasty input in every search (936 calls), uploads and private files, the headers, errors and the actuator, and the export, erasure and written periods |
 | 6 | database | open | |
 | 7 | api | open | |
 | 8 | angular | open | |
@@ -36,7 +36,10 @@ Branch `go-live`, from tag `pre-go-live` (3d199c9 on `soz/build`). Last session:
 
 ## For Mohammad
 
-- Nothing blocked so far.
+- **A dependency check against a CVE list still has to run online.** This machine works offline, so
+  `npm audit` (0 vulnerabilities, with and without dev) is the only list that could be read. The
+  Maven side was only read by eye: Spring Boot 4.2.0, Tomcat 11.0.29, PostgreSQL 42.7.14, PDFBox
+  3.0.5, Flyway 12.11.0, all current. Run OWASP dependency-check or Trivy once before going live.
 
 ## Baseline, 2026-12-28
 
@@ -61,6 +64,9 @@ Branch `go-live`, from tag `pre-go-live` (3d199c9 on `soz/build`). Last session:
 | MAIL-01 | high | `common/mail/OutboxSender.java:50` | the words of a mail stayed in `mail_outbox` after sending, so a one-time reset link sat in the database in plain form | fixed: the body of a mail that really went out is blanked; address, subject and count stay for the admin screen | `MailReallySentIT.aSentMailReachesOneRecipientAndItsWordsAreBlanked` |
 | MAIL-02 | medium | `common/privacy/RetentionJob.java:39` | nothing ever cleared `mail_outbox`, so who was written to and about what piled up without end | fixed: mail sent longer than `soz.retention.sent-mail-days` (90) ago is removed by the nightly job; a stuck mail stays | `MailReallySentIT.oldSentMailIsRemovedAndAStuckOneIsKept` |
 | MAIL-03 | none | `common/mail/OutboxSender.java:54` | with mail switched off a row is still marked sent, so that mark proves nothing | no fix: it is how a developer reads mail without a mail server; production has mail on, and the tests read the table, not the mark | `GO-LIVE.md` §5.4 says so itself |
+| SEC-01 | medium | `writer/WriterService.java:211` | a writer with no work of their own got 200 and an empty list for `documents?projectId=`, where `GET /writer/projects/{id}` gives 404, so the two answers differed | fixed: no work of one's own means a named project is somebody else's, so 404 | `OtherPeoplesDataIT.aNewWriterSeesNothingOfAnotherWriter` |
+| SEC-02 | medium | `common/privacy/RetentionJob.java` | `docs/data-inventory.md` left three periods to a human: sent mail, answered messages and the log. At go-live that means they never happen | fixed: the nightly job now carries out all three (90, 730 and 730 days) and the inventory names the job | `PrivacyIT.theWrittenPeriodsAreTheRealOnes` |
+| SEC-03 | none | `backend/pom.xml:96` | `spring-boot-devtools` is a dependency of the backend | no fix: the repackaged jar holds no devtools class, checked in `target/soz-api-1.0.0.jar` | `unzip -l target/soz-api-1.0.0.jar \| grep -c devtools` is 0 |
 | LOG-02 | medium | `common/ratelimit/ClientAddress.java:21` | the list of private networks held the prefix `172.2`, so a visitor from a public address such as `172.200.0.1` was taken for the proxy and could set their own rate limit key with a header | fixed: 172.16.0.0/12 is matched exactly | `ClientAddressTest`, 8 cases |
 | PRE-01 | low | `public/book-detail.page.ts:686,693`, `ui/modal.ts:15` | 5 lint errors: a click handler without a key handler, and not focusable | open — phases `angular` and `layout` | `go-live/logs/frontend-lint.log` |
 | PRE-02 | none | `proxy.conf.mjs`, `bootstrap` | knip calls both unused; both are used | no fix: `angular.json:80` names the proxy, `src/styles.scss:18` imports bootstrap | `go-live/logs/knip.log` |

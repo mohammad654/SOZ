@@ -5,8 +5,8 @@ legal basis it is kept and how long it stays. Keep this file and the privacy sta
 (`pages.slug = 'privacyverklaring'`) in step: the periods below are the periods that page promises.
 
 Retention is set in `soz.retention` (`SozProperties.Retention`) and carried out by
-`common/privacy/RetentionJob`. Periods marked *by hand* have no job yet and are a Run 2 job for a
-human (§17).
+`common/privacy/RetentionJob`, which runs every night at 03:15 Amsterdam time. Every period below
+is carried out by that job; none is left to a human.
 
 Legal bases: **contract** = performance of the contract, **law** = a legal duty,
 **consent** = the person said yes, **interest** = a legitimate interest, weighed and written down.
@@ -71,7 +71,7 @@ a setting (`published`), not a delete.
 
 | Column | What it is | Why | Basis | How long |
 | --- | --- | --- | --- | --- |
-| `name`, `email`, `phone` | who wrote and how to answer | answering the message | interest | two years after it was handled, *by hand* |
+| `name`, `email`, `phone` | who wrote and how to answer | answering the message | interest | `soz.retention.handled-message-days`, default 730 days after it was handled, by `RetentionJob` |
 | `subject`, `message` | the question itself | answering the message | interest | the same |
 | `locale` | the language to answer in | answering in one language | interest | the same |
 
@@ -125,13 +125,14 @@ law. Kept seven years after the year they belong to, as the tax law asks.
 
 | Column | What it is | Why | Basis | How long |
 | --- | --- | --- | --- | --- |
-| `to_address`, `subject`, `body_text` | the mail as it was sent | proof that it was sent, and a retry when it failed | contract / interest | *by hand*: sent mail older than ninety days may go; a Run 2 job (§17) |
+| `to_address`, `subject` | who was written to, and about what | proof that it was sent, and a retry when it failed | contract / interest | `soz.retention.sent-mail-days`, default 90 days after sending, by `RetentionJob` |
+| `body_text` | the mail as it was written | sending it, and a retry when it failed | contract / interest | blanked as soon as the mail really went out, because it can hold a one-time link; a mail that never went out keeps it until it does |
 
 ## audit_log
 
 | Column | What it is | Why | Basis | How long |
 | --- | --- | --- | --- | --- |
-| `actor_user_id`, `actor_email` | which member of staff did it | being able to show who changed what | interest / law | *by hand*: two years; a Run 2 job (§17) |
+| `actor_user_id`, `actor_email` | which member of staff did it | being able to show who changed what | interest / law | `soz.retention.audit-days`, default 730 days, by `RetentionJob` |
 | `detail` | what changed, never a password or a token | the same | interest | the same |
 
 ## Not in the database

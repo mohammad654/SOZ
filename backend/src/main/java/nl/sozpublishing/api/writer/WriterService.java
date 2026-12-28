@@ -211,6 +211,11 @@ public class WriterService {
         Long projectId = publicIds.optional("projects", project);
         WriterRepository.Author writer = author().orElse(null);
         if (writer == null) {
+            // No work of one's own, so a named project is certainly somebody else's: the same 404
+            // that GET /writer/projects/{id} gives, never a 200 that says the project exists.
+            if (project != null) {
+                throw ApiException.notFound();
+            }
             return List.of();
         }
         // A project of somebody else is not an empty list but a 404: a well formed id of another

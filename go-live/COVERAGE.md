@@ -10,13 +10,13 @@ Endpoints: 179. Routes: 76.
 
 | What | Where | Tested | Phase | Result |
 | --- | --- | --- | --- | --- |
-| `POST /api/v1/account/delete` | AccountController | no |  |  |
+| `POST /api/v1/account/delete` | AccountController | yes | 5 | refusals ok, good case open |
 | `GET /api/v1/account/export` | AccountController | yes | 2 | ok |
 | `GET /api/v1/account/favourites` | AccountController | yes | 2 | ok |
 | `DELETE /api/v1/account/favourites/{bookId}` | AccountController | yes | 2 | ok |
 | `POST /api/v1/account/favourites/{bookId}` | AccountController | yes | 2 | ok |
 | `GET /api/v1/account/invitations` | AccountController | yes | 2 | ok |
-| `PUT /api/v1/account/mail-choices` | AccountController | no |  |  |
+| `PUT /api/v1/account/mail-choices` | AccountController | yes | 5 | refusals ok, good case open |
 | `GET /api/v1/account/offers` | AccountController | yes | 2 | ok |
 | `GET /api/v1/account/orders` | AccountController | yes | 2 | ok |
 | `GET /api/v1/account/orders/{number}` | AccountController | yes | 2 | ok |
@@ -25,15 +25,15 @@ Endpoints: 179. Routes: 76.
 | `GET /api/v1/account/profile` | AccountController | yes | 2 | ok |
 | `PUT /api/v1/account/profile` | AccountController | yes | 3 | ok |
 | `GET /api/v1/account/reviews` | AccountController | yes | 2 | ok |
-| `POST /api/v1/account/reviews` | AccountController | no |  |  |
+| `POST /api/v1/account/reviews` | AccountController | yes | 5 | refusals ok, good case open |
 | `DELETE /api/v1/account/reviews/{id}` | AccountController | yes | 2 | ok |
 | `GET /api/v1/admin/authors` | AdminCatalogueController | yes | 2 | ok |
-| `POST /api/v1/admin/authors` | AdminCatalogueController | no |  |  |
+| `POST /api/v1/admin/authors` | AdminCatalogueController | yes | 5 | refusals ok, good case open |
 | `DELETE /api/v1/admin/authors/{id}` | AdminCatalogueController | yes | 2 | ok |
 | `GET /api/v1/admin/authors/{id}` | AdminCatalogueController | yes | 2 | ok |
 | `PUT /api/v1/admin/authors/{id}` | AdminCatalogueController | yes | 2 | ok |
 | `GET /api/v1/admin/books` | AdminCatalogueController | yes | 2 | ok |
-| `POST /api/v1/admin/books` | AdminCatalogueController | no |  |  |
+| `POST /api/v1/admin/books` | AdminCatalogueController | yes | 5 | refusals ok, good case open |
 | `GET /api/v1/admin/books/counts` | AdminCatalogueController | yes | 2 | ok |
 | `DELETE /api/v1/admin/books/{id}` | AdminCatalogueController | yes | 2 | ok |
 | `GET /api/v1/admin/books/{id}` | AdminCatalogueController | yes | 2 | ok |
@@ -48,20 +48,20 @@ Endpoints: 179. Routes: 76.
 | `POST /api/v1/admin/campaigns/{id}/send` | AdminMarketingController | yes | 2 | ok |
 | `GET /api/v1/admin/dashboard` | AdminDashboardController | yes | 2 | ok |
 | `GET /api/v1/admin/discounts` | AdminShopController | yes | 2 | ok |
-| `POST /api/v1/admin/discounts` | AdminShopController | no |  |  |
+| `POST /api/v1/admin/discounts` | AdminShopController | yes | 5 | refusals ok, good case open |
 | `DELETE /api/v1/admin/discounts/{id}` | AdminShopController | yes | 2 | ok |
 | `PUT /api/v1/admin/discounts/{id}` | AdminShopController | yes | 2 | ok |
 | `GET /api/v1/admin/documents` | AdminPublishingController | yes | 2 | ok |
-| `POST /api/v1/admin/documents` | AdminPublishingController | no |  |  |
+| `POST /api/v1/admin/documents` | AdminPublishingController | yes | 5 | refusals ok, good case open |
 | `DELETE /api/v1/admin/documents/{id}` | AdminPublishingController | yes | 2 | ok |
 | `POST /api/v1/admin/documents/{id}/visibility` | AdminPublishingController | yes | 2 | ok |
 | `GET /api/v1/admin/files` | AdminCatalogueController | yes | 2 | ok |
-| `POST /api/v1/admin/files/documents` | AdminCatalogueController | no |  |  |
-| `POST /api/v1/admin/files/images` | AdminCatalogueController | no |  |  |
-| `POST /api/v1/admin/files/pdf` | AdminCatalogueController | no |  |  |
+| `POST /api/v1/admin/files/documents` | AdminCatalogueController | yes | 5 | refusals ok, good case open |
+| `POST /api/v1/admin/files/images` | AdminCatalogueController | yes | 5 | refusals ok, good case open |
+| `POST /api/v1/admin/files/pdf` | AdminCatalogueController | yes | 5 | refusals ok, good case open |
 | `GET /api/v1/admin/files/{id}/content` | AdminCatalogueController | yes | 2 | ok |
 | `GET /api/v1/admin/genres` | AdminCatalogueController | yes | 2 | ok |
-| `POST /api/v1/admin/genres` | AdminCatalogueController | no |  |  |
+| `POST /api/v1/admin/genres` | AdminCatalogueController | yes | 5 | refusals ok, good case open |
 | `DELETE /api/v1/admin/genres/{id}` | AdminCatalogueController | yes | 2 | ok |
 | `PUT /api/v1/admin/genres/{id}` | AdminCatalogueController | yes | 2 | ok |
 | `GET /api/v1/admin/mail` | AdminMarketingController | yes | 2 | ok |
@@ -83,16 +83,16 @@ Endpoints: 179. Routes: 76.
 | `POST /api/v1/admin/orders/{id}/status` | AdminShopController | yes | 2 | ok |
 | `POST /api/v1/admin/orders/{id}/tracking` | AdminShopController | yes | 2 | ok |
 | `GET /api/v1/admin/pages` | AdminContentController | yes | 2 | ok |
-| `POST /api/v1/admin/pages` | AdminContentController | no |  |  |
+| `POST /api/v1/admin/pages` | AdminContentController | yes | 5 | refusals ok, good case open |
 | `GET /api/v1/admin/pages/{id}` | AdminContentController | yes | 2 | ok |
 | `PUT /api/v1/admin/pages/{id}` | AdminContentController | yes | 2 | ok |
 | `GET /api/v1/admin/posts` | AdminContentController | yes | 2 | ok |
-| `POST /api/v1/admin/posts` | AdminContentController | no |  |  |
+| `POST /api/v1/admin/posts` | AdminContentController | yes | 5 | refusals ok, good case open |
 | `DELETE /api/v1/admin/posts/{id}` | AdminContentController | yes | 2 | ok |
 | `GET /api/v1/admin/posts/{id}` | AdminContentController | yes | 2 | ok |
 | `PUT /api/v1/admin/posts/{id}` | AdminContentController | yes | 2 | ok |
 | `GET /api/v1/admin/projects` | AdminPublishingController | yes | 2 | ok |
-| `POST /api/v1/admin/projects` | AdminPublishingController | no |  |  |
+| `POST /api/v1/admin/projects` | AdminPublishingController | yes | 5 | refusals ok, good case open |
 | `DELETE /api/v1/admin/projects/{id}` | AdminPublishingController | yes | 2 | ok |
 | `GET /api/v1/admin/projects/{id}` | AdminPublishingController | yes | 2 | ok |
 | `PUT /api/v1/admin/projects/{id}` | AdminPublishingController | yes | 2 | ok |
@@ -102,11 +102,11 @@ Endpoints: 179. Routes: 76.
 | `DELETE /api/v1/admin/reviews/{id}` | AdminContentController | yes | 2 | ok |
 | `POST /api/v1/admin/reviews/{id}/decision` | AdminContentController | yes | 2 | ok |
 | `GET /api/v1/admin/shipping` | AdminShopController | yes | 2 | ok |
-| `POST /api/v1/admin/shipping` | AdminShopController | no |  |  |
+| `POST /api/v1/admin/shipping` | AdminShopController | yes | 5 | refusals ok, good case open |
 | `PUT /api/v1/admin/shipping/{id}` | AdminShopController | yes | 2 | ok |
 | `GET /api/v1/admin/stock` | AdminCatalogueController | yes | 2 | ok |
 | `GET /api/v1/admin/stock/movements` | AdminCatalogueController | yes | 2 | ok |
-| `POST /api/v1/admin/stock/movements` | AdminCatalogueController | no |  |  |
+| `POST /api/v1/admin/stock/movements` | AdminCatalogueController | yes | 5 | refusals ok, good case open |
 | `GET /api/v1/admin/withdrawals` | AdminShopController | yes | 2 | ok |
 | `POST /api/v1/admin/withdrawals/{id}/handled` | AdminShopController | yes | 2 | ok |
 | `POST /api/v1/auth/forgot` | AuthController | yes | 2, 3 | ok |
@@ -119,12 +119,12 @@ Endpoints: 179. Routes: 76.
 | `GET /api/v1/owner/audit` | OwnerController | yes | 2 | ok |
 | `GET /api/v1/owner/audit/actions` | OwnerController | yes | 2 | ok |
 | `GET /api/v1/owner/finance/agreements` | FinanceController | yes | 2 | ok |
-| `POST /api/v1/owner/finance/agreements` | FinanceController | no |  |  |
+| `POST /api/v1/owner/finance/agreements` | FinanceController | yes | 5 | refusals ok, good case open |
 | `POST /api/v1/owner/finance/agreements/{id}/end` | FinanceController | yes | 2 | ok |
 | `GET /api/v1/owner/finance/authors-owed` | FinanceController | yes | 2 | ok |
 | `GET /api/v1/owner/finance/books/{id}` | FinanceController | yes | 2 | ok |
 | `GET /api/v1/owner/finance/costs` | FinanceController | yes | 2 | ok |
-| `POST /api/v1/owner/finance/costs` | FinanceController | no |  |  |
+| `POST /api/v1/owner/finance/costs` | FinanceController | yes | 5 | refusals ok, good case open |
 | `PUT /api/v1/owner/finance/costs/{id}` | FinanceController | yes | 2 | ok |
 | `GET /api/v1/owner/finance/exports/costs` | FinanceController | yes | 2 | ok |
 | `GET /api/v1/owner/finance/exports/invoices` | FinanceController | yes | 2 | ok |
@@ -132,16 +132,16 @@ Endpoints: 179. Routes: 76.
 | `GET /api/v1/owner/finance/exports/sales` | FinanceController | yes | 2 | ok |
 | `GET /api/v1/owner/finance/exports/years/{year}` | FinanceController | yes | 2 | ok |
 | `GET /api/v1/owner/finance/invoices` | FinanceController | yes | 2 | ok |
-| `POST /api/v1/owner/finance/invoices` | FinanceController | no |  |  |
+| `POST /api/v1/owner/finance/invoices` | FinanceController | yes | 5 | refusals ok, good case open |
 | `GET /api/v1/owner/finance/invoices/{id}` | FinanceController | yes | 2 | ok |
 | `POST /api/v1/owner/finance/invoices/{id}/credit` | FinanceController | yes | 2 | ok |
 | `POST /api/v1/owner/finance/invoices/{id}/payments` | FinanceController | yes | 2 | ok |
 | `POST /api/v1/owner/finance/invoices/{id}/sent` | FinanceController | yes | 2 | ok |
 | `GET /api/v1/owner/finance/overview` | FinanceController | yes | 2 | ok |
 | `GET /api/v1/owner/finance/payouts` | FinanceController | yes | 2 | ok |
-| `POST /api/v1/owner/finance/payouts` | FinanceController | no |  |  |
+| `POST /api/v1/owner/finance/payouts` | FinanceController | yes | 5 | refusals ok, good case open |
 | `GET /api/v1/owner/finance/sales` | FinanceController | yes | 2 | ok |
-| `POST /api/v1/owner/finance/sales` | FinanceController | no |  |  |
+| `POST /api/v1/owner/finance/sales` | FinanceController | yes | 5 | refusals ok, good case open |
 | `GET /api/v1/owner/finance/years/{year}` | FinanceController | yes | 2 | ok |
 | `GET /api/v1/owner/users` | OwnerController | yes | 2 | ok |
 | `POST /api/v1/owner/users/{id}/enabled` | OwnerController | yes | 2, 3 | ok |
@@ -152,7 +152,7 @@ Endpoints: 179. Routes: 76.
 | `GET /api/v1/public/books/{slug}` | PublicCatalogueController | yes | 2 | ok |
 | `GET /api/v1/public/books/{slug}/preview/{page}` | PublicCatalogueController | yes | 2 | ok |
 | `GET /api/v1/public/books/{slug}/related` | PublicCatalogueController | yes | 2 | ok |
-| `POST /api/v1/public/cart/price` | ShopController | no |  |  |
+| `POST /api/v1/public/cart/price` | ShopController | yes | 5 | refusals ok, good case open |
 | `GET /api/v1/public/config` | PublicSiteController | yes | 2 | ok |
 | `POST /api/v1/public/contact` | PublicFormController | yes | 4 | ok |
 | `GET /api/v1/public/files/{id}` | PublicCatalogueController | yes | 2 | ok |
@@ -174,12 +174,12 @@ Endpoints: 179. Routes: 76.
 | `GET /api/v1/public/test-payments/{paymentId}` | TestPaymentController | no | — | out of scope (§2.8) |
 | `POST /api/v1/public/test-payments/{paymentId}` | TestPaymentController | no | — | out of scope (§2.8) |
 | `POST /api/v1/public/withdrawals` | ShopController | yes | 4 | ok |
-| `POST /api/v1/public/withdrawals/check` | ShopController | no |  |  |
+| `POST /api/v1/public/withdrawals/check` | ShopController | yes | 5 | refusals ok, good case open |
 | `POST /api/v1/webhooks/payments` | PaymentWebhookController | no | — | out of scope (§2.8) |
 | `GET /api/v1/writer/documents` | WriterController | yes | 2 | ok |
 | `GET /api/v1/writer/documents/{id}/file` | WriterController | yes | 2 | ok |
 | `GET /api/v1/writer/notifications` | WriterController | yes | 2 | ok |
-| `POST /api/v1/writer/notifications/read` | WriterController | no |  |  |
+| `POST /api/v1/writer/notifications/read` | WriterController | yes | 5 | refusals ok, good case open |
 | `POST /api/v1/writer/notifications/{id}/read` | WriterController | yes | 2 | ok |
 | `GET /api/v1/writer/overview` | WriterController | yes | 2 | ok |
 | `GET /api/v1/writer/projects` | WriterController | yes | 2 | ok |
