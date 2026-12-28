@@ -356,8 +356,8 @@ INSERT INTO project_events (project_id, kind, from_phase, to_phase, note, intern
 (4, 'PHASE_CHANGE', 'INTAKE', 'EDITING', 'We zijn begonnen met de redactie.', 'Demo: eerste ronde.', 2, now() - interval '2 days');
 
 INSERT INTO notifications (user_id, type, message_key, params, project_id, link, read_at, created_at) VALUES
-(3, 'PROJECT_APPROVAL', 'notification.project.approval', '{"project":"Bîra Çiyê"}', 3, '/writer/projects/3', NULL, now() - interval '4 days'),
-(3, 'PROJECT_PHASE', 'notification.project.phase', '{"project":"Deriyê Bêdengiyê","phase":"PUBLICATION"}', 1, '/writer/projects/1', now() - interval '280 days', now() - interval '290 days'),
+(3, 'PROJECT_APPROVAL', 'notification.project.approval', '{"project":"Bîra Çiyê"}', 3, '/writer/projects/' || (SELECT public_id FROM projects WHERE id = 3), NULL, now() - interval '4 days'),
+(3, 'PROJECT_PHASE', 'notification.project.phase', '{"project":"Deriyê Bêdengiyê","phase":"PUBLICATION"}', 1, '/writer/projects/' || (SELECT public_id FROM projects WHERE id = 1), now() - interval '280 days', now() - interval '290 days'),
 (3, 'ROYALTY', 'notification.royalty.updated', '{"book":"Deriyê Bêdengiyê"}', NULL, '/writer/royalties', NULL, now() - interval '28 days');
 
 -- ---- reviews, favourites, newsletter -----------------------------------

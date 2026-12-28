@@ -20,7 +20,7 @@ import java.util.UUID;
 public class OwnerRepository {
 
     private static final SortColumns AUDIT_SORT = new SortColumns(Map.of(
-            "at", "l.at", "action", "l.action"), "l.at");
+            "at", "l.at", "action", "l.action"), "at");
 
     private final JdbcClient db;
     private final Json json;

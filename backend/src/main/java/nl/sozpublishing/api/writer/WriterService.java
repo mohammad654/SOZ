@@ -209,7 +209,16 @@ public class WriterService {
 
     public List<WriterDtos.DocumentView> documents(UUID project) {
         Long projectId = publicIds.optional("projects", project);
-        return author().map(writer -> writers.documents(writer.id(), projectId)).orElseGet(List::of);
+        WriterRepository.Author writer = author().orElse(null);
+        if (writer == null) {
+            return List.of();
+        }
+        // A project of somebody else is not an empty list but a 404: a well formed id of another
+        // writer's project must tell the asker nothing, not even that it exists (§11).
+        if (projectId != null && writers.project(writer.id(), projectId).isEmpty()) {
+            throw ApiException.notFound();
+        }
+        return writers.documents(writer.id(), projectId);
     }
 
     /** A contract or proof, if staff shared it with this writer and with nobody else's project. */

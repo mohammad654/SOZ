@@ -305,7 +305,7 @@ import { isoDay } from './period';
           type="submit"
           form="agreement-form"
           class="btn btn-primary btn-sm"
-          [disabled]="saving() || form.authorId === 0 || form.bookId === 0"
+          [disabled]="saving() || form.authorId === '' || form.bookId === ''"
         >{{ 'action.save' | transloco }}</button>
         <button modalFooter type="button" class="btn btn-quiet btn-sm" (click)="adding.set(false)">
           {{ 'action.cancel' | transloco }}

@@ -16,6 +16,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -32,6 +33,13 @@ class NoNumericIdsInJsonIT {
 
     static final Pattern UUID_V4 = Pattern.compile(
             "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$");
+
+    /**
+     * A link that names a record by its number, such as {@code /writer/projects/12}. The part
+     * before the number must start with a letter, so a date like {@code 2026/12} is not a link.
+     */
+    static final Pattern NUMBERED_PATH = Pattern.compile(
+            "/[a-zA-Z][a-zA-Z0-9-]*/[0-9]+(?=[/?#\\s\"']|$)");
 
     private static final ObjectMapper JSON = new ObjectMapper();
 
@@ -97,6 +105,11 @@ class NoNumericIdsInJsonIT {
             for (String path : paths) {
                 ApiClient.Response answer = client.get(path);
                 seen.add(answer.status() + " " + role + " " + path);
+                // An endpoint that falls over hides whatever it would have answered, so a fault is
+                // a finding of this test as much as a number is.
+                if (answer.status() >= 500) {
+                    wrong.add(answer.status() + " " + role + " GET " + path);
+                }
                 if (!answer.isOk() || answer.body() == null || answer.body().isBlank()) {
                     continue;
                 }
@@ -142,6 +155,12 @@ class NoNumericIdsInJsonIT {
             JsonNode value = property.getValue();
             if (looksLikeId(name)) {
                 checkIdValue(name, value, where, wrong);
+            }
+            if (value.isString()) {
+                Matcher link = NUMBERED_PATH.matcher(value.stringValue());
+                if (link.find()) {
+                    wrong.add(where + " → " + name + " = " + link.group());
+                }
             }
             scan(value, where + " → " + name, wrong);
         });

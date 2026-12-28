@@ -372,7 +372,7 @@ const EMPTY_FORM: ProjectForm = {
           type="submit"
           form="project-form"
           class="btn btn-primary btn-sm"
-          [disabled]="saving() || form.authorId === 0 || form.title.trim() === ''"
+          [disabled]="saving() || form.authorId === '' || form.title.trim() === ''"
         >
           {{ 'action.save' | transloco }}
         </button>

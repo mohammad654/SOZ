@@ -11,181 +11,181 @@ Endpoints: 178. Routes: 76.
 | What | Where | Tested | Phase | Result |
 | --- | --- | --- | --- | --- |
 | `POST /api/v1/account/delete` | AccountController | no |  |  |
-| `GET /api/v1/account/export` | AccountController | no |  |  |
-| `GET /api/v1/account/favourites` | AccountController | no |  |  |
-| `DELETE /api/v1/account/favourites/{bookId}` | AccountController | no |  |  |
-| `POST /api/v1/account/favourites/{bookId}` | AccountController | no |  |  |
-| `GET /api/v1/account/invitations` | AccountController | no |  |  |
+| `GET /api/v1/account/export` | AccountController | yes | 2 | ok |
+| `GET /api/v1/account/favourites` | AccountController | yes | 2 | ok |
+| `DELETE /api/v1/account/favourites/{bookId}` | AccountController | yes | 2 | ok |
+| `POST /api/v1/account/favourites/{bookId}` | AccountController | yes | 2 | ok |
+| `GET /api/v1/account/invitations` | AccountController | yes | 2 | ok |
 | `PUT /api/v1/account/mail-choices` | AccountController | no |  |  |
-| `GET /api/v1/account/offers` | AccountController | no |  |  |
-| `GET /api/v1/account/orders` | AccountController | no |  |  |
-| `GET /api/v1/account/orders/{number}` | AccountController | no |  |  |
-| `GET /api/v1/account/overview` | AccountController | no |  |  |
+| `GET /api/v1/account/offers` | AccountController | yes | 2 | ok |
+| `GET /api/v1/account/orders` | AccountController | yes | 2 | ok |
+| `GET /api/v1/account/orders/{number}` | AccountController | yes | 2 | ok |
+| `GET /api/v1/account/overview` | AccountController | yes | 2 | ok |
 | `POST /api/v1/account/password` | AccountController | no |  |  |
-| `GET /api/v1/account/profile` | AccountController | no |  |  |
+| `GET /api/v1/account/profile` | AccountController | yes | 2 | ok |
 | `PUT /api/v1/account/profile` | AccountController | no |  |  |
-| `GET /api/v1/account/reviews` | AccountController | no |  |  |
+| `GET /api/v1/account/reviews` | AccountController | yes | 2 | ok |
 | `POST /api/v1/account/reviews` | AccountController | no |  |  |
-| `DELETE /api/v1/account/reviews/{id}` | AccountController | no |  |  |
-| `GET /api/v1/admin/authors` | AdminCatalogueController | no |  |  |
+| `DELETE /api/v1/account/reviews/{id}` | AccountController | yes | 2 | ok |
+| `GET /api/v1/admin/authors` | AdminCatalogueController | yes | 2 | ok |
 | `POST /api/v1/admin/authors` | AdminCatalogueController | no |  |  |
-| `DELETE /api/v1/admin/authors/{id}` | AdminCatalogueController | no |  |  |
-| `GET /api/v1/admin/authors/{id}` | AdminCatalogueController | no |  |  |
-| `PUT /api/v1/admin/authors/{id}` | AdminCatalogueController | no |  |  |
-| `GET /api/v1/admin/books` | AdminCatalogueController | no |  |  |
+| `DELETE /api/v1/admin/authors/{id}` | AdminCatalogueController | yes | 2 | ok |
+| `GET /api/v1/admin/authors/{id}` | AdminCatalogueController | yes | 2 | ok |
+| `PUT /api/v1/admin/authors/{id}` | AdminCatalogueController | yes | 2 | ok |
+| `GET /api/v1/admin/books` | AdminCatalogueController | yes | 2 | ok |
 | `POST /api/v1/admin/books` | AdminCatalogueController | no |  |  |
-| `GET /api/v1/admin/books/counts` | AdminCatalogueController | no |  |  |
-| `DELETE /api/v1/admin/books/{id}` | AdminCatalogueController | no |  |  |
-| `GET /api/v1/admin/books/{id}` | AdminCatalogueController | no |  |  |
-| `PUT /api/v1/admin/books/{id}` | AdminCatalogueController | no |  |  |
-| `POST /api/v1/admin/books/{id}/preview` | AdminCatalogueController | no |  |  |
-| `POST /api/v1/admin/books/{id}/status` | AdminCatalogueController | no |  |  |
-| `GET /api/v1/admin/campaigns` | AdminMarketingController | no |  |  |
+| `GET /api/v1/admin/books/counts` | AdminCatalogueController | yes | 2 | ok |
+| `DELETE /api/v1/admin/books/{id}` | AdminCatalogueController | yes | 2 | ok |
+| `GET /api/v1/admin/books/{id}` | AdminCatalogueController | yes | 2 | ok |
+| `PUT /api/v1/admin/books/{id}` | AdminCatalogueController | yes | 2 | ok |
+| `POST /api/v1/admin/books/{id}/preview` | AdminCatalogueController | yes | 2 | ok |
+| `POST /api/v1/admin/books/{id}/status` | AdminCatalogueController | yes | 2 | ok |
+| `GET /api/v1/admin/campaigns` | AdminMarketingController | yes | 2 | ok |
 | `POST /api/v1/admin/campaigns` | AdminMarketingController | no |  |  |
-| `DELETE /api/v1/admin/campaigns/{id}` | AdminMarketingController | no |  |  |
-| `GET /api/v1/admin/campaigns/{id}` | AdminMarketingController | no |  |  |
-| `PUT /api/v1/admin/campaigns/{id}` | AdminMarketingController | no |  |  |
-| `POST /api/v1/admin/campaigns/{id}/send` | AdminMarketingController | no |  |  |
-| `GET /api/v1/admin/dashboard` | AdminDashboardController | no |  |  |
-| `GET /api/v1/admin/discounts` | AdminShopController | no |  |  |
+| `DELETE /api/v1/admin/campaigns/{id}` | AdminMarketingController | yes | 2 | ok |
+| `GET /api/v1/admin/campaigns/{id}` | AdminMarketingController | yes | 2 | ok |
+| `PUT /api/v1/admin/campaigns/{id}` | AdminMarketingController | yes | 2 | ok |
+| `POST /api/v1/admin/campaigns/{id}/send` | AdminMarketingController | yes | 2 | ok |
+| `GET /api/v1/admin/dashboard` | AdminDashboardController | yes | 2 | ok |
+| `GET /api/v1/admin/discounts` | AdminShopController | yes | 2 | ok |
 | `POST /api/v1/admin/discounts` | AdminShopController | no |  |  |
-| `DELETE /api/v1/admin/discounts/{id}` | AdminShopController | no |  |  |
-| `PUT /api/v1/admin/discounts/{id}` | AdminShopController | no |  |  |
-| `GET /api/v1/admin/documents` | AdminPublishingController | no |  |  |
+| `DELETE /api/v1/admin/discounts/{id}` | AdminShopController | yes | 2 | ok |
+| `PUT /api/v1/admin/discounts/{id}` | AdminShopController | yes | 2 | ok |
+| `GET /api/v1/admin/documents` | AdminPublishingController | yes | 2 | ok |
 | `POST /api/v1/admin/documents` | AdminPublishingController | no |  |  |
-| `DELETE /api/v1/admin/documents/{id}` | AdminPublishingController | no |  |  |
-| `POST /api/v1/admin/documents/{id}/visibility` | AdminPublishingController | no |  |  |
-| `GET /api/v1/admin/files` | AdminCatalogueController | no |  |  |
+| `DELETE /api/v1/admin/documents/{id}` | AdminPublishingController | yes | 2 | ok |
+| `POST /api/v1/admin/documents/{id}/visibility` | AdminPublishingController | yes | 2 | ok |
+| `GET /api/v1/admin/files` | AdminCatalogueController | yes | 2 | ok |
 | `POST /api/v1/admin/files/documents` | AdminCatalogueController | no |  |  |
 | `POST /api/v1/admin/files/images` | AdminCatalogueController | no |  |  |
 | `POST /api/v1/admin/files/pdf` | AdminCatalogueController | no |  |  |
-| `GET /api/v1/admin/files/{id}/content` | AdminCatalogueController | no |  |  |
-| `GET /api/v1/admin/genres` | AdminCatalogueController | no |  |  |
+| `GET /api/v1/admin/files/{id}/content` | AdminCatalogueController | yes | 2 | ok |
+| `GET /api/v1/admin/genres` | AdminCatalogueController | yes | 2 | ok |
 | `POST /api/v1/admin/genres` | AdminCatalogueController | no |  |  |
-| `DELETE /api/v1/admin/genres/{id}` | AdminCatalogueController | no |  |  |
-| `PUT /api/v1/admin/genres/{id}` | AdminCatalogueController | no |  |  |
-| `GET /api/v1/admin/mail` | AdminMarketingController | no |  |  |
-| `POST /api/v1/admin/mail/{id}/retry` | AdminMarketingController | no |  |  |
-| `GET /api/v1/admin/manuscripts` | AdminPublishingController | no |  |  |
-| `DELETE /api/v1/admin/manuscripts/{id}` | AdminPublishingController | no |  |  |
-| `POST /api/v1/admin/manuscripts/{id}/decision` | AdminPublishingController | no |  |  |
-| `GET /api/v1/admin/messages` | AdminContentController | no |  |  |
-| `DELETE /api/v1/admin/messages/{id}` | AdminContentController | no |  |  |
-| `POST /api/v1/admin/messages/{id}/handled` | AdminContentController | no |  |  |
-| `GET /api/v1/admin/newsletter` | AdminContentController | no |  |  |
-| `POST /api/v1/admin/newsletter/{id}/unsubscribe` | AdminContentController | no |  |  |
-| `GET /api/v1/admin/orders` | AdminShopController | no |  |  |
-| `GET /api/v1/admin/orders/carriers` | AdminShopController | no |  |  |
-| `GET /api/v1/admin/orders/counts` | AdminShopController | no |  |  |
-| `DELETE /api/v1/admin/orders/{id}` | AdminShopController | no |  |  |
-| `GET /api/v1/admin/orders/{id}` | AdminShopController | no |  |  |
-| `POST /api/v1/admin/orders/{id}/refund` | AdminShopController | no |  |  |
-| `POST /api/v1/admin/orders/{id}/status` | AdminShopController | no |  |  |
-| `POST /api/v1/admin/orders/{id}/tracking` | AdminShopController | no |  |  |
-| `GET /api/v1/admin/pages` | AdminContentController | no |  |  |
+| `DELETE /api/v1/admin/genres/{id}` | AdminCatalogueController | yes | 2 | ok |
+| `PUT /api/v1/admin/genres/{id}` | AdminCatalogueController | yes | 2 | ok |
+| `GET /api/v1/admin/mail` | AdminMarketingController | yes | 2 | ok |
+| `POST /api/v1/admin/mail/{id}/retry` | AdminMarketingController | yes | 2 | ok |
+| `GET /api/v1/admin/manuscripts` | AdminPublishingController | yes | 2 | ok |
+| `DELETE /api/v1/admin/manuscripts/{id}` | AdminPublishingController | yes | 2 | ok |
+| `POST /api/v1/admin/manuscripts/{id}/decision` | AdminPublishingController | yes | 2 | ok |
+| `GET /api/v1/admin/messages` | AdminContentController | yes | 2 | ok |
+| `DELETE /api/v1/admin/messages/{id}` | AdminContentController | yes | 2 | ok |
+| `POST /api/v1/admin/messages/{id}/handled` | AdminContentController | yes | 2 | ok |
+| `GET /api/v1/admin/newsletter` | AdminContentController | yes | 2 | ok |
+| `POST /api/v1/admin/newsletter/{id}/unsubscribe` | AdminContentController | yes | 2 | ok |
+| `GET /api/v1/admin/orders` | AdminShopController | yes | 2 | ok |
+| `GET /api/v1/admin/orders/carriers` | AdminShopController | yes | 2 | ok |
+| `GET /api/v1/admin/orders/counts` | AdminShopController | yes | 2 | ok |
+| `DELETE /api/v1/admin/orders/{id}` | AdminShopController | yes | 2 | ok |
+| `GET /api/v1/admin/orders/{id}` | AdminShopController | yes | 2 | ok |
+| `POST /api/v1/admin/orders/{id}/refund` | AdminShopController | yes | 2 | ok |
+| `POST /api/v1/admin/orders/{id}/status` | AdminShopController | yes | 2 | ok |
+| `POST /api/v1/admin/orders/{id}/tracking` | AdminShopController | yes | 2 | ok |
+| `GET /api/v1/admin/pages` | AdminContentController | yes | 2 | ok |
 | `POST /api/v1/admin/pages` | AdminContentController | no |  |  |
-| `GET /api/v1/admin/pages/{id}` | AdminContentController | no |  |  |
-| `PUT /api/v1/admin/pages/{id}` | AdminContentController | no |  |  |
-| `GET /api/v1/admin/posts` | AdminContentController | no |  |  |
+| `GET /api/v1/admin/pages/{id}` | AdminContentController | yes | 2 | ok |
+| `PUT /api/v1/admin/pages/{id}` | AdminContentController | yes | 2 | ok |
+| `GET /api/v1/admin/posts` | AdminContentController | yes | 2 | ok |
 | `POST /api/v1/admin/posts` | AdminContentController | no |  |  |
-| `DELETE /api/v1/admin/posts/{id}` | AdminContentController | no |  |  |
-| `GET /api/v1/admin/posts/{id}` | AdminContentController | no |  |  |
-| `PUT /api/v1/admin/posts/{id}` | AdminContentController | no |  |  |
-| `GET /api/v1/admin/projects` | AdminPublishingController | no |  |  |
+| `DELETE /api/v1/admin/posts/{id}` | AdminContentController | yes | 2 | ok |
+| `GET /api/v1/admin/posts/{id}` | AdminContentController | yes | 2 | ok |
+| `PUT /api/v1/admin/posts/{id}` | AdminContentController | yes | 2 | ok |
+| `GET /api/v1/admin/projects` | AdminPublishingController | yes | 2 | ok |
 | `POST /api/v1/admin/projects` | AdminPublishingController | no |  |  |
-| `DELETE /api/v1/admin/projects/{id}` | AdminPublishingController | no |  |  |
-| `GET /api/v1/admin/projects/{id}` | AdminPublishingController | no |  |  |
-| `PUT /api/v1/admin/projects/{id}` | AdminPublishingController | no |  |  |
-| `POST /api/v1/admin/projects/{id}/notes` | AdminPublishingController | no |  |  |
-| `POST /api/v1/admin/projects/{id}/phase` | AdminPublishingController | no |  |  |
-| `GET /api/v1/admin/reviews` | AdminContentController | no |  |  |
-| `DELETE /api/v1/admin/reviews/{id}` | AdminContentController | no |  |  |
-| `POST /api/v1/admin/reviews/{id}/decision` | AdminContentController | no |  |  |
-| `GET /api/v1/admin/shipping` | AdminShopController | no |  |  |
+| `DELETE /api/v1/admin/projects/{id}` | AdminPublishingController | yes | 2 | ok |
+| `GET /api/v1/admin/projects/{id}` | AdminPublishingController | yes | 2 | ok |
+| `PUT /api/v1/admin/projects/{id}` | AdminPublishingController | yes | 2 | ok |
+| `POST /api/v1/admin/projects/{id}/notes` | AdminPublishingController | yes | 2 | ok |
+| `POST /api/v1/admin/projects/{id}/phase` | AdminPublishingController | yes | 2 | ok |
+| `GET /api/v1/admin/reviews` | AdminContentController | yes | 2 | ok |
+| `DELETE /api/v1/admin/reviews/{id}` | AdminContentController | yes | 2 | ok |
+| `POST /api/v1/admin/reviews/{id}/decision` | AdminContentController | yes | 2 | ok |
+| `GET /api/v1/admin/shipping` | AdminShopController | yes | 2 | ok |
 | `POST /api/v1/admin/shipping` | AdminShopController | no |  |  |
-| `PUT /api/v1/admin/shipping/{id}` | AdminShopController | no |  |  |
-| `GET /api/v1/admin/stock` | AdminCatalogueController | no |  |  |
-| `GET /api/v1/admin/stock/movements` | AdminCatalogueController | no |  |  |
+| `PUT /api/v1/admin/shipping/{id}` | AdminShopController | yes | 2 | ok |
+| `GET /api/v1/admin/stock` | AdminCatalogueController | yes | 2 | ok |
+| `GET /api/v1/admin/stock/movements` | AdminCatalogueController | yes | 2 | ok |
 | `POST /api/v1/admin/stock/movements` | AdminCatalogueController | no |  |  |
-| `GET /api/v1/admin/withdrawals` | AdminShopController | no |  |  |
-| `POST /api/v1/admin/withdrawals/{id}/handled` | AdminShopController | no |  |  |
-| `POST /api/v1/auth/forgot` | AuthController | no |  |  |
+| `GET /api/v1/admin/withdrawals` | AdminShopController | yes | 2 | ok |
+| `POST /api/v1/admin/withdrawals/{id}/handled` | AdminShopController | yes | 2 | ok |
+| `POST /api/v1/auth/forgot` | AuthController | yes | 2 | ok |
 | `POST /api/v1/auth/login` | AuthController | part | prepare | ok: right and wrong password (DemoReaderSignsInIT); the rest in `login` |
 | `POST /api/v1/auth/logout` | AuthController | no |  |  |
 | `GET /api/v1/auth/me` | AuthController | part | prepare | ok: signed out and signed in (ApiStartsIT, DemoReaderSignsInIT); numeric id open (ID-01) |
 | `POST /api/v1/auth/register` | AuthController | no |  |  |
 | `POST /api/v1/auth/reset` | AuthController | no |  |  |
 | `POST /api/v1/auth/verify` | AuthController | no |  |  |
-| `GET /api/v1/owner/audit` | OwnerController | no |  |  |
-| `GET /api/v1/owner/audit/actions` | OwnerController | no |  |  |
-| `GET /api/v1/owner/finance/agreements` | FinanceController | no |  |  |
+| `GET /api/v1/owner/audit` | OwnerController | yes | 2 | ok |
+| `GET /api/v1/owner/audit/actions` | OwnerController | yes | 2 | ok |
+| `GET /api/v1/owner/finance/agreements` | FinanceController | yes | 2 | ok |
 | `POST /api/v1/owner/finance/agreements` | FinanceController | no |  |  |
-| `POST /api/v1/owner/finance/agreements/{id}/end` | FinanceController | no |  |  |
-| `GET /api/v1/owner/finance/authors-owed` | FinanceController | no |  |  |
-| `GET /api/v1/owner/finance/books/{id}` | FinanceController | no |  |  |
-| `GET /api/v1/owner/finance/costs` | FinanceController | no |  |  |
+| `POST /api/v1/owner/finance/agreements/{id}/end` | FinanceController | yes | 2 | ok |
+| `GET /api/v1/owner/finance/authors-owed` | FinanceController | yes | 2 | ok |
+| `GET /api/v1/owner/finance/books/{id}` | FinanceController | yes | 2 | ok |
+| `GET /api/v1/owner/finance/costs` | FinanceController | yes | 2 | ok |
 | `POST /api/v1/owner/finance/costs` | FinanceController | no |  |  |
-| `PUT /api/v1/owner/finance/costs/{id}` | FinanceController | no |  |  |
-| `GET /api/v1/owner/finance/exports/costs` | FinanceController | no |  |  |
-| `GET /api/v1/owner/finance/exports/invoices` | FinanceController | no |  |  |
-| `GET /api/v1/owner/finance/exports/royalties` | FinanceController | no |  |  |
-| `GET /api/v1/owner/finance/exports/sales` | FinanceController | no |  |  |
-| `GET /api/v1/owner/finance/exports/years/{year}` | FinanceController | no |  |  |
-| `GET /api/v1/owner/finance/invoices` | FinanceController | no |  |  |
+| `PUT /api/v1/owner/finance/costs/{id}` | FinanceController | yes | 2 | ok |
+| `GET /api/v1/owner/finance/exports/costs` | FinanceController | yes | 2 | ok |
+| `GET /api/v1/owner/finance/exports/invoices` | FinanceController | yes | 2 | ok |
+| `GET /api/v1/owner/finance/exports/royalties` | FinanceController | yes | 2 | ok |
+| `GET /api/v1/owner/finance/exports/sales` | FinanceController | yes | 2 | ok |
+| `GET /api/v1/owner/finance/exports/years/{year}` | FinanceController | yes | 2 | ok |
+| `GET /api/v1/owner/finance/invoices` | FinanceController | yes | 2 | ok |
 | `POST /api/v1/owner/finance/invoices` | FinanceController | no |  |  |
-| `GET /api/v1/owner/finance/invoices/{id}` | FinanceController | no |  |  |
-| `POST /api/v1/owner/finance/invoices/{id}/credit` | FinanceController | no |  |  |
-| `POST /api/v1/owner/finance/invoices/{id}/payments` | FinanceController | no |  |  |
-| `POST /api/v1/owner/finance/invoices/{id}/sent` | FinanceController | no |  |  |
-| `GET /api/v1/owner/finance/overview` | FinanceController | no |  |  |
-| `GET /api/v1/owner/finance/payouts` | FinanceController | no |  |  |
+| `GET /api/v1/owner/finance/invoices/{id}` | FinanceController | yes | 2 | ok |
+| `POST /api/v1/owner/finance/invoices/{id}/credit` | FinanceController | yes | 2 | ok |
+| `POST /api/v1/owner/finance/invoices/{id}/payments` | FinanceController | yes | 2 | ok |
+| `POST /api/v1/owner/finance/invoices/{id}/sent` | FinanceController | yes | 2 | ok |
+| `GET /api/v1/owner/finance/overview` | FinanceController | yes | 2 | ok |
+| `GET /api/v1/owner/finance/payouts` | FinanceController | yes | 2 | ok |
 | `POST /api/v1/owner/finance/payouts` | FinanceController | no |  |  |
-| `GET /api/v1/owner/finance/sales` | FinanceController | no |  |  |
+| `GET /api/v1/owner/finance/sales` | FinanceController | yes | 2 | ok |
 | `POST /api/v1/owner/finance/sales` | FinanceController | no |  |  |
-| `GET /api/v1/owner/finance/years/{year}` | FinanceController | no |  |  |
-| `GET /api/v1/owner/users` | OwnerController | no |  |  |
-| `POST /api/v1/owner/users/{id}/enabled` | OwnerController | no |  |  |
-| `POST /api/v1/owner/users/{id}/role` | OwnerController | no |  |  |
-| `GET /api/v1/public/authors` | PublicCatalogueController | no |  |  |
-| `GET /api/v1/public/authors/{slug}` | PublicCatalogueController | no |  |  |
-| `GET /api/v1/public/books` | PublicCatalogueController | no |  |  |
-| `GET /api/v1/public/books/{slug}` | PublicCatalogueController | no |  |  |
-| `GET /api/v1/public/books/{slug}/preview/{page}` | PublicCatalogueController | no |  |  |
-| `GET /api/v1/public/books/{slug}/related` | PublicCatalogueController | no |  |  |
+| `GET /api/v1/owner/finance/years/{year}` | FinanceController | yes | 2 | ok |
+| `GET /api/v1/owner/users` | OwnerController | yes | 2 | ok |
+| `POST /api/v1/owner/users/{id}/enabled` | OwnerController | yes | 2 | ok |
+| `POST /api/v1/owner/users/{id}/role` | OwnerController | yes | 2 | ok |
+| `GET /api/v1/public/authors` | PublicCatalogueController | yes | 2 | ok |
+| `GET /api/v1/public/authors/{slug}` | PublicCatalogueController | yes | 2 | ok |
+| `GET /api/v1/public/books` | PublicCatalogueController | yes | 2 | ok |
+| `GET /api/v1/public/books/{slug}` | PublicCatalogueController | yes | 2 | ok |
+| `GET /api/v1/public/books/{slug}/preview/{page}` | PublicCatalogueController | yes | 2 | ok |
+| `GET /api/v1/public/books/{slug}/related` | PublicCatalogueController | yes | 2 | ok |
 | `POST /api/v1/public/cart/price` | ShopController | no |  |  |
-| `GET /api/v1/public/config` | PublicSiteController | no |  |  |
+| `GET /api/v1/public/config` | PublicSiteController | yes | 2 | ok |
 | `POST /api/v1/public/contact` | PublicFormController | no |  |  |
-| `GET /api/v1/public/files/{id}` | PublicCatalogueController | no |  |  |
-| `GET /api/v1/public/genres` | PublicCatalogueController | no |  |  |
-| `GET /api/v1/public/home` | PublicSiteController | no |  |  |
-| `POST /api/v1/public/newsletter` | PublicNewsletterController | no |  |  |
+| `GET /api/v1/public/files/{id}` | PublicCatalogueController | yes | 2 | ok |
+| `GET /api/v1/public/genres` | PublicCatalogueController | yes | 2 | ok |
+| `GET /api/v1/public/home` | PublicSiteController | yes | 2 | ok |
+| `POST /api/v1/public/newsletter` | PublicNewsletterController | yes | 2 | ok |
 | `POST /api/v1/public/newsletter/confirm` | PublicNewsletterController | no |  |  |
 | `POST /api/v1/public/newsletter/unsubscribe` | PublicNewsletterController | no |  |  |
-| `GET /api/v1/public/orders/{token}` | ShopController | no |  |  |
-| `POST /api/v1/public/orders/{token}/pay` | ShopController | no |  |  |
-| `GET /api/v1/public/pages/{slug}` | PublicContentController | no |  |  |
-| `GET /api/v1/public/posts` | PublicContentController | no |  |  |
-| `GET /api/v1/public/posts/{slug}` | PublicContentController | no |  |  |
+| `GET /api/v1/public/orders/{token}` | ShopController | yes | 2 | ok |
+| `POST /api/v1/public/orders/{token}/pay` | ShopController | yes | 2 | ok |
+| `GET /api/v1/public/pages/{slug}` | PublicContentController | yes | 2 | ok |
+| `GET /api/v1/public/posts` | PublicContentController | yes | 2 | ok |
+| `GET /api/v1/public/posts/{slug}` | PublicContentController | yes | 2 | ok |
 | `POST /api/v1/public/quotes` | ShopController | no |  |  |
-| `GET /api/v1/public/quotes/{token}` | ShopController | no |  |  |
-| `POST /api/v1/public/quotes/{token}/order` | ShopController | no |  |  |
-| `GET /api/v1/public/shipping-rates` | ShopController | no |  |  |
-| `GET /api/v1/public/test-payments/{paymentId}` | TestPaymentController | no |  |  |
-| `POST /api/v1/public/test-payments/{paymentId}` | TestPaymentController | no |  |  |
+| `GET /api/v1/public/quotes/{token}` | ShopController | yes | 2 | ok |
+| `POST /api/v1/public/quotes/{token}/order` | ShopController | yes | 2 | ok |
+| `GET /api/v1/public/shipping-rates` | ShopController | yes | 2 | ok |
+| `GET /api/v1/public/test-payments/{paymentId}` | TestPaymentController | no | — | out of scope (§2.8) |
+| `POST /api/v1/public/test-payments/{paymentId}` | TestPaymentController | no | — | out of scope (§2.8) |
 | `POST /api/v1/public/withdrawals` | ShopController | no |  |  |
 | `POST /api/v1/public/withdrawals/check` | ShopController | no |  |  |
-| `POST /api/v1/webhooks/payments` | PaymentWebhookController | no |  |  |
-| `GET /api/v1/writer/documents` | WriterController | no |  |  |
-| `GET /api/v1/writer/documents/{id}/file` | WriterController | no |  |  |
-| `GET /api/v1/writer/notifications` | WriterController | no |  |  |
+| `POST /api/v1/webhooks/payments` | PaymentWebhookController | no | — | out of scope (§2.8) |
+| `GET /api/v1/writer/documents` | WriterController | yes | 2 | ok |
+| `GET /api/v1/writer/documents/{id}/file` | WriterController | yes | 2 | ok |
+| `GET /api/v1/writer/notifications` | WriterController | yes | 2 | ok |
 | `POST /api/v1/writer/notifications/read` | WriterController | no |  |  |
-| `POST /api/v1/writer/notifications/{id}/read` | WriterController | no |  |  |
-| `GET /api/v1/writer/overview` | WriterController | no |  |  |
-| `GET /api/v1/writer/projects` | WriterController | no |  |  |
-| `GET /api/v1/writer/projects/{id}` | WriterController | no |  |  |
-| `POST /api/v1/writer/projects/{id}/decision` | WriterController | no |  |  |
-| `GET /api/v1/writer/royalties` | WriterController | no |  |  |
-| `GET /api/v1/writer/sales` | WriterController | no |  |  |
+| `POST /api/v1/writer/notifications/{id}/read` | WriterController | yes | 2 | ok |
+| `GET /api/v1/writer/overview` | WriterController | yes | 2 | ok |
+| `GET /api/v1/writer/projects` | WriterController | yes | 2 | ok |
+| `GET /api/v1/writer/projects/{id}` | WriterController | yes | 2 | ok |
+| `POST /api/v1/writer/projects/{id}/decision` | WriterController | yes | 2 | ok |
+| `GET /api/v1/writer/royalties` | WriterController | yes | 2 | ok |
+| `GET /api/v1/writer/sales` | WriterController | yes | 2 | ok |
 | `GET /robots.txt` | SitemapController | no |  |  |
 | `GET /sitemap.xml` | SitemapController | no |  |  |
 

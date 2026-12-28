@@ -10,7 +10,7 @@ Branch `go-live`, from tag `pre-go-live` (3d199c9 on `soz/build`). Last session:
 | # | Phase | Status | Proof |
 | --- | --- | --- | --- |
 | 1 | prepare | done | `mvn verify` green, 5 tests; COVERAGE.md has 178 endpoints + 76 routes |
-| 2 | ids | open | |
+| 2 | ids | done | 12 tests green: every table has a filled unique `public_id`, no GET answer, export or mail link holds a number, and `1`/`2`/another writer's uuid/rubbish in every `{id}` address is refused |
 | 3 | login | open | |
 | 4 | email | open | |
 | 5 | security | open | |
@@ -34,6 +34,10 @@ Branch `go-live`, from tag `pre-go-live` (3d199c9 on `soz/build`). Last session:
   `soz_it` for the backend tests. `ItDatabaseConfig` empties `soz_it` before every context and
   refuses to clean any other database.
 
+## For Mohammad
+
+- Nothing blocked so far.
+
 ## Baseline, 2026-12-28
 
 | What | Result |
@@ -48,7 +52,11 @@ Branch `go-live`, from tag `pre-go-live` (3d199c9 on `soz/build`). Last session:
 
 | ID | Severity | Where | Problem | Fix | Proof |
 | --- | --- | --- | --- | --- | --- |
-| ID-01 | high | `auth/MeResponse.java:6` | `/auth/me` answers the numeric user id | open — phase `ids` | read on 2026-12-28; `Long id` in the record |
+| ID-01 | high | `auth/MeResponse.java:6` | `/auth/me` answered the numeric user id | fixed in `70b1155`: every table has `public_id uuid` (V9–V14) and the API only ever shows it | `go-live/logs/ids-get-numeric.txt` empty over 300 calls |
+| ID-02 | high | `writer/WriterService.java:210` | `GET /writer/documents?projectId=` answered 200 with an empty list for another writer's project, so a well formed id told the asker the project exists | fixed: the project must be this writer's, else 404 | `StrangeIdsAreRefusedIT.someoneElsesRecordIsNotFound` |
+| ID-03 | high | `owner/OwnerRepository.java:22` | after the audit query took a join, the sort fallback named `l.at` as a key, so `GET /owner/audit` answered 500 (`non-integer constant in ORDER BY`) | fixed: the fallback is the request name `at`; the JSON scan now fails on any 5xx as well | `go-live/logs/ids-get-scan.txt` has `200 owner /api/v1/owner/audit` |
+| ID-04 | medium | `db/demo/demo-data.sql:359` | two demo notifications linked to `/writer/projects/3`, a number in a link a writer clicks | fixed: the seed takes the project's `public_id` | `go-live/logs/ids-mail-links.txt` empty |
+| ID-05 | low | `frontend` templates | `npx tsc --noEmit` does not read Angular templates: four `form.authorId === 0` tests survived the change to a uuid and only `npm run build` found them | fixed; from now on a frontend change is proved with `npm run build`, not with `tsc` | `go-live/logs/ids-web-build.log` |
 | PRE-01 | low | `public/book-detail.page.ts:686,693`, `ui/modal.ts:15` | 5 lint errors: a click handler without a key handler, and not focusable | open — phases `angular` and `layout` | `go-live/logs/frontend-lint.log` |
 | PRE-02 | none | `proxy.conf.mjs`, `bootstrap` | knip calls both unused; both are used | no fix: `angular.json:80` names the proxy, `src/styles.scss:18` imports bootstrap | `go-live/logs/knip.log` |
 | PRE-03 | low | `src/styles.scss` | 8 Sass `@import` / `mixed-decls` deprecation warnings in the build | open — phase `clean` | `go-live/logs/frontend-build.log` |
@@ -67,11 +75,20 @@ Branch `go-live`, from tag `pre-go-live` (3d199c9 on `soz/build`). Last session:
   without a PDF reader. The PDF stays the original.
 - **Lint errors are not fixed in `prepare`.** They do not stop the build and they belong to the
   phases that own them (`angular`, `layout`).
+- **One uuid per table, translated at the edge.** The bigint key stays inside the database and
+  links tables; `common/db/PublicIds` turns a uuid into it (404 when there is none) with a fixed
+  list of tables, the way `SortColumns` works. Repositories keep `long`, services resolve, DTOs
+  carry `UUID`. `SozPrincipal` keeps the internal id: it lives in the session and never leaves.
+- **The audit log keeps the number it was written with.** `common/audit/AuditEntities` says which
+  table an entity name belongs to, and the owner's screen is given the uuid: one query per kind of
+  record on the page, never one per row.
+- **An old basket or favourites list in the browser is dropped, not migrated.** `isUuid` in
+  `core/favourites.service.ts` throws numeric entries away while reading, so nothing numeric is
+  ever sent and no error is shown.
 - Graphify ran with `--code-only`: the full run wants an LLM key, and clustering was labelled
   with `GRAPHIFY_BACKEND=none`. 4029 nodes, 12877 edges.
 
 ## Later (out of scope now)
 
 - Payments (Mollie, pay, refund, webhook) and SEO are out of scope for the whole run.
-- `/api/v1/public/files/{id}`, the cart and `soz-favourites` in the browser still hold numeric
-  book ids; phase `ids` must drop or move the saved lists without an error.
+- Payment rows got only the uuid column, as §5.2 says; the provider flow itself stays untested.

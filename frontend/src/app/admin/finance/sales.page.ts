@@ -234,7 +234,7 @@ import { FinancePeriodComponent, Period, isoDay, thisYear } from './period';
           type="submit"
           form="sale-form"
           class="btn btn-primary btn-sm"
-          [disabled]="saving() || form.bookId === 0 || form.quantity === 0"
+          [disabled]="saving() || form.bookId === '' || form.quantity === 0"
         >{{ 'action.save' | transloco }}</button>
         <button modalFooter type="button" class="btn btn-quiet btn-sm" (click)="adding.set(false)">
           {{ 'action.cancel' | transloco }}
