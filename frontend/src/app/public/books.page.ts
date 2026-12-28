@@ -363,7 +363,9 @@ export class BooksPageComponent {
         this.busy.set(true);
       }),
       switchMap((params) => this.api.books(this.read(params))),
-      tap(() => this.busy.set(false)),
+      // Also on a failure: without this the shelf would keep saying "loading" where the
+      // error state with its "try again" belongs.
+      tap({ next: () => this.busy.set(false), error: () => this.busy.set(false) }),
     ),
   );
 

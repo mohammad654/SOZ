@@ -194,80 +194,80 @@ Endpoints: 179. Routes: 76.
 
 | What | Where | Tested | Phase | Result |
 | --- | --- | --- | --- | --- |
-| `/:lang` | app.routes.ts | no |  |  |
+| `/:lang` | app.routes.ts | yes | 9 | ok |
 | `/:lang/about` | app.routes.ts | no |  |  |
-| `/:lang/account` | app.routes.ts | no |  |  |
-| `/:lang/account/favourites` | app.routes.ts | no |  |  |
-| `/:lang/account/forgot` | app.routes.ts | no |  |  |
-| `/:lang/account/invitations` | app.routes.ts | no |  |  |
-| `/:lang/account/login` | app.routes.ts | no |  |  |
-| `/:lang/account/offers` | app.routes.ts | no |  |  |
-| `/:lang/account/orders` | app.routes.ts | no |  |  |
-| `/:lang/account/profile` | app.routes.ts | no |  |  |
-| `/:lang/account/register` | app.routes.ts | no |  |  |
-| `/:lang/account/reset` | app.routes.ts | no |  |  |
-| `/:lang/account/reviews` | app.routes.ts | no |  |  |
-| `/:lang/account/verify` | app.routes.ts | no |  |  |
+| `/:lang/account` | app.routes.ts | yes | 9 | ok |
+| `/:lang/account/favourites` | app.routes.ts | yes | 9 | ok |
+| `/:lang/account/forgot` | app.routes.ts | yes | 9 | ok |
+| `/:lang/account/invitations` | app.routes.ts | yes | 9 | ok |
+| `/:lang/account/login` | app.routes.ts | yes | 9 | ok |
+| `/:lang/account/offers` | app.routes.ts | yes | 9 | ok |
+| `/:lang/account/orders` | app.routes.ts | yes | 9 | ok |
+| `/:lang/account/profile` | app.routes.ts | yes | 9 | ok |
+| `/:lang/account/register` | app.routes.ts | yes | 9 | ok |
+| `/:lang/account/reset` | app.routes.ts | yes | 9 | ok |
+| `/:lang/account/reviews` | app.routes.ts | yes | 9 | ok |
+| `/:lang/account/verify` | app.routes.ts | yes | 9 | ok |
 | `/:lang/admin` | app.routes.ts | no |  |  |
-| `/:lang/admin/audit` | app.routes.ts | no |  |  |
-| `/:lang/admin/authors` | app.routes.ts | no |  |  |
-| `/:lang/admin/authors/:id` | app.routes.ts | no |  |  |
-| `/:lang/admin/books` | app.routes.ts | no |  |  |
-| `/:lang/admin/books/:id` | app.routes.ts | no |  |  |
+| `/:lang/admin/audit` | app.routes.ts | yes | 9 | ok |
+| `/:lang/admin/authors` | app.routes.ts | yes | 9 | ok |
+| `/:lang/admin/authors/:id` | app.routes.ts | yes | 9 | ok |
+| `/:lang/admin/books` | app.routes.ts | yes | 9 | ok |
+| `/:lang/admin/books/:id` | app.routes.ts | yes | 9 | ok |
 | `/:lang/admin/campaigns` | app.routes.ts | no |  |  |
 | `/:lang/admin/campaigns/:id` | app.routes.ts | no |  |  |
-| `/:lang/admin/discounts` | app.routes.ts | no |  |  |
+| `/:lang/admin/discounts` | app.routes.ts | yes | 9 | ok |
 | `/:lang/admin/documents` | app.routes.ts | no |  |  |
 | `/:lang/admin/finance` | app.routes.ts | no |  |  |
-| `/:lang/admin/finance/agreements` | app.routes.ts | no |  |  |
+| `/:lang/admin/finance/agreements` | app.routes.ts | yes | 9 | ok |
 | `/:lang/admin/finance/books/:id` | app.routes.ts | no |  |  |
-| `/:lang/admin/finance/costs` | app.routes.ts | no |  |  |
-| `/:lang/admin/finance/invoices` | app.routes.ts | no |  |  |
-| `/:lang/admin/finance/invoices/:id` | app.routes.ts | no |  |  |
-| `/:lang/admin/finance/payouts` | app.routes.ts | no |  |  |
-| `/:lang/admin/finance/reports` | app.routes.ts | no |  |  |
+| `/:lang/admin/finance/costs` | app.routes.ts | yes | 9 | ok |
+| `/:lang/admin/finance/invoices` | app.routes.ts | yes | 9 | ok |
+| `/:lang/admin/finance/invoices/:id` | app.routes.ts | yes | 9 | ok |
+| `/:lang/admin/finance/payouts` | app.routes.ts | yes | 9 | ok |
+| `/:lang/admin/finance/reports` | app.routes.ts | yes | 9 | ok |
 | `/:lang/admin/finance/sales` | app.routes.ts | no |  |  |
 | `/:lang/admin/genres` | app.routes.ts | no |  |  |
 | `/:lang/admin/mail` | app.routes.ts | no |  |  |
 | `/:lang/admin/manuscripts` | app.routes.ts | no |  |  |
 | `/:lang/admin/messages` | app.routes.ts | no |  |  |
 | `/:lang/admin/newsletter` | app.routes.ts | no |  |  |
-| `/:lang/admin/orders` | app.routes.ts | no |  |  |
+| `/:lang/admin/orders` | app.routes.ts | yes | 9 | ok |
 | `/:lang/admin/orders/:id` | app.routes.ts | no |  |  |
 | `/:lang/admin/pages` | app.routes.ts | no |  |  |
 | `/:lang/admin/pages/:id` | app.routes.ts | no |  |  |
-| `/:lang/admin/posts` | app.routes.ts | no |  |  |
-| `/:lang/admin/posts/:id` | app.routes.ts | no |  |  |
+| `/:lang/admin/posts` | app.routes.ts | yes | 9 | ok |
+| `/:lang/admin/posts/:id` | app.routes.ts | yes | 9 | ok |
 | `/:lang/admin/projects` | app.routes.ts | no |  |  |
 | `/:lang/admin/projects/:id` | app.routes.ts | no |  |  |
 | `/:lang/admin/reviews` | app.routes.ts | no |  |  |
 | `/:lang/admin/shipping` | app.routes.ts | no |  |  |
-| `/:lang/admin/stock` | app.routes.ts | no |  |  |
-| `/:lang/admin/users` | app.routes.ts | no |  |  |
+| `/:lang/admin/stock` | app.routes.ts | yes | 9 | ok |
+| `/:lang/admin/users` | app.routes.ts | yes | 9 | ok |
 | `/:lang/admin/withdrawals` | app.routes.ts | no |  |  |
 | `/:lang/authors` | app.routes.ts | no |  |  |
 | `/:lang/authors/:slug` | app.routes.ts | no |  |  |
-| `/:lang/books` | app.routes.ts | no |  |  |
-| `/:lang/books/:slug` | app.routes.ts | no |  |  |
-| `/:lang/cart` | app.routes.ts | no |  |  |
-| `/:lang/checkout` | app.routes.ts | no |  |  |
-| `/:lang/contact` | app.routes.ts | no |  |  |
+| `/:lang/books` | app.routes.ts | yes | 9 | ok |
+| `/:lang/books/:slug` | app.routes.ts | yes | 9 | ok |
+| `/:lang/cart` | app.routes.ts | yes | 9 | ok |
+| `/:lang/checkout` | app.routes.ts | yes | 9 | ok |
+| `/:lang/contact` | app.routes.ts | yes | 9 | ok |
 | `/:lang/news` | app.routes.ts | no |  |  |
 | `/:lang/news/:slug` | app.routes.ts | no |  |  |
 | `/:lang/newsletter/confirm` | app.routes.ts | no |  |  |
 | `/:lang/newsletter/unsubscribe` | app.routes.ts | no |  |  |
-| `/:lang/order/:token` | app.routes.ts | no |  |  |
+| `/:lang/order/:token` | app.routes.ts | yes | 9 | ok |
 | `/:lang/pages/:slug` | app.routes.ts | no |  |  |
-| `/:lang/publish` | app.routes.ts | no |  |  |
-| `/:lang/quote/:token` | app.routes.ts | no |  |  |
-| `/:lang/store` | app.routes.ts | no |  |  |
+| `/:lang/publish` | app.routes.ts | yes | 9 | ok |
+| `/:lang/quote/:token` | app.routes.ts | yes | 9 | ok |
+| `/:lang/store` | app.routes.ts | yes | 9 | ok |
 | `/:lang/test-payment/:paymentId` | app.routes.ts | no |  |  |
 | `/:lang/withdrawal` | app.routes.ts | no |  |  |
-| `/:lang/writer` | app.routes.ts | no |  |  |
-| `/:lang/writer/documents` | app.routes.ts | no |  |  |
+| `/:lang/writer` | app.routes.ts | yes | 9 | ok |
+| `/:lang/writer/documents` | app.routes.ts | yes | 9 | ok |
 | `/:lang/writer/notifications` | app.routes.ts | no |  |  |
-| `/:lang/writer/projects` | app.routes.ts | no |  |  |
-| `/:lang/writer/projects/:id` | app.routes.ts | no |  |  |
-| `/:lang/writer/royalties` | app.routes.ts | no |  |  |
+| `/:lang/writer/projects` | app.routes.ts | yes | 9 | ok |
+| `/:lang/writer/projects/:id` | app.routes.ts | yes | 9 | ok |
+| `/:lang/writer/royalties` | app.routes.ts | yes | 9 | ok |
 | `/:lang/writer/sales` | app.routes.ts | no |  |  |
 

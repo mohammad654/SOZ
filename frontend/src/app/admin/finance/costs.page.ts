@@ -330,6 +330,12 @@ export class FinanceCostsPageComponent {
     if (this.saving()) {
       return;
     }
+    // A cost always belongs to a book or to a project; the server refuses one that belongs to
+    // neither, and only names the field in the body, so the rule is said here.
+    if (this.form.bookId === null && this.form.projectId === null) {
+      this.problem.set('finance.cost.needTarget');
+      return;
+    }
     this.saving.set(true);
     this.problem.set(null);
     this.api.addCost(this.form, this.period().from, this.period().to).subscribe({

@@ -46,3 +46,9 @@ backend/config/
 
 # go-live test run: long logs stay out of git
 go-live/logs/
+
+# browser tests: the saved sign-ins, the reports and the traces of a failed run
+frontend/e2e/.auth/
+frontend/test-results/
+frontend/playwright-report/
+frontend/blob-report/

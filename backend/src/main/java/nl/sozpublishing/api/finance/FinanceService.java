@@ -314,7 +314,10 @@ public class FinanceService {
     public List<AgreementRow> endAgreement(UUID publicId, AgreementEndForm form, String asked) {
         long id = publicIds.require("agreements", publicId);
         if (repository.endAgreement(id, form.endsOn()) == 0) {
-            throw ApiException.notFound();
+            // The row is there, so the only thing that can stand in the way is the date: an
+            // agreement cannot end before the day it starts. Saying so beats a bare "not found".
+            throw ApiException.conflict(ErrorCodes.AGREEMENT_NOT_STARTED,
+                    "An agreement cannot end before the day it starts.");
         }
         record(AuditActions.AGREEMENT_SAVED, "agreement", id, Map.of("endsOn", form.endsOn().toString()));
         return repository.agreementRows(null, null, languages.resolve(asked));

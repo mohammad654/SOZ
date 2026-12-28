@@ -74,6 +74,11 @@ export class NewsletterFormComponent {
   protected readonly busy = signal(false);
 
   protected subscribe(): void {
+    // A second press while the first is still on its way would send the same thing twice;
+    // the button is already disabled, but a double click beats the screen to it.
+    if (this.busy()) {
+      return;
+    }
     if (!this.email || !this.consent) {
       this.toasts.show(this.transloco.translate('footer.newsletter.needConsent'), 'problem');
       return;

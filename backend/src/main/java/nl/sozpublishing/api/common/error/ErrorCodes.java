@@ -34,6 +34,7 @@ public final class ErrorCodes {
     public static final String UPLOAD_FAILED = "file.upload.failed";
     public static final String PROJECT_STATE_INVALID = "project.state.invalid";
     public static final String AGREEMENT_OVERLAP = "finance.agreement.overlap";
+    public static final String AGREEMENT_NOT_STARTED = "finance.agreement.notStarted";
     public static final String INVOICE_SENT = "finance.invoice.sent";
     public static final String INTERNAL = "internal.error";
 

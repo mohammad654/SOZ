@@ -11,6 +11,7 @@ import { LanguageService } from '../core/i18n/language.service';
 import { LANGUAGES } from '../core/i18n/languages';
 import { load } from '../core/load';
 import { SeoService } from '../core/seo.service';
+import { SessionService } from '../core/session.service';
 import { ToastService } from '../ui/toast.service';
 import { ErrorStateComponent, LoadingComponent } from '../ui/states';
 import { TextTabsComponent } from './text-tabs';
@@ -91,15 +92,17 @@ import { AdminHeaderComponent } from './admin-ui';
               class="form-control"
             />
           </label>
-          <label class="d-flex flex-column gap-1">
-            <span class="form-label mb-0">{{ 'admin.author.account' | transloco }}</span>
-            <select name="userId" [(ngModel)]="form.userId" class="form-select">
-              <option [ngValue]="null">{{ 'admin.filter.none' | transloco }}</option>
-              @for (user of writers(); track user.id) {
-                <option [ngValue]="user.id">{{ user.email }}</option>
-              }
-            </select>
-          </label>
+          @if (mayLinkAccount()) {
+            <label class="d-flex flex-column gap-1">
+              <span class="form-label mb-0">{{ 'admin.author.account' | transloco }}</span>
+              <select name="userId" [(ngModel)]="form.userId" class="form-select">
+                <option [ngValue]="null">{{ 'admin.filter.none' | transloco }}</option>
+                @for (user of writers(); track user.id) {
+                  <option [ngValue]="user.id">{{ user.email }}</option>
+                }
+              </select>
+            </label>
+          }
           <div class="d-flex flex-column gap-1">
             <span class="form-label mb-0">{{ 'admin.author.languages' | transloco }}</span>
             <div class="d-flex flex-wrap gap-3 pt-1">
@@ -187,7 +190,16 @@ export class AdminAuthorEditPageComponent {
 
   protected readonly isNew = computed(() => this.authorId() === null);
 
-  private readonly accounts = load(() => this.api.users(null, 'WRITER'));
+  /**
+   * The list of accounts comes from an owner endpoint, so only the owner asks for it. For the
+   * staff the field stays away instead of leaving a refusal in the console; the account the
+   * author already has is kept, because it travels in the form.
+   */
+  protected readonly mayLinkAccount = inject(SessionService).isOwner;
+
+  private readonly accounts = load(() =>
+    this.mayLinkAccount() ? this.api.users(null, 'WRITER') : of([]),
+  );
   protected readonly writers = computed(() => this.accounts.data() ?? []);
 
   protected readonly result = load(() =>

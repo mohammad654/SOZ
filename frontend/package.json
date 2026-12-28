@@ -9,7 +9,8 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "serve:ssr": "node dist/soz-frontend/server/server.mjs",
-    "lint": "ng lint"
+    "lint": "ng lint",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "@angular/common": "^22.3.0",
@@ -32,6 +33,7 @@
     "@angular/cli": "^22.3.0",
     "@angular/compiler-cli": "^22.3.0",
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.1",
     "@types/express": "^5.0.0",
     "@types/node": "^22.15.0",
     "angular-eslint": "^22.9.0",

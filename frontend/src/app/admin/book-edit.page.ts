@@ -484,6 +484,12 @@ export class AdminBookEditPageComponent {
     if (this.saving()) {
       return;
     }
+    // A book without a writer is refused by the server, which only names the field in the body.
+    // Saying so here names it on the screen, the way the stock screen names a missing quantity.
+    if (this.form.authorIds.length === 0) {
+      this.problem.set('admin.book.needAuthor');
+      return;
+    }
     this.saving.set(true);
     this.problem.set(null);
     const body: BookForm = {

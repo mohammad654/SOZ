@@ -77,6 +77,11 @@ export class ResetPageComponent {
   }
 
   protected async submit(): Promise<void> {
+    // A second press while the first is still on its way would send the same thing twice;
+    // the button is already disabled, but a double click beats the screen to it.
+    if (this.busy()) {
+      return;
+    }
     const token = this.route.snapshot.queryParamMap.get('token');
     if (!token) {
       this.problem.set('error.auth.token.invalid');

@@ -37,7 +37,11 @@ spring:
       max-file-size: 20MB
       max-request-size: 25MB
   jackson:
-    default-property-inclusion: non_null
+    # Every field a record has is sent, null included. The frontend models promise
+    # "string | null" and compare with === null in 91 places; a field that is simply left out
+    # arrives as undefined, and such a check then quietly says "no". A running agreement looked
+    # ended on the owner's screen for exactly that reason.
+    default-property-inclusion: always
   messages:
     # MailTextsConfig makes the bean itself; this keeps the basename visible in one place.
     basename: mail/messages

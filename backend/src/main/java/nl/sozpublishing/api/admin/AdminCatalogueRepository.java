@@ -14,7 +14,6 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -651,8 +650,13 @@ public class AdminCatalogueRepository {
     }
 
     /** The wildcards live in the parameter, never in the SQL text (§11: named parameters only). */
+    /**
+     * The column it is matched against holds text that went through {@link SearchText}, where a
+     * hyphen, an accent and an Arabic diacritic are all taken out. A term has to take the same
+     * road, or "go-live" could never find the book whose stored text reads "go live".
+     */
     private static String searchPattern(String search) {
-        return search == null ? null : "%" + search.toLowerCase(Locale.ROOT) + "%";
+        return search == null ? null : "%" + SearchText.normalise(search) + "%";
     }
 
 }

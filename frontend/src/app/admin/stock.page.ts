@@ -466,8 +466,13 @@ export class AdminStockPageComponent {
   }
 
   protected move(): void {
+    // A second press while the first is still on its way would send the same thing twice;
+    // the button is already disabled, but a double click beats the screen to it.
+    if (this.saving()) {
+      return;
+    }
     const bookId = this.bookId;
-    if (bookId === null || this.saving() || this.quantity === 0) {
+    if (bookId === null || this.quantity === 0) {
       return;
     }
     this.saving.set(true);

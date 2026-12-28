@@ -395,6 +395,11 @@ export class AccountProfilePageComponent {
   }
 
   protected deleteAccount(): void {
+    // A second press while the first is still on its way would send the same thing twice;
+    // the button is already disabled, but a double click beats the screen to it.
+    if (this.busy()) {
+      return;
+    }
     this.deleteProblem.set(null);
     this.busy.set(true);
     this.api.deleteAccount(this.deletePassword).subscribe({

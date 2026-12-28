@@ -86,6 +86,11 @@ export class TestPaymentPageComponent {
   }
 
   protected decide(paymentId: string, outcome: string): void {
+    // A second press while the first is still on its way would send the same thing twice;
+    // the button is already disabled, but a double click beats the screen to it.
+    if (this.busy()) {
+      return;
+    }
     this.busy.set(true);
     this.shop.decideTestPayment(paymentId, outcome).subscribe({
       next: () => {
