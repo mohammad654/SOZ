@@ -206,10 +206,16 @@ class NastyInputIT {
         assertThat(reader.post("/api/v1/auth/login",
                 Map.of("email", "lezer@demo.sozpublishing.nl", "password", "demo-reader-2026"))
                 .status()).isEqualTo(200);
+        // A review is only possible for a book the reader has paid for, so the fixture asks for
+        // one of their own orders and for a book they have not written about yet.
         String other = db.sql("""
                         SELECT b.public_id FROM books b
-                        WHERE b.status = 'PUBLISHED'
-                          AND NOT EXISTS (SELECT 1 FROM reviews r WHERE r.book_id = b.id AND r.user_id = 4)
+                        JOIN order_items i ON i.book_id = b.id
+                        JOIN orders o ON o.id = i.order_id
+                        JOIN users u ON u.id = o.user_id
+                        WHERE u.email = 'lezer@demo.sozpublishing.nl' AND o.paid_at IS NOT NULL
+                          AND NOT EXISTS (SELECT 1 FROM reviews r
+                                          WHERE r.book_id = b.id AND r.user_id = u.id)
                         ORDER BY b.id LIMIT 1
                         """)
                 .query(String.class)

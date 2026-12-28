@@ -63,7 +63,7 @@ public class GlobalExceptionHandler {
     public ProblemDetail handleBodyValidation(MethodArgumentNotValidException ex, HttpServletRequest request) {
         List<ApiException.FieldProblem> fields = ex.getBindingResult().getFieldErrors().stream()
                 .map(error -> new ApiException.FieldProblem(error.getField(),
-                        error.getDefaultMessage() == null ? "invalid" : error.getDefaultMessage()))
+                        fieldCode(error.getCode())))
                 .toList();
         ProblemDetail problem = base(HttpStatus.BAD_REQUEST, ErrorCodes.VALIDATION_FAILED,
                 "Validation failed", request);
@@ -80,7 +80,7 @@ public class GlobalExceptionHandler {
                         .map(error -> new ApiException.FieldProblem(
                                 result.getMethodParameter().getParameterName() == null
                                         ? "request" : result.getMethodParameter().getParameterName(),
-                                error.getDefaultMessage() == null ? "invalid" : error.getDefaultMessage())))
+                                fieldCode(ruleOf(error)))))
                 .toList());
         return problem;
     }
@@ -92,7 +92,8 @@ public class GlobalExceptionHandler {
                 "Validation failed", request);
         problem.setProperty("fieldErrors", ex.getConstraintViolations().stream()
                 .map(violation -> new ApiException.FieldProblem(lastPart(violation.getPropertyPath().toString()),
-                        violation.getMessage() == null ? "invalid" : violation.getMessage()))
+                        fieldCode(violation.getConstraintDescriptor().getAnnotation()
+                                .annotationType().getSimpleName())))
                 .toList());
         return problem;
     }
@@ -114,13 +115,33 @@ public class GlobalExceptionHandler {
         ProblemDetail problem = base(HttpStatus.BAD_REQUEST, ErrorCodes.VALIDATION_FAILED,
                 "Validation failed", request);
         problem.setProperty("fieldErrors",
-                List.of(new ApiException.FieldProblem(ex.getParameterName(), "must not be blank")));
+                List.of(new ApiException.FieldProblem(ex.getParameterName(), "required")));
         return problem;
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ProblemDetail handleUnreadable(HttpServletRequest request) {
         return base(HttpStatus.BAD_REQUEST, ErrorCodes.VALIDATION_FAILED, "Malformed request", request);
+    }
+
+    /**
+     * The browser shows its own sentence for a field problem, so the answer names the rule that
+     * was broken and never the validator's English message: "must not be blank" would reach the
+     * page as the key {@code error.field.must not be blank}, which no language file has. Every
+     * rule the forms use lands on one of the codes {@code error.field.*} knows.
+     */
+    private static String fieldCode(String rule) {
+        return switch (rule == null ? "" : rule) {
+            case "NotBlank", "NotNull", "NotEmpty" -> "required";
+            case "Size", "Length" -> "length";
+            default -> "invalid";
+        };
+    }
+
+    /** The last of a parameter error's codes is the name of the rule, such as {@code Min}. */
+    private static String ruleOf(org.springframework.context.MessageSourceResolvable error) {
+        String[] codes = error.getCodes();
+        return codes == null || codes.length == 0 ? null : codes[codes.length - 1];
     }
 
     /** "book.id" and "id" mean the same thing to the browser: the name of the value it sent. */

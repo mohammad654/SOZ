@@ -15,7 +15,7 @@ Branch `go-live`, from tag `pre-go-live` (3d199c9 on `soz/build`). Last session:
 | 4 | email | done | 5 tests green: all 20 English mails that no payment makes were triggered and read, a real send over a test mail server, five failed tries with the admin screen and a new try, and no extra recipient or live html from a form |
 | 5 | security | done | 11 tests green: the whole access table (674 calls), another person's records, nasty input in every search (936 calls), uploads and private files, the headers, errors and the actuator, and the export, erasure and written periods |
 | 6 | database | done | 18 tests green: every migration on a copy of the working database with rows, the rules of the schema, two people at the same moment, a delete that keeps the books of account, midnight and the turn of a month, and the §9.6 sums to the cent |
-| 7 | api | open | |
+| 7 | api | done | 8 tests green: every endpoint that makes, changes, finds or removes something, each with a good case, a wrong form and an id that names nothing; and every refusal in the one shape with a code the English file can say |
 | 8 | angular | open | |
 | 9 | flows | open | |
 | 10 | layout | open | |
@@ -76,6 +76,8 @@ Branch `go-live`, from tag `pre-go-live` (3d199c9 on `soz/build`). Last session:
 | DB-02 | high | `db/migration/V1__schema.sql` | six foreign keys said ON DELETE CASCADE, so removing a book or an author would have taken their sales, agreements, costs, payouts and stock history with them. The screens refuse such a delete, but the database allowed it | fixed in `V15__money_rows_are_never_cascaded.sql`: RESTRICT on all six; the lines of an invoice and the payments of an unpaid order stay cascaded on purpose | `DeletingKeepsHistoryIT.noCascadeReachesTheMoney` |
 | DB-03 | low | `finance/InvoiceRepository.java:35` | the invoice list asked for every invoice ever made, with no maximum | fixed: the newest 500, and the CSV export for a whole year | `go-live/logs/db-list-queries.txt` names the four lists without a maximum and why the other three are bounded |
 | LOG-02 | medium | `common/ratelimit/ClientAddress.java:21` | the list of private networks held the prefix `172.2`, so a visitor from a public address such as `172.200.0.1` was taken for the proxy and could set their own rate limit key with a header | fixed: 172.16.0.0/12 is matched exactly | `ClientAddressTest`, 8 cases |
+| API-01 | medium | `common/error/GlobalExceptionHandler.java:66,83,95,117` | a field problem carried the validator's English sentence as its code, so the page asked for the key `error.field.must not be blank`, which no language file has, and the visitor saw that key under the input | fixed: the rule that was broken is mapped to the codes the files know (`required`, `length`, `invalid`) | `ErrorShapeIT.everyRefusalLooksTheSame`, which reads `en.json` for every code it is sent |
+| API-02 | low | `common/config/JacksonConfig.java:28` | a form that left out a tick box or a number made the whole body unreadable, and the answer could only say "malformed request" without naming a field | fixed: a missing primitive is false or zero, which the rules on that field then refuse by name | `ChangingThingsIT.thePublishingAndOwnerScreensChange` moves a project without sending `override` |
 | PRE-01 | low | `public/book-detail.page.ts:686,693`, `ui/modal.ts:15` | 5 lint errors: a click handler without a key handler, and not focusable | open — phases `angular` and `layout` | `go-live/logs/frontend-lint.log` |
 | PRE-02 | none | `proxy.conf.mjs`, `bootstrap` | knip calls both unused; both are used | no fix: `angular.json:80` names the proxy, `src/styles.scss:18` imports bootstrap | `go-live/logs/knip.log` |
 | PRE-03 | low | `src/styles.scss` | 8 Sass `@import` / `mixed-decls` deprecation warnings in the build | open — phase `clean` | `go-live/logs/frontend-build.log` |
@@ -126,6 +128,9 @@ Branch `go-live`, from tag `pre-go-live` (3d199c9 on `soz/build`). Last session:
   (`go-live/logs/db-explain.txt`); every column they filter or sort on already has an index
   (`books_status_idx`, `books_search_idx`, `orders_status_idx`, `sales_date_idx`,
   `sales_book_date_idx`) and the worst plan costs 38. Adding anything now would be a guess.
+- **A screen that answers with the whole list again** (genres, codes, rates, papers) does not say which
+  row is new, so the tests look the row up by the name the form gave it instead of taking the first
+  id in the answer. Changing such a screen is tested through the list, the way the screen works.
 - Graphify ran with `--code-only`: the full run wants an LLM key, and clustering was labelled
   with `GRAPHIFY_BACKEND=none`. 4029 nodes, 12877 edges.
 
