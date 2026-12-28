@@ -40,6 +40,14 @@ public class RetentionJob {
         removeExpiredLinks();
         removeUnpaidOrders();
         removeDeclinedManuscripts();
+        removeOldSentMail();
+    }
+
+    private void removeOldSentMail() {
+        int removed = retention.removeSentMailBefore(properties.retention().sentMailDays(), BATCH);
+        if (removed > 0) {
+            log.info("Removed {} mails that were sent long ago", removed);
+        }
     }
 
     private void removeExpiredLinks() {

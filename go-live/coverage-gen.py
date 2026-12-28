@@ -17,7 +17,7 @@ def endpoints():
         m = re.search(r'@RequestMapping\(\s*"([^"]*)"', text)
         base = m.group(1) if m else ""
         for mm in re.finditer(
-                r'@(Get|Post|Put|Patch|Delete)Mapping\(\s*(?:value\s*=\s*)?"([^"]*)"', text):
+                r'@(Get|Post|Put|Patch|Delete)Mapping\(\s*(?:(?:value|path)\s*=\s*)?"([^"]*)"', text):
             rows.append((mm.group(1).upper(), base + mm.group(2), f.stem))
         for mm in re.finditer(r'@(Get|Post|Put|Patch|Delete)Mapping(?:\(\s*\))?\s*\n', text):
             rows.append((mm.group(1).upper(), base, f.stem))

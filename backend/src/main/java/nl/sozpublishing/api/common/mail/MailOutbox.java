@@ -79,6 +79,18 @@ public class MailOutbox {
                 .update();
     }
 
+    /**
+     * Blanks the words of a mail that really went out. A confirmation or reset mail carries a
+     * one-time link, and once the mail is away the copy in the table is only a key lying around
+     * (§3.3). The subject, the address and the count stay, so the admin screen still has its row.
+     */
+    @Transactional
+    void clearText(long id) {
+        db.sql("UPDATE mail_outbox SET body_text = '', body_html = NULL WHERE id = :id AND sent_at IS NOT NULL")
+                .param("id", id)
+                .update();
+    }
+
     @Transactional
     void markFailed(long id, String error) {
         db.sql("UPDATE mail_outbox SET attempts = attempts + 1, last_error = :error WHERE id = :id")

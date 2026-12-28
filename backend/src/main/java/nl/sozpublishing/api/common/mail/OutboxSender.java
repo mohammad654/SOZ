@@ -37,8 +37,11 @@ public class OutboxSender {
         List<MailMessage> pending = outbox.pending(properties.mail().batchSize(), properties.mail().maxAttempts());
         for (MailMessage message : pending) {
             try {
-                deliver(message);
+                boolean reallySent = deliver(message);
                 outbox.markSent(message.id());
+                if (reallySent) {
+                    outbox.clearText(message.id());
+                }
             } catch (Exception e) {
                 log.warn("Mail {} to {} failed: {}", message.template(), message.toAddress(), e.getMessage());
                 outbox.markFailed(message.id(), e.getMessage());
@@ -46,13 +49,14 @@ public class OutboxSender {
         }
     }
 
-    private void deliver(MailMessage message) throws Exception {
+    /** Answers whether the mail really left the machine, so its words can be blanked. */
+    private boolean deliver(MailMessage message) throws Exception {
         if (!properties.mail().enabled()) {
             // The text itself stays in mail_outbox and out of the log: a confirmation or reset mail
             // carries a one-time link, and a link in a log file is a secret in a log file (§3.3).
             log.info("Mail not sent (mail disabled). To: {} | {} | the text is row {} of mail_outbox",
                     message.toAddress(), message.template(), message.id());
-            return;
+            return false;
         }
         MimeMessage mime = sender.createMimeMessage();
         MimeMessageHelper helper = new MimeMessageHelper(mime, true, StandardCharsets.UTF_8.name());
@@ -65,5 +69,6 @@ public class OutboxSender {
             helper.setText(message.bodyText(), message.bodyHtml());
         }
         sender.send(mime);
+        return true;
     }
 }

@@ -114,6 +114,7 @@ soz:
     token-days: ${SOZ_RETENTION_TOKEN_DAYS:7}
     unpaid-order-days: ${SOZ_RETENTION_UNPAID_ORDER_DAYS:180}
     declined-manuscript-days: ${SOZ_RETENTION_DECLINED_MANUSCRIPT_DAYS:365}
+    sent-mail-days: ${SOZ_RETENTION_SENT_MAIL_DAYS:90}
 
 logging:
   level:

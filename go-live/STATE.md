@@ -12,7 +12,7 @@ Branch `go-live`, from tag `pre-go-live` (3d199c9 on `soz/build`). Last session:
 | 1 | prepare | done | `mvn verify` green, 5 tests; COVERAGE.md has 178 endpoints + 76 routes |
 | 2 | ids | done | 12 tests green: every table has a filled unique `public_id`, no GET answer, export or mail link holds a number, and `1`/`2`/another writer's uuid/rubbish in every `{id}` address is refused |
 | 3 | login | done | 28 tests green: registering, confirming, signing in and out, forgetting and changing a password, the rate limit, the cookies, the CSRF token and the one-use links |
-| 4 | email | open | |
+| 4 | email | done | 5 tests green: all 20 English mails that no payment makes were triggered and read, a real send over a test mail server, five failed tries with the admin screen and a new try, and no extra recipient or live html from a form |
 | 5 | security | open | |
 | 6 | database | open | |
 | 7 | api | open | |
@@ -58,6 +58,9 @@ Branch `go-live`, from tag `pre-go-live` (3d199c9 on `soz/build`). Last session:
 | ID-04 | medium | `db/demo/demo-data.sql:359` | two demo notifications linked to `/writer/projects/3`, a number in a link a writer clicks | fixed: the seed takes the project's `public_id` | `go-live/logs/ids-mail-links.txt` empty |
 | ID-05 | low | `frontend` templates | `npx tsc --noEmit` does not read Angular templates: four `form.authorId === 0` tests survived the change to a uuid and only `npm run build` found them | fixed; from now on a frontend change is proved with `npm run build`, not with `tsc` | `go-live/logs/ids-web-build.log` |
 | LOG-01 | high | `auth/AuthService.java:115` | registering hashed the password only for a new address, so the answer said which addresses exist: 26 ms against 505 ms | fixed: the password is hashed before the address is looked up, so both paths cost the same bcrypt | `RegisterIT.anExistingAddressIsNotFaster`, ratio 0.05 → over 0.5 |
+| MAIL-01 | high | `common/mail/OutboxSender.java:50` | the words of a mail stayed in `mail_outbox` after sending, so a one-time reset link sat in the database in plain form | fixed: the body of a mail that really went out is blanked; address, subject and count stay for the admin screen | `MailReallySentIT.aSentMailReachesOneRecipientAndItsWordsAreBlanked` |
+| MAIL-02 | medium | `common/privacy/RetentionJob.java:39` | nothing ever cleared `mail_outbox`, so who was written to and about what piled up without end | fixed: mail sent longer than `soz.retention.sent-mail-days` (90) ago is removed by the nightly job; a stuck mail stays | `MailReallySentIT.oldSentMailIsRemovedAndAStuckOneIsKept` |
+| MAIL-03 | none | `common/mail/OutboxSender.java:54` | with mail switched off a row is still marked sent, so that mark proves nothing | no fix: it is how a developer reads mail without a mail server; production has mail on, and the tests read the table, not the mark | `GO-LIVE.md` §5.4 says so itself |
 | LOG-02 | medium | `common/ratelimit/ClientAddress.java:21` | the list of private networks held the prefix `172.2`, so a visitor from a public address such as `172.200.0.1` was taken for the proxy and could set their own rate limit key with a header | fixed: 172.16.0.0/12 is matched exactly | `ClientAddressTest`, 8 cases |
 | PRE-01 | low | `public/book-detail.page.ts:686,693`, `ui/modal.ts:15` | 5 lint errors: a click handler without a key handler, and not focusable | open — phases `angular` and `layout` | `go-live/logs/frontend-lint.log` |
 | PRE-02 | none | `proxy.conf.mjs`, `bootstrap` | knip calls both unused; both are used | no fix: `angular.json:80` names the proxy, `src/styles.scss:18` imports bootstrap | `go-live/logs/knip.log` |
@@ -94,6 +97,13 @@ Branch `go-live`, from tag `pre-go-live` (3d199c9 on `soz/build`). Last session:
 - **An old basket or favourites list in the browser is dropped, not migrated.** `isUuid` in
   `core/favourites.service.ts` throws numeric entries away while reading, so nothing numeric is
   ever sent and no error is shown.
+- **The mail server in the test is the test.** There is no Docker and so no Mailpit, so
+  `MailReallySentIT` listens on a port of its own and speaks the few lines of SMTP itself. It
+  proves the whole road and that one mail has exactly one recipient; `MailThatFailsIT` points the
+  same setting at a dead port to prove the five tries and the admin screen.
+- **A campaign is what makes the stop link.** `newsletter-goodbye` only exists after a campaign
+  went out, so the mail test signs up, confirms, sends a campaign as staff and follows the stop
+  link in it. The three campaign mails to demo readers are part of that.
 - Graphify ran with `--code-only`: the full run wants an LLM key, and clustering was labelled
   with `GRAPHIFY_BACKEND=none`. 4029 nodes, 12877 edges.
 

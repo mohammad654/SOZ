@@ -132,6 +132,69 @@ public class ApiClient {
         return new Response(response.statusCode(), response.body(), response.headers().map());
     }
 
+    /**
+     * A form with a file, the way the manuscript form sends one: the fields as separate parts and
+     * the file as one more, with its own name and type.
+     */
+    public Response postForm(String path, Map<String, String> fields, String fileField,
+                             String fileName, String contentType, byte[] file) {
+        String boundary = "soz-" + java.util.UUID.randomUUID();
+        var body = new java.io.ByteArrayOutputStream();
+        try {
+            for (Map.Entry<String, String> field : fields.entrySet()) {
+                // A part that holds json says so, because a controller reads such a part with
+                // @RequestPart into a record and refuses it without the type.
+                String type = field.getValue().startsWith("{")
+                        ? "Content-Type: application/json\r\n" : "";
+                body.write(("--" + boundary + "\r\nContent-Disposition: form-data; name=\""
+                        + field.getKey() + "\"\r\n" + type + "\r\n" + field.getValue() + "\r\n")
+                        .getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            }
+            if (fileField != null) {
+                body.write(("--" + boundary + "\r\nContent-Disposition: form-data; name=\""
+                        + fileField + "\"; filename=\"" + fileName + "\"\r\nContent-Type: "
+                        + contentType + "\r\n\r\n")
+                        .getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                body.write(file);
+                body.write("\r\n".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            }
+            body.write(("--" + boundary + "--\r\n").getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        } catch (java.io.IOException e) {
+            throw new IllegalStateException("Could not build the form", e);
+        }
+
+        HttpRequest.Builder request = HttpRequest.newBuilder(URI.create(baseUrl + path))
+                .timeout(Duration.ofSeconds(30))
+                .header("Accept", "application/json, application/problem+json")
+                .header("Content-Type", "multipart/form-data; boundary=" + boundary);
+        if (!cookies.isEmpty()) {
+            request.header("Cookie", cookies.entrySet().stream()
+                    .map(e -> e.getKey() + "=" + e.getValue())
+                    .reduce((a, b) -> a + "; " + b)
+                    .orElseThrow());
+        }
+        if (forwardedFor != null) {
+            request.header("X-Forwarded-For", forwardedFor);
+        }
+        String csrf = csrfOverride != null ? csrfOverride : cookies.get(CSRF_COOKIE);
+        if (sendCsrf && csrf != null) {
+            request.header(CSRF_HEADER, csrf);
+        }
+        request.POST(HttpRequest.BodyPublishers.ofByteArray(body.toByteArray()));
+
+        HttpResponse<String> response;
+        try {
+            response = http.send(request.build(), HttpResponse.BodyHandlers.ofString());
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException("POST " + path + " was interrupted", e);
+        } catch (Exception e) {
+            throw new IllegalStateException("POST " + path + " failed", e);
+        }
+        remember(response.headers().allValues("Set-Cookie"));
+        return new Response(response.statusCode(), response.body(), response.headers().map());
+    }
+
     /** Makes the API hand out a CSRF cookie, which CsrfCookieFilter writes on every answer. */
     public ApiClient primeCsrf() {
         get("/api/v1/auth/me");

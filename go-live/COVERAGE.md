@@ -4,7 +4,7 @@ One row per endpoint and per route. Every phase fills in `Tested`, `Phase` and
 `Result`. At the end of the run no row may be empty. Rebuild the rows with
 `python3 -I go-live/coverage-gen.py`; it keeps the three filled-in columns.
 
-Endpoints: 178. Routes: 76.
+Endpoints: 179. Routes: 76.
 
 ## API endpoints
 
@@ -41,7 +41,7 @@ Endpoints: 178. Routes: 76.
 | `POST /api/v1/admin/books/{id}/preview` | AdminCatalogueController | yes | 2 | ok |
 | `POST /api/v1/admin/books/{id}/status` | AdminCatalogueController | yes | 2 | ok |
 | `GET /api/v1/admin/campaigns` | AdminMarketingController | yes | 2 | ok |
-| `POST /api/v1/admin/campaigns` | AdminMarketingController | no |  |  |
+| `POST /api/v1/admin/campaigns` | AdminMarketingController | yes | 4 | ok |
 | `DELETE /api/v1/admin/campaigns/{id}` | AdminMarketingController | yes | 2 | ok |
 | `GET /api/v1/admin/campaigns/{id}` | AdminMarketingController | yes | 2 | ok |
 | `PUT /api/v1/admin/campaigns/{id}` | AdminMarketingController | yes | 2 | ok |
@@ -154,25 +154,26 @@ Endpoints: 178. Routes: 76.
 | `GET /api/v1/public/books/{slug}/related` | PublicCatalogueController | yes | 2 | ok |
 | `POST /api/v1/public/cart/price` | ShopController | no |  |  |
 | `GET /api/v1/public/config` | PublicSiteController | yes | 2 | ok |
-| `POST /api/v1/public/contact` | PublicFormController | no |  |  |
+| `POST /api/v1/public/contact` | PublicFormController | yes | 4 | ok |
 | `GET /api/v1/public/files/{id}` | PublicCatalogueController | yes | 2 | ok |
 | `GET /api/v1/public/genres` | PublicCatalogueController | yes | 2 | ok |
 | `GET /api/v1/public/home` | PublicSiteController | yes | 2 | ok |
+| `POST /api/v1/public/manuscripts` | PublicManuscriptController | yes | 4 | ok |
 | `POST /api/v1/public/newsletter` | PublicNewsletterController | yes | 2 | ok |
-| `POST /api/v1/public/newsletter/confirm` | PublicNewsletterController | no |  |  |
-| `POST /api/v1/public/newsletter/unsubscribe` | PublicNewsletterController | no |  |  |
+| `POST /api/v1/public/newsletter/confirm` | PublicNewsletterController | yes | 4 | ok |
+| `POST /api/v1/public/newsletter/unsubscribe` | PublicNewsletterController | yes | 4 | ok |
 | `GET /api/v1/public/orders/{token}` | ShopController | yes | 2 | ok |
 | `POST /api/v1/public/orders/{token}/pay` | ShopController | yes | 2 | ok |
 | `GET /api/v1/public/pages/{slug}` | PublicContentController | yes | 2 | ok |
 | `GET /api/v1/public/posts` | PublicContentController | yes | 2 | ok |
 | `GET /api/v1/public/posts/{slug}` | PublicContentController | yes | 2 | ok |
-| `POST /api/v1/public/quotes` | ShopController | no |  |  |
+| `POST /api/v1/public/quotes` | ShopController | yes | 4 | ok |
 | `GET /api/v1/public/quotes/{token}` | ShopController | yes | 2 | ok |
 | `POST /api/v1/public/quotes/{token}/order` | ShopController | yes | 2 | ok |
 | `GET /api/v1/public/shipping-rates` | ShopController | yes | 2 | ok |
 | `GET /api/v1/public/test-payments/{paymentId}` | TestPaymentController | no | — | out of scope (§2.8) |
 | `POST /api/v1/public/test-payments/{paymentId}` | TestPaymentController | no | — | out of scope (§2.8) |
-| `POST /api/v1/public/withdrawals` | ShopController | no |  |  |
+| `POST /api/v1/public/withdrawals` | ShopController | yes | 4 | ok |
 | `POST /api/v1/public/withdrawals/check` | ShopController | no |  |  |
 | `POST /api/v1/webhooks/payments` | PaymentWebhookController | no | — | out of scope (§2.8) |
 | `GET /api/v1/writer/documents` | WriterController | yes | 2 | ok |
@@ -186,8 +187,8 @@ Endpoints: 178. Routes: 76.
 | `POST /api/v1/writer/projects/{id}/decision` | WriterController | yes | 2 | ok |
 | `GET /api/v1/writer/royalties` | WriterController | yes | 2 | ok |
 | `GET /api/v1/writer/sales` | WriterController | yes | 2 | ok |
-| `GET /robots.txt` | SitemapController | no |  |  |
-| `GET /sitemap.xml` | SitemapController | no |  |  |
+| `GET /robots.txt` | SitemapController | no | — | out of scope (§2.8) |
+| `GET /sitemap.xml` | SitemapController | no | — | out of scope (§2.8) |
 
 ## Frontend routes
 

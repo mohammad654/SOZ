@@ -83,6 +83,22 @@ public class RetentionRepository {
     }
 
     /** A manuscript that may go, and the uploaded file that goes with it. */
+    /** An old sent mail is only an address and a subject by then, and nobody needs it. */
+    public int removeSentMailBefore(int days, int limit) {
+        return db.sql("""
+                        DELETE FROM mail_outbox
+                        WHERE id IN (
+                            SELECT id FROM mail_outbox
+                            WHERE sent_at IS NOT NULL AND sent_at < now() - make_interval(days => :days)
+                            ORDER BY id
+                            LIMIT :limit
+                        )
+                        """)
+                .param("days", days)
+                .param("limit", limit)
+                .update();
+    }
+
     public record Manuscript(long id, Long fileId) {
     }
 }
