@@ -12,7 +12,14 @@ import { IconComponent } from './icon';
   imports: [IconComponent],
   host: { '(document:keydown.escape)': 'closed.emit()' },
   template: `
-    <div class="modal-backdrop show" (click)="closed.emit()"></div>
+    <!-- The scrim is a button, so closing by clicking beside the dialog is also a thing the
+         keyboard can reach, and a screen reader hears what it does. -->
+    <button
+      type="button"
+      class="modal-backdrop show border-0 p-0"
+      [attr.aria-label]="closeLabel()"
+      (click)="closed.emit()"
+    ></button>
     <div class="modal d-block" tabindex="-1" role="dialog" aria-modal="true" [attr.aria-label]="title()">
       <div
         class="modal-dialog modal-dialog-centered modal-dialog-scrollable"

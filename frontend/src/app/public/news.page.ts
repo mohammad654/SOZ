@@ -9,7 +9,6 @@ import { load } from '../core/load';
 import { SeoService } from '../core/seo.service';
 import { PagerComponent } from '../ui/pager';
 import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../ui/states';
-import { NumberPipe } from '../core/i18n/i18n.pipes';
 import { IconComponent } from '../ui/icon';
 import { PageHeadComponent } from '../ui/page-head';
 
@@ -27,7 +26,6 @@ import { PageHeadComponent } from '../ui/page-head';
     LoadingComponent,
     EmptyStateComponent,
     ErrorStateComponent,
-    NumberPipe,
     IconComponent,
     PageHeadComponent,
   ],

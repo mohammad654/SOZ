@@ -16,7 +16,7 @@ Branch `go-live`, from tag `pre-go-live` (3d199c9 on `soz/build`). Last session:
 | 5 | security | done | 11 tests green: the whole access table (674 calls), another person's records, nasty input in every search (936 calls), uploads and private files, the headers, errors and the actuator, and the export, erasure and written periods |
 | 6 | database | done | 18 tests green: every migration on a copy of the working database with rows, the rules of the schema, two people at the same moment, a delete that keeps the books of account, midnight and the turn of a month, and the §9.6 sums to the cent |
 | 7 | api | done | 8 tests green: every endpoint that makes, changes, finds or removes something, each with a good case, a wrong form and an id that names nothing; and every refusal in the one shape with a code the English file can say |
-| 8 | angular | open | |
+| 8 | angular | done | build and lint clean with no warning, no `any`, no innerHTML, the guards match §11, every model is the picture of a record, no key missing or unused, and a server-rendered English page is really English |
 | 9 | flows | open | |
 | 10 | layout | open | |
 | 11 | speed | open | |
@@ -41,6 +41,10 @@ Branch `go-live`, from tag `pre-go-live` (3d199c9 on `soz/build`). Last session:
   in `go-live/logs/db-backup-restore.txt`: a 110 KB dump of `soz`, restored into an empty database
   with no error and the same row counts. Run the script itself once on the server, as
   `docs/deploy.md` says, before going live.
+- **The Dutch titles say the house name twice.** The eight English `*.seo.title` texts were put
+  right (ANG-03); `nl.json`, `ku.json` and `ar.json` still carry "— Soz Publishing" inside the
+  title, so those pages read "… — Soz Publishing — Soz Publishing". One line each, when the other
+  languages are worked on.
 - **A dependency check against a CVE list still has to run online.** This machine works offline, so
   `npm audit` (0 vulnerabilities, with and without dev) is the only list that could be read. The
   Maven side was only read by eye: Spring Boot 4.2.0, Tomcat 11.0.29, PostgreSQL 42.7.14, PDFBox
@@ -52,7 +56,7 @@ Branch `go-live`, from tag `pre-go-live` (3d199c9 on `soz/build`). Last session:
 | --- | --- |
 | `mvn verify` | BUILD SUCCESS, 5 tests, 0 failures |
 | `npm run build` | success, initial 683.55 kB raw / 124.30 kB transfer, 8 SCSS deprecation warnings |
-| `npm run lint` | 5 errors (PRE-01) |
+| `npm run lint` | 5 errors (PRE-01), clean since phase `angular` |
 | `npx knip` | 2 hits, both false (PRE-02) |
 | `npm audit` | 0 vulnerabilities |
 
@@ -78,9 +82,14 @@ Branch `go-live`, from tag `pre-go-live` (3d199c9 on `soz/build`). Last session:
 | LOG-02 | medium | `common/ratelimit/ClientAddress.java:21` | the list of private networks held the prefix `172.2`, so a visitor from a public address such as `172.200.0.1` was taken for the proxy and could set their own rate limit key with a header | fixed: 172.16.0.0/12 is matched exactly | `ClientAddressTest`, 8 cases |
 | API-01 | medium | `common/error/GlobalExceptionHandler.java:66,83,95,117` | a field problem carried the validator's English sentence as its code, so the page asked for the key `error.field.must not be blank`, which no language file has, and the visitor saw that key under the input | fixed: the rule that was broken is mapped to the codes the files know (`required`, `length`, `invalid`) | `ErrorShapeIT.everyRefusalLooksTheSame`, which reads `en.json` for every code it is sent |
 | API-02 | low | `common/config/JacksonConfig.java:28` | a form that left out a tick box or a number made the whole body unreadable, and the answer could only say "malformed request" without naming a field | fixed: a missing primitive is false or zero, which the rules on that field then refuse by name | `ChangingThingsIT.thePublishingAndOwnerScreensChange` moves a project without sending `override` |
-| PRE-01 | low | `public/book-detail.page.ts:686,693`, `ui/modal.ts:15` | 5 lint errors: a click handler without a key handler, and not focusable | open — phases `angular` and `layout` | `go-live/logs/frontend-lint.log` |
+| ANG-01 | high | `core/i18n/language.guard.ts:18` | the guard set the language but did not wait for its words, so every server-rendered page was sent out with the keys in it (`nav.signin` as a button's text and in its aria-label) and the browser only put it right after hydration — which is also a text mismatch for hydration itself | fixed: `LanguageService.use` answers when the file is in memory and the guard waits for that answer | `curl` of the eight public English pages: no key in the html, `go-live/logs/angular-ssr.txt` |
+| ANG-02 | medium | `app.config.ts:36` | the shell is drawn before the route is active, so an English page started in Dutch and carried the whole Dutch file with it (262 kB of html, two dictionaries) | fixed: Transloco starts in the language of the address, read from the request on the server and from the address bar in the browser | the same page is 205 kB and holds `/i18n/en.json` alone |
+| ANG-03 | low | `frontend/public/i18n/en.json` | every public page's tab title said the house name twice ("Books — Soz Publishing — Soz Publishing"), because the eight `*.seo.title` texts carried it and `SeoService` adds it | fixed: the English texts name the page only | the eight titles in `go-live/logs/angular-ssr.txt` |
+| ANG-04 | low | `ui/header.ts:429` | the band listened to scrolling and never stopped, where the other three such components do | fixed: the listener goes with the component, as in `ui/to-top.ts` | `grep removeEventListener` in the four |
+| ANG-05 | none | 20 admin pages | a loaded list is copied into a writable signal by an `effect`, where `linkedSignal` is the modern form | no fix: the copy is what the screen changes afterwards, the effect is guarded, and rewriting twenty screens before the browser tests of `flows` is the bigger risk | `admin/users.page.ts:364` |
+| PRE-01 | low | `public/book-detail.page.ts:686,693`, `ui/modal.ts:15` | 5 lint errors: a click handler without a key handler, and not focusable | fixed in phase `angular`: the scrim of the dialog and of the large picture is a button, so a click beside it closes it with the keyboard as well | `npm run lint`: all files pass |
 | PRE-02 | none | `proxy.conf.mjs`, `bootstrap` | knip calls both unused; both are used | no fix: `angular.json:80` names the proxy, `src/styles.scss:18` imports bootstrap | `go-live/logs/knip.log` |
-| PRE-03 | low | `src/styles.scss` | 8 Sass `@import` / `mixed-decls` deprecation warnings in the build | open — phase `clean` | `go-live/logs/frontend-build.log` |
+| PRE-03 | low | `src/styles/_bootstrap-utilities.scss:207`, `angular.json:36` | the build warned five times: four times about `16 / 9` read as a division, once that silencing `mixed-decls` is obsolete | fixed in phase `angular`: a ratio is handed over as the text CSS wants, and the obsolete silence is gone | `npm run build`: no warning at all |
 
 ## Choices made
 

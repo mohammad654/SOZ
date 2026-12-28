@@ -15,8 +15,7 @@ export const languageGuard: CanActivateFn = (route) => {
   if (!code || !LANGUAGE_CODES.includes(code)) {
     return router.createUrlTree(['/', DEFAULT_LANGUAGE]);
   }
-  language.use(code);
-  return true;
+  return language.use(code);
 };
 
 /**

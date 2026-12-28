@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   DOCUMENT,
   afterNextRender,
   computed,
@@ -346,6 +347,7 @@ export class HeaderComponent {
   private readonly api = inject(PublicApiService);
   private readonly router = inject(Router);
   private readonly document = inject(DOCUMENT);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly transloco = inject(TranslocoService);
 
   protected readonly open = signal(false);
@@ -427,6 +429,7 @@ export class HeaderComponent {
       const onScroll = (): void => this.compact.set(view.scrollY > 8);
       onScroll();
       view.addEventListener('scroll', onScroll, { passive: true });
+      this.destroyRef.onDestroy(() => view.removeEventListener('scroll', onScroll));
     });
   }
 

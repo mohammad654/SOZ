@@ -688,21 +688,27 @@ type Tab = 'about' | 'details' | 'reviews';
           role="dialog"
           aria-modal="true"
           [attr.aria-label]="'book.gallery' | transloco"
-          (click)="full.set(false)"
         >
+          <!-- The dark around the picture is a button of its own, so a click beside the picture
+               closes it and the keyboard can do the same thing. -->
+          <button
+            type="button"
+            class="lightbox-backdrop"
+            [attr.aria-label]="'action.close' | transloco"
+            (click)="full.set(false)"
+          ></button>
           <img
             [src]="picture.url"
             [alt]="picture.alt ?? book.coverAlt ?? book.title"
             decoding="async"
             class="lightbox-image"
-            (click)="$event.stopPropagation()"
           />
           @if (book.images.length > 1) {
             <button
               type="button"
               class="btn-icon lightbox-button start-4"
               [attr.aria-label]="'action.previous' | transloco"
-              (click)="turn(-1, book); $event.stopPropagation()"
+              (click)="turn(-1, book)"
             >
               <soz-icon name="arrow-left" />
             </button>
@@ -710,7 +716,7 @@ type Tab = 'about' | 'details' | 'reviews';
               type="button"
               class="btn-icon lightbox-button end-4"
               [attr.aria-label]="'action.next' | transloco"
-              (click)="turn(1, book); $event.stopPropagation()"
+              (click)="turn(1, book)"
             >
               <soz-icon name="arrow-right" />
             </button>
@@ -768,7 +774,19 @@ type Tab = 'about' | 'details' | 'reviews';
         background: color-mix(in srgb, var(--ink) 88%, transparent);
       }
 
+      .lightbox-backdrop {
+        position: absolute;
+        inset: 0;
+        border: 0;
+        padding: 0;
+        background: transparent;
+        cursor: zoom-out;
+      }
+
       .lightbox-image {
+        /* Above the dark button that fills the rest of the screen. */
+        position: relative;
+        z-index: 1;
         max-inline-size: 100%;
         max-block-size: 100%;
         object-fit: contain;

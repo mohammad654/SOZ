@@ -1,5 +1,6 @@
 import { DOCUMENT, Injectable, computed, inject, signal } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
+import { Observable, map } from 'rxjs';
 import { DEFAULT_LANGUAGE, Language, languageOrDefault } from './languages';
 
 /**
@@ -19,15 +20,19 @@ export class LanguageService {
   readonly locale = computed(() => this.state().locale);
   readonly isRtl = computed(() => this.state().dir === 'rtl');
 
-  use(code: string): void {
+  /**
+   * Switches the whole application to a language and answers once its words are in memory. The
+   * guard waits for that answer, so a page is never rendered with the keys instead of the words:
+   * on the server there is no second chance, and in the browser the keys would flash by.
+   */
+  use(code: string): Observable<true> {
     const language = languageOrDefault(code);
-    if (language.code === this.state().code && this.transloco.getActiveLang() === language.code) {
-      this.apply(language);
-      return;
+    if (language.code !== this.state().code || this.transloco.getActiveLang() !== language.code) {
+      this.state.set(language);
+      this.transloco.setActiveLang(language.code);
     }
-    this.state.set(language);
-    this.transloco.setActiveLang(language.code);
     this.apply(language);
+    return this.transloco.load(language.code).pipe(map(() => true as const));
   }
 
   private apply(language: Language): void {

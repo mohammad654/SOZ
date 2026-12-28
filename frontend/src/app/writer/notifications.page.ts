@@ -9,7 +9,6 @@ import { load } from '../core/load';
 import { SeoService } from '../core/seo.service';
 import { PagerComponent } from '../ui/pager';
 import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../ui/states';
-import { NumberPipe } from '../core/i18n/i18n.pipes';
 
 /**
  * Every notice about a project, kept as a key with parameters, so it reads in the language the
@@ -23,7 +22,7 @@ import { NumberPipe } from '../core/i18n/i18n.pipes';
     PagerComponent,
     LoadingComponent,
     EmptyStateComponent,
-    ErrorStateComponent, NumberPipe],
+    ErrorStateComponent],
   template: `
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-4">
       <h1>{{ 'writer.nav.notifications' | transloco }}</h1>

@@ -8,7 +8,6 @@ import { load } from '../core/load';
 import { SeoService } from '../core/seo.service';
 import { PagerComponent } from '../ui/pager';
 import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from '../ui/states';
-import { NumberPipe } from '../core/i18n/i18n.pipes';
 
 /** My orders, with the step each one is at and the tracking code when there is one (R6.2). */
 @Component({
@@ -19,7 +18,7 @@ import { NumberPipe } from '../core/i18n/i18n.pipes';
     PagerComponent,
     LoadingComponent,
     EmptyStateComponent,
-    ErrorStateComponent, NumberPipe],
+    ErrorStateComponent],
   template: `
     <h1>{{ 'account.nav.orders' | transloco }}</h1>
 

@@ -28,6 +28,14 @@ export const LANGUAGES: readonly Language[] = [
 
 export const DEFAULT_LANGUAGE = 'nl';
 
+/**
+ * The language a missing word is taken from: English, which is the file that is kept complete
+ * (§6 of the instructions, and the same order the server uses for a text in several languages).
+ * It also keeps an English page to one file, instead of carrying a second dictionary it never
+ * shows.
+ */
+export const FALLBACK_LANGUAGE = 'en';
+
 export const LANGUAGE_CODES: readonly string[] = LANGUAGES.map((language) => language.code);
 
 function findLanguage(code: string | null | undefined): Language | undefined {
