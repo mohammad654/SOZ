@@ -391,7 +391,7 @@ export class AdminManuscriptsPageComponent {
   protected decision = '';
   protected note = '';
   protected openProject = false;
-  protected authorId: number | null = null;
+  protected authorId: string | null = null;
 
   protected readonly authors = load(() => this.api.authors());
   /** Every manuscript at once, so the tiles can count them and the filter stays in the browser. */

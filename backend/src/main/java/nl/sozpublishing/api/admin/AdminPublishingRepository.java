@@ -31,7 +31,8 @@ public class AdminPublishingRepository {
 
     public List<AdminDtos.ProjectRow> projects(String phase) {
         return db.sql("""
-                        SELECT p.id, p.title, p.author_id, a.name AS author_name, p.language, p.phase,
+                        SELECT p.public_id, p.title, a.public_id AS author_public_id,
+                               a.name AS author_name, p.language, p.phase,
                                p.phase_changed_at, p.approved_at, p.expected_publication
                         FROM projects p
                         JOIN authors a ON a.id = p.author_id
@@ -46,7 +47,8 @@ public class AdminPublishingRepository {
 
     public Optional<AdminDtos.ProjectRow> projectRow(long id) {
         return db.sql("""
-                        SELECT p.id, p.title, p.author_id, a.name AS author_name, p.language, p.phase,
+                        SELECT p.public_id, p.title, a.public_id AS author_public_id,
+                               a.name AS author_name, p.language, p.phase,
                                p.phase_changed_at, p.approved_at, p.expected_publication
                         FROM projects p
                         JOIN authors a ON a.id = p.author_id
@@ -59,18 +61,20 @@ public class AdminPublishingRepository {
 
     public Optional<ProjectExtras> projectExtras(long id, String language) {
         return db.sql("""
-                        SELECT p.book_id, b.title AS book_title, p.manuscript_id, p.internal_note,
+                        SELECT b.public_id AS book_public_id, b.title AS book_title,
+                               m.public_id AS manuscript_public_id, p.internal_note,
                                p.approval_asked_at, p.approved_at, p.changes_asked_at
                         FROM projects p
                         LEFT JOIN books b ON b.id = p.book_id
+                        LEFT JOIN manuscripts m ON m.id = p.manuscript_id
                         WHERE p.id = :id
                         """)
                 .param("id", id)
                 .query((ResultSet rs, int rowNum) -> new ProjectExtras(
-                        rs.getObject("book_id", Long.class),
+                        rs.getObject("book_public_id", UUID.class),
                         rs.getString("book_title") == null
                                 ? null : json.readText(rs.getString("book_title")).in(language),
-                        rs.getObject("manuscript_id", Long.class),
+                        rs.getObject("manuscript_public_id", UUID.class),
                         rs.getString("internal_note"),
                         instant(rs, "approval_asked_at"),
                         instant(rs, "approved_at"),
@@ -80,7 +84,7 @@ public class AdminPublishingRepository {
 
     public List<AdminDtos.ProjectEventRow> history(long projectId) {
         return db.sql("""
-                        SELECT e.id, e.kind, e.from_phase, e.to_phase, e.note, e.internal_note,
+                        SELECT e.public_id, e.kind, e.from_phase, e.to_phase, e.note, e.internal_note,
                                u.email AS by_email, e.created_at
                         FROM project_events e
                         LEFT JOIN users u ON u.id = e.created_by
@@ -89,7 +93,7 @@ public class AdminPublishingRepository {
                         """)
                 .param("id", projectId)
                 .query((ResultSet rs, int rowNum) -> new AdminDtos.ProjectEventRow(
-                        rs.getLong("id"),
+                        rs.getObject("public_id", UUID.class),
                         rs.getString("kind"),
                         rs.getString("from_phase"),
                         rs.getString("to_phase"),
@@ -100,10 +104,10 @@ public class AdminPublishingRepository {
                 .list();
     }
 
-    public long insertProject(AdminRequests.ProjectForm form) {
+    public long insertProject(AdminRequests.ProjectForm form, ProjectRefs refs) {
         Map<String, Object> params = new LinkedHashMap<>();
-        params.put("author", form.authorId());
-        params.put("book", form.bookId());
+        params.put("author", refs.authorId());
+        params.put("book", refs.bookId());
         params.put("title", form.title());
         params.put("language", form.language());
         params.put("expected", form.expectedPublication());
@@ -119,11 +123,11 @@ public class AdminPublishingRepository {
                 .single();
     }
 
-    public void updateProject(long id, AdminRequests.ProjectForm form) {
+    public void updateProject(long id, AdminRequests.ProjectForm form, ProjectRefs refs) {
         Map<String, Object> params = new LinkedHashMap<>();
         params.put("id", id);
-        params.put("author", form.authorId());
-        params.put("book", form.bookId());
+        params.put("author", refs.authorId());
+        params.put("book", refs.bookId());
         params.put("title", form.title());
         params.put("language", form.language());
         params.put("expected", form.expectedPublication());
@@ -216,10 +220,12 @@ public class AdminPublishingRepository {
 
     private List<AdminDtos.ManuscriptRow> manuscriptRows(String status, Long id) {
         return db.sql("""
-                        SELECT m.id, m.name, m.email, m.phone, m.title, m.genre, m.summary, m.language,
+                        SELECT m.public_id, m.name, m.email, m.phone, m.title, m.genre, m.summary,
+                               m.language,
                                m.status, m.note, m.created_at, m.handled_at,
                                (SELECT public_id FROM stored_files WHERE id = m.file_id) AS file_id,
-                               (SELECT p.id FROM projects p WHERE p.manuscript_id = m.id LIMIT 1) AS project_id
+                               (SELECT p.public_id FROM projects p WHERE p.manuscript_id = m.id LIMIT 1)
+                                   AS project_id
                         FROM manuscripts m
                         WHERE (CAST(:status AS text) IS NULL OR m.status = :status)
                           AND (CAST(:id AS bigint) IS NULL OR m.id = :id)
@@ -229,7 +235,7 @@ public class AdminPublishingRepository {
                 .param("status", status)
                 .param("id", id)
                 .query((ResultSet rs, int rowNum) -> new AdminDtos.ManuscriptRow(
-                        rs.getLong("id"),
+                        rs.getObject("public_id", UUID.class),
                         rs.getString("name"),
                         rs.getString("email"),
                         rs.getString("phone"),
@@ -242,7 +248,7 @@ public class AdminPublishingRepository {
                         rs.getString("note"),
                         rs.getTimestamp("created_at").toInstant(),
                         instant(rs, "handled_at"),
-                        rs.getObject("project_id", Long.class)))
+                        rs.getObject("project_id", UUID.class)))
                 .list();
     }
 
@@ -279,9 +285,9 @@ public class AdminPublishingRepository {
 
     public List<AdminDtos.DocumentRow> documents(Long projectId, Long authorId) {
         return db.sql("""
-                        SELECT d.id, d.title, d.kind, d.project_id, p.title AS project_title,
-                               d.author_id, a.name AS author_name, f.public_id AS file_id,
-                               f.original_name,
+                        SELECT d.public_id, d.title, d.kind, p.public_id AS project_public_id,
+                               p.title AS project_title, a.public_id AS author_public_id,
+                               a.name AS author_name, f.public_id AS file_id, f.original_name,
                                f.size_bytes, d.visible_to_author, d.created_at
                         FROM documents d
                         JOIN stored_files f ON f.id = d.file_id
@@ -295,12 +301,12 @@ public class AdminPublishingRepository {
                 .param("project", projectId)
                 .param("author", authorId)
                 .query((ResultSet rs, int rowNum) -> new AdminDtos.DocumentRow(
-                        rs.getLong("id"),
+                        rs.getObject("public_id", UUID.class),
                         rs.getString("title"),
                         rs.getString("kind"),
-                        rs.getObject("project_id", Long.class),
+                        rs.getObject("project_public_id", UUID.class),
                         rs.getString("project_title"),
-                        rs.getObject("author_id", Long.class),
+                        rs.getObject("author_public_id", UUID.class),
                         rs.getString("author_name"),
                         rs.getObject("file_id", UUID.class),
                         rs.getString("original_name"),
@@ -310,10 +316,11 @@ public class AdminPublishingRepository {
                 .list();
     }
 
-    public long insertDocument(AdminRequests.DocumentForm form, long fileId, long staffUserId) {
+    public long insertDocument(AdminRequests.DocumentForm form, Long projectId, Long authorId,
+                               long fileId, long staffUserId) {
         Map<String, Object> params = new LinkedHashMap<>();
-        params.put("project", form.projectId());
-        params.put("author", form.authorId());
+        params.put("project", projectId);
+        params.put("author", authorId);
         params.put("file", fileId);
         params.put("title", form.title());
         params.put("kind", form.kind());
@@ -385,10 +392,10 @@ public class AdminPublishingRepository {
         String phase = rs.getString("phase");
         boolean approved = rs.getTimestamp("approved_at") != null;
         return new AdminDtos.ProjectRow(
-                rs.getLong("id"),
+                rs.getObject("public_id", UUID.class),
                 rs.getString("title"),
                 rs.getString("author_name"),
-                rs.getLong("author_id"),
+                rs.getObject("author_public_id", UUID.class),
                 rs.getString("language"),
                 phase,
                 ProjectPhases.progress(phase),
@@ -409,13 +416,17 @@ public class AdminPublishingRepository {
     }
 
     public record ProjectExtras(
-            Long bookId,
+            UUID bookId,
             String bookTitle,
-            Long manuscriptId,
+            UUID manuscriptId,
             String internalNote,
             Instant approvalAskedAt,
             Instant approvedAt,
             Instant changesAskedAt) {
+    }
+
+    /** The author and the book a project form points at, as keys inside the database. */
+    public record ProjectRefs(long authorId, Long bookId) {
     }
 
     public record WriterAccount(long userId, String email, String locale) {

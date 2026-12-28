@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import java.sql.ResultSet;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 /**
  * Notifications in a portal. Reading and marking are always bound to the signed-in user, so one
@@ -59,21 +60,23 @@ public class NotificationService {
             return PagedResult.empty(query);
         }
         List<NotificationView> rows = db.sql("""
-                        SELECT id, type, message_key, params, project_id, link, read_at, created_at
-                        FROM notifications
-                        WHERE user_id = :me
-                        ORDER BY created_at DESC
+                        SELECT n.public_id, n.type, n.message_key, n.params, n.link, n.read_at,
+                               n.created_at, p.public_id AS project_public_id
+                        FROM notifications n
+                        LEFT JOIN projects p ON p.id = n.project_id
+                        WHERE n.user_id = :me
+                        ORDER BY n.created_at DESC
                         LIMIT :size OFFSET :offset
                         """)
                 .param("me", userId)
                 .param("size", query.size())
                 .param("offset", query.offset())
                 .query((ResultSet rs, int rowNum) -> new NotificationView(
-                        rs.getLong("id"),
+                        rs.getObject("public_id", UUID.class),
                         rs.getString("type"),
                         rs.getString("message_key"),
                         json.readMap(rs.getString("params")),
-                        rs.getObject("project_id", Long.class),
+                        rs.getObject("project_public_id", UUID.class),
                         rs.getString("link"),
                         rs.getTimestamp("read_at") != null,
                         rs.getTimestamp("created_at").toInstant()))
@@ -89,17 +92,21 @@ public class NotificationService {
     }
 
     /** Someone else's notice is simply not there, and reading it twice is no mistake. */
-    public void markRead(long userId, long id) {
-        Boolean mine = db.sql("SELECT EXISTS (SELECT 1 FROM notifications WHERE id = :id AND user_id = :me)")
-                .param("id", id)
+    public void markRead(long userId, UUID publicId) {
+        Boolean mine = db.sql(
+                        "SELECT EXISTS (SELECT 1 FROM notifications WHERE public_id = :id AND user_id = :me)")
+                .param("id", publicId)
                 .param("me", userId)
                 .query(Boolean.class)
                 .single();
         if (!Boolean.TRUE.equals(mine)) {
             throw ApiException.notFound();
         }
-        db.sql("UPDATE notifications SET read_at = now() WHERE id = :id AND user_id = :me AND read_at IS NULL")
-                .param("id", id)
+        db.sql("""
+                        UPDATE notifications SET read_at = now()
+                        WHERE public_id = :id AND user_id = :me AND read_at IS NULL
+                        """)
+                .param("id", publicId)
                 .param("me", userId)
                 .update();
     }

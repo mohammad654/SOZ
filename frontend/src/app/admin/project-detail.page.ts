@@ -301,13 +301,13 @@ export class AdminProjectDetailPageComponent {
   protected readonly phases = PHASES;
   protected readonly kinds = ['CONTRACT', 'INVOICE', 'PROOF', 'COVER', 'REPORT', 'OTHER'];
 
-  private readonly projectId = signal<number | null>(null);
+  private readonly projectId = signal<string | null>(null);
   private readonly changed = signal<AdminProjectDetail | null>(null);
 
   protected readonly result = load(() =>
     this.route.paramMap.pipe(
       switchMap((params) => {
-        const id = Number(params.get('id'));
+        const id = params.get('id') ?? '';
         this.projectId.set(id);
         this.changed.set(null);
         return this.api.project(id);
@@ -444,7 +444,7 @@ export class AdminProjectDetailPageComponent {
       });
   }
 
-  protected toggleVisible(id: number, visible: boolean): void {
+  protected toggleVisible(id: string, visible: boolean): void {
     if (this.busy()) {
       return;
     }

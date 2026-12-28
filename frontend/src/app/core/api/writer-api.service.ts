@@ -28,11 +28,11 @@ export class WriterApiService {
     return this.api.get<ProjectSummary[]>('/writer/projects');
   }
 
-  project(id: number): Observable<ProjectDetail> {
+  project(id: string): Observable<ProjectDetail> {
     return this.api.get<ProjectDetail>(`/writer/projects/${id}`);
   }
 
-  decide(id: number, decision: Decision): Observable<ProjectDetail> {
+  decide(id: string, decision: Decision): Observable<ProjectDetail> {
     return this.api.post<ProjectDetail>(`/writer/projects/${id}/decision`, decision);
   }
 
@@ -44,11 +44,11 @@ export class WriterApiService {
     return this.api.get<RoyaltyOverview>('/writer/royalties', { lang: this.language.code() });
   }
 
-  documents(projectId?: number): Observable<WriterDocument[]> {
+  documents(projectId?: string): Observable<WriterDocument[]> {
     return this.api.get<WriterDocument[]>('/writer/documents', { projectId });
   }
 
-  documentFile(id: number): Observable<Blob> {
+  documentFile(id: string): Observable<Blob> {
     return this.api.download(`/writer/documents/${id}/file`);
   }
 
@@ -56,7 +56,7 @@ export class WriterApiService {
     return this.api.get<Paged<PortalNotification>>('/writer/notifications', { page, size });
   }
 
-  markRead(id: number): Observable<void> {
+  markRead(id: string): Observable<void> {
     return this.api.post<void>(`/writer/notifications/${id}/read`);
   }
 

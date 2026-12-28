@@ -9,6 +9,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 /**
  * Everything the writer portal reads. The author id of the signed-in user is part of every query,
@@ -18,7 +19,7 @@ import java.util.Optional;
 public class WriterRepository {
 
     private static final String PROJECT_COLUMNS = """
-            p.id, p.title, p.language, p.phase, p.phase_changed_at, p.expected_publication,
+            p.public_id, p.title, p.language, p.phase, p.phase_changed_at, p.expected_publication,
             p.approval_asked_at, p.approved_at, p.changes_asked_at, b.slug AS book_slug
             """;
 
@@ -82,7 +83,8 @@ public class WriterRepository {
      */
     public List<WriterDtos.ProjectEventView> history(long authorId, long projectId, long me) {
         return db.sql("""
-                        SELECT e.id, e.kind, e.from_phase, e.to_phase, e.note, e.created_by, e.created_at
+                        SELECT e.public_id, e.kind, e.from_phase, e.to_phase, e.note, e.created_by,
+                               e.created_at
                         FROM project_events e
                         JOIN projects p ON p.id = e.project_id
                         WHERE e.project_id = :id AND p.author_id = :author
@@ -91,7 +93,7 @@ public class WriterRepository {
                 .param("id", projectId)
                 .param("author", authorId)
                 .query((ResultSet rs, int rowNum) -> new WriterDtos.ProjectEventView(
-                        rs.getLong("id"),
+                        rs.getObject("public_id", UUID.class),
                         rs.getString("kind"),
                         rs.getString("from_phase"),
                         rs.getString("to_phase"),
@@ -135,7 +137,7 @@ public class WriterRepository {
 
     public List<Book> books(long authorId, String language) {
         return db.sql("""
-                        SELECT b.id, b.slug, b.title, b.status, b.stock
+                        SELECT b.id, b.public_id, b.slug, b.title, b.status, b.stock
                         FROM book_authors ba
                         JOIN books b ON b.id = ba.book_id
                         WHERE ba.author_id = :author
@@ -144,6 +146,7 @@ public class WriterRepository {
                 .param("author", authorId)
                 .query((ResultSet rs, int rowNum) -> new Book(
                         rs.getLong("id"),
+                        rs.getObject("public_id", UUID.class),
                         rs.getString("slug"),
                         json.readText(rs.getString("title")).in(language),
                         rs.getString("status"),
@@ -156,8 +159,8 @@ public class WriterRepository {
     /** Only what staff marked as visible to the author, and only for this author (§11). */
     public List<WriterDtos.DocumentView> documents(long authorId, Long projectId) {
         return db.sql("""
-                        SELECT d.id, d.title, d.kind, d.project_id, p.title AS project_title,
-                               f.original_name, f.size_bytes, d.created_at
+                        SELECT d.public_id, d.title, d.kind, p.public_id AS project_public_id,
+                               p.title AS project_title, f.original_name, f.size_bytes, d.created_at
                         FROM documents d
                         JOIN stored_files f ON f.id = d.file_id
                         LEFT JOIN projects p ON p.id = d.project_id
@@ -169,10 +172,10 @@ public class WriterRepository {
                 .param("author", authorId)
                 .param("project", projectId)
                 .query((ResultSet rs, int rowNum) -> new WriterDtos.DocumentView(
-                        rs.getLong("id"),
+                        rs.getObject("public_id", UUID.class),
                         rs.getString("title"),
                         rs.getString("kind"),
-                        rs.getObject("project_id", Long.class),
+                        rs.getObject("project_public_id", UUID.class),
                         rs.getString("project_title"),
                         rs.getString("original_name"),
                         rs.getLong("size_bytes"),
@@ -180,15 +183,15 @@ public class WriterRepository {
                 .list();
     }
 
-    public Optional<Long> documentFileId(long authorId, long documentId) {
+    public Optional<Long> documentFileId(long authorId, UUID documentPublicId) {
         return db.sql("""
                         SELECT d.file_id
                         FROM documents d
                         LEFT JOIN projects p ON p.id = d.project_id
-                        WHERE d.id = :id AND d.visible_to_author
+                        WHERE d.public_id = :id AND d.visible_to_author
                           AND (d.author_id = :author OR p.author_id = :author)
                         """)
-                .param("id", documentId)
+                .param("id", documentPublicId)
                 .param("author", authorId)
                 .query(Long.class)
                 .optional();
@@ -201,7 +204,7 @@ public class WriterRepository {
         boolean waiting = ProjectPhases.AUTHOR_APPROVAL.equals(phase)
                 && rs.getTimestamp("approved_at") == null;
         return new WriterDtos.ProjectSummary(
-                rs.getLong("id"),
+                rs.getObject("public_id", UUID.class),
                 rs.getString("title"),
                 rs.getString("language"),
                 phase,
@@ -221,6 +224,6 @@ public class WriterRepository {
     public record Author(long id, String name) {
     }
 
-    public record Book(long id, String slug, String title, String status, int stock) {
+    public record Book(long id, UUID publicId, String slug, String title, String status, int stock) {
     }
 }

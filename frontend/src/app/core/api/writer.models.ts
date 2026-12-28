@@ -1,7 +1,7 @@
 /** What the writer portal receives (R6.1). None of it holds a cost, a profit or a percentage (D-07). */
 
 export interface ProjectSummary {
-  readonly id: number;
+  readonly id: string;
   readonly title: string;
   readonly language: string;
   readonly phase: string;
@@ -17,7 +17,7 @@ export interface ProjectSummary {
 }
 
 export interface ProjectEventView {
-  readonly id: number;
+  readonly id: string;
   readonly kind: string;
   readonly fromPhase: string | null;
   readonly toPhase: string | null;
@@ -27,10 +27,10 @@ export interface ProjectEventView {
 }
 
 export interface WriterDocument {
-  readonly id: number;
+  readonly id: string;
   readonly title: string;
   readonly kind: string;
-  readonly projectId: number | null;
+  readonly projectId: string | null;
   readonly projectTitle: string | null;
   readonly fileName: string;
   readonly sizeBytes: number;
@@ -62,7 +62,7 @@ export interface MonthRow {
 }
 
 export interface BookSales {
-  readonly bookId: number;
+  readonly bookId: string;
   readonly slug: string;
   readonly title: string;
   readonly status: string;
@@ -80,7 +80,7 @@ export interface SalesOverview {
 }
 
 export interface RoyaltyLine {
-  readonly bookId: number;
+  readonly bookId: string;
   readonly title: string;
   readonly copies: number;
   readonly netSales: number;
@@ -100,11 +100,11 @@ export interface RoyaltyOverview {
 }
 
 export interface PortalNotification {
-  readonly id: number;
+  readonly id: string;
   readonly type: string;
   readonly messageKey: string;
   readonly params: Record<string, string>;
-  readonly projectId: number | null;
+  readonly projectId: string | null;
   readonly link: string | null;
   readonly read: boolean;
   readonly createdAt: string;

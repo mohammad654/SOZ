@@ -411,7 +411,7 @@ export class AdminDocumentsPageComponent {
   protected readonly shown = signal<AdminDocumentRow | null>(null);
   protected readonly asked = signal<AdminDocumentRow | null>(null);
   protected readonly adding = signal(false);
-  protected readonly editing = signal<number | null>(null);
+  protected readonly editing = signal<string | null>(null);
   protected readonly draft = signal(false);
   protected readonly busy = signal(false);
   protected readonly problem = signal<string | null>(null);
@@ -425,8 +425,8 @@ export class AdminDocumentsPageComponent {
 
   protected readonly fileId = signal<string | null>(null);
   protected form = {
-    projectId: null as number | null,
-    authorId: null as number | null,
+    projectId: null as string | null,
+    authorId: null as string | null,
     title: '',
     kind: 'OTHER',
     visibleToAuthor: false,

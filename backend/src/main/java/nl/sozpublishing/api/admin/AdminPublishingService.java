@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 
 /**
  * Projects, manuscripts and documents. A project walks the track of §10 one step at a time, and
@@ -62,7 +63,11 @@ public class AdminPublishingService {
         return publishing.projects(wanted);
     }
 
-    public AdminDtos.ProjectDetail project(long id, String language) {
+    public AdminDtos.ProjectDetail project(UUID publicId, String language) {
+        return projectDetail(publicIds.require("projects", publicId), language);
+    }
+
+    private AdminDtos.ProjectDetail projectDetail(long id, String language) {
         AdminDtos.ProjectRow row = publishing.projectRow(id).orElseThrow(ApiException::notFound);
         AdminPublishingRepository.ProjectExtras extras =
                 publishing.projectExtras(id, languages.resolve(language)).orElseThrow(ApiException::notFound);
@@ -82,19 +87,28 @@ public class AdminPublishingService {
     @Transactional
     public AdminDtos.ProjectDetail createProject(AdminRequests.ProjectForm form, String language) {
         checkLanguage(form.language());
-        long id = publishing.insertProject(form);
+        long id = publishing.insertProject(form, projectRefs(form));
         SozPrincipal me = currentUser.require();
         publishing.addEvent(id, "NOTE", null, ProjectPhases.INTAKE, null, null, me.id());
         audit.record(me.id(), me.email(), AuditActions.PROJECT_PHASE, "project", id,
                 Map.of("created", form.title()));
-        return project(id, language);
+        return projectDetail(id, language);
     }
 
     @Transactional
-    public AdminDtos.ProjectDetail updateProject(long id, AdminRequests.ProjectForm form, String language) {
+    public AdminDtos.ProjectDetail updateProject(UUID publicId, AdminRequests.ProjectForm form,
+                                                 String language) {
+        long id = publicIds.require("projects", publicId);
         checkLanguage(form.language());
-        publishing.updateProject(id, form);
-        return project(id, language);
+        publishing.updateProject(id, form, projectRefs(form));
+        return projectDetail(id, language);
+    }
+
+    /** The author and the book a project form names, each as the uuid the outside knows (§11). */
+    private AdminPublishingRepository.ProjectRefs projectRefs(AdminRequests.ProjectForm form) {
+        return new AdminPublishingRepository.ProjectRefs(
+                publicIds.require("authors", form.authorId()),
+                publicIds.optional("books", form.bookId()));
     }
 
     /**
@@ -102,7 +116,9 @@ public class AdminPublishingService {
      * portal and a mail in the writer's language (§10).
      */
     @Transactional
-    public AdminDtos.ProjectDetail movePhase(long id, AdminRequests.PhaseMoveForm form, String language) {
+    public AdminDtos.ProjectDetail movePhase(UUID publicId, AdminRequests.PhaseMoveForm form,
+                                             String language) {
+        long id = publicIds.require("projects", publicId);
         AdminDtos.ProjectRow project = publishing.projectRow(id).orElseThrow(ApiException::notFound);
         SozPrincipal me = currentUser.require();
         String wanted = form.phase();
@@ -132,15 +148,17 @@ public class AdminPublishingService {
             audit.record(me.id(), me.email(), AuditActions.PRINT_OVERRIDE, "project", id,
                     Map.of("reason", form.overrideReason()));
         }
-        tellWriter(id, project.title(), wanted, form.note());
+        tellWriter(id, publicId, project.title(), wanted, form.note());
         audit.record(me.id(), me.email(), AuditActions.PROJECT_PHASE, "project", id,
                 Map.of("from", project.phase(), "to", wanted));
-        return project(id, language);
+        return projectDetail(id, language);
     }
 
     /** A note for the writer, a note for ourselves, or both. */
     @Transactional
-    public AdminDtos.ProjectDetail addNote(long id, AdminRequests.ProjectNoteForm form, String language) {
+    public AdminDtos.ProjectDetail addNote(UUID publicId, AdminRequests.ProjectNoteForm form,
+                                           String language) {
+        long id = publicIds.require("projects", publicId);
         AdminDtos.ProjectRow project = publishing.projectRow(id).orElseThrow(ApiException::notFound);
         if (isBlank(form.note()) && isBlank(form.internalNote())) {
             throw ApiException.field(ErrorCodes.VALIDATION_FAILED, "note", "required");
@@ -150,9 +168,9 @@ public class AdminPublishingService {
         if (!isBlank(form.note())) {
             publishing.writerOf(id).ifPresent(writer -> notifications.notify(
                     writer.userId(), NotificationService.PROJECT_PHASE, "notification.project.note",
-                    Map.of("project", project.title()), id, "/writer/projects/" + id));
+                    Map.of("project", project.title()), id, "/writer/projects/" + publicId));
         }
-        return project(id, language);
+        return projectDetail(id, language);
     }
 
     /** Printing without the writer's approval is only for the owner, and only with a reason. */
@@ -169,7 +187,8 @@ public class AdminPublishingService {
         }
     }
 
-    private void tellWriter(long projectId, String title, String phase, String note) {
+    private void tellWriter(long projectId, UUID projectPublicId, String title, String phase,
+                            String note) {
         Optional<AdminPublishingRepository.WriterAccount> writer = publishing.writerOf(projectId);
         if (writer.isEmpty()) {
             return;
@@ -178,7 +197,8 @@ public class AdminPublishingService {
         String language = languages.resolve(account.locale());
         notifications.notify(account.userId(), NotificationService.PROJECT_PHASE,
                 "notification.project.phase",
-                Map.of("project", title, "phase", phase), projectId, "/writer/projects/" + projectId);
+                Map.of("project", title, "phase", phase), projectId,
+                "/writer/projects/" + projectPublicId);
         mails.phaseChanged(account.email(), language, title, phase, note);
     }
 
@@ -193,7 +213,9 @@ public class AdminPublishingService {
      * how a book usually starts.
      */
     @Transactional
-    public List<AdminDtos.ManuscriptRow> decide(long id, AdminRequests.ManuscriptDecision decision) {
+    public List<AdminDtos.ManuscriptRow> decide(UUID publicId,
+                                                AdminRequests.ManuscriptDecision decision) {
+        long id = publicIds.require("manuscripts", publicId);
         AdminDtos.ManuscriptRow manuscript = publishing.manuscript(id).orElseThrow(ApiException::notFound);
         if (!MANUSCRIPT_STATUSES.contains(decision.status())) {
             throw ApiException.field(ErrorCodes.VALIDATION_FAILED, "status", "unknown");
@@ -207,7 +229,7 @@ public class AdminPublishingService {
             mails.manuscriptAccepted(manuscript.email(), language, manuscript.name(),
                     manuscript.title(), decision.note());
             if (decision.createProject()) {
-                openProjectFor(manuscript, decision, me);
+                openProjectFor(id, manuscript, decision, me);
             }
         } else if ("DECLINED".equals(decision.status())) {
             mails.manuscriptDeclined(manuscript.email(), language, manuscript.name(),
@@ -218,23 +240,25 @@ public class AdminPublishingService {
         return manuscripts(null);
     }
 
-    private void openProjectFor(AdminDtos.ManuscriptRow manuscript,
+    private void openProjectFor(long manuscriptId, AdminDtos.ManuscriptRow manuscript,
                                 AdminRequests.ManuscriptDecision decision, SozPrincipal me) {
         if (decision.authorId() == null) {
             throw ApiException.field(ErrorCodes.VALIDATION_FAILED, "authorId", "required");
         }
-        long projectId = publishing.insertProject(new AdminRequests.ProjectForm(
+        AdminRequests.ProjectForm form = new AdminRequests.ProjectForm(
                 decision.authorId(), null, manuscript.title(),
-                languages.resolve(manuscript.language()), null, decision.note()));
+                languages.resolve(manuscript.language()), null, decision.note());
+        long projectId = publishing.insertProject(form, projectRefs(form));
         publishing.addEvent(projectId, "NOTE", null, ProjectPhases.INTAKE, null,
                 "manuscript:" + manuscript.id(), me.id());
-        publishing.linkManuscript(projectId, manuscript.id());
+        publishing.linkManuscript(projectId, manuscriptId);
     }
 
     // ---------------------------------------------------------------- documents
 
-    public List<AdminDtos.DocumentRow> documents(Long projectId, Long authorId) {
-        return publishing.documents(projectId, authorId);
+    public List<AdminDtos.DocumentRow> documents(UUID project, UUID author) {
+        return publishing.documents(publicIds.optional("projects", project),
+                publicIds.optional("authors", author));
     }
 
     @Transactional
@@ -247,11 +271,13 @@ public class AdminPublishingService {
         }
         SozPrincipal me = currentUser.require();
         long fileId = publicIds.require("stored_files", form.fileId());
-        long id = publishing.insertDocument(form, fileId, me.id());
-        if (form.visibleToAuthor() && form.projectId() != null) {
-            publishing.writerOf(form.projectId()).ifPresent(writer -> notifications.notify(
+        Long projectId = publicIds.optional("projects", form.projectId());
+        Long authorId = publicIds.optional("authors", form.authorId());
+        long id = publishing.insertDocument(form, projectId, authorId, fileId, me.id());
+        if (form.visibleToAuthor() && projectId != null) {
+            publishing.writerOf(projectId).ifPresent(writer -> notifications.notify(
                     writer.userId(), NotificationService.DOCUMENT, "notification.document.shared",
-                    Map.of("title", form.title()), form.projectId(), "/writer/documents"));
+                    Map.of("title", form.title()), projectId, "/writer/documents"));
         }
         audit.record(me.id(), me.email(), AuditActions.PROJECT_PHASE, "document", id,
                 Map.of("kind", form.kind(), "visible", form.visibleToAuthor()));
@@ -259,8 +285,8 @@ public class AdminPublishingService {
     }
 
     @Transactional
-    public List<AdminDtos.DocumentRow> setDocumentVisible(long id, boolean visible) {
-        publishing.setDocumentVisible(id, visible);
+    public List<AdminDtos.DocumentRow> setDocumentVisible(UUID publicId, boolean visible) {
+        publishing.setDocumentVisible(publicIds.require("documents", publicId), visible);
         return documents(null, null);
     }
 
@@ -272,7 +298,8 @@ public class AdminPublishingService {
      * removed, and the line in the audit log is written first (§6).
      */
     @Transactional
-    public void deleteProject(long id) {
+    public void deleteProject(UUID publicId) {
+        long id = publicIds.require("projects", publicId);
         AdminDtos.ProjectRow project = publishing.projectRow(id).orElseThrow(ApiException::notFound);
         if (!ProjectPhases.INTAKE.equals(project.phase())) {
             throw ApiException.conflict(ErrorCodes.PROJECT_STATE_INVALID,
@@ -287,7 +314,8 @@ public class AdminPublishingService {
 
     /** A manuscript goes only once it has been declined. */
     @Transactional
-    public List<AdminDtos.ManuscriptRow> deleteManuscript(long id) {
+    public List<AdminDtos.ManuscriptRow> deleteManuscript(UUID publicId) {
+        long id = publicIds.require("manuscripts", publicId);
         AdminDtos.ManuscriptRow manuscript = publishing.manuscript(id).orElseThrow(ApiException::notFound);
         if (!"DECLINED".equals(manuscript.status())) {
             throw ApiException.conflict(ErrorCodes.CONFLICT, "Only a declined manuscript is removed");
@@ -299,7 +327,8 @@ public class AdminPublishingService {
 
     /** Any paper may go, except a contract: those are kept. */
     @Transactional
-    public List<AdminDtos.DocumentRow> deleteDocument(long id) {
+    public List<AdminDtos.DocumentRow> deleteDocument(UUID publicId) {
+        long id = publicIds.require("documents", publicId);
         String kind = publishing.documentKind(id).orElseThrow(ApiException::notFound);
         if ("CONTRACT".equals(kind)) {
             throw ApiException.conflict(ErrorCodes.CONFLICT, "A contract is kept");

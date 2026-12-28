@@ -296,10 +296,10 @@ export interface WithdrawalRow {
 }
 
 export interface AdminProjectRow {
-  readonly id: number;
+  readonly id: string;
   readonly title: string;
   readonly authorName: string;
-  readonly authorId: number;
+  readonly authorId: string;
   readonly language: string;
   readonly phase: string;
   readonly progress: number;
@@ -310,8 +310,8 @@ export interface AdminProjectRow {
 }
 
 export interface ProjectForm {
-  authorId: number;
-  bookId: number | null;
+  authorId: string;
+  bookId: string | null;
   title: string;
   language: string;
   expectedPublication: string | null;
@@ -319,7 +319,7 @@ export interface ProjectForm {
 }
 
 export interface AdminProjectEvent {
-  readonly id: number;
+  readonly id: string;
   readonly kind: string;
   readonly fromPhase: string | null;
   readonly toPhase: string | null;
@@ -330,12 +330,12 @@ export interface AdminProjectEvent {
 }
 
 export interface AdminDocumentRow {
-  readonly id: number;
+  readonly id: string;
   readonly title: string;
   readonly kind: string;
-  readonly projectId: number | null;
+  readonly projectId: string | null;
   readonly projectTitle: string | null;
-  readonly authorId: number | null;
+  readonly authorId: string | null;
   readonly authorName: string | null;
   readonly fileId: string;
   readonly fileName: string;
@@ -346,9 +346,9 @@ export interface AdminDocumentRow {
 
 export interface AdminProjectDetail {
   readonly project: AdminProjectRow;
-  readonly bookId: number | null;
+  readonly bookId: string | null;
   readonly bookTitle: string | null;
-  readonly manuscriptId: number | null;
+  readonly manuscriptId: string | null;
   readonly internalNote: string | null;
   readonly approvalAskedAt: string | null;
   readonly approvedAt: string | null;
@@ -358,7 +358,7 @@ export interface AdminProjectDetail {
 }
 
 export interface ManuscriptRow {
-  readonly id: number;
+  readonly id: string;
   readonly name: string;
   readonly email: string;
   readonly phone: string | null;
@@ -371,7 +371,7 @@ export interface ManuscriptRow {
   readonly note: string | null;
   readonly createdAt: string;
   readonly handledAt: string | null;
-  readonly projectId: number | null;
+  readonly projectId: string | null;
 }
 
 export interface PostRow {

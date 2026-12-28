@@ -1,7 +1,6 @@
 package nl.sozpublishing.api.writer;
 
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.Min;
 import nl.sozpublishing.api.common.page.PageQuery;
 import nl.sozpublishing.api.common.page.PagedResult;
 import nl.sozpublishing.api.common.storage.StoredFile;
@@ -20,6 +19,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
+import java.util.UUID;
 
 /**
  * The writer portal (R6.1). The filter chain already asks for the writer role; the annotation on
@@ -48,12 +48,12 @@ public class WriterController {
     }
 
     @GetMapping("/projects/{id}")
-    public WriterDtos.ProjectDetail project(@PathVariable @Min(1) long id) {
+    public WriterDtos.ProjectDetail project(@PathVariable UUID id) {
         return writers.project(id);
     }
 
     @PostMapping("/projects/{id}/decision")
-    public WriterDtos.ProjectDetail decide(@PathVariable @Min(1) long id,
+    public WriterDtos.ProjectDetail decide(@PathVariable UUID id,
                                            @RequestBody @Valid WriterRequests.Decision decision) {
         return writers.decide(id, decision);
     }
@@ -69,13 +69,13 @@ public class WriterController {
     }
 
     @GetMapping("/documents")
-    public List<WriterDtos.DocumentView> documents(@RequestParam(required = false) Long projectId) {
+    public List<WriterDtos.DocumentView> documents(@RequestParam(required = false) UUID projectId) {
         return writers.documents(projectId);
     }
 
     /** The file itself, as an attachment, straight from the server. */
     @GetMapping("/documents/{id}/file")
-    public ResponseEntity<byte[]> documentFile(@PathVariable @Min(1) long id) {
+    public ResponseEntity<byte[]> documentFile(@PathVariable UUID id) {
         StoredFile file = writers.documentFile(id);
         return ResponseEntity.ok()
                 .contentType(MediaType.parseMediaType(file.contentType()))
@@ -93,7 +93,7 @@ public class WriterController {
     }
 
     @PostMapping("/notifications/{id}/read")
-    public void markRead(@PathVariable @Min(1) long id) {
+    public void markRead(@PathVariable UUID id) {
         writers.markNotificationRead(id);
     }
 

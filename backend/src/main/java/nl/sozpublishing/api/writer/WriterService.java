@@ -3,6 +3,7 @@ package nl.sozpublishing.api.writer;
 import nl.sozpublishing.api.common.audit.AuditActions;
 import nl.sozpublishing.api.common.audit.AuditService;
 import nl.sozpublishing.api.common.config.TimeConfig;
+import nl.sozpublishing.api.common.db.PublicIds;
 import nl.sozpublishing.api.common.error.ApiException;
 import nl.sozpublishing.api.common.error.ErrorCodes;
 import nl.sozpublishing.api.common.money.Money;
@@ -29,6 +30,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 
 /**
  * The writer portal (R6.1). A writer sees their own projects, their own sales and their own
@@ -49,10 +51,12 @@ public class WriterService {
     private final AuditService audit;
     private final CurrentUser currentUser;
     private final Languages languages;
+    private final PublicIds publicIds;
 
     public WriterService(WriterRepository writers, RoyaltyService royalties,
                          NotificationService notifications, WriterMails mails, FileStorage files,
-                         AuditService audit, CurrentUser currentUser, Languages languages) {
+                         AuditService audit, CurrentUser currentUser, Languages languages,
+                         PublicIds publicIds) {
         this.writers = writers;
         this.royalties = royalties;
         this.notifications = notifications;
@@ -61,6 +65,7 @@ public class WriterService {
         this.audit = audit;
         this.currentUser = currentUser;
         this.languages = languages;
+        this.publicIds = publicIds;
     }
 
     // ---------------------------------------------------------------- overview
@@ -93,7 +98,8 @@ public class WriterService {
         return author().map(writer -> writers.projects(writer.id())).orElseGet(List::of);
     }
 
-    public WriterDtos.ProjectDetail project(long projectId) {
+    public WriterDtos.ProjectDetail project(UUID publicId) {
+        long projectId = publicIds.require("projects", publicId);
         SozPrincipal me = currentUser.require();
         WriterRepository.Author writer = author().orElseThrow(ApiException::notFound);
         WriterDtos.ProjectSummary project = writers.project(writer.id(), projectId)
@@ -109,7 +115,8 @@ public class WriterService {
      * nobody, so a comment is asked for. Printing cannot start before this answer (§10).
      */
     @Transactional
-    public WriterDtos.ProjectDetail decide(long projectId, WriterRequests.Decision decision) {
+    public WriterDtos.ProjectDetail decide(UUID publicId, WriterRequests.Decision decision) {
+        long projectId = publicIds.require("projects", publicId);
         SozPrincipal me = currentUser.require();
         WriterRepository.Author writer = author().orElseThrow(ApiException::notFound);
         WriterDtos.ProjectSummary project = writers.project(writer.id(), projectId)
@@ -133,10 +140,10 @@ public class WriterService {
         mails.decisionNotice(writer.name(), project.title(), approve, decision.comment());
         notifications.notify(me.id(), NotificationService.PROJECT_APPROVAL,
                 approve ? "notification.project.approved" : "notification.project.changesAsked",
-                Map.of("title", project.title()), projectId, "/writer/projects/" + projectId);
+                Map.of("title", project.title()), projectId, "/writer/projects/" + publicId);
         audit.record(me.id(), me.email(), AuditActions.PROJECT_PHASE, "project", projectId,
                 Map.of("answer", approve ? "approved" : "changes-asked"));
-        return project(projectId);
+        return project(publicId);
     }
 
     // ---------------------------------------------------------------- sales and royalties
@@ -160,7 +167,7 @@ public class WriterService {
             List<WriterDtos.MonthRow> months = royalties.months(authorId, book.id(), from, today).stream()
                     .map(this::toMonthRow)
                     .toList();
-            books.add(new WriterDtos.BookSales(book.id(), book.slug(), book.title(), book.status(),
+            books.add(new WriterDtos.BookSales(book.publicId(), book.slug(), book.title(), book.status(),
                     royalty.copies(), royalty.netSales(), book.stock(), months));
             copies += royalty.copies();
             stock += book.stock();
@@ -186,7 +193,7 @@ public class WriterService {
         for (WriterRepository.Book book : writers.books(authorId, language)) {
             BookRoyalty royalty = royalties.forBook(authorId, book.id(), today);
             lines.add(new WriterDtos.RoyaltyLine(
-                    book.id(), book.title(), royalty.copies(), royalty.netSales(),
+                    book.publicId(), book.title(), royalty.copies(), royalty.netSales(),
                     royalty.earned(), royalty.advance(), royalty.paidOut(), royalty.owed(),
                     royalty.hasAgreement()));
             earned = earned.add(royalty.earned());
@@ -200,14 +207,16 @@ public class WriterService {
 
     // ---------------------------------------------------------------- documents
 
-    public List<WriterDtos.DocumentView> documents(Long projectId) {
+    public List<WriterDtos.DocumentView> documents(UUID project) {
+        Long projectId = publicIds.optional("projects", project);
         return author().map(writer -> writers.documents(writer.id(), projectId)).orElseGet(List::of);
     }
 
     /** A contract or proof, if staff shared it with this writer and with nobody else's project. */
-    public StoredFile documentFile(long documentId) {
+    public StoredFile documentFile(UUID documentPublicId) {
         WriterRepository.Author writer = author().orElseThrow(ApiException::notFound);
-        long fileId = writers.documentFileId(writer.id(), documentId).orElseThrow(ApiException::notFound);
+        long fileId = writers.documentFileId(writer.id(), documentPublicId)
+                .orElseThrow(ApiException::notFound);
         return files.get(fileId);
     }
 
@@ -221,7 +230,7 @@ public class WriterService {
         return notifications.list(currentUser.requireId(), query);
     }
 
-    public void markNotificationRead(long id) {
+    public void markNotificationRead(UUID id) {
         notifications.markRead(currentUser.requireId(), id);
     }
 

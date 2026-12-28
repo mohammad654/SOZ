@@ -100,8 +100,8 @@ public final class AdminRequests {
     }
 
     public record ProjectForm(
-            @NotNull Long authorId,
-            Long bookId,
+            @NotNull UUID authorId,
+            UUID bookId,
             @NotBlank @Size(max = 300) String title,
             @NotBlank @Size(max = 8) String language,
             LocalDate expectedPublication,
@@ -129,12 +129,12 @@ public final class AdminRequests {
             @NotBlank String status,
             @Size(max = 4000) String note,
             boolean createProject,
-            Long authorId) {
+            UUID authorId) {
     }
 
     public record DocumentForm(
-            Long projectId,
-            Long authorId,
+            UUID projectId,
+            UUID authorId,
             @NotNull UUID fileId,
             @NotBlank @Size(max = 300) String title,
             @NotBlank String kind,

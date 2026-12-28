@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.UUID;
 
 /**
  * What the writer portal sends to the browser. By D-07 none of these records holds a cost, a
@@ -26,7 +27,7 @@ public final class WriterDtos {
     }
 
     public record ProjectSummary(
-            long id,
+            UUID id,
             String title,
             String language,
             String phase,
@@ -42,7 +43,7 @@ public final class WriterDtos {
     }
 
     public record ProjectEventView(
-            long id,
+            UUID id,
             String kind,
             String fromPhase,
             String toPhase,
@@ -65,7 +66,7 @@ public final class WriterDtos {
     }
 
     public record BookSales(
-            long bookId,
+            UUID bookId,
             String slug,
             String title,
             String status,
@@ -83,7 +84,7 @@ public final class WriterDtos {
     }
 
     public record RoyaltyLine(
-            long bookId,
+            UUID bookId,
             String title,
             int copies,
             BigDecimal netSales,
@@ -103,10 +104,10 @@ public final class WriterDtos {
     }
 
     public record DocumentView(
-            long id,
+            UUID id,
             String title,
             String kind,
-            Long projectId,
+            UUID projectId,
             String projectTitle,
             String fileName,
             long sizeBytes,

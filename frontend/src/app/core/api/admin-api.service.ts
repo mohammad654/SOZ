@@ -270,7 +270,7 @@ export class AdminApiService {
     return this.api.get<AdminProjectRow[]>('/admin/projects', { phase });
   }
 
-  project(id: number): Observable<AdminProjectDetail> {
+  project(id: string): Observable<AdminProjectDetail> {
     return this.api.get<AdminProjectDetail>(`/admin/projects/${id}`, {
       lang: this.language.code(),
     });
@@ -282,17 +282,17 @@ export class AdminApiService {
     });
   }
 
-  updateProject(id: number, form: ProjectForm): Observable<AdminProjectDetail> {
+  updateProject(id: string, form: ProjectForm): Observable<AdminProjectDetail> {
     return this.api.put<AdminProjectDetail>(`/admin/projects/${id}`, form);
   }
 
   /** A project goes only at the intake, with no paper or cost on it; the API checks again. */
-  deleteProject(id: number): Observable<void> {
+  deleteProject(id: string): Observable<void> {
     return this.api.delete<void>(`/admin/projects/${id}`);
   }
 
   movePhase(
-    id: number,
+    id: string,
     form: {
       phase: string;
       note: string | null;
@@ -307,7 +307,7 @@ export class AdminApiService {
   }
 
   addProjectNote(
-    id: number,
+    id: string,
     form: { note: string | null; internalNote: string | null },
   ): Observable<AdminProjectDetail> {
     return this.api.post<AdminProjectDetail>(`/admin/projects/${id}/notes`, form, {
@@ -320,23 +320,23 @@ export class AdminApiService {
   }
 
   decideManuscript(
-    id: number,
-    form: { status: string; note: string | null; createProject: boolean; authorId: number | null },
+    id: string,
+    form: { status: string; note: string | null; createProject: boolean; authorId: string | null },
   ): Observable<ManuscriptRow[]> {
     return this.api.post<ManuscriptRow[]>(`/admin/manuscripts/${id}/decision`, form);
   }
 
-  deleteManuscript(id: number): Observable<ManuscriptRow[]> {
+  deleteManuscript(id: string): Observable<ManuscriptRow[]> {
     return this.api.delete<ManuscriptRow[]>(`/admin/manuscripts/${id}`);
   }
 
-  documents(projectId?: number, authorId?: number): Observable<AdminDocumentRow[]> {
+  documents(projectId?: string, authorId?: string): Observable<AdminDocumentRow[]> {
     return this.api.get<AdminDocumentRow[]>('/admin/documents', { projectId, authorId });
   }
 
   addDocument(form: {
-    projectId: number | null;
-    authorId: number | null;
+    projectId: string | null;
+    authorId: string | null;
     fileId: string;
     title: string;
     kind: string;
@@ -345,11 +345,11 @@ export class AdminApiService {
     return this.api.post<AdminDocumentRow[]>('/admin/documents', form);
   }
 
-  setDocumentVisible(id: number, visible: boolean): Observable<AdminDocumentRow[]> {
+  setDocumentVisible(id: string, visible: boolean): Observable<AdminDocumentRow[]> {
     return this.api.post<AdminDocumentRow[]>(`/admin/documents/${id}/visibility`, {}, { visible });
   }
 
-  deleteDocument(id: number): Observable<AdminDocumentRow[]> {
+  deleteDocument(id: string): Observable<AdminDocumentRow[]> {
     return this.api.delete<AdminDocumentRow[]>(`/admin/documents/${id}`);
   }
 

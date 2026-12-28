@@ -56,7 +56,7 @@ export function phaseTone(phase: string): StatusTone {
 }
 
 const EMPTY_FORM: ProjectForm = {
-  authorId: 0,
+  authorId: '',
   bookId: null,
   title: '',
   language: 'nl',

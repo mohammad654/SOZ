@@ -185,7 +185,7 @@ export class WriterProjectPageComponent {
   protected comment = '';
 
   protected readonly result = load(() =>
-    this.route.paramMap.pipe(switchMap((params) => this.api.project(Number(params.get('id'))))),
+    this.route.paramMap.pipe(switchMap((params) => this.api.project(params.get('id') ?? ''))),
   );
 
   protected readonly detail = computed(() => this.result.data());
@@ -246,7 +246,7 @@ export class WriterProjectPageComponent {
     });
   }
 
-  protected download(id: number, fileName: string): void {
+  protected download(id: string, fileName: string): void {
     this.api.documentFile(id).subscribe({
       next: (blob) => this.save(blob, fileName),
       error: () => this.toasts.show(this.transloco.translate('state.error.title'), 'problem'),

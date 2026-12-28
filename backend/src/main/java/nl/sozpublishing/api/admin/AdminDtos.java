@@ -250,10 +250,10 @@ public final class AdminDtos {
     // ---------------------------------------------------------------- publishing
 
     public record ProjectRow(
-            long id,
+            UUID id,
             String title,
             String authorName,
-            long authorId,
+            UUID authorId,
             String language,
             String phase,
             int progress,
@@ -264,7 +264,7 @@ public final class AdminDtos {
     }
 
     public record ProjectEventRow(
-            long id,
+            UUID id,
             String kind,
             String fromPhase,
             String toPhase,
@@ -276,9 +276,9 @@ public final class AdminDtos {
 
     public record ProjectDetail(
             ProjectRow project,
-            Long bookId,
+            UUID bookId,
             String bookTitle,
-            Long manuscriptId,
+            UUID manuscriptId,
             String internalNote,
             Instant approvalAskedAt,
             Instant approvedAt,
@@ -288,7 +288,7 @@ public final class AdminDtos {
     }
 
     public record ManuscriptRow(
-            long id,
+            UUID id,
             String name,
             String email,
             String phone,
@@ -301,16 +301,16 @@ public final class AdminDtos {
             String note,
             Instant createdAt,
             Instant handledAt,
-            Long projectId) {
+            UUID projectId) {
     }
 
     public record DocumentRow(
-            long id,
+            UUID id,
             String title,
             String kind,
-            Long projectId,
+            UUID projectId,
             String projectTitle,
-            Long authorId,
+            UUID authorId,
             String authorName,
             UUID fileId,
             String fileName,

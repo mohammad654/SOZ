@@ -116,7 +116,7 @@ export class WriterNotificationsPageComponent {
     this.result.reload();
   }
 
-  protected markRead(id: number): void {
+  protected markRead(id: string): void {
     this.api.markRead(id).subscribe({ next: () => this.result.reload() });
   }
 

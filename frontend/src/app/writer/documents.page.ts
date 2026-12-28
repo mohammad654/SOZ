@@ -96,7 +96,7 @@ export class WriterDocumentsPageComponent {
     });
   }
 
-  protected download(id: number, fileName: string): void {
+  protected download(id: string, fileName: string): void {
     this.api.documentFile(id).subscribe({
       next: (blob) => this.save(blob, fileName),
       error: () => this.toasts.show(this.transloco.translate('state.error.title'), 'problem'),
