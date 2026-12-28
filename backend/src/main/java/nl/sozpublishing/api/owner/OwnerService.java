@@ -5,9 +5,10 @@ import nl.sozpublishing.api.admin.AdminRequests;
 import nl.sozpublishing.api.auth.User;
 import nl.sozpublishing.api.auth.UserRepository;
 import nl.sozpublishing.api.common.audit.AuditActions;
+import nl.sozpublishing.api.common.audit.AuditEntities;
 import nl.sozpublishing.api.common.audit.AuditService;
-import nl.sozpublishing.api.common.error.ApiException;
 import nl.sozpublishing.api.common.db.PublicIds;
+import nl.sozpublishing.api.common.error.ApiException;
 import nl.sozpublishing.api.common.error.ErrorCodes;
 import nl.sozpublishing.api.common.page.PageQuery;
 import nl.sozpublishing.api.common.page.PagedResult;
@@ -18,8 +19,12 @@ import nl.sozpublishing.api.common.security.SozPrincipal;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -97,7 +102,31 @@ public class OwnerService {
         if (total == 0) {
             return PagedResult.empty(paging);
         }
-        return PagedResult.of(owner.audit(wantedAction, wantedEntity, paging), paging, total);
+        return PagedResult.of(named(owner.audit(wantedAction, wantedEntity, paging)), paging, total);
+    }
+
+    /**
+     * The log keeps the number key of the record an action touched. The owner's screen is given the
+     * random id of that record instead: one query per kind of record on the page, never per row.
+     */
+    private List<AdminDtos.AuditRow> named(List<OwnerRepository.AuditEntry> entries) {
+        Map<String, Set<Long>> perTable = new LinkedHashMap<>();
+        for (OwnerRepository.AuditEntry entry : entries) {
+            String table = AuditEntities.tableOf(entry.row().entityType());
+            if (table != null && entry.entityId() != null) {
+                perTable.computeIfAbsent(table, ignored -> new LinkedHashSet<>()).add(entry.entityId());
+            }
+        }
+        Map<String, Map<Long, UUID>> found = new LinkedHashMap<>();
+        perTable.forEach((table, ids) -> found.put(table, publicIds.publicIdsOf(table, ids)));
+
+        List<AdminDtos.AuditRow> rows = new ArrayList<>(entries.size());
+        for (OwnerRepository.AuditEntry entry : entries) {
+            String table = AuditEntities.tableOf(entry.row().entityType());
+            Map<Long, UUID> ids = table == null ? Map.of() : found.getOrDefault(table, Map.of());
+            rows.add(entry.row().about(entry.entityId() == null ? null : ids.get(entry.entityId())));
+        }
+        return rows;
     }
 
     public List<String> auditActions() {

@@ -235,12 +235,12 @@ export class AdminApiService {
     return this.api.post<DiscountRow[]>('/admin/discounts', form);
   }
 
-  updateDiscount(id: number, form: DiscountForm): Observable<DiscountRow[]> {
+  updateDiscount(id: string, form: DiscountForm): Observable<DiscountRow[]> {
     return this.api.put<DiscountRow[]>(`/admin/discounts/${id}`, form);
   }
 
   /** A code goes only when it was never used; the API refuses one that was. */
-  deleteDiscount(id: number): Observable<DiscountRow[]> {
+  deleteDiscount(id: string): Observable<DiscountRow[]> {
     return this.api.delete<DiscountRow[]>(`/admin/discounts/${id}`);
   }
 
@@ -252,7 +252,7 @@ export class AdminApiService {
     return this.api.post<ShippingRow[]>('/admin/shipping', form);
   }
 
-  updateShipping(id: number, form: ShippingForm): Observable<ShippingRow[]> {
+  updateShipping(id: string, form: ShippingForm): Observable<ShippingRow[]> {
     return this.api.put<ShippingRow[]>(`/admin/shipping/${id}`, form);
   }
 
@@ -260,7 +260,7 @@ export class AdminApiService {
     return this.api.get<WithdrawalRow[]>('/admin/withdrawals', { openOnly });
   }
 
-  handleWithdrawal(id: number, note: string | null): Observable<WithdrawalRow[]> {
+  handleWithdrawal(id: string, note: string | null): Observable<WithdrawalRow[]> {
     return this.api.post<WithdrawalRow[]>(`/admin/withdrawals/${id}/handled`, { note });
   }
 

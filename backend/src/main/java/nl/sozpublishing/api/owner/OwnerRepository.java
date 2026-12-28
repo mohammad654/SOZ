@@ -20,7 +20,7 @@ import java.util.UUID;
 public class OwnerRepository {
 
     private static final SortColumns AUDIT_SORT = new SortColumns(Map.of(
-            "at", "at", "action", "action"), "at");
+            "at", "l.at", "action", "l.action"), "l.at");
 
     private final JdbcClient db;
     private final Json json;
@@ -76,12 +76,18 @@ public class OwnerRepository {
                 .single();
     }
 
-    public List<AdminDtos.AuditRow> audit(String action, String entityType, PageQuery paging) {
+    /** One row of the log with the record it names still as the number the database holds. */
+    public record AuditEntry(AdminDtos.AuditRow row, Long entityId) {
+    }
+
+    public List<AuditEntry> audit(String action, String entityType, PageQuery paging) {
         return db.sql("""
-                        SELECT id, at, actor_user_id, actor_email, action, entity_type, entity_id, detail
-                        FROM audit_log
-                        WHERE (CAST(:action AS text) IS NULL OR action = :action)
-                          AND (CAST(:entity AS text) IS NULL OR entity_type = :entity)
+                        SELECT l.public_id, l.at, u.public_id AS actor_public_id, l.actor_email,
+                               l.action, l.entity_type, l.entity_id, l.detail
+                        FROM audit_log l
+                        LEFT JOIN users u ON u.id = l.actor_user_id
+                        WHERE (CAST(:action AS text) IS NULL OR l.action = :action)
+                          AND (CAST(:entity AS text) IS NULL OR l.entity_type = :entity)
                         ORDER BY %s
                         LIMIT :size OFFSET :offset
                         """.formatted(AUDIT_SORT.orderBy(paging.sort())))
@@ -89,15 +95,17 @@ public class OwnerRepository {
                 .param("entity", entityType)
                 .param("size", paging.size())
                 .param("offset", paging.offset())
-                .query((ResultSet rs, int rowNum) -> new AdminDtos.AuditRow(
-                        rs.getLong("id"),
-                        rs.getTimestamp("at").toInstant(),
-                        rs.getObject("actor_user_id", Long.class),
-                        rs.getString("actor_email"),
-                        rs.getString("action"),
-                        rs.getString("entity_type"),
-                        rs.getObject("entity_id", Long.class),
-                        json.readMap(rs.getString("detail"))))
+                .query((ResultSet rs, int rowNum) -> new AuditEntry(
+                        new AdminDtos.AuditRow(
+                                rs.getObject("public_id", UUID.class),
+                                rs.getTimestamp("at").toInstant(),
+                                rs.getObject("actor_public_id", UUID.class),
+                                rs.getString("actor_email"),
+                                rs.getString("action"),
+                                rs.getString("entity_type"),
+                                null,
+                                json.readMap(rs.getString("detail"))),
+                        rs.getObject("entity_id", Long.class)))
                 .list();
     }
 

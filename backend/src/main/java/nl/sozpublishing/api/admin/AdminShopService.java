@@ -2,6 +2,7 @@ package nl.sozpublishing.api.admin;
 
 import nl.sozpublishing.api.common.audit.AuditActions;
 import nl.sozpublishing.api.common.audit.AuditService;
+import nl.sozpublishing.api.common.db.PublicIds;
 import nl.sozpublishing.api.common.error.ApiException;
 import nl.sozpublishing.api.common.error.ErrorCodes;
 import nl.sozpublishing.api.common.page.PageQuery;
@@ -52,10 +53,11 @@ public class AdminShopService {
     private final ShopMails mails;
     private final AuditService audit;
     private final CurrentUser currentUser;
+    private final PublicIds publicIds;
 
     public AdminShopService(AdminShopRepository shop, OrderRepository orders, OrderService orderService,
                             SalesLedger ledger, ShopMails mails, AuditService audit,
-                            CurrentUser currentUser) {
+                            CurrentUser currentUser, PublicIds publicIds) {
         this.shop = shop;
         this.orders = orders;
         this.orderService = orderService;
@@ -63,6 +65,7 @@ public class AdminShopService {
         this.mails = mails;
         this.audit = audit;
         this.currentUser = currentUser;
+        this.publicIds = publicIds;
     }
 
     // ---------------------------------------------------------------- orders
@@ -234,7 +237,8 @@ public class AdminShopService {
     }
 
     @Transactional
-    public List<AdminDtos.DiscountRow> updateDiscount(long id, AdminRequests.DiscountForm form) {
+    public List<AdminDtos.DiscountRow> updateDiscount(UUID publicId, AdminRequests.DiscountForm form) {
+        long id = publicIds.require("discount_codes", publicId);
         try {
             shop.updateDiscount(id, form);
         } catch (DuplicateKeyException e) {
@@ -248,7 +252,8 @@ public class AdminShopService {
      * off instead, so the order keeps its reason for the amount (§6).
      */
     @Transactional
-    public List<AdminDtos.DiscountRow> deleteDiscount(long id) {
+    public List<AdminDtos.DiscountRow> deleteDiscount(UUID publicId) {
+        long id = publicIds.require("discount_codes", publicId);
         int used = shop.discountUses(id).orElseThrow(ApiException::notFound);
         if (used > 0) {
             throw ApiException.conflict(ErrorCodes.IN_USE, "That code was used; switch it off instead");
@@ -274,7 +279,8 @@ public class AdminShopService {
     }
 
     @Transactional
-    public List<AdminDtos.ShippingRow> updateShipping(long id, AdminRequests.ShippingForm form) {
+    public List<AdminDtos.ShippingRow> updateShipping(UUID publicId, AdminRequests.ShippingForm form) {
+        long id = publicIds.require("shipping_rates", publicId);
         try {
             shop.updateShipping(id, form);
         } catch (DuplicateKeyException e) {
@@ -290,7 +296,9 @@ public class AdminShopService {
     }
 
     @Transactional
-    public List<AdminDtos.WithdrawalRow> handleWithdrawal(long id, AdminRequests.MessageHandledForm form) {
+    public List<AdminDtos.WithdrawalRow> handleWithdrawal(UUID publicId,
+                                                          AdminRequests.MessageHandledForm form) {
+        long id = publicIds.require("withdrawals", publicId);
         SozPrincipal me = currentUser.require();
         shop.handleWithdrawal(id, me.id(), blankToNull(form.note()));
         audit.record(me.id(), me.email(), AuditActions.WITHDRAWAL, "withdrawal", id,

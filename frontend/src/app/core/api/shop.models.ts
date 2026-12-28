@@ -58,7 +58,7 @@ export interface Order {
 }
 
 export interface ShippingRate {
-  readonly id: number;
+  readonly id: string;
   readonly zone: string;
   readonly maxWeightGrams: number;
   readonly amount: number;

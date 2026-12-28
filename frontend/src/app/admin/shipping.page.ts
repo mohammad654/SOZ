@@ -352,7 +352,7 @@ export class AdminShippingPageComponent {
   protected readonly result = load(() => this.api.shipping());
   protected readonly rows = signal<readonly ShippingRow[]>([]);
   protected readonly shown = signal<ShippingRow | null>(null);
-  protected readonly editing = signal<number | null>(null);
+  protected readonly editing = signal<string | null>(null);
   protected readonly open = signal(false);
   protected readonly saving = signal(false);
   protected readonly problem = signal<string | null>(null);

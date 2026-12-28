@@ -180,7 +180,7 @@ public final class AdminDtos {
     }
 
     public record PaymentRow(
-            long id,
+            UUID id,
             String provider,
             String providerPaymentId,
             String method,
@@ -215,7 +215,7 @@ public final class AdminDtos {
     }
 
     public record DiscountRow(
-            long id,
+            UUID id,
             String code,
             BigDecimal percentage,
             LocalDate startsOn,
@@ -226,7 +226,7 @@ public final class AdminDtos {
     }
 
     public record ShippingRow(
-            long id,
+            UUID id,
             String zone,
             List<String> countries,
             int maxWeightGrams,
@@ -237,7 +237,7 @@ public final class AdminDtos {
     }
 
     public record WithdrawalRow(
-            long id,
+            UUID id,
             UUID orderId,
             String orderNumber,
             String email,
@@ -437,13 +437,18 @@ public final class AdminDtos {
     }
 
     public record AuditRow(
-            long id,
+            UUID id,
             Instant at,
-            Long actorUserId,
+            UUID actorUserId,
             String actorEmail,
             String action,
             String entityType,
-            Long entityId,
+            UUID entityId,
             Map<String, Object> detail) {
+
+        /** The same row with the record it names given its random id. */
+        public AuditRow about(UUID entity) {
+            return new AuditRow(id, at, actorUserId, actorEmail, action, entityType, entity, detail);
+        }
     }
 }

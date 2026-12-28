@@ -141,12 +141,13 @@ public class AdminShopRepository {
 
     public List<AdminDtos.PaymentRow> payments(long orderId) {
         return db.sql("""
-                        SELECT id, provider, provider_payment_id, method, status, amount, created_at
+                        SELECT public_id, provider, provider_payment_id, method, status, amount,
+                               created_at
                         FROM payments WHERE order_id = :id ORDER BY created_at DESC
                         """)
                 .param("id", orderId)
                 .query((ResultSet rs, int rowNum) -> new AdminDtos.PaymentRow(
-                        rs.getLong("id"),
+                        rs.getObject("public_id", UUID.class),
                         rs.getString("provider"),
                         rs.getString("provider_payment_id"),
                         rs.getString("method"),
@@ -291,11 +292,12 @@ public class AdminShopRepository {
 
     public List<AdminDtos.DiscountRow> discounts() {
         return db.sql("""
-                        SELECT id, code, percentage, starts_on, ends_on, max_uses, used_count, active
+                        SELECT public_id, code, percentage, starts_on, ends_on, max_uses,
+                               used_count, active
                         FROM discount_codes ORDER BY active DESC, code
                         """)
                 .query((ResultSet rs, int rowNum) -> new AdminDtos.DiscountRow(
-                        rs.getLong("id"),
+                        rs.getObject("public_id", UUID.class),
                         rs.getString("code"),
                         rs.getBigDecimal("percentage"),
                         date(rs, "starts_on"),
@@ -347,12 +349,12 @@ public class AdminShopRepository {
 
     public List<AdminDtos.ShippingRow> shipping() {
         return db.sql("""
-                        SELECT id, zone, countries, max_weight_grams, amount, delivery_days,
+                        SELECT public_id, zone, countries, max_weight_grams, amount, delivery_days,
                                to_confirm, sort_order
                         FROM shipping_rates ORDER BY sort_order, zone, max_weight_grams
                         """)
                 .query((ResultSet rs, int rowNum) -> new AdminDtos.ShippingRow(
-                        rs.getLong("id"),
+                        rs.getObject("public_id", UUID.class),
                         rs.getString("zone"),
                         countries(rs),
                         rs.getInt("max_weight_grams"),
@@ -410,8 +412,8 @@ public class AdminShopRepository {
 
     public List<AdminDtos.WithdrawalRow> withdrawals(boolean openOnly) {
         return db.sql("""
-                        SELECT w.id, o.public_id AS order_public_id, o.number, w.email, w.reason, w.confirmed_at,
-                               w.handled_at, w.note
+                        SELECT w.public_id, o.public_id AS order_public_id, o.number, w.email,
+                               w.reason, w.confirmed_at, w.handled_at, w.note
                         FROM withdrawals w
                         JOIN orders o ON o.id = w.order_id
                         WHERE NOT :openOnly OR w.handled_at IS NULL
@@ -420,7 +422,7 @@ public class AdminShopRepository {
                         """)
                 .param("openOnly", openOnly)
                 .query((ResultSet rs, int rowNum) -> new AdminDtos.WithdrawalRow(
-                        rs.getLong("id"),
+                        rs.getObject("public_id", UUID.class),
                         rs.getObject("order_public_id", UUID.class),
                         rs.getString("number"),
                         rs.getString("email"),

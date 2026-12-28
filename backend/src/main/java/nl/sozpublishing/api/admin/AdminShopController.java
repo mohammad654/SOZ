@@ -1,7 +1,6 @@
 package nl.sozpublishing.api.admin;
 
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.Min;
 import nl.sozpublishing.api.common.page.PageQuery;
 import nl.sozpublishing.api.common.page.PagedResult;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -92,14 +91,14 @@ public class AdminShopController {
     }
 
     @PutMapping("/discounts/{id}")
-    public List<AdminDtos.DiscountRow> updateDiscount(@PathVariable @Min(1) long id,
+    public List<AdminDtos.DiscountRow> updateDiscount(@PathVariable UUID id,
                                                       @RequestBody @Valid AdminRequests.DiscountForm form) {
         return shop.updateDiscount(id, form);
     }
 
     /** A code that was never used may be cleared away. */
     @DeleteMapping("/discounts/{id}")
-    public List<AdminDtos.DiscountRow> deleteDiscount(@PathVariable @Min(1) long id) {
+    public List<AdminDtos.DiscountRow> deleteDiscount(@PathVariable UUID id) {
         return shop.deleteDiscount(id);
     }
 
@@ -114,7 +113,7 @@ public class AdminShopController {
     }
 
     @PutMapping("/shipping/{id}")
-    public List<AdminDtos.ShippingRow> updateShipping(@PathVariable @Min(1) long id,
+    public List<AdminDtos.ShippingRow> updateShipping(@PathVariable UUID id,
                                                       @RequestBody @Valid AdminRequests.ShippingForm form) {
         return shop.updateShipping(id, form);
     }
@@ -126,7 +125,7 @@ public class AdminShopController {
 
     @PostMapping("/withdrawals/{id}/handled")
     public List<AdminDtos.WithdrawalRow> handleWithdrawal(
-            @PathVariable @Min(1) long id,
+            @PathVariable UUID id,
             @RequestBody @Valid AdminRequests.MessageHandledForm form) {
         return shop.handleWithdrawal(id, form);
     }

@@ -209,7 +209,7 @@ export interface AdminOrderLine {
 }
 
 export interface AdminPayment {
-  readonly id: number;
+  readonly id: string;
   readonly provider: string;
   readonly providerPaymentId: string;
   readonly method: string | null;
@@ -244,7 +244,7 @@ export interface AdminOrderDetail {
 }
 
 export interface DiscountRow {
-  readonly id: number;
+  readonly id: string;
   readonly code: string;
   readonly percentage: number;
   readonly startsOn: string | null;
@@ -264,7 +264,7 @@ export interface DiscountForm {
 }
 
 export interface ShippingRow {
-  readonly id: number;
+  readonly id: string;
   readonly zone: string;
   readonly countries: readonly string[];
   readonly maxWeightGrams: number;
@@ -285,7 +285,7 @@ export interface ShippingForm {
 }
 
 export interface WithdrawalRow {
-  readonly id: number;
+  readonly id: string;
   readonly orderId: string;
   readonly orderNumber: string;
   readonly email: string;
@@ -512,13 +512,13 @@ export interface AdminUserRow {
 }
 
 export interface AuditRow {
-  readonly id: number;
+  readonly id: string;
   readonly at: string;
-  readonly actorUserId: number | null;
+  readonly actorUserId: string | null;
   readonly actorEmail: string | null;
   readonly action: string;
   readonly entityType: string | null;
-  readonly entityId: number | null;
+  readonly entityId: string | null;
   readonly detail: Record<string, unknown>;
 }
 

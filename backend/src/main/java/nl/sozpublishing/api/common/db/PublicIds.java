@@ -4,7 +4,10 @@ import nl.sozpublishing.api.common.error.ApiException;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 
+import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -57,6 +60,21 @@ public class PublicIds {
     /** The same for an optional reference in a form: null stays null, rubbish gives 404. */
     public Long optional(String table, UUID publicId) {
         return publicId == null ? null : require(table, publicId);
+    }
+
+    /** The uuid of every named row of one table, in one query, for a page of answers. */
+    public Map<Long, UUID> publicIdsOf(String table, Collection<Long> ids) {
+        if (ids.isEmpty()) {
+            return Map.of();
+        }
+        Map<Long, UUID> found = new HashMap<>();
+        db.sql("SELECT id, public_id FROM " + checked(table) + " WHERE id IN (:ids)")
+                .param("ids", ids)
+                .query((rs, rowNum) -> Map.entry(rs.getLong("id"),
+                        rs.getObject("public_id", UUID.class)))
+                .list()
+                .forEach(entry -> found.put(entry.getKey(), entry.getValue()));
+        return found;
     }
 
     /** The uuid of a row, for an answer that was built from the bigint key. */

@@ -6,6 +6,7 @@ import org.springframework.stereotype.Repository;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 /**
  * Shipping costs per zone and weight. The rates themselves are the client's to confirm; every row
@@ -23,7 +24,7 @@ public class ShippingRepository {
     /** The cheapest rate that still carries this weight to this country. */
     public Optional<ShippingRate> findFor(String country, int weightGrams) {
         return db.sql("""
-                        SELECT id, zone, max_weight_grams, amount, delivery_days, to_confirm
+                        SELECT public_id AS id, zone, max_weight_grams, amount, delivery_days, to_confirm
                         FROM shipping_rates
                         WHERE (:country = ANY (countries) OR countries = '{}')
                           AND max_weight_grams >= :weight
@@ -50,7 +51,7 @@ public class ShippingRepository {
     /** Every rate, for the shipping information on the public pages (R5.3). */
     public List<ShippingRate> findAll() {
         return db.sql("""
-                        SELECT id, zone, max_weight_grams, amount, delivery_days, to_confirm
+                        SELECT public_id AS id, zone, max_weight_grams, amount, delivery_days, to_confirm
                         FROM shipping_rates
                         ORDER BY sort_order, max_weight_grams
                         """)
@@ -59,7 +60,7 @@ public class ShippingRepository {
     }
 
     public record ShippingRate(
-            long id,
+            UUID id,
             String zone,
             int maxWeightGrams,
             BigDecimal amount,

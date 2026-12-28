@@ -392,9 +392,9 @@ export class AdminDiscountsPageComponent {
   protected readonly shown = signal<DiscountRow | null>(null);
   protected readonly asked = signal<DiscountRow | null>(null);
   /** The row open for the one small change, and the sheet open for the whole code. */
-  protected readonly editing = signal<number | null>(null);
+  protected readonly editing = signal<string | null>(null);
   protected readonly draft = signal(true);
-  protected readonly editingFull = signal<number | null>(null);
+  protected readonly editingFull = signal<string | null>(null);
   protected readonly open = signal(false);
   protected readonly saving = signal(false);
   protected readonly busy = signal(false);
