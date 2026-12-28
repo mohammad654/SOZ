@@ -48,14 +48,6 @@ public class AuthorRepository {
                 .optional();
     }
 
-    /** The author profile that belongs to a writer account, or nothing when staff has not linked one yet. */
-    public Optional<AuthorRow> findByUserId(long userId) {
-        return db.sql("SELECT " + COLUMNS + " FROM authors a WHERE a.user_id = :userId")
-                .param("userId", userId)
-                .query(this::map)
-                .optional();
-    }
-
     /** The writers a visitor may see. */
     public List<AuthorRow> findPublished(String search, int limit, int offset) {
         return find(true, search, limit, offset);

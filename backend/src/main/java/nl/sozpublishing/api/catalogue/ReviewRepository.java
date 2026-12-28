@@ -4,11 +4,9 @@ import nl.sozpublishing.api.common.db.Json;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
-import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.ZoneId;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -100,14 +98,6 @@ public class ReviewRepository {
                 .single();
     }
 
-    public Optional<Long> findIdByBookAndUser(long bookId, long userId) {
-        return db.sql("SELECT id FROM reviews WHERE book_id = :bookId AND user_id = :userId")
-                .param("bookId", bookId)
-                .param("userId", userId)
-                .query(Long.class)
-                .optional();
-    }
-
     public long create(long bookId, long userId, int rating, String title, String body) {
         return db.sql("""
                         INSERT INTO reviews (book_id, user_id, rating, title, body, status)
@@ -136,10 +126,5 @@ public class ReviewRepository {
                 .param("id", id)
                 .param("userId", userId)
                 .update();
-    }
-
-    public BigDecimal averageOrNull(long bookId) {
-        PublicBookDto.Rating rating = ratingOf(bookId);
-        return rating.count() == 0 ? null : rating.average();
     }
 }

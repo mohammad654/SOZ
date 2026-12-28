@@ -89,14 +89,6 @@ public class RoyaltyService {
                 calculator);
     }
 
-    /**
-     * The royalty that falls inside a period: earned up to the last day minus earned up to the day
-     * before the first, the same way a month is counted in §9.6.
-     */
-    public BigDecimal earnedForBookInPeriod(long bookId, LocalDate from, LocalDate to) {
-        return Money.cents(earnedForBook(bookId, to).subtract(earnedForBook(bookId, from.minusDays(1))));
-    }
-
     /** Everything already paid out to a writer, over all their books. */
     public BigDecimal paidOutToAuthor(long authorId, LocalDate upTo) {
         return repository.paidOutToAuthor(authorId, upTo);

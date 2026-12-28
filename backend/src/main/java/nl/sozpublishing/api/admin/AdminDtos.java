@@ -172,7 +172,7 @@ public final class AdminDtos {
 
     public record OrderItemRow(
             UUID id,
-            Long bookId,
+            UUID bookId,
             String title,
             int quantity,
             BigDecimal unitPrice,

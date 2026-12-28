@@ -47,7 +47,7 @@ public class PublicIds {
     }
 
     /** The bigint key of the row, if there is one. */
-    public Optional<Long> find(String table, UUID publicId) {
+    private Optional<Long> find(String table, UUID publicId) {
         if (publicId == null) {
             return Optional.empty();
         }

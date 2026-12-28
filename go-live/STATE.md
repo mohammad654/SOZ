@@ -20,7 +20,7 @@ Branch `go-live`, from tag `pre-go-live` (3d199c9 on `soz/build`). Last session:
 | 9 | flows | done | 37 Playwright tests green in Chromium against the built site, every one failing on a console error, a failed request or a 5xx: guest, account, reader, writer, staff, owner and a day's wear (refresh, back, double click, session gone, wrong role, API down) |
 | 10 | layout | done | a script opened all 75 routes at 360/768/1024/1440 (and 640/1280 where a table turns): 382 page/width pairs, 0 faults — no sideways scrolling, nothing cut off, no broken picture, no target under 24, no link under 4.5:1. axe (WCAG 2.2 AA) quiet on 13 page types, keyboard, dialog and 200% as well: 22 green. The 11 other admin lists measure the same as the orders page. 12 findings, 11 fixed |
 | 11 | speed | done | measured on the built site behind the proxy, on a Pixel 5 with a four times slower processor and a slow 4G line, three cold loads per page, middle run. Before and after below; the whole browser suite green after every change |
-| 12 | clean | open | |
+| 12 | clean | done | knip, a key check, a style-class check and a search over every Java type, method and file: 4 findings. One real one (the admin's order lines still carried the database's own book number), eight dead methods, five dead style rules. The whole suite once: 8 unit + 87 backend tests, 59 browser tests, lint and build quiet |
 | 13 | release | open | |
 | 14 | verdict | open | |
 
@@ -68,8 +68,8 @@ Branch `go-live`, from tag `pre-go-live` (3d199c9 on `soz/build`). Last session:
 
 ## Findings
 
-All of them, with fix and proof, are in `go-live/FINDINGS.md`: 49 so far — 13 high, 15 medium,
-15 low and 6 that needed no fix. Every one of the 43 real faults is fixed and proved; nothing is
+All of them, with fix and proof, are in `go-live/FINDINGS.md`: 53 so far — 13 high, 17 medium,
+16 low and 7 that needed no fix. Every one of the 46 real faults is fixed and proved; nothing is
 open. The two numbers that stayed over target are written down under speed, with what was tried.
 
 ## Choices made

@@ -88,13 +88,6 @@ public class UserRepository {
                 .update();
     }
 
-    public void updateLocale(long userId, String locale) {
-        db.sql("UPDATE users SET locale = :locale, updated_at = now() WHERE id = :id")
-                .param("locale", locale)
-                .param("id", userId)
-                .update();
-    }
-
     /** Used by the owner screens; the last active owner can never be blocked or downgraded. */
     public int countActiveOwners() {
         Integer count = db.sql("SELECT count(*) FROM users WHERE role = 'OWNER' AND enabled")
@@ -126,21 +119,6 @@ public class UserRepository {
                 .param("offset", offset)
                 .query(this::map)
                 .list();
-    }
-
-    public long countSearch(String query, String role) {
-        Long count = db.sql("""
-                        SELECT count(*) FROM users
-                        WHERE (CAST(:query AS text) IS NULL OR lower(email) LIKE :like
-                               OR lower(coalesce(first_name, '') || ' ' || coalesce(last_name, '')) LIKE :like)
-                          AND (CAST(:role AS text) IS NULL OR role = :role)
-                        """)
-                .param("query", query)
-                .param("like", query == null ? null : "%" + query.toLowerCase(Locale.ROOT) + "%")
-                .param("role", role)
-                .query(Long.class)
-                .single();
-        return count == null ? 0 : count;
     }
 
     public void setRole(long userId, String role) {

@@ -1,4 +1,11 @@
 {
   "$schema": "https://unpkg.com/knip@5/schema.json",
-  "ignoreExportsUsedInFile": true
+  "ignoreExportsUsedInFile": true,
+  "entry": [
+    "proxy.conf.mjs",
+    "e2e/*.spec.ts",
+    "e2e/sign-in.setup.ts",
+    "e2e/*.mjs"
+  ],
+  "ignoreDependencies": ["bootstrap"]
 }

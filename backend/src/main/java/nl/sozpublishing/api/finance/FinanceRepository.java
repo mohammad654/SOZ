@@ -11,7 +11,6 @@ import nl.sozpublishing.api.finance.FinanceRequests.ManualSaleForm;
 import nl.sozpublishing.api.finance.FinanceRequests.PayoutForm;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.sql.ResultSet;
@@ -461,13 +460,6 @@ public class FinanceRepository {
                         ORDER BY a.name
                         """)
                 .query(FinanceRepository::toAuthorName)
-                .list();
-    }
-
-    public List<Long> booksOfAuthorAgreements(long authorId) {
-        return db.sql("SELECT DISTINCT book_id FROM agreements WHERE author_id = :author")
-                .param("author", authorId)
-                .query(Long.class)
                 .list();
     }
 

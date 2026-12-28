@@ -78,7 +78,7 @@ Endpoints: 179. Routes: 76.
 | `GET /api/v1/admin/orders/carriers` | AdminShopController | yes | 2 | ok |
 | `GET /api/v1/admin/orders/counts` | AdminShopController | yes | 2 | ok |
 | `DELETE /api/v1/admin/orders/{id}` | AdminShopController | yes | 2 | ok |
-| `GET /api/v1/admin/orders/{id}` | AdminShopController | yes | 2 | ok |
+| `GET /api/v1/admin/orders/{id}` | AdminShopController | yes | 2, 12 | ok |
 | `POST /api/v1/admin/orders/{id}/refund` | AdminShopController | yes | 2 | ok |
 | `POST /api/v1/admin/orders/{id}/status` | AdminShopController | yes | 2 | ok |
 | `POST /api/v1/admin/orders/{id}/tracking` | AdminShopController | yes | 2 | ok |

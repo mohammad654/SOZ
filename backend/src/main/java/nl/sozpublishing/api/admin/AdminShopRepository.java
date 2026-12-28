@@ -125,13 +125,16 @@ public class AdminShopRepository {
 
     public List<AdminDtos.OrderItemRow> lines(long orderId) {
         return db.sql("""
-                        SELECT public_id, book_id, title, quantity, unit_price, line_total
-                        FROM order_items WHERE order_id = :id ORDER BY id
+                        SELECT i.public_id, b.public_id AS book_public_id, i.title, i.quantity,
+                               i.unit_price, i.line_total
+                        FROM order_items i
+                        LEFT JOIN books b ON b.id = i.book_id
+                        WHERE i.order_id = :id ORDER BY i.id
                         """)
                 .param("id", orderId)
                 .query((ResultSet rs, int rowNum) -> new AdminDtos.OrderItemRow(
                         rs.getObject("public_id", UUID.class),
-                        rs.getObject("book_id", Long.class),
+                        rs.getObject("book_public_id", UUID.class),
                         rs.getString("title"),
                         rs.getInt("quantity"),
                         rs.getBigDecimal("unit_price"),

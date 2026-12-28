@@ -26,8 +26,6 @@
 .bg-primary,
 .bg-cloth { background-color: var(--cloth) !important; }
 
-.bg-cloth-deep { background-color: var(--cloth-deep) !important; }
-
 .border-primary,
 .border-cloth { border-color: var(--cloth) !important; }
 
@@ -35,7 +33,6 @@
    reads 1.3:1, so what sits on the cloth asks for --on-cloth: gold where the cloth is dark,
    ink where it is light (D-05). */
 .text-on-cloth { color: var(--on-cloth) !important; }
-.text-gold { color: var(--gold) !important; }
 .bg-gold { background-color: var(--gold) !important; }
 .text-ink { color: var(--ink) !important; }
 .bg-paper { background-color: var(--paper) !important; }

@@ -63,16 +63,6 @@ public class BookRepository {
                 .optional();
     }
 
-    public List<BookRow> findAllByIds(List<Long> ids) {
-        if (ids.isEmpty()) {
-            return List.of();
-        }
-        return db.sql("SELECT " + COLUMNS + " FROM books b WHERE b.id = ANY (:ids)")
-                .param("ids", ids.toArray(Long[]::new))
-                .query(this::map)
-                .list();
-    }
-
     /** The same, asked by the uuids a basket carries (§11). An unknown uuid is simply not there. */
     public List<BookRow> findAllByPublicIds(List<UUID> publicIds) {
         if (publicIds.isEmpty()) {
