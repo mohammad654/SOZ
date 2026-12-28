@@ -1,9 +1,14 @@
 package nl.sozpublishing.api.auth;
 
-/** What /auth/me answers. Never a hash, a token or another person's data. */
+import java.util.UUID;
+
+/**
+ * What /auth/me answers. Never a hash, a token or another person's data, and the id is the
+ * account's public uuid, never the number that links the tables (§11).
+ */
 public record MeResponse(
         boolean signedIn,
-        Long id,
+        UUID id,
         String email,
         String role,
         String locale,

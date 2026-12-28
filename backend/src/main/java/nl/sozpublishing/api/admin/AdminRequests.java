@@ -12,6 +12,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 /**
  * Everything staff and the owner may send. A text in several languages arrives as a map from
@@ -69,7 +70,7 @@ public final class AdminRequests {
     public record AuthorForm(
             @NotBlank @Size(max = 160) @Pattern(regexp = SLUG_PATTERN) String slug,
             @NotBlank @Size(max = 200) String name,
-            Long userId,
+            UUID userId,
             Long photoFileId,
             Map<String, String> bio,
             List<@NotBlank String> languages,

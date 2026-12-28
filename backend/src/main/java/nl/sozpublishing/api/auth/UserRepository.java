@@ -9,13 +9,14 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.UUID;
 
 /** All SQL about accounts. Email is matched without regard to case. */
 @Repository
 public class UserRepository {
 
     private static final String COLUMNS = """
-            id, email, password_hash, role, enabled, email_verified_at, locale, first_name, last_name,
+            id, public_id, email, password_hash, role, enabled, email_verified_at, locale, first_name, last_name,
             phone, address_line1, address_line2, postal_code, city, country, marketing_consent_at,
             anonymised_at, created_at
             """;
@@ -159,6 +160,7 @@ public class UserRepository {
     private User map(ResultSet rs, int rowNum) throws SQLException {
         return new User(
                 rs.getLong("id"),
+                rs.getObject("public_id", UUID.class),
                 rs.getString("email"),
                 rs.getString("password_hash"),
                 rs.getString("role"),

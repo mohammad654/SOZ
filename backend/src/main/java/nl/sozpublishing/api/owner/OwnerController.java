@@ -1,7 +1,6 @@
 package nl.sozpublishing.api.owner;
 
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.Min;
 import nl.sozpublishing.api.admin.AdminDtos;
 import nl.sozpublishing.api.admin.AdminRequests;
 import nl.sozpublishing.api.common.page.PageQuery;
@@ -17,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
+import java.util.UUID;
 
 /** Accounts, roles and the audit log: the owner only (§11, R7.8). */
 @RestController
@@ -38,13 +38,13 @@ public class OwnerController {
     }
 
     @PostMapping("/users/{id}/role")
-    public List<AdminDtos.UserRow> changeRole(@PathVariable @Min(1) long id,
+    public List<AdminDtos.UserRow> changeRole(@PathVariable UUID id,
                                               @RequestBody @Valid AdminRequests.RoleForm form) {
         return owner.changeRole(id, form);
     }
 
     @PostMapping("/users/{id}/enabled")
-    public List<AdminDtos.UserRow> setEnabled(@PathVariable @Min(1) long id,
+    public List<AdminDtos.UserRow> setEnabled(@PathVariable UUID id,
                                               @RequestBody @Valid AdminRequests.EnabledForm form) {
         return owner.setEnabled(id, form);
     }

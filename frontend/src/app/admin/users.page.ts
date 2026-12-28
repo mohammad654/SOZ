@@ -305,7 +305,7 @@ export class AdminUsersPageComponent {
 
   protected readonly rows = signal<readonly AdminUserRow[]>([]);
   protected readonly shown = signal<AdminUserRow | null>(null);
-  protected readonly editing = signal<number | null>(null);
+  protected readonly editing = signal<string | null>(null);
   protected readonly draftRole = signal('');
   protected readonly draftEnabled = signal(true);
   protected readonly busy = signal(false);

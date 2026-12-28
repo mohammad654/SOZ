@@ -141,7 +141,7 @@ export class AdminApiService {
     return this.api.get<AdminAuthorRow[]>('/admin/authors', { lang: this.language.code() });
   }
 
-  author(id: number): Observable<AdminAuthorDetail> {
+  author(id: string): Observable<AdminAuthorDetail> {
     return this.api.get<AdminAuthorDetail>(`/admin/authors/${id}`);
   }
 
@@ -149,11 +149,11 @@ export class AdminApiService {
     return this.api.post<AdminAuthorDetail>('/admin/authors', form);
   }
 
-  updateAuthor(id: number, form: AuthorForm): Observable<AdminAuthorDetail> {
+  updateAuthor(id: string, form: AuthorForm): Observable<AdminAuthorDetail> {
     return this.api.put<AdminAuthorDetail>(`/admin/authors/${id}`, form);
   }
 
-  deleteAuthor(id: number): Observable<void> {
+  deleteAuthor(id: string): Observable<void> {
     return this.api.delete<void>(`/admin/authors/${id}`);
   }
 
@@ -497,11 +497,11 @@ export class AdminApiService {
     return this.api.get<AdminUserRow[]>('/owner/users', { search, role });
   }
 
-  changeRole(id: number, role: string): Observable<AdminUserRow[]> {
+  changeRole(id: string, role: string): Observable<AdminUserRow[]> {
     return this.api.post<AdminUserRow[]>(`/owner/users/${id}/role`, { role });
   }
 
-  setEnabled(id: number, enabled: boolean): Observable<AdminUserRow[]> {
+  setEnabled(id: string, enabled: boolean): Observable<AdminUserRow[]> {
     return this.api.post<AdminUserRow[]>(`/owner/users/${id}/enabled`, { enabled });
   }
 

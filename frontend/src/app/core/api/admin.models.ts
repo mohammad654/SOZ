@@ -125,7 +125,7 @@ export interface BookForm {
 }
 
 export interface AdminAuthorRow {
-  readonly id: number;
+  readonly id: string;
   readonly slug: string;
   readonly name: string;
   readonly email: string | null;
@@ -137,10 +137,10 @@ export interface AdminAuthorRow {
 }
 
 export interface AdminAuthorDetail {
-  readonly id: number;
+  readonly id: string;
   readonly slug: string;
   readonly name: string;
-  readonly userId: number | null;
+  readonly userId: string | null;
   readonly email: string | null;
   readonly photoFileId: number | null;
   readonly bio: TextInLanguages;
@@ -154,7 +154,7 @@ export interface AdminAuthorDetail {
 export interface AuthorForm {
   slug: string;
   name: string;
-  userId: number | null;
+  userId: string | null;
   photoFileId: number | null;
   bio: Record<string, string>;
   languages: string[];
@@ -498,7 +498,7 @@ export interface FileRow {
 }
 
 export interface AdminUserRow {
-  readonly id: number;
+  readonly id: string;
   readonly email: string;
   readonly role: string;
   readonly enabled: boolean;
@@ -506,7 +506,7 @@ export interface AdminUserRow {
   readonly firstName: string | null;
   readonly lastName: string | null;
   readonly locale: string;
-  readonly authorId: number | null;
+  readonly authorId: string | null;
   readonly lastSignInAt: string | null;
   readonly createdAt: string;
 }

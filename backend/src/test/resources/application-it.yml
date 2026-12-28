@@ -1,0 +1,41 @@
+# The integration tests. Its own database, soz_it, which ItDatabaseConfig empties before every
+# context; the normal soz and the browser's soz_test are never touched. PostgreSQL, never H2,
+# because every query in the application is PostgreSQL.
+spring:
+  datasource:
+    url: ${SOZ_IT_DB_URL:jdbc:postgresql://localhost:55432/soz_it}
+    username: ${SOZ_DB_USERNAME:soz}
+    password: ${SOZ_DB_PASSWORD:}
+  flyway:
+    # ItDatabaseConfig cleans first, so a run always starts on an empty database.
+    clean-disabled: false
+  devtools:
+    restart:
+      enabled: false
+
+server:
+  port: 0
+
+soz:
+  # The demo accounts of DemoDataLoader are what the tests sign in with.
+  demo-data: true
+  demo-books-dir: ../resources/soz-demo-books
+  storage:
+    dir: ./var/storage-it
+  site:
+    base-url: http://localhost:4300
+    cors-origins: http://localhost:4300
+  mail:
+    # Never to a real address. The email phase turns this on with Mailpit on port 1025.
+    enabled: false
+  payments:
+    provider: test
+  owner:
+    # Empty, so OwnerBootstrap makes nothing and the demo rows keep their fixed ids.
+    email: ""
+    password: ""
+
+logging:
+  level:
+    nl.sozpublishing: INFO
+    org.springframework.jdbc: WARN

@@ -7,6 +7,7 @@ import nl.sozpublishing.api.auth.UserRepository;
 import nl.sozpublishing.api.common.audit.AuditActions;
 import nl.sozpublishing.api.common.audit.AuditService;
 import nl.sozpublishing.api.common.error.ApiException;
+import nl.sozpublishing.api.common.db.PublicIds;
 import nl.sozpublishing.api.common.error.ErrorCodes;
 import nl.sozpublishing.api.common.page.PageQuery;
 import nl.sozpublishing.api.common.page.PagedResult;
@@ -19,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 /**
  * Accounts, roles and the audit log. The last active owner can never be blocked or given another
@@ -32,14 +34,16 @@ public class OwnerService {
     private final SessionService sessions;
     private final AuditService audit;
     private final CurrentUser currentUser;
+    private final PublicIds publicIds;
 
     public OwnerService(OwnerRepository owner, UserRepository users, SessionService sessions,
-                        AuditService audit, CurrentUser currentUser) {
+                        AuditService audit, CurrentUser currentUser, PublicIds publicIds) {
         this.owner = owner;
         this.users = users;
         this.sessions = sessions;
         this.audit = audit;
         this.currentUser = currentUser;
+        this.publicIds = publicIds;
     }
 
     public List<AdminDtos.UserRow> users(String search, String role) {
@@ -50,7 +54,8 @@ public class OwnerService {
     }
 
     @Transactional
-    public List<AdminDtos.UserRow> changeRole(long id, AdminRequests.RoleForm form) {
+    public List<AdminDtos.UserRow> changeRole(UUID publicId, AdminRequests.RoleForm form) {
+        long id = publicIds.require("users", publicId);
         User user = users.findById(id).orElseThrow(ApiException::notFound);
         if (!Roles.isValid(form.role())) {
             throw ApiException.field(ErrorCodes.VALIDATION_FAILED, "role", "unknown");
@@ -68,7 +73,8 @@ public class OwnerService {
     }
 
     @Transactional
-    public List<AdminDtos.UserRow> setEnabled(long id, AdminRequests.EnabledForm form) {
+    public List<AdminDtos.UserRow> setEnabled(UUID publicId, AdminRequests.EnabledForm form) {
+        long id = publicIds.require("users", publicId);
         User user = users.findById(id).orElseThrow(ApiException::notFound);
         boolean enabled = Boolean.TRUE.equals(form.enabled());
         if (!enabled && Roles.OWNER.equals(user.role())) {

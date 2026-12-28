@@ -22,6 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
+import java.util.UUID;
 
 /** Books, authors, genres, stock and uploads, for STAFF and OWNER (§11). */
 @RestController
@@ -120,7 +121,7 @@ public class AdminCatalogueController {
     }
 
     @GetMapping("/authors/{id}")
-    public AdminDtos.AuthorDetail author(@PathVariable @Min(1) long id) {
+    public AdminDtos.AuthorDetail author(@PathVariable UUID id) {
         return catalogue.author(id);
     }
 
@@ -130,7 +131,7 @@ public class AdminCatalogueController {
     }
 
     @PutMapping("/authors/{id}")
-    public AdminDtos.AuthorDetail updateAuthor(@PathVariable @Min(1) long id,
+    public AdminDtos.AuthorDetail updateAuthor(@PathVariable UUID id,
                                                @RequestBody @Valid AdminRequests.AuthorForm form) {
         return catalogue.updateAuthor(id, form);
     }
@@ -138,7 +139,7 @@ public class AdminCatalogueController {
     /** An author goes only when nothing holds them any more. */
     @DeleteMapping("/authors/{id}")
     @PreAuthorize("hasRole('OWNER')")
-    public void deleteAuthor(@PathVariable @Min(1) long id) {
+    public void deleteAuthor(@PathVariable UUID id) {
         catalogue.deleteAuthor(id);
     }
 

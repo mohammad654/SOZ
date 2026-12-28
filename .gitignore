@@ -37,7 +37,8 @@ graphify-out/
 
 # local material, kept on Mohammad's laptop only: the brief, the instructions, the demo books
 # and their pictures, and the website images. Too large for the repository and not needed to build.
-resources/
+# Only the folder at the top; backend/src/main/resources belongs in the repository.
+/resources/
 
 # local Maven configuration, so `cd backend && mvn spring-boot:run` reads the project .env.
 # It says so itself and holds no value; every machine makes its own.

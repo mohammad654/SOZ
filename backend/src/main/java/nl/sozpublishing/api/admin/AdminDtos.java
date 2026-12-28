@@ -110,7 +110,7 @@ public final class AdminDtos {
     }
 
     public record AuthorRow(
-            long id,
+            UUID id,
             String slug,
             String name,
             String email,
@@ -121,10 +121,10 @@ public final class AdminDtos {
     }
 
     public record AuthorDetail(
-            long id,
+            UUID id,
             String slug,
             String name,
-            Long userId,
+            UUID userId,
             String email,
             Long photoFileId,
             TextInLanguages bio,
@@ -423,7 +423,7 @@ public final class AdminDtos {
     // ---------------------------------------------------------------- owner
 
     public record UserRow(
-            long id,
+            UUID id,
             String email,
             String role,
             boolean enabled,
@@ -431,7 +431,7 @@ public final class AdminDtos {
             String firstName,
             String lastName,
             String locale,
-            Long authorId,
+            UUID authorId,
             Instant lastSignInAt,
             Instant createdAt) {
     }

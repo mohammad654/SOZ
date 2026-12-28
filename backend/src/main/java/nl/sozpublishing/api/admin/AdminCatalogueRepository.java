@@ -400,7 +400,7 @@ public class AdminCatalogueRepository {
 
     public List<AdminDtos.AuthorRow> authors(String language) {
         return db.sql("""
-                        SELECT a.id, a.slug, a.name, u.email, a.published, a.languages,
+                        SELECT a.public_id, a.slug, a.name, u.email, a.published, a.languages,
                                a.updated_at, count(ba.book_id) AS books
                         FROM authors a
                         LEFT JOIN users u ON u.id = a.user_id
@@ -410,7 +410,7 @@ public class AdminCatalogueRepository {
                         LIMIT 500
                         """)
                 .query((ResultSet rs, int rowNum) -> new AdminDtos.AuthorRow(
-                        rs.getLong("id"),
+                        rs.getObject("public_id", UUID.class),
                         rs.getString("slug"),
                         rs.getString("name"),
                         rs.getString("email"),
@@ -423,7 +423,8 @@ public class AdminCatalogueRepository {
 
     public Optional<AdminDtos.AuthorDetail> author(long id, List<String> languages) {
         return db.sql("""
-                        SELECT a.id, a.slug, a.name, a.user_id, u.email, a.photo_file_id, a.bio,
+                        SELECT a.public_id, a.slug, a.name, u.public_id AS user_public_id, u.email,
+                               a.photo_file_id, a.bio,
                                a.languages, a.country, a.website, a.published, a.sort_name
                         FROM authors a
                         LEFT JOIN users u ON u.id = a.user_id
@@ -431,10 +432,10 @@ public class AdminCatalogueRepository {
                         """)
                 .param("id", id)
                 .query((ResultSet rs, int rowNum) -> new AdminDtos.AuthorDetail(
-                        rs.getLong("id"),
+                        rs.getObject("public_id", UUID.class),
                         rs.getString("slug"),
                         rs.getString("name"),
-                        rs.getObject("user_id", Long.class),
+                        rs.getObject("user_public_id", UUID.class),
                         rs.getString("email"),
                         rs.getObject("photo_file_id", Long.class),
                         text(rs, "bio", languages),
@@ -446,7 +447,7 @@ public class AdminCatalogueRepository {
                 .optional();
     }
 
-    public long insertAuthor(AdminRequests.AuthorForm form, LocalizedText bio) {
+    public long insertAuthor(AdminRequests.AuthorForm form, LocalizedText bio, Long userId) {
         return db.sql("""
                         INSERT INTO authors (slug, name, user_id, photo_file_id, bio, languages,
                                              country, website, published, sort_name)
@@ -455,12 +456,12 @@ public class AdminCatalogueRepository {
                                 :country, :website, :published, :sortName)
                         RETURNING id
                         """)
-                .params(authorParams(form, bio))
+                .params(authorParams(form, bio, userId))
                 .query(Long.class)
                 .single();
     }
 
-    public void updateAuthor(long id, AdminRequests.AuthorForm form, LocalizedText bio) {
+    public void updateAuthor(long id, AdminRequests.AuthorForm form, LocalizedText bio, Long userId) {
         int changed = db.sql("""
                         UPDATE authors SET slug = :slug, name = :name, user_id = :user,
                                photo_file_id = :photo, bio = CAST(:bio AS jsonb),
@@ -469,7 +470,7 @@ public class AdminCatalogueRepository {
                                sort_name = :sortName, updated_at = now()
                         WHERE id = :id
                         """)
-                .params(authorParams(form, bio))
+                .params(authorParams(form, bio, userId))
                 .param("id", id)
                 .update();
         if (changed == 0) {
@@ -477,11 +478,12 @@ public class AdminCatalogueRepository {
         }
     }
 
-    private Map<String, Object> authorParams(AdminRequests.AuthorForm form, LocalizedText bio) {
+    private Map<String, Object> authorParams(AdminRequests.AuthorForm form, LocalizedText bio,
+                                             Long userId) {
         Map<String, Object> params = new LinkedHashMap<>();
         params.put("slug", form.slug());
         params.put("name", form.name());
-        params.put("user", form.userId());
+        params.put("user", userId);
         params.put("photo", form.photoFileId());
         params.put("bio", json.writeText(bio));
         params.put("languages", form.languages() == null ? "" : String.join(",", form.languages()));

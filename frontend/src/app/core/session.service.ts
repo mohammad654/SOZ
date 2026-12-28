@@ -4,7 +4,7 @@ import { ApiService } from './api/api.service';
 
 export interface Me {
   readonly signedIn: boolean;
-  readonly id: number | null;
+  readonly id: string | null;
   readonly email: string | null;
   readonly role: 'READER' | 'WRITER' | 'STAFF' | 'OWNER' | null;
   readonly locale: string | null;

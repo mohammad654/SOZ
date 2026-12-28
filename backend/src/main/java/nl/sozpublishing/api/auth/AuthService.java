@@ -92,7 +92,7 @@ public class AuthService {
                 .param("id", found.id())
                 .query(Boolean.class)
                 .single();
-        return new MeResponse(true, found.id(), found.email(), found.role(), found.locale(),
+        return new MeResponse(true, found.publicId(), found.email(), found.role(), found.locale(),
                 found.firstName(), found.lastName(), found.isVerified(), Boolean.TRUE.equals(hasAuthor));
     }
 

@@ -13,6 +13,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.UUID;
 
 /** Accounts, roles and the audit log. Only the owner reads these (§11). */
 @Repository
@@ -31,9 +32,9 @@ public class OwnerRepository {
 
     public List<AdminDtos.UserRow> users(String search, String role) {
         return db.sql("""
-                        SELECT u.id, u.email, u.role, u.enabled, u.email_verified_at, u.first_name,
+                        SELECT u.public_id, u.email, u.role, u.enabled, u.email_verified_at, u.first_name,
                                u.last_name, u.locale, u.last_sign_in_at, u.created_at,
-                               a.id AS author_id
+                               a.public_id AS author_id
                         FROM users u
                         LEFT JOIN authors a ON a.user_id = u.id
                         WHERE u.anonymised_at IS NULL
@@ -49,7 +50,7 @@ public class OwnerRepository {
                 .param("search", search)
                 .param("searchLike", searchPattern(search))
                 .query((ResultSet rs, int rowNum) -> new AdminDtos.UserRow(
-                        rs.getLong("id"),
+                        rs.getObject("public_id", UUID.class),
                         rs.getString("email"),
                         rs.getString("role"),
                         rs.getBoolean("enabled"),
@@ -57,7 +58,7 @@ public class OwnerRepository {
                         rs.getString("first_name"),
                         rs.getString("last_name"),
                         rs.getString("locale"),
-                        rs.getObject("author_id", Long.class),
+                        rs.getObject("author_id", UUID.class),
                         instant(rs, "last_sign_in_at"),
                         rs.getTimestamp("created_at").toInstant()))
                 .list();

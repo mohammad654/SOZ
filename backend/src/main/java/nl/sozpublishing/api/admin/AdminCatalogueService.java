@@ -3,6 +3,7 @@ package nl.sozpublishing.api.admin;
 import nl.sozpublishing.api.catalogue.PreviewService;
 import nl.sozpublishing.api.common.audit.AuditActions;
 import nl.sozpublishing.api.common.audit.AuditService;
+import nl.sozpublishing.api.common.db.PublicIds;
 import nl.sozpublishing.api.common.error.ApiException;
 import nl.sozpublishing.api.common.error.ErrorCodes;
 import nl.sozpublishing.api.common.page.PageQuery;
@@ -19,6 +20,7 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 
 /**
  * Books, authors, genres and stock. Adding a book is one screen and one save (R10.2): the texts,
@@ -40,16 +42,19 @@ public class AdminCatalogueService {
     private final AuditService audit;
     private final CurrentUser currentUser;
     private final Languages languages;
+    private final PublicIds publicIds;
 
     public AdminCatalogueService(AdminCatalogueRepository catalogue, AdminTexts texts,
                                  PreviewService previews, AuditService audit,
-                                 CurrentUser currentUser, Languages languages) {
+                                 CurrentUser currentUser, Languages languages,
+                                 PublicIds publicIds) {
         this.catalogue = catalogue;
         this.texts = texts;
         this.previews = previews;
         this.audit = audit;
         this.currentUser = currentUser;
         this.languages = languages;
+        this.publicIds = publicIds;
     }
 
     // ---------------------------------------------------------------- books
@@ -215,23 +220,30 @@ public class AdminCatalogueService {
         return catalogue.authors(languages.resolve(language));
     }
 
-    public AdminDtos.AuthorDetail author(long id) {
+    public AdminDtos.AuthorDetail author(UUID publicId) {
+        return authorDetail(publicIds.require("authors", publicId));
+    }
+
+    private AdminDtos.AuthorDetail authorDetail(long id) {
         return catalogue.author(id, texts.codes()).orElseThrow(ApiException::notFound);
     }
 
     @Transactional
     public AdminDtos.AuthorDetail createAuthor(AdminRequests.AuthorForm form) {
-        long id = insertOrConflict(() -> catalogue.insertAuthor(form, texts.clean(form.bio())));
-        return author(id);
+        Long userId = publicIds.optional("users", form.userId());
+        long id = insertOrConflict(() -> catalogue.insertAuthor(form, texts.clean(form.bio()), userId));
+        return authorDetail(id);
     }
 
     @Transactional
-    public AdminDtos.AuthorDetail updateAuthor(long id, AdminRequests.AuthorForm form) {
+    public AdminDtos.AuthorDetail updateAuthor(UUID publicId, AdminRequests.AuthorForm form) {
+        long id = publicIds.require("authors", publicId);
+        Long userId = publicIds.optional("users", form.userId());
         insertOrConflict(() -> {
-            catalogue.updateAuthor(id, form, texts.clean(form.bio()));
+            catalogue.updateAuthor(id, form, texts.clean(form.bio()), userId);
             return id;
         });
-        return author(id);
+        return authorDetail(id);
     }
 
     // ---------------------------------------------------------------- genres
@@ -274,8 +286,9 @@ public class AdminCatalogueService {
 
     /** An author goes only without books, projects, agreements, payouts, documents or invoices. */
     @Transactional
-    public void deleteAuthor(long id) {
-        AdminDtos.AuthorDetail author = author(id);
+    public void deleteAuthor(UUID publicId) {
+        long id = publicIds.require("authors", publicId);
+        AdminDtos.AuthorDetail author = authorDetail(id);
         if (catalogue.authorInUse(id)) {
             throw ApiException.conflict(ErrorCodes.IN_USE, "That author is still used");
         }

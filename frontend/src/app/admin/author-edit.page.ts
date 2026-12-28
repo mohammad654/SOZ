@@ -182,7 +182,7 @@ export class AdminAuthorEditPageComponent {
 
   protected readonly saving = signal(false);
   protected readonly problem = signal<string | null>(null);
-  private readonly authorId = signal<number | null>(null);
+  private readonly authorId = signal<string | null>(null);
   private filled = false;
 
   protected readonly isNew = computed(() => this.authorId() === null);
@@ -194,7 +194,7 @@ export class AdminAuthorEditPageComponent {
     this.route.paramMap.pipe(
       switchMap((params) => {
         const raw = params.get('id');
-        const id = raw === null || raw === 'new' ? null : Number(raw);
+        const id = raw === null || raw === 'new' ? null : raw;
         this.authorId.set(id);
         return id === null ? of(null) : this.api.author(id);
       }),

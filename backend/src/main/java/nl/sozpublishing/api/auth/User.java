@@ -1,10 +1,16 @@
 package nl.sozpublishing.api.auth;
 
 import java.time.Instant;
+import java.util.UUID;
 
-/** An account. The password hash never leaves this package and is never returned by the API. */
+/**
+ * An account. The password hash never leaves this package and is never returned by the API.
+ * {@code id} links the tables inside the database; {@code publicId} is the only id the outside
+ * ever sees (§11).
+ */
 public record User(
         long id,
+        UUID publicId,
         String email,
         String passwordHash,
         String role,
